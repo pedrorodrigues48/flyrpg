@@ -37,6 +37,12 @@ public record DadosDaFicha(Raca raca, Classe classe, int nivel, Atributos atribu
                 criado.pericias(), Set.of(), criado.salvaguardas(), criado.pvBase(), null, false);
     }
 
+    /** O mesmo personagem com outro nível, atributos e PV base (usado ao subir de nível). */
+    public DadosDaFicha noNivel(int novoNivel, Atributos novosAtributos, int novoPvBase) {
+        return new DadosDaFicha(raca, classe, novoNivel, novosAtributos, pericias, especialidades,
+                salvaguardas, novoPvBase, armadura, escudo);
+    }
+
     public DadosDaFicha vestindo(Armadura novaArmadura, boolean comEscudo) {
         return new DadosDaFicha(raca, classe, nivel, atributos, pericias, especialidades,
                 salvaguardas, pvBase, novaArmadura, comEscudo);
