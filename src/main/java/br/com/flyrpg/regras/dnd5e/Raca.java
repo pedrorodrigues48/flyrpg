@@ -12,12 +12,13 @@ import java.util.Set;
  * @param pericias                  perícias que a raça já dá
  * @param periciasAEscolher         quantas perícias quaisquer o jogador escolhe (Meio-Elfo: 2)
  * @param pvExtraPorNivel           PV a mais por nível (Anão da Colina: 1)
+ * @param semPenalidadeDeArmaduraPesada o deslocamento não cai com armadura pesada (Anão)
  */
 public record Raca(String codigo, String nome, Tamanho tamanho, int deslocamento,
                    Map<Atributo, Integer> bonusDeAtributo,
                    int atributosAEscolher, Set<Atributo> atributosProibidosNaEscolha,
                    Set<Pericia> pericias, int periciasAEscolher,
-                   int pvExtraPorNivel) {
+                   int pvExtraPorNivel, boolean semPenalidadeDeArmaduraPesada) {
 
     public Raca {
         bonusDeAtributo = Map.copyOf(bonusDeAtributo);

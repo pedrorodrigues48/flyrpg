@@ -93,6 +93,20 @@ class CatalogoSrdTest {
     }
 
     @Test
+    void soOAnaoIgnoraAPenalidadeDeArmaduraPesada() {
+        for (Raca raca : Racas.todas()) {
+            assertEquals(raca == Racas.ANAO_DA_COLINA, raca.semPenalidadeDeArmaduraPesada(), raca.nome());
+        }
+    }
+
+    @Test
+    void srdTemDozeArmadurasEUmEscudo() {
+        assertEquals(13, Armaduras.todas().size());
+        assertEquals(15, Armaduras.PLACAS.forcaMinima());
+        assertEquals(13, Armaduras.COTA_DE_MALHA.forcaMinima());
+    }
+
+    @Test
     void codigoDesconhecidoNaoAchaNada() {
         assertTrue(Racas.porCodigo("orc-espacial").isEmpty());
         assertTrue(Classes.porCodigo("ninja").isEmpty());
