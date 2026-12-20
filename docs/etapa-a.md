@@ -1,0 +1,24 @@
+# Etapa A · Jogador: progresso
+
+Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima delas.
+
+## Regras do jogo (domínio)
+
+- [x] **Bloco 1 · Fundação e atributos**: projeto Maven, `./testar.cmd`, modificador, bônus de proficiência
+- [ ] **Bloco 2 · Rolador de dados**: `2d6+3`, vantagem, desvantagem
+- [ ] **Bloco 3 · Criação de personagem**: raças, classes e antecedente do SRD; rolagem, compra de pontos, valores padrão
+- [ ] **Bloco 4 · Ficha que calcula sozinha**: perícias, salvaguardas, CA, PV, iniciativa, percepção passiva
+- [ ] **Bloco 5 · Subir de nível**: PV, proficiência, aumento de atributo, o que a classe ganha
+- [ ] **Bloco 6 · Inventário**: peso, carga, moedas
+- [ ] **Bloco 7 · Magias**: espaços de magia, preparadas, concentração
+- [ ] **Bloco 8 · Condições e descansos**: curto e longo
+
+## API (Spring Boot)
+
+- [ ] **Bloco 9 · Base da API**: Spring Boot, PostgreSQL no Docker, Flyway, login, Swagger ⚠️ downloads grandes
+- [ ] **Bloco 10 · Endpoints do jogador**: personagem, ficha, inventário, magias, condições, rolagens, diário
+- [ ] **Bloco 11 · Como testar**: guia de Postman e navegador
+
+## Exercícios guardados pro estudo
+
+- Bloco 1: troque `Math.floorDiv(valor - 10, 2)` por `(valor - 10) / 2` em `Modificadores.java` e rode `./testar.cmd`. Por que só os valores ímpares abaixo de 10 quebram?
