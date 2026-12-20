@@ -5,7 +5,7 @@ Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima dela
 ## Regras do jogo (domínio)
 
 - [x] **Bloco 1 · Fundação e atributos**: projeto Maven, `./testar.cmd`, modificador, bônus de proficiência
-- [ ] **Bloco 2 · Rolador de dados**: `2d6+3`, vantagem, desvantagem
+- [x] **Bloco 2 · Rolador de dados**: `2d6+3`, vantagem, desvantagem
 - [ ] **Bloco 3 · Criação de personagem**: raças, classes e antecedente do SRD; rolagem, compra de pontos, valores padrão
 - [ ] **Bloco 4 · Ficha que calcula sozinha**: perícias, salvaguardas, CA, PV, iniciativa, percepção passiva
 - [ ] **Bloco 5 · Subir de nível**: PV, proficiência, aumento de atributo, o que a classe ganha
@@ -22,3 +22,4 @@ Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima dela
 ## Exercícios guardados pro estudo
 
 - Bloco 1: troque `Math.floorDiv(valor - 10, 2)` por `(valor - 10) / 2` em `Modificadores.java` e rode `./testar.cmd`. Por que só os valores ímpares abaixo de 10 quebram?
+- Bloco 2: em `Rolador.java`, troque `primeiro >= segundo` por `primeiro <= segundo`. Quais testes acusam e por quê? E o que é a `FonteFixa`, e por que o teste não usa dado aleatório de verdade?
