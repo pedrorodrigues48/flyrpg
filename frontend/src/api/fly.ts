@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  PedidoDePersonagem, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, SubidaDeNivel,
+  PedidoDePersonagem, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -104,9 +104,13 @@ export const diario = {
     chamar<void>(`${doPersonagem(id)}/diario/${anotacaoId}`, { metodo: 'DELETE' }),
 }
 
+/** De onde a rolagem veio: é o que decide se ela aparece para alguma mesa. */
+export type DestinoDaRolagem = { personagemId?: number; campanhaId?: number; secreta?: boolean }
+
 export const rolagens = {
-  rolar: (expressao: string, modo: Modo, descricao?: string) =>
-    chamar<Rolagem>('/rolagens', { metodo: 'POST', corpo: { expressao, modo, descricao } }),
+  rolar: (expressao: string, modo: Modo, descricao?: string, destino?: DestinoDaRolagem) =>
+    chamar<Rolagem>('/rolagens', { metodo: 'POST', corpo: { expressao, modo, descricao, ...destino } }),
+  daMesa: (campanhaId: number) => chamar<RolagemNaMesa[]>(`/campanhas/${campanhaId}/rolagens`),
   historico: (quantas = 20) => chamar<Rolagem[]>('/rolagens', { consulta: { quantas } }),
 }
 

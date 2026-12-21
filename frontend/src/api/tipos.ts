@@ -159,6 +159,9 @@ export type Rolagem = {
   criadoEm: string
 }
 
+/** Uma linha do histórico compartilhado da campanha. */
+export type RolagemNaMesa = { quem: string; personagem: string | null; secreta: boolean; rolagem: Rolagem }
+
 // Inventário
 export type Bolsa = { pc: number; pp: number; pe: number; po: number; pl: number }
 export type LinhaDoInventario = {

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Campanha } from '../../api/tipos'
+import { ProvedorDaBandeja } from '../../dados/ProvedorDaBandeja'
 import { apiFalsa, quando } from '../../testes/apiFalsa'
 import { Campanhas } from './Campanhas'
 import { PaginaDaCampanha } from './PaginaDaCampanha'
@@ -20,13 +21,15 @@ const MINA: Campanha = {
 
 function abrir(rota: string) {
   render(
+    <ProvedorDaBandeja>
     <MemoryRouter initialEntries={[rota]}>
       <Routes>
         <Route path="/campanhas" element={<Campanhas />} />
         <Route path="/campanhas/:id" element={<PaginaDaCampanha />} />
         <Route path="/convite/:codigo" element={<PaginaDoConvite />} />
       </Routes>
-    </MemoryRouter>,
+    </MemoryRouter>
+    </ProvedorDaBandeja>,
   )
 }
 
@@ -108,5 +111,29 @@ describe('campanhas', () => {
     const deElara = screen.getByRole('listitem', { name: 'Elara' })
     expect(deElara).toHaveTextContent('Muito ferido')
     expect(deElara).not.toHaveTextContent('/')
+  })
+
+  it('o mestre rola em segredo na mesa', async () => {
+    const chamadas = apiFalsa(
+      quando('GET', '/campanhas/3/rolagens', { corpo: [] }),
+      quando('GET', '/campanhas/3', { corpo: MINA }),
+      quando('GET', '/api/rolagens', { corpo: [] }),
+      quando('POST', '/api/rolagens', {
+        status: 201,
+        corpo: {
+          id: 1, personagemId: null, descricao: null, expressao: '1d20', modo: 'NORMAL',
+          dados: [{ faces: 20, valor: 12, sinal: 1, descartado: false }], bonus: 0, total: 12,
+          vinteNatural: false, umNatural: false, criadoEm: '2026-12-21T04:00:00Z',
+        },
+      }),
+    )
+    abrir('/campanhas/3')
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Rolagem secreta/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Rolar na mesa' }))
+
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({
+      expressao: '1d20', modo: 'NORMAL', campanhaId: 3, secreta: true,
+    })
   })
 })

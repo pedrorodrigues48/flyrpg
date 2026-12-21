@@ -9,6 +9,7 @@ import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './Campanha.module.css'
 import { CartaoNaMesa } from './CartaoNaMesa'
 import { EscolhaDePersonagem } from './EscolhaDePersonagem'
+import { RolagensDaMesa } from './RolagensDaMesa'
 
 export function PaginaDaCampanha() {
   const id = Number(useParams().id)
@@ -97,6 +98,8 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
           </ul>
         )}
       </section>
+
+      <RolagensDaMesa campanhaId={campanha.id} souMestre={souMestre} />
 
       {souMestre && campanha.codigoDeConvite && (
         <Convidar codigo={campanha.codigoDeConvite} campanhaId={campanha.id} trocar={trocar} />

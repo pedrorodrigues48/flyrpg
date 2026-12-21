@@ -1,5 +1,6 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect } from 'react'
 import type { ErroDaApi } from '../api/cliente'
+import type { DestinoDaRolagem } from '../api/fly'
 import type { Modo, Rolagem } from '../api/tipos'
 
 export type Bandeja = {
@@ -10,7 +11,9 @@ export type Bandeja = {
   ultima: Rolagem | null
   ocupado: boolean
   erro: ErroDaApi | null
-  rolar: (expressao: string, descricao?: string) => Promise<void>
+  rolar: (expressao: string, descricao?: string, secreta?: boolean) => Promise<void>
+  /** A tela aberta diz de onde são as rolagens (ficha ou campanha); null ao sair dela. */
+  definirDestino: (destino: DestinoDaRolagem | null) => void
   /** Põe na bandeja uma rolagem que o servidor fez sozinho (teste contra a morte, concentração). */
   registrar: (rolagem: Rolagem) => void
 }
@@ -21,6 +24,15 @@ export function useBandeja(): Bandeja {
   const bandeja = useContext(ContextoDaBandeja)
   if (!bandeja) throw new Error('useBandeja precisa estar dentro do ProvedorDaBandeja')
   return bandeja
+}
+
+/** Enquanto a tela está aberta, tudo que se rola vai para este personagem ou esta campanha. */
+export function useDestinoDaRolagem(personagemId?: number, campanhaId?: number) {
+  const { definirDestino } = useBandeja()
+  useEffect(() => {
+    definirDestino({ personagemId, campanhaId })
+    return () => definirDestino(null)
+  }, [definirDestino, personagemId, campanhaId])
 }
 
 /** Vantagem e desvantagem só valem para um d20 sozinho, com ou sem bônus (regra da API). */
