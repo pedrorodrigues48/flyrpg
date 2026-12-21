@@ -435,3 +435,46 @@ export type Campanha = {
   codigoDeConvite: string | null
   membros: MembroDaCampanha[]
 }
+
+/** Uma mensagem do chat da mesa. */
+export type MensagemDoChat = { id: number; quem: string; souEu: boolean; texto: string; criadoEm: string }
+
+/** Um handout do mestre; o jogador só recebe os já revelados. */
+export type Handout = {
+  id: number
+  titulo: string
+  texto: string
+  temImagem: boolean
+  revelado: boolean
+  reveladoEm: string | null
+  criadoEm: string
+}
+
+export type DiaDaSemana = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
+export type Periodo = 'MANHA' | 'TARDE' | 'NOITE'
+export type Horario = { dia: DiaDaSemana; periodo: Periodo }
+/** O que a mesa marcou: celulas só traz os horários em que alguém pode; melhores são os de mais gente. */
+export type Agenda = {
+  meus: Horario[]
+  celulas: { horario: Horario; quem: string[]; todos: boolean }[]
+  totalDeMembros: number
+  melhores: Horario[]
+}
+
+/** Uma ficha no mapa: personagem de alguém ou marca do mestre. A casa (0,0) é o canto de cima à esquerda. */
+export type FichaNoMapa = {
+  id: number
+  nome: string
+  tipo: 'PERSONAGEM' | 'MARCA'
+  personagemId: number | null
+  dono: string | null
+  x: number
+  y: number
+  podeMover: boolean
+}
+export type Mapa = {
+  largura: number
+  altura: number
+  fichas: FichaNoMapa[]
+  foraDoMapa: { personagemId: number; nome: string; dono: string; meu: boolean }[]
+}

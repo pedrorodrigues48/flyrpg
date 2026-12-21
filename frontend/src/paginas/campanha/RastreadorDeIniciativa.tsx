@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { combate as api, compendio, encontros } from '../../api/fly'
 import type { Combatente, FaixaDePv } from '../../api/tipos'
 import { Erro } from '../../componentes/Erro'
+import { useAoVivo, useBuscaDeReserva } from '../../mesa/contextoDaMesa'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './RastreadorDeIniciativa.module.css'
 
@@ -34,10 +35,8 @@ export function RastreadorDeIniciativa({
   useEffect(() => {
     recarregar.current = atual.recarregar
   })
-  useEffect(() => {
-    const relogio = setInterval(() => recarregar.current(), SEGUNDOS_ENTRE_BUSCAS * 1000)
-    return () => clearInterval(relogio)
-  }, [])
+  useBuscaDeReserva(() => recarregar.current(), SEGUNDOS_ENTRE_BUSCAS)
+  useAoVivo(['combate', 'reconectou'], () => recarregar.current())
 
   const combate = atual.dados
   if (!combate) return atual.erro ? <Erro erro={atual.erro} /> : null

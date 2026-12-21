@@ -1,0 +1,45 @@
+/* A grade da semana: um quadrinho por dia e período, com o número de pessoas que podem. */
+.grade {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: var(--ds-3) 0;
+}
+
+.grade th,
+.grade td {
+  padding: var(--ds-1);
+  text-align: center;
+  border: 1px solid var(--ds-sup-borda);
+}
+
+.grade thead th {
+  font-weight: 600;
+}
+
+.grade tbody th {
+  text-align: left;
+  width: 5em;
+}
+
+.celula label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-1);
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+
+.contagem {
+  font-size: 1.25rem;
+}
+
+.melhor {
+  outline: 2px solid var(--ds-acento);
+  outline-offset: -2px;
+}
+
+.todos {
+  background: var(--ds-sup-realce);
+}

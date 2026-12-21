@@ -95,6 +95,10 @@ describe('campanhas', () => {
       quando('GET', '/campanhas/3/combate', { corpo: { ativo: false, rodada: 0, turnoAtualId: null, combatentes: [] } }),
       quando('GET', '/campanhas/3/encontros', { corpo: [] }),
       quando('GET', '/campanhas/3/sessoes', { corpo: [] }),
+      quando('GET', '/campanhas/3/handouts', { corpo: [] }),
+      quando('GET', '/campanhas/3/chat', { corpo: [] }),
+      quando('GET', '/campanhas/3/mapa', { corpo: { largura: 20, altura: 15, fichas: [], foraDoMapa: [] } }),
+      quando('GET', '/campanhas/3/agenda', { corpo: { meus: [], celulas: [], totalDeMembros: 1, melhores: [] } }),
       quando('GET', '/campanhas/3/rolagens', { corpo: [] }),
       quando('GET', '/api/rolagens', { corpo: [] }),
       quando('GET', '/campanhas/3', {
@@ -122,6 +126,10 @@ describe('campanhas', () => {
   it('o mestre rola em segredo na mesa', async () => {
     const chamadas = apiFalsa(
       quando('GET', '/campanhas/3/sessoes', { corpo: [] }),
+      quando('GET', '/campanhas/3/handouts', { corpo: [] }),
+      quando('GET', '/campanhas/3/chat', { corpo: [] }),
+      quando('GET', '/campanhas/3/mapa', { corpo: { largura: 20, altura: 15, fichas: [], foraDoMapa: [] } }),
+      quando('GET', '/campanhas/3/agenda', { corpo: { meus: [], celulas: [], totalDeMembros: 1, melhores: [] } }),
       quando('GET', '/campanhas/3/escudo', { corpo: { grupo: [] } }),
       quando('GET', '/campanhas/3/combate', { corpo: { ativo: false, rodada: 0, turnoAtualId: null, combatentes: [] } }),
       quando('GET', '/campanhas/3/encontros', { corpo: [] }),

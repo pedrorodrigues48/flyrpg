@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  Gerador, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -158,6 +158,42 @@ export const sessoes = {
     chamar<Sessao>(`/campanhas/${campanhaId}/sessoes/${id}`, { metodo: 'PUT', corpo: pedido }),
   apagar: (campanhaId: number, id: number) =>
     chamar<void>(`/campanhas/${campanhaId}/sessoes/${id}`, { metodo: 'DELETE' }),
+}
+
+export const chat = {
+  listar: (campanhaId: number) => chamar<MensagemDoChat[]>(`/campanhas/${campanhaId}/chat`),
+  enviar: (campanhaId: number, texto: string) =>
+    chamar<MensagemDoChat>(`/campanhas/${campanhaId}/chat`, { metodo: 'POST', corpo: { texto } }),
+}
+
+export const handouts = {
+  listar: (campanhaId: number) => chamar<Handout[]>(`/campanhas/${campanhaId}/handouts`),
+  criar: (campanhaId: number, titulo: string, texto: string) =>
+    chamar<Handout>(`/campanhas/${campanhaId}/handouts`, { metodo: 'POST', corpo: { titulo, texto } }),
+  revelar: (campanhaId: number, id: number) =>
+    chamar<Handout>(`/campanhas/${campanhaId}/handouts/${id}/revelar`, { metodo: 'POST', corpo: {} }),
+  esconder: (campanhaId: number, id: number) =>
+    chamar<Handout>(`/campanhas/${campanhaId}/handouts/${id}/esconder`, { metodo: 'POST', corpo: {} }),
+  apagar: (campanhaId: number, id: number) => chamar<void>(`/campanhas/${campanhaId}/handouts/${id}`, { metodo: 'DELETE' }),
+  imagem: (campanhaId: number, id: number) => chamarArquivo(`/campanhas/${campanhaId}/handouts/${id}/imagem`),
+  trocarImagem: (campanhaId: number, id: number, imagem: Blob) =>
+    chamarArquivo(`/campanhas/${campanhaId}/handouts/${id}/imagem`, { metodo: 'PUT', arquivo: imagem }),
+}
+
+export const agenda = {
+  ver: (campanhaId: number) => chamar<Agenda>(`/campanhas/${campanhaId}/agenda`),
+  marcar: (campanhaId: number, horarios: Horario[]) =>
+    chamar<Agenda>(`/campanhas/${campanhaId}/agenda`, { metodo: 'PUT', corpo: { horarios } }),
+}
+
+export const mapa = {
+  ver: (campanhaId: number) => chamar<Mapa>(`/campanhas/${campanhaId}/mapa`),
+  colocar: (campanhaId: number, pedido: { personagemId?: number; nome?: string }) =>
+    chamar<Mapa>(`/campanhas/${campanhaId}/mapa/fichas`, { metodo: 'POST', corpo: pedido }),
+  mover: (campanhaId: number, fichaId: number, x: number, y: number) =>
+    chamar<Mapa>(`/campanhas/${campanhaId}/mapa/fichas/${fichaId}`, { metodo: 'PUT', corpo: { x, y } }),
+  tirar: (campanhaId: number, fichaId: number) =>
+    chamar<Mapa>(`/campanhas/${campanhaId}/mapa/fichas/${fichaId}`, { metodo: 'DELETE' }),
 }
 
 export const monstrosDaCampanha = {

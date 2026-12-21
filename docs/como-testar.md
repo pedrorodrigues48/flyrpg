@@ -51,15 +51,28 @@ Você precisa de duas contas para ver os dois lados. Use duas janelas do navegad
 1. **Conta do mestre (Ana):** crie a conta e vá em **Campanhas**. Preencha o nome (A Mina Perdida) e clique em **Criar e ser o mestre**.
 2. **Conta do jogador (Pedro):** na outra janela, crie a conta e o Thorin (passo 2 acima). Na janela da Ana, em **Convidar jogadores**, clique em **Copiar link** e abra o link na janela do Pedro. Escolha o Thorin e entre.
 3. **Escudo do Mestre:** na janela da Ana, a página da campanha mostra no topo uma tabela com PV, CA, iniciativa, percepção passiva, CD de magia e condições de cada personagem. Clique no nome do Thorin: abre a ficha dele **só para leitura**. Na janela do Pedro essa tabela não existe.
-4. **Rolagens da mesa:** na janela do Pedro, role um d20 na ficha. Em até 5 segundos a rolagem aparece em "Rolagens da mesa" na janela da Ana. Na janela da Ana, marque **Rolagem secreta** e role: o Pedro não vê. O dado gira por 1 segundo; 20 natural brilha dourado e 1 natural treme em vermelho.
+4. **Rolagens da mesa:** na janela do Pedro, role um d20 na ficha. A rolagem aparece na hora em "Rolagens da mesa" na janela da Ana (a mesa ao vivo avisa; se ela cair, a tela busca a cada 5 s). Na janela da Ana, marque **Rolagem secreta** e role: o Pedro não vê. O dado gira por 1 segundo; 20 natural brilha dourado e 1 natural treme em vermelho.
 5. **Sessões:** na janela da Ana, "Nova sessão": título, data, resumo e **notas privadas**. Na janela do Pedro, a sessão aparece só com o resumo.
 6. **Bestiário:** botão **Bestiário** da campanha. Busque "carnical" (sem acento): acha o Carniçal. Abra o Goblin, clique em **Criar variação**, mude o nome para "Goblin Chefe", CA 17, PV 21 e salve.
 7. **Encontros:** botão **Encontros**. Busque "goblin", adicione 3 e veja a dificuldade para o grupo mudar conforme você muda a quantidade. Dê um nome e salve.
-8. **Iniciativa:** de volta à campanha, no Escudo do Mestre: escolha o encontro, deixe marcado "Incluir os personagens da mesa" e **Começar combate**. Use **Rolar iniciativa** e **Próximo turno**. Mude o PV de um goblin com −5/−1/+1/+5 e ponha uma condição. Na janela do Pedro (atualiza a cada 4 s) ele vê a ordem e a faixa do monstro ("Ferido"), nunca o PV exato.
+8. **Iniciativa:** de volta à campanha, no Escudo do Mestre: escolha o encontro, deixe marcado "Incluir os personagens da mesa" e **Começar combate**. Use **Rolar iniciativa** e **Próximo turno**. Mude o PV de um goblin com −5/−1/+1/+5 e ponha uma condição. Na janela do Pedro (atualiza na hora pela mesa ao vivo) ele vê a ordem e a faixa do monstro ("Ferido"), nunca o PV exato.
 9. **Wiki:** botão **Wiki**. Crie um NPC com segredos e deixe sem revelar: o Pedro não o vê. Clique em **Revelar**: ele aparece, sem os segredos. Na aba **Linha do tempo**, eventos aparecem na ordem da "posição".
 10. **Tesouros:** botão **Tesouros**. Marque o Thorin, 50 de ouro, busque "corda" e adicione. **Entregar**. Na ficha do Pedro, o inventário já tem as moedas e a corda.
 11. **Ferramentas:** no menu do topo, **Ferramentas**: sorteie nomes, tavernas e ganchos, e consulte as tabelas de CD, cobertura, viagem, tamanho e queda.
 12. **Compêndio:** o botão **Compêndio** no topo abre um painel à direita, em qualquer tela (inclusive na ficha). Digite "bola" na aba Magias. **Esc** fecha.
+
+## 3c. Usar a Etapa C (mesa ao vivo), nas telas
+
+Continue com as duas janelas (Ana mestra, Pedro jogador) na página da campanha, com a API e as telas rodando.
+
+1. **Quem está na mesa:** logo abaixo do nome da campanha aparece a luz verde e "Na mesa agora: Ana (mestre), Pedro". Feche a janela do Pedro: o nome dele some da outra em instantes. Se a luz estiver apagada, a mesa ao vivo caiu e a tela busca de tempos em tempos.
+2. **Rolagens e chat ao vivo:** o Pedro rola um dado e escreve no **Chat da mesa**: aparece na janela da Ana sem recarregar. A rolagem secreta da Ana não aparece para o Pedro.
+3. **Iniciativa ao vivo:** a Ana começa um combate (passo 8 da seção anterior). No mesmo instante o Pedro vê o rastreador. A cada turno ou mudança de PV, a ordem muda nas duas janelas.
+4. **Handouts:** em **Handouts**, a Ana cria uma carta com título, texto e uma imagem (PNG, JPEG ou WebP; a tela reduz para 1024 px). Ela fica **Escondida**: o Pedro não vê nada. Clique em **Revelar**: a carta aparece na hora para o Pedro. **Esconder** tira de novo.
+5. **Agenda da mesa:** na grade da semana, cada um marca as caixinhas dos períodos (manhã, tarde, noite) em que pode jogar. O número em cada quadrinho é quantos podem; o contorno vermelho marca os melhores horários e o texto abaixo diz quais são.
+6. **Mapa:** no **Mapa da mesa**, o Pedro clica em **Pôr Thorin**; a Ana vê a ficha aparecer. Para mover: toque na ficha e depois numa casa vazia (ou use as setas do teclado). O Pedro só move o Thorin; a Ana move tudo e pode pôr marcas (monstros, NPCs) pelo campo "Nova marca". Duas fichas não ficam na mesma casa.
+
+Para ver o WebSocket por dentro: a conexão é `ws://localhost:5173/ws/mesa?campanha=ID&token=...` (o Vite repassa para a API). Sem token válido ou sem ser da campanha, o servidor recusa.
 
 ## 4. Testar a API no navegador (Swagger)
 

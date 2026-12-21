@@ -1,6 +1,7 @@
 package br.com.flyrpg.dados;
 
 import br.com.flyrpg.campanha.CampanhaService;
+import br.com.flyrpg.comum.EventoDaMesa;
 import br.com.flyrpg.comum.ProibidoException;
 import br.com.flyrpg.conta.Usuario;
 import br.com.flyrpg.conta.UsuarioRepository;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Limit;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,9 +31,11 @@ public class RolagemService {
     private final CampanhaService campanhas;
     private final PersonagemService personagens;
     private final UsuarioRepository usuarios;
+    private final ApplicationEventPublisher eventos;
 
     public RolagemService(Rolador rolador, RolagemSalvaRepository rolagens, CampanhaService campanhas,
-                          PersonagemService personagens, UsuarioRepository usuarios) {
+                          PersonagemService personagens, UsuarioRepository usuarios, ApplicationEventPublisher eventos) {
+        this.eventos = eventos;
         this.rolador = rolador;
         this.rolagens = rolagens;
         this.campanhas = campanhas;
@@ -70,7 +74,12 @@ public class RolagemService {
                               Long campanhaId, boolean secreta) {
         RolagemSalva salva = new RolagemSalva(usuarioId, personagemId, descricao, rolador.rolar(expressao, modo));
         salva.mostrarNaMesa(campanhaId, secreta);
-        return RolagemDto.de(rolagens.save(salva));
+        RolagemDto salvaDto = RolagemDto.de(rolagens.save(salva));
+        if (campanhaId != null) {
+            // A mesa ao vivo avisa quem está conectado; a rolagem secreta só vai para o mestre
+            eventos.publishEvent(new EventoDaMesa(campanhaId, "rolagem", secreta, null));
+        }
+        return salvaDto;
     }
 
     /** O que a mesa rolou, da mais nova para a mais velha. As secretas só vão para o mestre. */

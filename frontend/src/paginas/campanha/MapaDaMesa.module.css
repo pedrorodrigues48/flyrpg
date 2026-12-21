@@ -1,0 +1,69 @@
+/* O mapa: grade fixa de casas quadradas; as fichas são fichas redondas com as iniciais. */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-3);
+  min-height: 2rem;
+  margin-bottom: var(--ds-2);
+}
+
+.grade {
+  display: grid;
+  width: 100%;
+  border: 1px solid var(--ds-sup-borda);
+  background: var(--ds-sup-fraco);
+}
+
+.casa {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ds-sup-borda);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.ficha {
+  width: 88%;
+  height: 88%;
+  border-radius: 50%;
+  border: 2px solid var(--ds-acento);
+  background: var(--ds-sup-campo);
+  color: var(--ds-sup-texto);
+  font: inherit;
+  font-size: clamp(0.5rem, 1.6vw, 0.9rem);
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+}
+
+.marca {
+  border-style: dashed;
+  border-color: var(--ds-sup-texto);
+}
+
+.escolhida {
+  background: var(--ds-acento);
+  color: var(--ds-sup-fundo);
+}
+
+.fora {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-2);
+  margin-top: var(--ds-3);
+}
+
+.formulario {
+  display: flex;
+  align-items: end;
+  gap: var(--ds-3);
+  margin-top: var(--ds-3);
+}
+
+.formulario > label {
+  flex: 1;
+}

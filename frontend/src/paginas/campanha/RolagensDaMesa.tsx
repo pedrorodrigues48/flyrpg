@@ -3,12 +3,13 @@ import { rolagens } from '../../api/fly'
 import type { Modo, RolagemNaMesa } from '../../api/tipos'
 import { Erro } from '../../componentes/Erro'
 import { modoPara, useBandeja, useDestinoDaRolagem } from '../../dados/contexto'
+import { useAoVivo, useBuscaDeReserva } from '../../mesa/contextoDaMesa'
 import { horario, sinal } from '../../util/formato'
 import { useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
 import estilo from './RolagensDaMesa.module.css'
 
-/** Até a mesa ao vivo (WebSocket) chegar, o histórico é buscado de novo de tempos em tempos. */
+/** Sem a mesa ao vivo (WebSocket), o histórico é buscado de novo de tempos em tempos. */
 const SEGUNDOS_ENTRE_BUSCAS = 5
 
 const MODOS: { valor: Modo; nome: string }[] = [
@@ -28,9 +29,10 @@ export function RolagensDaMesa({ campanhaId, souMestre }: { campanhaId: number; 
 
   const recarregar = useRef(lista.recarregar)
   useEffect(() => {
-    const relogio = setInterval(() => recarregar.current(), SEGUNDOS_ENTRE_BUSCAS * 1000)
-    return () => clearInterval(relogio)
-  }, [])
+    recarregar.current = lista.recarregar
+  })
+  useBuscaDeReserva(() => recarregar.current(), SEGUNDOS_ENTRE_BUSCAS)
+  useAoVivo(['rolagem', 'reconectou'], () => recarregar.current())
 
   // Quem rolou vê a própria rolagem na hora
   const ultima = bandeja.ultima?.id
