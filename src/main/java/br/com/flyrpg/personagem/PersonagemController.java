@@ -2,6 +2,8 @@ package br.com.flyrpg.personagem;
 
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import br.com.flyrpg.personagem.dto.FichaDto;
+import br.com.flyrpg.personagem.dto.PedidoDeSubidaDeNivel;
+import br.com.flyrpg.personagem.dto.SubidaDeNivelDto;
 import br.com.flyrpg.personagem.dto.PedidoDePersonagem;
 import br.com.flyrpg.personagem.dto.PersonagemDto;
 import br.com.flyrpg.personagem.dto.RolagemDeAtributosDto;
@@ -21,9 +23,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class PersonagemController {
 
     private final PersonagemService personagens;
+    private final NivelService niveis;
 
-    public PersonagemController(PersonagemService personagens) {
+    public PersonagemController(PersonagemService personagens, NivelService niveis) {
         this.personagens = personagens;
+        this.niveis = niveis;
     }
 
     /** Rola 4d6 seis vezes (descartando o menor) pro método de rolagem. */
@@ -53,6 +57,13 @@ public class PersonagemController {
     @GetMapping("/{id}/ficha")
     public FichaDto ficha(UsuarioLogado eu, @PathVariable long id) {
         return personagens.ficha(id, eu.id());
+    }
+
+    /** Sobe um nível: PV pela média ou rolado no servidor, e o aumento de atributo quando a classe dá. */
+    @PostMapping("/{id}/subir-de-nivel")
+    public SubidaDeNivelDto subirDeNivel(UsuarioLogado eu, @PathVariable long id,
+                                         @RequestBody PedidoDeSubidaDeNivel pedido) {
+        return niveis.subir(id, eu.id(), pedido);
     }
 
     @DeleteMapping("/{id}")

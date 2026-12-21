@@ -5,6 +5,7 @@ import br.com.flyrpg.dados.FonteAleatoriaPadrao;
 import br.com.flyrpg.dados.Rolador;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeFicha;
 import br.com.flyrpg.regras.dnd5e.CriadorDePersonagem;
+import br.com.flyrpg.regras.dnd5e.SubidaDeNivel;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -34,5 +35,10 @@ public class ConfiguracaoDasRegras {
     @Bean
     CalculadoraDeFicha calculadoraDeFicha() {
         return new CalculadoraDeFicha();
+    }
+
+    @Bean
+    SubidaDeNivel subidaDeNivel(FonteAleatoria fonte) {
+        return new SubidaDeNivel(fonte);
     }
 }

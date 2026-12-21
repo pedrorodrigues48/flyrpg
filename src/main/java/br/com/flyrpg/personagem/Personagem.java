@@ -7,6 +7,7 @@ import br.com.flyrpg.regras.dnd5e.DadosDaFicha;
 import br.com.flyrpg.regras.dnd5e.Pericia;
 import br.com.flyrpg.regras.dnd5e.PersonagemCriado;
 import br.com.flyrpg.regras.dnd5e.Raca;
+import br.com.flyrpg.regras.dnd5e.ResultadoDaSubida;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
 import br.com.flyrpg.regras.dnd5e.Antecedente;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
@@ -106,6 +107,14 @@ public class Personagem {
                 daClasse.salvaguardas(), pvBase, armadura, escudo);
     }
 
+    /** Guarda o novo nível. O PV atual sobe junto com o máximo: quem sobe de nível ganha os PV na hora. */
+    void aplicar(ResultadoDaSubida subida) {
+        this.nivel = subida.nivel();
+        setAtributos(subida.dados().atributos());
+        this.pvBase = subida.dados().pvBase();
+        this.pvAtual += subida.pvGanhos();
+    }
+
     public boolean ehDe(long usuarioId) {
         return donoId == usuarioId;
     }
@@ -151,16 +160,8 @@ public class Personagem {
         return nivel;
     }
 
-    void setNivel(int nivel) {
-        this.nivel = nivel;
-    }
-
     public int getPvBase() {
         return pvBase;
-    }
-
-    void setPvBase(int pvBase) {
-        this.pvBase = pvBase;
     }
 
     public int getPvAtual() {
