@@ -3,6 +3,8 @@ package br.com.flyrpg.comum;
 import br.com.flyrpg.dados.FonteAleatoria;
 import br.com.flyrpg.dados.FonteAleatoriaPadrao;
 import br.com.flyrpg.dados.Rolador;
+import br.com.flyrpg.regras.dnd5e.CalculadoraDeFicha;
+import br.com.flyrpg.regras.dnd5e.CriadorDePersonagem;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -22,5 +24,15 @@ public class ConfiguracaoDasRegras {
     @Bean
     Rolador rolador(FonteAleatoria fonte) {
         return new Rolador(fonte);
+    }
+
+    @Bean
+    CriadorDePersonagem criadorDePersonagem() {
+        return new CriadorDePersonagem();
+    }
+
+    @Bean
+    CalculadoraDeFicha calculadoraDeFicha() {
+        return new CalculadoraDeFicha();
     }
 }

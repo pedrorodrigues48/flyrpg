@@ -1,0 +1,177 @@
+package br.com.flyrpg.personagem;
+
+import br.com.flyrpg.regras.dnd5e.Armadura;
+import br.com.flyrpg.regras.dnd5e.Atributos;
+import br.com.flyrpg.regras.dnd5e.Classe;
+import br.com.flyrpg.regras.dnd5e.DadosDaFicha;
+import br.com.flyrpg.regras.dnd5e.Pericia;
+import br.com.flyrpg.regras.dnd5e.PersonagemCriado;
+import br.com.flyrpg.regras.dnd5e.Raca;
+import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
+import br.com.flyrpg.regras.dnd5e.Antecedente;
+import br.com.flyrpg.regras.dnd5e.srd.Classes;
+import br.com.flyrpg.regras.dnd5e.srd.Racas;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * A linha da tabela personagem. Guarda as escolhas e o estado do jogo;
+ * pra calcular a ficha, vira DadosDaFicha e passa pelas regras.
+ */
+@Entity
+@Table(name = "personagem")
+public class Personagem {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "dono_id", nullable = false, updatable = false)
+    private long donoId;
+
+    @Column(nullable = false, updatable = false)
+    private String sistema = "dnd5e";
+
+    @Column(nullable = false)
+    private String nome;
+
+    @Column(nullable = false, updatable = false)
+    private String raca;
+
+    @Column(nullable = false, updatable = false)
+    private String classe;
+
+    @Column(nullable = false, updatable = false)
+    private String antecedente;
+
+    private int nivel;
+
+    private int forca;
+    private int destreza;
+    private int constituicao;
+    private int inteligencia;
+    private int sabedoria;
+    private int carisma;
+
+    @Column(name = "pv_base")
+    private int pvBase;
+
+    @Column(name = "pv_atual")
+    private int pvAtual;
+
+    @ElementCollection
+    @CollectionTable(name = "pericia_do_personagem", joinColumns = @JoinColumn(name = "personagem_id"))
+    @Column(name = "pericia")
+    @Enumerated(EnumType.STRING)
+    private Set<Pericia> pericias = new HashSet<>();
+
+    @Column(name = "criado_em", nullable = false, updatable = false)
+    private Instant criadoEm;
+
+    protected Personagem() {
+    }
+
+    /** Guarda o que o CriadorDePersonagem aprovou, começando com o PV cheio. */
+    public Personagem(long donoId, PersonagemCriado criado, int pvMaximo) {
+        this.donoId = donoId;
+        this.nome = criado.nome();
+        this.raca = criado.raca().codigo();
+        this.classe = criado.classe().codigo();
+        this.antecedente = criado.antecedente().codigo();
+        this.nivel = criado.nivel();
+        setAtributos(criado.atributos());
+        this.pvBase = criado.pvBase();
+        this.pvAtual = pvMaximo;
+        this.pericias = EnumSet.copyOf(criado.pericias());
+        this.criadoEm = Instant.now();
+    }
+
+    /** O que as regras precisam pra calcular a ficha. */
+    public DadosDaFicha dadosDaFicha(Armadura armadura, boolean escudo) {
+        Classe daClasse = getClasse();
+        return new DadosDaFicha(getRaca(), daClasse, nivel, getAtributos(), pericias, Set.of(),
+                daClasse.salvaguardas(), pvBase, armadura, escudo);
+    }
+
+    public boolean ehDe(long usuarioId) {
+        return donoId == usuarioId;
+    }
+
+    public Raca getRaca() {
+        return Racas.porCodigo(raca).orElseThrow();
+    }
+
+    public Classe getClasse() {
+        return Classes.porCodigo(classe).orElseThrow();
+    }
+
+    public Antecedente getAntecedente() {
+        return Antecedentes.porCodigo(antecedente).orElseThrow();
+    }
+
+    public Atributos getAtributos() {
+        return new Atributos(forca, destreza, constituicao, inteligencia, sabedoria, carisma);
+    }
+
+    void setAtributos(Atributos atributos) {
+        this.forca = atributos.forca();
+        this.destreza = atributos.destreza();
+        this.constituicao = atributos.constituicao();
+        this.inteligencia = atributos.inteligencia();
+        this.sabedoria = atributos.sabedoria();
+        this.carisma = atributos.carisma();
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public long getDonoId() {
+        return donoId;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public int getNivel() {
+        return nivel;
+    }
+
+    void setNivel(int nivel) {
+        this.nivel = nivel;
+    }
+
+    public int getPvBase() {
+        return pvBase;
+    }
+
+    void setPvBase(int pvBase) {
+        this.pvBase = pvBase;
+    }
+
+    public int getPvAtual() {
+        return pvAtual;
+    }
+
+    void setPvAtual(int pvAtual) {
+        this.pvAtual = pvAtual;
+    }
+
+    public Set<Pericia> getPericias() {
+        return Set.copyOf(pericias);
+    }
+}

@@ -65,6 +65,30 @@ public abstract class ApiTest {
         return JsonPath.read(resposta, "$.token");
     }
 
+    /** Thorin: Anão da Colina, Guerreiro, Acólito. Atributos finais 15/10/16/8/14/12, PV 14. */
+    protected static final String THORIN = """
+            { "nome": "Thorin", "raca": "anao-da-colina", "classe": "guerreiro", "antecedente": "acolito",
+              "metodo": "VALORES_PADRAO",
+              "atributos": { "forca": 15, "destreza": 10, "constituicao": 14,
+                             "inteligencia": 8, "sabedoria": 13, "carisma": 12 },
+              "periciasDaClasse": ["ATLETISMO", "PERCEPCAO"] }
+            """;
+
+    /** Elara: Alta Elfa, Maga, Acólita. Atributos finais 8/16/13/16/12/10, PV 7. */
+    protected static final String ELARA = """
+            { "nome": "Elara", "raca": "alto-elfo", "classe": "mago", "antecedente": "acolito",
+              "metodo": "VALORES_PADRAO",
+              "atributos": { "forca": 8, "destreza": 14, "constituicao": 13,
+                             "inteligencia": 15, "sabedoria": 12, "carisma": 10 },
+              "periciasDaClasse": ["ARCANISMO", "INVESTIGACAO"] }
+            """;
+
+    /** Cria o personagem e devolve o id dele. */
+    protected long criarPersonagem(String token, String json) throws Exception {
+        Integer id = ler(postar("/api/personagens", token, json).andExpect(status().isCreated()), "$.id");
+        return id.longValue();
+    }
+
     protected ResultActions postar(String url, String token, String json) throws Exception {
         return enviar(post(url), token, json);
     }
