@@ -1,13 +1,12 @@
 package br.com.flyrpg.conta;
 
+import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import br.com.flyrpg.conta.dto.ContaDto;
 import br.com.flyrpg.conta.dto.PedidoDeCadastro;
 import br.com.flyrpg.conta.dto.PedidoDeLogin;
 import br.com.flyrpg.conta.dto.TokenDeAcesso;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -37,9 +36,9 @@ public class ContaController {
         return contas.entrar(pedido);
     }
 
-    /** O filtro de segurança já conferiu o token; aqui ele chega pronto. */
+    /** O filtro de segurança já conferiu o token; aqui o usuário chega pronto. */
     @GetMapping("/eu")
-    public ContaDto eu(@AuthenticationPrincipal Jwt token) {
-        return contas.buscar(Long.parseLong(token.getSubject()));
+    public ContaDto eu(UsuarioLogado eu) {
+        return contas.buscar(eu.id());
     }
 }

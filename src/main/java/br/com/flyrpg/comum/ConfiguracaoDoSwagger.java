@@ -1,11 +1,13 @@
 package br.com.flyrpg.comum;
 
+import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,6 +19,11 @@ import org.springframework.context.annotation.Configuration;
 public class ConfiguracaoDoSwagger {
 
     private static final String TOKEN = "token";
+
+    static {
+        // O UsuarioLogado vem do token, não da requisição: não aparece como campo no Swagger
+        SpringDocUtils.getConfig().addRequestWrapperToIgnore(UsuarioLogado.class);
+    }
 
     @Bean
     OpenAPI documentacaoDaApi() {

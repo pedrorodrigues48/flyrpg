@@ -8,7 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import br.com.flyrpg.BancoDeTeste;
+import br.com.flyrpg.ApiTest;
 import br.com.flyrpg.comum.seguranca.ConfiguracaoDeSeguranca;
 import com.jayway.jsonpath.JsonPath;
 import java.time.Instant;
@@ -17,34 +17,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** Chama a API de verdade (sem abrir porta), com um PostgreSQL de verdade atrás. */
-@SpringBootTest
-@AutoConfigureMockMvc
-@Import(BancoDeTeste.class)
-class ContaApiTest {
-
-    @Autowired
-    MockMvc api;
+class ContaApiTest extends ApiTest {
 
     @Autowired
     UsuarioRepository usuarios;
-
-    @BeforeEach
-    void limparContas() {
-        usuarios.deleteAll();
-    }
 
     @Nested
     class Cadastro {

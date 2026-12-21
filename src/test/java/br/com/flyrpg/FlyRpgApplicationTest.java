@@ -3,17 +3,8 @@ package br.com.flyrpg;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.jdbc.core.JdbcTemplate;
 
-@SpringBootTest
-@Import(BancoDeTeste.class)
-class FlyRpgApplicationTest {
-
-    @Autowired
-    JdbcTemplate banco;
+class FlyRpgApplicationTest extends ApiTest {
 
     @Test
     void aAplicacaoSobeLigadaNoPostgres() {
@@ -24,10 +15,9 @@ class FlyRpgApplicationTest {
 
     @Test
     void oFlywayRodouAntesDaAplicacaoSubir() {
-        Integer tabelas = banco.queryForObject(
-                "select count(*) from information_schema.tables where table_name = 'flyway_schema_history'",
-                Integer.class);
+        Integer migracoes = banco.queryForObject(
+                "select count(*) from flyway_schema_history where success", Integer.class);
 
-        assertThat(tabelas).isEqualTo(1);
+        assertThat(migracoes).isPositive();
     }
 }
