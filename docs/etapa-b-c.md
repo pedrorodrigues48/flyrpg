@@ -44,8 +44,8 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 - [x] C7 · Fechamento: passo a passo para testar, merge na `main`
 
 ### Entrega
-- [ ] README com prints
-- [ ] `docs/estudo.md` com o roteiro de estudo do código
+- [x] README com prints
+- [x] `docs/estudo.md` com o roteiro de estudo do código
 
 ## Decisões em aberto
 

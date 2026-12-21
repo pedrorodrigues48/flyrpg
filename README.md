@@ -2,7 +2,9 @@
 
 Portal para jogadores e mestres de RPG de mesa, do preparo da sessão até a mesa ao vivo. Começa com D&D 5e (SRD 5.1) e foi pensado para aceitar outros sistemas depois.
 
-> Em construção. A Etapa A (lado do jogador) está pronta: regras do jogo, API REST e as telas no navegador. A Etapa B (mestre) vem em seguida.
+> Em construção. As Etapas A (jogador), B (mestre) e C (mesa ao vivo) estão prontas, com API e telas. A Etapa D (ecossistema) vem depois.
+
+![A ficha do Thorin: PV, CA, iniciativa, roda de atributos, perícias e a bandeja de dados](docs/img/ficha.png)
 
 ## O que já funciona
 
@@ -19,6 +21,36 @@ Uma API REST com login (JWT) em cima das regras do D&D 5e, que são Java puro. C
 
 E as telas no navegador (React + TypeScript), que usam tudo isso: entrar, criar o personagem passo a passo, a ficha (clique numa perícia para rolar), PV e condições, inventário, magias, diário e a bandeja de dados com histórico. Funcionam no computador e no celular.
 
+### Etapa B · Mestre
+
+- **Campanhas**: criar, convidar por link, papéis de mestre e jogador, cartões dos personagens (só o mestre vê o PV exato)
+- **Escudo do Mestre**: PV, CA, percepção passiva, CD de magia e condições do grupo numa tela só, com a ficha de cada um em leitura
+- **Sessões**: agenda, resumo para a mesa e notas privadas do mestre
+- **Bestiário**: 21 monstros do SRD e monstros próprios por campanha (com variações), busca sem acento
+- **Construtor de encontros**: a dificuldade (fácil, baixa, moderada, alta) muda conforme o grupo
+- **Rastreador de iniciativa**: PV e condições dos monstros; o jogador só vê a faixa ("Ferido"), nunca o número
+- **Wiki da campanha**: NPCs, lugares, facções e linha do tempo, com revelar/esconder e notas do mestre
+- **Tesouros**: o mestre entrega moedas e itens e o inventário dos jogadores já recebe
+- **Ferramentas rápidas**: geradores (nomes, tavernas, ganchos de aventura) e tabelas de consulta
+- **Compêndio** em painel lateral, com busca instantânea, em qualquer tela
+
+![A campanha vista pelo mestre: Escudo do Mestre e rastreador de iniciativa](docs/img/campanha-mestre.png)
+
+### Etapa C · Mesa ao vivo
+
+Uma conexão WebSocket por campanha (`/ws/mesa`) avisa o que mudou; cada tela busca de novo o que é dela. Assim um jogador nunca recebe pelo socket o que só o mestre pode ver (rolagem secreta, notas privadas, PV dos monstros). Se a conexão cair, as telas voltam a buscar de tempos em tempos.
+
+- **Sala da mesa**: quem está conectado agora
+- **Rolagens, iniciativa e sessões** aparecendo na hora para todos
+- **Chat** da mesa
+- **Handouts**: cartas, pistas e imagens que o mestre revela (e esconde) na hora
+- **Agenda**: cada um marca quando pode jogar e a mesa vê os melhores horários
+- **Mapa simples**: grade fixa com fichas; o mestre move tudo, cada jogador só o próprio personagem
+
+![O mapa da mesa](docs/img/mapa.png)
+
+![Handouts: o mestre vê o escondido, o jogador só o revelado](docs/img/handouts.png)
+
 Como rodar e testar (navegador, Postman ou `curl`): [docs/como-testar.md](docs/como-testar.md).
 
 ## Planejado
@@ -26,19 +58,19 @@ Como rodar e testar (navegador, Postman ou `curl`): [docs/como-testar.md](docs/c
 | Etapa | O quê |
 |---|---|
 | A · Jogador | ✅ API REST e telas: login, ficha, inventário, magias, condições, descansos, diário, dados |
-| B · Mestre | Campanhas, sessões, bestiário, construtor de encontros, iniciativa, wiki da campanha |
-| C · Mesa ao vivo | Sala da sessão em tempo real (WebSocket): rolagens, chat e iniciativa para todos |
+| B · Mestre | ✅ Campanhas, escudo do mestre, sessões, bestiário, encontros, iniciativa, wiki, tesouros, ferramentas |
+| C · Mesa ao vivo | ✅ Sala em tempo real (WebSocket): rolagens, chat, iniciativa, handouts, agenda e mapa |
 | D · Ecossistema | Compêndio do SRD, conteúdo próprio (homebrew), outros sistemas, PDF da ficha |
 
 A arquitetura está em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Stack
 
-API: Java 21 · Spring Boot 4 · Spring Data JPA · Spring Security (JWT) · PostgreSQL 18 · Flyway · Swagger (springdoc) · JUnit 5 + Testcontainers.
+API: Java 21 · Spring Boot 4 · Spring Data JPA · Spring Security (JWT) · WebSocket · PostgreSQL 18 · Flyway · Swagger (springdoc) · JUnit 5 + Testcontainers.
 
 Telas: React 19 · TypeScript · Vite · React Router · CSS Modules · Vitest + Testing Library · ESLint.
 
-Próximos passos: WebSocket e deploy na AWS.
+Mesa ao vivo: WebSocket (Spring). Próximo passo da infraestrutura: deploy na AWS.
 
 ## Rodando
 
@@ -68,23 +100,29 @@ frontend/src/
 ├── api/                   chamadas à API e os tipos das respostas
 ├── sessao/                login, token e rotas protegidas
 ├── dados/                 a bandeja de dados (rolar, vantagem, histórico)
-├── paginas/               uma pasta por tela: acesso, criar, personagem (ficha, PV, inventário, magias, diário)
-├── componentes/           moldura do site, carregando, mensagem de erro
-├── estilo/                cores, fontes e o papel quadriculado
-└── util/                  formatos (sinal, metros, moedas) e regras simples da tela
+├── mesa/                  a conexão da mesa ao vivo (WebSocket) e quem está na mesa
+├── paginas/               uma pasta por tela: acesso, criar, personagem, campanha (escudo, iniciativa, chat, mapa...)
+├── componentes/           moldura do site, painel do compêndio, carregando, mensagem de erro
+├── styles/                design system: tokens, temas por sistema de RPG (dnd5e, flyrpg), componentes
+├── tema/                  troca do tema pelo sistema da campanha
+└── util/                  formatos, busca sem acento, divisão de tesouro, redução de imagem
 
 src/main/java/br/com/flyrpg/
-├── comum/                 segurança (JWT), erros da API, Swagger
+├── comum/                 segurança (JWT), erros da API, Swagger, o evento da mesa ao vivo
 ├── conta/                 cadastro, login e token
 ├── dados/                 rolador de dados e histórico de rolagens
 ├── personagem/            criação, ficha e subir de nível
 ├── inventario/            itens, moedas, carga e armadura vestida
 ├── magia/                 magias escolhidas, espaços e concentração
 ├── condicao/              PV, condições e descansos
-├── diario/                anotações do personagem
+├── diario/ retrato/       anotações e retrato do personagem
+├── campanha/              campanhas, convites, membros e o escudo do mestre
+├── sessao/ bestiario/ encontro/ combate/ wiki/ tesouro/ ferramentas/   o lado do mestre
+├── mesa/                  WebSocket da mesa ao vivo: sala, entrada com token e avisos
+├── chat/ handout/ agenda/ mapa/                                         a mesa ao vivo
 ├── compendio/             listas públicas do SRD
 └── regras/dnd5e/          regras do D&D 5e, sem framework nem banco
-    └── srd/               catálogos do SRD 5.1: raças, classes, armaduras, itens, magias
+    └── srd/               catálogos do SRD 5.1: raças, classes, armaduras, itens, magias, monstros
 ```
 
 As regras não dependem de Spring nem de banco de dados: guardam as escolhas do jogador e calculam o resto. Assim cada regra é testada sozinha, em milissegundos. As telas não calculam regra nenhuma: mostram o que a API devolve.
