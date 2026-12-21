@@ -1,0 +1,103 @@
+.pv {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+.pv :global(.numero) {
+  font-size: 4rem;
+}
+
+.temporarios {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+/* A barra de PV desenhada como uma régua: grafite para o PV, azul para os temporários */
+.barra {
+  display: flex;
+  height: 14px;
+  border: 1px solid var(--grafite);
+  border-radius: var(--raio);
+  background: var(--papel);
+  overflow: hidden;
+}
+
+.barraAtual {
+  background: var(--grafite);
+}
+
+.barraTemporaria {
+  background: var(--tinta);
+}
+
+.critico {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+}
+
+.botoesDePv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.morte {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--linha);
+}
+
+.marcas {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 18px;
+  font-weight: 600;
+}
+
+.bolinha {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--grafite);
+  border-radius: 50%;
+}
+
+.bolinha[data-cheia] {
+  background: var(--grafite);
+}
+
+.bolinha[data-cheia][data-falha] {
+  border-color: var(--vermelho);
+  background: var(--vermelho);
+}
+
+.condicoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.condicoes li {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--vermelho);
+  border-radius: 999px;
+  background: var(--vermelho-fundo);
+  font-weight: 600;
+}
+
+.efeitos {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--grafite-claro);
+}

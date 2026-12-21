@@ -5,6 +5,7 @@ import { PaginaDeDados } from './paginas/PaginaDeDados'
 import { Acesso } from './paginas/acesso/Acesso'
 import { CriarPersonagem } from './paginas/criar/CriarPersonagem'
 import { Personagens } from './paginas/Personagens'
+import { Estado } from './paginas/personagem/Estado'
 import { Ficha } from './paginas/personagem/Ficha'
 import { PaginaDoPersonagem } from './paginas/personagem/PaginaDoPersonagem'
 import { RotaProtegida } from './sessao/RotaProtegida'
@@ -28,6 +29,7 @@ export function App() {
             <Route path="personagens/novo" element={<CriarPersonagem />} />
             <Route path="personagens/:id" element={<PaginaDoPersonagem />}>
               <Route index element={<Ficha />} />
+              <Route path="estado" element={<Estado />} />
             </Route>
           </Route>
         </Route>
