@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { diario as api } from '../../api/fly'
-import type { Anotacao } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { quando } from '../../util/formato'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import { useDoPersonagem } from './contexto'
+import { useSalvamento } from './contextoDoSalvamento'
 import estilo from './Diario.module.css'
 import secoes from './Secoes.module.css'
 
@@ -13,32 +13,61 @@ type Rascunho = { id: number | null; titulo: string; texto: string }
 
 const NOVA: Rascunho = { id: null, titulo: '', texto: '' }
 
+/** Quanto tempo depois da última tecla a anotação salva sozinha. */
+const ESPERA = 800
+
 export function Diario() {
   const { id } = useDoPersonagem()
   const anotacoes = useCarregar(() => api.listar(id), `diario-${id}`)
   const acao = useAcao()
+  const { salvar } = useSalvamento()
   const [rascunho, setRascunho] = useState<Rascunho>(NOVA)
+  const [sujo, setSujo] = useState(false)
   const [salvoAgora, setSalvoAgora] = useState<string | null>(null)
+  // Cada anotação aberta tem a sua "aberta": a nova só ganha id quando a API responde, e o próximo
+  // salvamento (que já está na fila) lê dali para atualizar em vez de criar outra. Trocar de anotação
+  // cria outra "aberta", então um salvamento atrasado nunca cai na anotação errada.
+  const aberta = useRef<{ id: number | null }>({ id: null })
+  const recarregarLista = anotacoes.recarregar
+
+  function gravar(r: Rascunho) {
+    setSujo(false)
+    if (!r.titulo.trim()) return
+    const esta = aberta.current
+    void salvar(() =>
+      esta.id === null ? api.criar(id, r.titulo, r.texto) : api.atualizar(id, esta.id, r.titulo, r.texto),
+    ).then((salva) => {
+      if (!salva) return
+      esta.id = salva.id
+      if (esta !== aberta.current) return recarregarLista()
+      setRascunho((atual) => ({ ...atual, id: salva.id }))
+      setSalvoAgora(`Salva às ${new Date(salva.atualizadoEm).toLocaleTimeString('pt-BR', { timeStyle: 'short' })}.`)
+      recarregarLista()
+    })
+  }
+
+  // Salvar automático: espera o jogador parar de digitar.
+  const gravarPendente = useEffectEvent(() => gravar(rascunho))
+  useEffect(() => {
+    if (!sujo) return
+    const relogio = setTimeout(gravarPendente, ESPERA)
+    return () => clearTimeout(relogio)
+  }, [sujo, rascunho])
 
   if (!anotacoes.dados) return anotacoes.erro ? <Erro erro={anotacoes.erro} /> : <Carregando />
 
-  function abrir(anotacao: Anotacao) {
-    setRascunho({ id: anotacao.id, titulo: anotacao.titulo, texto: anotacao.texto })
+  /** Troca a anotação aberta, salvando antes o que ficou pendente. */
+  function trocarPara(novo: Rascunho) {
+    if (sujo) gravar(rascunho)
+    aberta.current = { id: novo.id }
+    setRascunho(novo)
     setSalvoAgora(null)
     acao.limparErro()
   }
 
-  async function salvar() {
-    const salva = await acao.executar(() =>
-      rascunho.id === null
-        ? api.criar(id, rascunho.titulo, rascunho.texto)
-        : api.atualizar(id, rascunho.id, rascunho.titulo, rascunho.texto),
-    )
-    if (salva) {
-      setRascunho({ id: salva.id, titulo: salva.titulo, texto: salva.texto })
-      setSalvoAgora(`Salva às ${new Date(salva.atualizadoEm).toLocaleTimeString('pt-BR', { timeStyle: 'short' })}.`)
-      anotacoes.recarregar()
-    }
+  function escrever(mudanca: Partial<Rascunho>) {
+    setRascunho({ ...rascunho, ...mudanca })
+    setSujo(true)
   }
 
   async function apagar() {
@@ -49,6 +78,8 @@ export function Diario() {
       return true
     })
     if (ok) {
+      aberta.current = { id: null }
+      setSujo(false)
       setRascunho(NOVA)
       setSalvoAgora(null)
       anotacoes.recarregar()
@@ -61,10 +92,7 @@ export function Diario() {
         <button
           type="button"
           className="botao botao-contorno"
-          onClick={() => {
-            setRascunho(NOVA)
-            setSalvoAgora(null)
-          }}
+          onClick={() => trocarPara(NOVA)}
         >
           Nova anotação
         </button>
@@ -78,7 +106,7 @@ export function Diario() {
                   type="button"
                   className={estilo.item}
                   aria-current={a.id === rascunho.id || undefined}
-                  onClick={() => abrir(a)}
+                  onClick={() => trocarPara({ id: a.id, titulo: a.titulo, texto: a.texto })}
                 >
                   <span className={estilo.tituloDoItem}>{a.titulo}</span>
                   <span className="discreto">{quando(a.atualizadoEm)}</span>
@@ -93,15 +121,16 @@ export function Diario() {
         className={`folha ${secoes.secao}`}
         onSubmit={(e) => {
           e.preventDefault()
-          void salvar()
+          gravar(rascunho)
         }}
+        onBlur={() => sujo && gravar(rascunho)}
       >
         <label className="campo">
           <span>Título</span>
           <input
             value={rascunho.titulo}
             maxLength={120}
-            onChange={(e) => setRascunho({ ...rascunho, titulo: e.target.value })}
+            onChange={(e) => escrever({ titulo: e.target.value })}
             placeholder="Sessão 1: a mina abandonada"
           />
         </label>
@@ -111,13 +140,15 @@ export function Diario() {
             className={estilo.texto}
             value={rascunho.texto}
             maxLength={20000}
-            onChange={(e) => setRascunho({ ...rascunho, texto: e.target.value })}
+            onChange={(e) => escrever({ texto: e.target.value })}
           />
         </label>
         <Erro erro={acao.erro} />
         <div className={secoes.acoes} style={{ justifyContent: 'space-between' }}>
           <span className="discreto" role="status">
-            {salvoAgora}
+            {!rascunho.titulo.trim() && (rascunho.texto.trim() || rascunho.id !== null)
+              ? 'Dê um título para a anotação ser salva.'
+              : salvoAgora}
           </span>
           <span className={secoes.acoes}>
             {rascunho.id !== null && (
@@ -125,9 +156,6 @@ export function Diario() {
                 Apagar
               </button>
             )}
-            <button className="botao" disabled={!rascunho.titulo.trim() || acao.ocupado}>
-              {rascunho.id === null ? 'Salvar anotação' : 'Salvar mudanças'}
-            </button>
           </span>
         </div>
       </form>

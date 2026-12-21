@@ -1,0 +1,33 @@
+/*
+  Tokens que valem para todos os temas: a escala de espaços e de tamanhos de letra.
+  Cor, fonte, borda, sombra, textura e traço dos ícones mudam com o tema: ficam em temas/.
+  Os nomes são de função, não de cor: --ds-mesa é o fundo da tela, --ds-folha é a ficha,
+  --ds-acento é a única cor de destaque. Cada tema decide como eles são.
+*/
+:root {
+  /* Tamanhos de letra */
+  --ds-tam-mini: 0.75rem;
+  --ds-tam-pequeno: 0.8125rem;
+  --ds-tam-texto: 0.9375rem;
+  --ds-tam-titulo: 1.375rem;
+  --ds-tam-nome: 2.75rem;
+  --ds-tam-numero: 1.5rem;
+  --ds-tam-numero-grande: 2.125rem;
+
+  /* Espaços: passos de 4px */
+  --ds-1: 4px;
+  --ds-2: 8px;
+  --ds-3: 12px;
+  --ds-4: 16px;
+  --ds-5: 24px;
+  --ds-6: 32px;
+
+  /* A superfície padrão é a mesa; .ds-folha troca estas. */
+  --ds-sup-fundo: var(--ds-mesa);
+  --ds-sup-texto: var(--ds-mesa-texto);
+  --ds-sup-fraco: var(--ds-mesa-texto-fraco);
+  --ds-sup-borda: var(--ds-mesa-borda);
+  --ds-sup-campo: var(--ds-mesa-funda);
+  --ds-sup-realce: var(--ds-mesa-realce);
+  --ds-sup-acento: var(--ds-acento-claro);
+}

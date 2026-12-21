@@ -1,5 +1,6 @@
 package br.com.flyrpg.personagem;
 
+import br.com.flyrpg.regras.Sistema;
 import br.com.flyrpg.regras.dnd5e.Armadura;
 import br.com.flyrpg.regras.dnd5e.Atributos;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
@@ -50,7 +51,8 @@ public class Personagem {
     private long donoId;
 
     @Column(nullable = false, updatable = false)
-    private String sistema = "dnd5e";
+    @Enumerated(EnumType.STRING)
+    private Sistema sistema = Sistema.DND_5E;
 
     @Column(nullable = false)
     private String nome;
@@ -261,6 +263,10 @@ public class Personagem {
 
     public long getDonoId() {
         return donoId;
+    }
+
+    public Sistema getSistema() {
+        return sistema;
     }
 
     public String getNome() {

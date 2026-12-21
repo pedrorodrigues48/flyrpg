@@ -1,0 +1,60 @@
+/*
+  Tema D&D 5e: fantasia. A mesa é escura e quente (grafite puxando pro marrom),
+  a ficha é pergaminho com tinta escura, os títulos são serifados de livro
+  e o único acento é o vermelho-sangue.
+*/
+[data-theme='dnd5e'] {
+  color-scheme: dark;
+
+  /* A mesa: superfícies escuras e quentes */
+  --ds-mesa-funda: #141210;
+  --ds-mesa: #1b1815;
+  --ds-mesa-alta: #25211d;
+  --ds-mesa-realce: #2f2a25;
+  --ds-mesa-borda: #3d362f;
+  --ds-mesa-borda-fraca: #2b2621;
+  --ds-mesa-texto: #ede4d3;
+  --ds-mesa-texto-fraco: #ab9f8c;
+
+  /* A folha: pergaminho e tinta */
+  --ds-folha: #eee5d1;
+  --ds-folha-campo: #f7f1e3;
+  --ds-folha-realce: #e3d6bc;
+  --ds-tinta: #2b221b;
+  --ds-tinta-fraca: #67594a;
+  --ds-fio: #c7b592;
+
+  /* O único acento: vermelho-sangue. O escuro vai no pergaminho; o claro, na mesa. */
+  --ds-acento: #9b2a26;
+  --ds-acento-forte: #7d1f1b;
+  --ds-acento-claro: #e2665b;
+  --ds-acento-mais-claro: #f08a80;
+  --ds-acento-fundo: #3a1d19;
+  --ds-sobre-acento: #f7f1e3;
+
+  /* As exceções ao acento único: a barra de PV muda de cor com o PV, e o 20 natural brilha dourado */
+  --ds-pv-cheio: #7fb069;
+  --ds-pv-baixo: #e0a43a;
+  --ds-pv-critico: var(--ds-acento-claro);
+  --ds-pv-temporario: #c9bfa8;
+  --ds-ouro: #e8b84a;
+
+  /* Tipografia: serifada de livro nos títulos, sans legível nos dados */
+  --ds-fonte-titulo: 'EB Garamond', Georgia, serif;
+  --ds-fonte-dados: 'Inter', system-ui, sans-serif;
+  --ds-peso-titulo: 600;
+
+  /* Formas, sombras e texturas. O pergaminho escurece de leve nas bordas, como papel velho. */
+  --ds-raio: 4px;
+  --ds-raio-caixa: 6px;
+  --ds-traco: 1.5px;
+  --ds-sombra: 0 8px 24px rgb(0 0 0 / 0.35);
+  --ds-sombra-faixa: 0 6px 16px rgb(0 0 0 / 0.3);
+  --ds-veu: rgb(10 8 6 / 0.72);
+  --ds-textura-folha: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 62%, rgb(120 88 48 / 0.1));
+  --ds-textura-mesa: none;
+  --ds-rolagem: var(--ds-mesa-borda);
+
+  /* Ícones */
+  --ds-icone-traco: 1.75;
+}

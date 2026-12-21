@@ -1,0 +1,88 @@
+/* O retrato: quadrado de cantos suaves, com o ícone da classe num selo no canto. */
+.retrato {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.moldura {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  border: 1.5px solid var(--ds-mesa-borda);
+  border-radius: var(--ds-raio-caixa);
+  background: var(--ds-mesa-alta);
+  color: var(--ds-mesa-texto-fraco);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 120ms ease-out;
+}
+
+.moldura:hover {
+  border-color: var(--ds-mesa-texto-fraco);
+}
+
+.moldura:focus-visible,
+.tirar:focus-visible {
+  outline: 2px solid var(--ds-acento-claro);
+  outline-offset: 2px;
+}
+
+.moldura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.iconeGrande {
+  width: 44px;
+  height: 44px;
+}
+
+.selo {
+  position: absolute;
+  top: 66px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--ds-mesa-borda);
+  border-radius: 50%;
+  background: var(--ds-mesa);
+  color: var(--ds-mesa-texto);
+  font-size: 17px;
+}
+
+.tirar {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ds-mesa-texto-fraco);
+  font: 500 var(--ds-tam-mini) / 1.3 var(--ds-fonte-dados);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.tirar:hover {
+  color: var(--ds-mesa-texto);
+}
+
+@media (max-width: 640px) {
+  .moldura {
+    width: 68px;
+    height: 68px;
+  }
+
+  .selo {
+    top: 48px;
+    width: 26px;
+    height: 26px;
+    font-size: 15px;
+  }
+}

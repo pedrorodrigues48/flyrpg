@@ -1,257 +1,341 @@
-.hud {
-  display: grid;
-  gap: 12px;
+/* ---------- Cabeçalho: retrato, quem é e o que se gasta ---------- */
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ds-4) var(--ds-6);
+  padding-bottom: var(--ds-4);
 }
 
-/* A faixa do HUD: nome à esquerda, medidores à direita */
-.painel {
-  display: grid;
-  grid-template-columns: minmax(220px, auto) minmax(0, 1fr);
-  align-items: end;
-  gap: 18px 32px;
-  padding: 20px 24px;
-  background: var(--painel);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-grande);
+.quemE {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-4);
+  min-width: 0;
 }
 
 .nome {
-  font-size: clamp(2.75rem, 5vw, 4rem);
-  line-height: 0.9;
-  overflow-wrap: anywhere;
+  font: 600 var(--ds-tam-nome) / 1 var(--ds-fonte-titulo);
+  color: var(--ds-mesa-texto);
+  text-wrap: balance;
 }
 
 .quem {
-  margin-top: 8px;
-  color: var(--texto-fraco);
-  max-width: 34ch;
+  margin-top: var(--ds-2);
+  color: var(--ds-mesa-texto-fraco);
+  font-size: var(--ds-tam-texto);
 }
 
-.medidores {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-}
-
-.medidor {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 76px;
-  align-items: center;
-  gap: 4px 14px;
-}
-
-.medidor dt {
-  color: var(--texto-fraco);
-  font-weight: 600;
-  font-size: 0.9375rem;
-}
-
-.medidor dd {
-  margin: 0;
-}
-
-.valor {
-  font-size: 1.625rem;
-  text-align: right;
-  white-space: nowrap;
-}
-
-[data-assunto='vida'] .valor {
-  color: var(--vida);
-}
-
-[data-assunto='magia'] .valor {
-  color: var(--magia-clara);
-}
-
-[data-caido] .valor,
-.situacao {
-  color: var(--dano-claro);
-}
-
-.situacao {
-  grid-column: 2 / -1;
-  font-weight: 700;
-}
-
-.temporarios {
-  color: var(--acao);
-}
-
-/* PV: barra em pedaços */
-.barra {
-  display: grid;
-  gap: 3px;
-}
-
-.barra span {
-  height: 16px;
-  border-radius: 3px;
-  background: var(--vida-fundo);
-}
-
-.barra span[data-aceso] {
-  background: var(--vida);
-}
-
-[data-caido] .barra span {
-  background: var(--dano-fundo);
-}
-
-/* Espaços de magia: gemas; a gasta fica vazada */
-.gemas {
+/* Subir de nível, logo abaixo de quem é o personagem: o botão e o que o próximo nível traz */
+.nivel {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 18px;
+  gap: var(--ds-2) var(--ds-3);
+  margin-top: var(--ds-3);
+}
+
+.ganhos {
+  max-width: 60ch;
+  color: var(--ds-mesa-texto-fraco);
+  font: 500 var(--ds-tam-pequeno) / 1.4 var(--ds-fonte-dados);
+}
+
+.recursos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-3) var(--ds-6);
+  margin: 0;
+}
+
+.recursos dt,
+.numeros dt {
+  font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+  color: var(--ds-mesa-texto-fraco);
+}
+
+.recursos dd {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--ds-mesa-texto);
+}
+
+.contadores {
+  gap: var(--ds-3);
+}
+
+/* Espaços de magia: o círculo no mesmo tamanho dos outros números do topo, com as gemas ao lado */
+.contadores:has(.circulo) {
+  gap: var(--ds-5);
 }
 
 .circulo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
 }
 
-.rotuloDoCirculo {
-  margin-right: 2px;
-  font: 700 0.9375rem / 1 var(--fonte-titulo);
-  color: var(--magia-clara);
+.circulo :global(.ds-numero) {
+  margin-right: 4px;
 }
 
+/* Espaço de magia: losango cheio quando disponível, vazado quando gasto */
 .gema {
-  width: 14px;
-  height: 14px;
-  transform: rotate(45deg);
-  border: 2px solid var(--magia);
-  border-radius: 2px;
-  background: var(--magia);
+  width: 11px;
+  height: 11px;
+  rotate: 45deg;
+  background: var(--ds-mesa-texto);
 }
 
 .gema[data-gasta] {
   background: transparent;
-  border-color: #5a4aa6;
+  box-shadow: inset 0 0 0 1.5px var(--ds-mesa-texto-fraco);
 }
 
-/* Dados de vida e testes contra a morte: pontos; o gasto fica vazado */
-.pontos {
+.marcas {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.marca {
+  width: 10px;
+  height: 10px;
+  border: var(--ds-traco) solid var(--ds-mesa-texto);
+  border-radius: 50%;
+}
+
+.marca[data-cheia] {
+  background: var(--ds-mesa-texto);
+}
+
+.marcas[data-perigo] .marca {
+  border-color: var(--ds-acento-claro);
+}
+
+.marcas[data-perigo] .marca[data-cheia] {
+  background: var(--ds-acento-claro);
+}
+
+/* ---------- Faixa fixa: PV, CA, iniciativa e deslocamento sempre à vista ---------- */
+
+.vitais {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(300px, 1.4fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ds-3) var(--ds-5);
+  margin-bottom: var(--ds-5);
+  padding: var(--ds-3) var(--ds-4);
+  border: 1px solid var(--ds-mesa-borda);
+  border-radius: var(--ds-raio-caixa);
+  background: var(--ds-mesa-alta);
+  box-shadow: var(--ds-sombra-faixa);
+}
+
+.pv {
+  display: grid;
+  gap: var(--ds-2);
+  min-width: 0;
+}
+
+.carregandoPv {
+  color: var(--ds-mesa-texto-fraco);
+}
+
+.morte {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  align-items: center;
+  gap: var(--ds-3);
+  color: var(--ds-acento-claro);
+  font: 600 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
 }
 
-.grupoDePontos {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.ponto {
-  width: 14px;
-  height: 14px;
-  border: 2px solid #c7d0e4;
-  border-radius: 50%;
-  background: #c7d0e4;
-}
-
-.ponto:not([data-cheio]) {
-  background: transparent;
-  border-color: #4a5675;
-}
-
-[data-assunto='morte'] .ponto[data-cheio] {
-  border-color: var(--vida);
-  background: var(--vida);
-}
-
-[data-assunto='morte'] [data-perigo] .ponto[data-cheio] {
-  border-color: var(--dano);
-  background: var(--dano);
-}
-
-/* A fileira de números sob o HUD */
 .numeros {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
+  align-items: stretch;
   margin: 0;
 }
 
-.numeros div {
-  display: flex;
-  flex-direction: column-reverse;
+.numeros > div {
+  display: grid;
+  align-content: center;
+  justify-items: center;
   gap: 4px;
-  padding: 6px 16px;
-  border-left: 1px solid var(--linha);
+  padding: 0 var(--ds-5);
+  border-left: 1px solid var(--ds-mesa-borda);
+  text-align: center;
 }
 
-.numeros div:first-child {
+.numeros > div:first-child {
   border-left: 0;
-}
-
-.numeros dt {
-  color: var(--texto-fraco);
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 
 .numeros dd {
   margin: 0;
-  font-size: 2.5rem;
+  color: var(--ds-mesa-texto);
+}
+
+.grande,
+.rolavel :global(.ds-numero) {
+  font-size: var(--ds-tam-numero-grande);
+}
+
+/* O escudo da CA: o número dentro de um escudo desenhado */
+.escudo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 60px;
+}
+
+.formaDoEscudo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--ds-mesa-funda);
+  stroke: var(--ds-mesa-texto);
+  stroke-width: 2;
+}
+
+.escudo :global(.ds-numero) {
+  position: relative;
+  margin-top: -4px;
+  font-size: 1.625rem;
+}
+
+/* Iniciativa: o número é um botão de rolar, com o d20 do lado */
+.rolavel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-raio);
+  background: none;
+  color: var(--ds-mesa-texto);
+  cursor: pointer;
+}
+
+.rolavel:hover {
+  border-color: var(--ds-mesa-borda);
+  background: var(--ds-mesa-realce);
+}
+
+.rolavel:focus-visible {
+  outline: 2px solid var(--ds-acento-claro);
+  outline-offset: 2px;
+}
+
+.dado {
+  width: 20px;
+  height: 20px;
+  color: var(--ds-mesa-texto-fraco);
+}
+
+.rolavel:hover .dado {
+  color: var(--ds-mesa-texto);
+}
+
+.lado {
+  display: grid;
+  justify-items: end;
+  align-content: center;
+  gap: var(--ds-2);
+  min-width: 0;
 }
 
 .condicoes {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 6px;
 }
 
-.etiqueta {
-  padding: 3px 12px;
-  border: 1px solid #6b2a33;
-  border-radius: 999px;
-  background: var(--dano-fundo);
-  color: #ffc9c9;
-  font-size: 0.875rem;
-  font-weight: 700;
+.aviso {
+  color: var(--ds-mesa-texto);
+  font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+  text-align: right;
+}
+
+/* "Salvo": discreto, só pra dar a certeza de que a mudança ficou */
+.salvo {
+  min-height: 1.3em;
+  color: var(--ds-mesa-texto-fraco);
+  font: 500 var(--ds-tam-mini) / 1.3 var(--ds-fonte-dados);
+}
+
+.salvo[data-situacao='erro'] {
+  color: var(--ds-acento-claro);
+  font-weight: 600;
+}
+
+.curto {
+  display: none;
 }
 
 @media (max-width: 1080px) {
-  .painel {
-    grid-template-columns: 1fr;
+  .vitais {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .lado {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr auto;
+    justify-items: start;
+  }
+
+  .lado .salvo {
+    justify-self: end;
+  }
+
+  .condicoes {
+    justify-content: flex-start;
   }
 }
 
 @media (max-width: 640px) {
-  .painel {
-    padding: 16px;
+  .nome {
+    font-size: 2rem;
   }
 
-  .medidor {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .recursos {
+    gap: var(--ds-3) var(--ds-5);
   }
 
-  .medidor dt {
-    grid-column: 1;
-  }
-
-  .medidor .valor {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .medidor dd:not(.valor) {
-    grid-column: 1 / -1;
+  .vitais {
+    grid-template-columns: 1fr;
+    padding: var(--ds-2) var(--ds-3);
   }
 
   .numeros {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: 10px;
+    justify-content: space-around;
   }
 
-  .numeros div:nth-child(4) {
-    border-left: 0;
+  .numeros > div {
+    padding: 0 var(--ds-3);
   }
 
-  .numeros dd {
-    font-size: 2rem;
+  .escudo {
+    width: 44px;
+    height: 50px;
+  }
+
+  .longo {
+    display: none;
+  }
+
+  .curto {
+    display: inline;
   }
 }

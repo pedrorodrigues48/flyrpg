@@ -95,6 +95,14 @@ public record PontosDeVida(int atual, int temporarios, int sucessos, int falhas,
         return new PontosDeVida(atual, Math.max(temporarios, quantidade), sucessos, falhas, morto);
     }
 
+    /** Os PV temporários acabam (fim da magia, fim do efeito): some só deles, nunca do PV de verdade. */
+    public PontosDeVida perderTemporarios(int quantidade) {
+        if (quantidade < 0) {
+            throw new IllegalArgumentException("Não dá para perder PV temporário negativo");
+        }
+        return new PontosDeVida(atual, Math.max(0, temporarios - quantidade), sucessos, falhas, morto);
+    }
+
     /**
      * Um teste contra a morte, com o d20 já rolado (sem modificadores).
      * 10 ou mais: sucesso. 1: duas falhas. 20: volta com 1 PV.

@@ -9,6 +9,7 @@ import { Erro } from '../../componentes/Erro'
 import { ATRIBUTOS, infoDoAtributo, metros, PERICIAS, sinal } from '../../util/formato'
 import { PONTOS_DA_COMPRA, pontosGastos, VALORES_PADRAO } from '../../util/regras'
 import { useAcao, useCarregar } from '../../util/usarDados'
+import { useTema } from '../../tema/tema'
 import estilo from './CriarPersonagem.module.css'
 import { PassoAtributos, type Distribuicao } from './PassoAtributos'
 
@@ -41,6 +42,8 @@ function nomesDasPericias(pericias: Pericia[]): string {
 
 /** Criação de personagem em seis passos; a API confere tudo de novo ao criar. */
 export function CriarPersonagem() {
+  // Por enquanto todo personagem novo é de D&D 5e: a criação já usa o tema dele
+  useTema('dnd5e')
   const navegar = useNavigate()
   const dados = useCarregar(carregarCompendio, 'compendio-de-criacao')
   const criacao = useAcao()

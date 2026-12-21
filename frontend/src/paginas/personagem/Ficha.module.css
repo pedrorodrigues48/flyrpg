@@ -1,105 +1,148 @@
-.atributos {
+/* A ficha: salvaguardas à esquerda, a roda de atributos no centro, perícias à direita.
+   O canto de cima à esquerda é reto porque a aba aberta encosta nele. */
+.folha {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 12px;
+  gap: var(--ds-4);
+  margin-top: calc(-1 * var(--ds-4));
+  padding: var(--ds-5);
+  border-top-left-radius: 0;
 }
 
-.atributo {
-  background: var(--painel);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-grande);
-  overflow: hidden;
+.grade {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(290px, 1.15fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: var(--ds-5);
 }
 
-.cabecaDoAtributo {
+.coluna {
   display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas:
-    'nome valor'
-    'modificador valor';
-  align-items: end;
+  align-content: start;
+  gap: var(--ds-5);
+}
+
+.tituloDaLista {
+  margin-bottom: var(--ds-1);
+  padding-bottom: var(--ds-1);
+  border-bottom: var(--ds-traco) solid var(--ds-tinta);
+}
+
+/* ---------- A roda de atributos ---------- */
+
+.roda {
+  position: relative;
   width: 100%;
-  padding: 10px 12px;
-  border: 0;
-  border-bottom: 1px solid var(--linha);
-  background: none;
-  color: var(--texto);
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
+  max-width: 380px;
+  aspect-ratio: 1 / 1.08;
+  justify-self: center;
 }
 
-.cabecaDoAtributo:hover {
-  background: var(--painel-alto);
+.hexagono {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.nomeDoAtributo {
-  grid-area: nome;
+.hexagono polygon {
+  fill: none;
+  stroke: var(--ds-tinta-fraca);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.centro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--ds-tinta);
+}
+
+.rotuloDoCentro {
+  font: 500 var(--ds-tam-pequeno) / 1.2 var(--ds-fonte-dados);
+  color: var(--ds-tinta-fraca);
+}
+
+.centro :global(.ds-numero) {
+  font-size: 1.75rem;
+}
+
+/* Cada atributo é uma caixa do design system, presa num vértice do hexágono */
+.atributo {
+  position: absolute;
+  width: 96px;
+  margin: 0;
+  translate: -50% -55%;
+}
+
+.atributo :global(.ds-atributo__valor) {
+  min-width: 44px;
+  padding: 4px var(--ds-2);
+  font-size: var(--ds-tam-texto);
   font-weight: 700;
 }
 
-.modificador {
-  grid-area: modificador;
-  font-size: 3rem;
+/* ---------- Avisos e rodapé ---------- */
+
+.nota {
+  font-size: var(--ds-tam-pequeno);
+  font-weight: 600;
+  color: var(--ds-acento);
 }
 
-/* O valor bruto num selo do canto; o modificador é o número grande */
-.valor {
-  grid-area: valor;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--raio);
-  background: var(--painel-alto);
-  color: var(--texto-fraco);
-  font: 800 1.375rem / 1 var(--fonte-titulo);
-}
-
-.bonus {
-  margin: 0;
-  padding: 4px 0;
-  list-style: none;
-}
-
-.linha {
-  display: grid;
-  grid-template-columns: 14px 1fr auto;
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 5px 12px;
-  border: 0;
-  background: none;
-  color: var(--texto);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  gap: 6px;
+  margin-top: var(--ds-2);
+  color: var(--ds-tinta-fraca);
+  font-size: var(--ds-tam-mini);
 }
 
-.linha:hover {
-  background: var(--painel-alto);
+.legenda :global(.ds-bonus__marca) + :global(.ds-bonus__marca) {
+  margin-left: var(--ds-3);
 }
 
-/* Bolinha de proficiência: vazia ou acesa */
-.marca {
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid var(--texto-fraco);
-  border-radius: 50%;
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-2) var(--ds-4);
+  padding-top: var(--ds-3);
+  border-top: 1px solid var(--ds-fio);
 }
 
-.marca[data-proficiente] {
-  border-color: var(--acao);
-  background: var(--acao);
+/* Tela média: a roda em cima, as duas listas lado a lado embaixo */
+@media (max-width: 1240px) {
+  .grade {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .roda {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
 }
 
-.nomeDaLinha {
-  justify-self: start;
-  padding: 0 3px;
-}
+/* Celular: tudo em uma coluna, a roda primeiro */
+@media (max-width: 640px) {
+  .folha {
+    padding: var(--ds-3) var(--ds-3) var(--ds-4);
+  }
 
-.valorDoBonus {
-  font: 800 1.25rem / 1 var(--fonte-titulo);
-  font-variant-numeric: tabular-nums;
+  .grade {
+    grid-template-columns: 1fr;
+  }
+
+  .atributo {
+    width: 88px;
+  }
 }

@@ -1,28 +1,30 @@
-import { NavLink, Outlet, useLocation, useParams } from 'react-router'
+import { NavLink, Outlet, useParams } from 'react-router'
 import { estado as apiDoEstado, magias as apiDeMagias, personagens } from '../../api/fly'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { Bandeja } from '../../dados/Bandeja'
+import { temaDoSistema, useTema } from '../../tema/tema'
 import { useCarregar } from '../../util/usarDados'
 import type { DoPersonagem } from './contexto'
 import { Hud } from './Hud'
+import { ProvedorDoSalvamento } from './Salvamento'
 import estilo from './Personagem.module.css'
 
-/** Cada aba tem a cor do seu assunto: vida, itens, magia; ficha e diário usam a cor geral. */
 const ABAS = [
-  { caminho: '', nome: 'Ficha', assunto: 'geral' },
-  { caminho: 'estado', nome: 'PV e condições', assunto: 'vida' },
-  { caminho: 'inventario', nome: 'Inventário', assunto: 'item' },
-  { caminho: 'magias', nome: 'Magias', assunto: 'magia' },
-  { caminho: 'diario', nome: 'Diário', assunto: 'geral' },
+  { caminho: '', nome: 'Ficha' },
+  { caminho: 'estado', nome: 'PV e condições' },
+  { caminho: 'inventario', nome: 'Inventário' },
+  { caminho: 'magias', nome: 'Magias' },
+  { caminho: 'diario', nome: 'Diário' },
 ]
 
 export function PaginaDoPersonagem() {
   const id = Number(useParams().id)
-  const { pathname } = useLocation()
   const ficha = useCarregar(() => personagens.ficha(id), `ficha-${id}`)
   const estado = useCarregar(() => apiDoEstado.ver(id), `estado-${id}`)
   const magias = useCarregar(() => apiDeMagias.ver(id), `magias-${id}`)
+  // A ficha usa o tema do sistema do personagem (D&D 5e: pergaminho e serifa)
+  useTema(temaDoSistema(ficha.dados?.personagem.sistema))
 
   if (!ficha.dados) return ficha.erro ? <Erro erro={ficha.erro} /> : <Carregando />
 
@@ -37,11 +39,22 @@ export function PaginaDoPersonagem() {
     trocarEstado: estado.trocar,
     trocarMagias: magias.trocar,
   }
-  const abaAberta = ABAS.find((aba) => aba.caminho && pathname.endsWith(`/${aba.caminho}`)) ?? ABAS[0]
 
   return (
+    <ProvedorDoSalvamento>
     <div className={estilo.pagina}>
-      <Hud ficha={ficha.dados} estado={estado.dados} magias={magias.dados} />
+      <Hud
+        ficha={ficha.dados}
+        estado={estado.dados}
+        magias={magias.dados}
+        trocarEstado={estado.trocar}
+        recarregarMagias={magias.recarregar}
+        aoSubirDeNivel={() => {
+          ficha.recarregar()
+          estado.recarregar()
+          magias.recarregar()
+        }}
+      />
 
       <nav className={estilo.abas} aria-label="Partes da ficha">
         {ABAS.map((aba) => (
@@ -49,7 +62,6 @@ export function PaginaDoPersonagem() {
             key={aba.nome}
             to={aba.caminho ? `/personagens/${id}/${aba.caminho}` : `/personagens/${id}`}
             end
-            data-assunto={aba.assunto}
             className={({ isActive }) => (isActive ? estilo.abaAtiva : undefined)}
           >
             {aba.nome}
@@ -58,7 +70,7 @@ export function PaginaDoPersonagem() {
       </nav>
 
       <div className={estilo.corpo}>
-        <div className={estilo.principal} data-assunto={abaAberta?.assunto}>
+        <div className={estilo.principal}>
           <Outlet context={contexto} />
         </div>
         <aside className={estilo.lateral}>
@@ -66,5 +78,6 @@ export function PaginaDoPersonagem() {
         </aside>
       </div>
     </div>
+    </ProvedorDoSalvamento>
   )
 }

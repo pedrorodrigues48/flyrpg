@@ -40,6 +40,27 @@ class PontosDeVidaTest {
         }
 
         @Test
+        void perderTemporariosTiraSoDosTemporarios() {
+            PontosDeVida pv = cheio.ganharTemporarios(8).perderTemporarios(3);
+
+            assertEquals(5, pv.temporarios());
+            assertEquals(MAXIMO, pv.atual());
+        }
+
+        @Test
+        void perderMaisTemporariosDoQueTemZeraSemTocarNoPv() {
+            PontosDeVida pv = cheio.ganharTemporarios(4).perderTemporarios(10);
+
+            assertEquals(0, pv.temporarios());
+            assertEquals(MAXIMO, pv.atual());
+        }
+
+        @Test
+        void perderTemporariosNegativosNaoExiste() {
+            assertThrows(IllegalArgumentException.class, () -> cheio.perderTemporarios(-1));
+        }
+
+        @Test
         void chegarA0DeixaCaidoENaoNegativo() {
             PontosDeVida pv = cheio.sofrerDano(25, MAXIMO, false);
 

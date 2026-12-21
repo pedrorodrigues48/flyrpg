@@ -86,8 +86,11 @@ export type MagiaDoCompendio = {
 
 // Personagem
 export type Referencia = { codigo: string; nome: string }
+/** O sistema de RPG: decide as regras e o tema visual da tela. */
+export type Sistema = 'DND_5E'
 export type Personagem = {
   id: number
+  sistema: Sistema
   nome: string
   raca: Referencia
   classe: Referencia

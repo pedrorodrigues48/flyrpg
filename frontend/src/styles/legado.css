@@ -1,0 +1,46 @@
+/*
+  As variáveis das telas antigas (estilo/base.css e alguns módulos), agora apontando
+  para os tokens do tema ativo. Assim nenhuma tela antiga tem cor ou fonte própria:
+  trocar o data-theme troca tudo. Quando uma tela é refeita com os componentes .ds-*,
+  ela para de usar estas; quando nenhuma usar mais, este arquivo sai.
+*/
+:root {
+  --fundo: var(--ds-mesa);
+  --fundo-fundo: var(--ds-mesa-funda);
+  --painel: var(--ds-mesa-alta);
+  --painel-alto: var(--ds-mesa-realce);
+  --linha: var(--ds-mesa-borda);
+  --linha-fraca: var(--ds-mesa-borda-fraca);
+  --texto: var(--ds-mesa-texto);
+  --texto-fraco: var(--ds-mesa-texto-fraco);
+
+  --acao: var(--ds-acento-claro);
+  --acao-forte: var(--ds-acento-mais-claro);
+  --acao-fundo: var(--ds-acento-fundo);
+  --sobre-acao: var(--ds-mesa-funda);
+
+  /* As antigas cores por assunto: hoje é um acento só; a vida usa a cor do PV cheio */
+  --vida: var(--ds-pv-cheio);
+  --vida-fundo: var(--ds-mesa-realce);
+  --magia: var(--ds-mesa-texto);
+  --magia-clara: var(--ds-mesa-texto);
+  --magia-fundo: var(--ds-mesa-realce);
+  --dado: var(--ds-mesa-texto);
+  --dado-fundo: var(--ds-mesa-realce);
+  --item: var(--ds-mesa-texto);
+  --item-fundo: var(--ds-mesa-realce);
+  --dano: var(--ds-acento-claro);
+  --dano-claro: var(--ds-acento-mais-claro);
+  --dano-fundo: var(--ds-acento-fundo);
+
+  --fonte: var(--ds-fonte-dados);
+  /* Nas telas antigas, --fonte-titulo é a dos números e botões grandes: fica a dos dados */
+  --fonte-titulo: var(--ds-fonte-dados);
+
+  --q: 24px;
+  --raio: var(--ds-raio);
+  --raio-grande: var(--ds-raio-caixa);
+  --sombra: var(--ds-sombra);
+
+  accent-color: var(--ds-acento);
+}

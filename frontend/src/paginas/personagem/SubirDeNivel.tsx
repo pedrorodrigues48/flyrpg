@@ -60,7 +60,7 @@ export function SubirDeNivel({ id, proximoNivel, atributos, aoSubir }: Props) {
   return (
     <>
       <div>
-        <button type="button" className="botao" onClick={abrir}>
+        <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" onClick={abrir}>
           Subir para o nível {proximoNivel.nivel}
         </button>
       </div>

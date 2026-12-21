@@ -66,6 +66,20 @@ class EstadoApiTest extends ApiTest {
         }
 
         @Test
+        void perderTemporariosTiraSoDeles() throws Exception {
+            postar(de(thorin, "/estado/pv-temporarios"), pedro, """
+                    { "valor": 6 }
+                    """);
+
+            postar(de(thorin, "/estado/pv-temporarios/perder"), pedro, """
+                    { "valor": 4 }
+                    """)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.pv.temporarios").value(2))
+                    .andExpect(jsonPath("$.pv.atual").value(14));
+        }
+
+        @Test
         void chegarA0PvDeixaInconscienteECaido() throws Exception {
             dano(thorin, 14)
                     .andExpect(jsonPath("$.estado.pv.atual").value(0))

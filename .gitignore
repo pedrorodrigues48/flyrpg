@@ -8,3 +8,6 @@ target/
 # Frontend: dependencias baixadas pelo npm e o site compilado
 node_modules/
 frontend/dist/
+
+# TypeScript build cache
+*.tsbuildinfo

@@ -1,0 +1,182 @@
+/* O controle de PV: número grande, barra que muda de cor, botões de um clique e os temporários. */
+.controle {
+  --cor-do-pv: var(--ds-pv-cheio);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'topo botoes'
+    'barra barra'
+    'temporarios temporarios';
+  align-items: center;
+  gap: 6px var(--ds-4);
+  min-width: 0;
+}
+
+.controle[data-faixa='baixo'] {
+  --cor-do-pv: var(--ds-pv-baixo);
+}
+
+.controle[data-faixa='critico'] {
+  --cor-do-pv: var(--ds-pv-critico);
+}
+
+.topo {
+  grid-area: topo;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+.rotulo {
+  width: 100%;
+  font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+  color: var(--ds-mesa-texto-fraco);
+}
+
+.numero {
+  font: 700 var(--ds-tam-numero-grande) / 1 var(--ds-fonte-dados);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--cor-do-pv);
+}
+
+.maximo {
+  font: 600 1.0625rem / 1 var(--ds-fonte-dados);
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-mesa-texto-fraco);
+}
+
+/* O número parece número, mas é um botão: sublinhado pontilhado discreto mostra que dá pra editar */
+.editavel {
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  border-radius: 0;
+  background: none;
+  cursor: text;
+}
+
+.editavel:hover:not(:disabled) {
+  border-bottom-color: currentColor;
+}
+
+.editavel:disabled {
+  cursor: default;
+}
+
+.editavel:focus-visible,
+.botoes button:focus-visible {
+  outline: 2px solid var(--ds-acento-claro);
+  outline-offset: 2px;
+}
+
+.campo {
+  width: 3.2em;
+  padding: 0 4px;
+  border: 1px solid var(--ds-mesa-borda);
+  border-radius: var(--ds-raio);
+  background: var(--ds-mesa-funda);
+}
+
+.numeroTemporario.campo {
+  width: 3em;
+}
+
+.barra {
+  grid-area: barra;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--ds-mesa-funda);
+  overflow: hidden;
+}
+
+.preenchido {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--cor-do-pv);
+  transition:
+    width 300ms cubic-bezier(0.2, 0.8, 0.3, 1),
+    background-color 300ms ease-out;
+}
+
+.botoes {
+  grid-area: botoes;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.botoes button {
+  min-width: 40px;
+  height: 36px;
+  padding: 0 var(--ds-2);
+  border: 1px solid var(--ds-mesa-borda);
+  border-radius: var(--ds-raio);
+  background: var(--ds-mesa-funda);
+  color: var(--ds-mesa-texto);
+  font: 700 var(--ds-tam-texto) / 1 var(--ds-fonte-dados);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.botoes .menos:hover:not(:disabled) {
+  border-color: var(--ds-acento-claro);
+  color: var(--ds-acento-claro);
+}
+
+.botoes .mais:hover:not(:disabled) {
+  border-color: var(--ds-pv-cheio);
+  color: var(--ds-pv-cheio);
+}
+
+.botoes button:disabled {
+  color: var(--ds-mesa-texto-fraco);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.temporarios {
+  grid-area: temporarios;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: var(--ds-2);
+}
+
+.temporarios .rotulo {
+  width: auto;
+}
+
+.numeroTemporario {
+  font: 700 var(--ds-tam-texto) / 1 var(--ds-fonte-dados);
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-mesa-texto-fraco);
+}
+
+.temporarios[data-tem] .numeroTemporario {
+  color: var(--ds-pv-temporario);
+}
+
+.barraTemporaria {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ds-mesa-funda);
+  overflow: hidden;
+}
+
+.barraTemporaria > span {
+  display: block;
+  height: 100%;
+  background: var(--ds-pv-temporario);
+  transition: width 300ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* Celular: botões maiores, que o dedo acerta */
+@media (max-width: 640px) {
+  .botoes button {
+    min-width: 44px;
+    height: 44px;
+  }
+}

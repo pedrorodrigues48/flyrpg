@@ -1,0 +1,7 @@
+/* O design system do FlyRPG: fontes, tokens, temas, componentes e as variáveis das telas antigas. */
+@import './fontes.css';
+@import './tokens.css';
+@import './temas/flyrpg.css';
+@import './temas/dnd5e.css';
+@import './componentes.css';
+@import './legado.css';

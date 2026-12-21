@@ -1,0 +1,323 @@
+/*
+  Componentes do FlyRPG. Todos leem as variáveis --ds-sup-*, então funcionam
+  tanto na mesa (escura) quanto dentro de .ds-folha (a ficha).
+  Nenhum tem cor, fonte ou borda própria: tudo vem do tema ativo (styles/temas).
+*/
+
+/* ---------- Superfícies ---------- */
+
+.ds-folha {
+  --ds-sup-fundo: var(--ds-folha);
+  --ds-sup-texto: var(--ds-tinta);
+  --ds-sup-fraco: var(--ds-tinta-fraca);
+  --ds-sup-borda: var(--ds-fio);
+  --ds-sup-campo: var(--ds-folha-campo);
+  --ds-sup-realce: var(--ds-folha-realce);
+  --ds-sup-acento: var(--ds-acento);
+  /* Os botões antigos (.botao) que caem aqui dentro também ficam no acento escuro */
+  --cor-da-acao: var(--ds-acento);
+  --sobre-cor: var(--ds-sobre-acento);
+  background-color: var(--ds-folha);
+  background-image: var(--ds-textura-folha);
+  color: var(--ds-tinta);
+  border-radius: var(--ds-raio-caixa);
+  font-family: var(--ds-fonte-dados);
+}
+
+/* Um diálogo aberto de dentro da ficha volta a ser mesa (ele flutua por cima da tela) */
+.ds-folha dialog {
+  --ds-sup-fundo: var(--ds-mesa-alta);
+  --ds-sup-texto: var(--ds-mesa-texto);
+  --ds-sup-fraco: var(--ds-mesa-texto-fraco);
+  --ds-sup-borda: var(--ds-mesa-borda);
+  --ds-sup-campo: var(--ds-mesa-funda);
+  --ds-sup-realce: var(--ds-mesa-realce);
+  --ds-sup-acento: var(--ds-acento-claro);
+  font-family: var(--ds-fonte-dados);
+}
+
+.ds-folha ::selection {
+  background: var(--ds-acento);
+  color: var(--ds-sobre-acento);
+}
+
+/* Os fieldsets das telas antigas (ex.: o diálogo de subir de nível) sem a borda branca do navegador */
+fieldset {
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio-caixa);
+}
+
+/* ---------- Ícones ----------
+   Desenhados em traço, na cor do texto; a espessura do traço é do tema. */
+
+.ds-icone {
+  stroke-width: var(--ds-icone-traco);
+}
+
+/* ---------- Texto ---------- */
+
+.ds-titulo {
+  margin: 0;
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.1 var(--ds-fonte-titulo);
+  color: var(--ds-sup-texto);
+}
+
+.ds-rotulo {
+  font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+  color: var(--ds-sup-fraco);
+}
+
+.ds-numero {
+  font-family: var(--ds-fonte-dados);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Botão ---------- */
+
+.ds-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-2);
+  min-height: 38px;
+  padding: 0 var(--ds-4);
+  border: var(--ds-traco) solid var(--ds-acento);
+  border-radius: var(--ds-raio);
+  background: var(--ds-acento);
+  color: var(--ds-sobre-acento);
+  font: 600 var(--ds-tam-texto) / 1 var(--ds-fonte-dados);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+
+.ds-botao:hover {
+  border-color: var(--ds-acento-forte);
+  background: var(--ds-acento-forte);
+}
+
+.ds-botao--contorno {
+  border-color: var(--ds-sup-borda);
+  background: transparent;
+  color: var(--ds-sup-texto);
+}
+
+.ds-botao--contorno:hover {
+  border-color: var(--ds-sup-texto);
+  background: var(--ds-sup-realce);
+}
+
+/* Perigo: o mesmo acento, só no contorno, para não competir com a ação principal */
+.ds-botao--perigo {
+  border-color: var(--ds-sup-acento);
+  background: transparent;
+  color: var(--ds-sup-acento);
+}
+
+.ds-botao--perigo:hover {
+  border-color: var(--ds-sup-acento);
+  background: var(--ds-sup-realce);
+}
+
+.ds-botao--pequeno {
+  min-height: 30px;
+  padding: 0 var(--ds-3);
+  font-size: var(--ds-tam-pequeno);
+}
+
+.ds-botao:disabled,
+.ds-botao:disabled:hover {
+  border-color: var(--ds-sup-borda);
+  background: transparent;
+  color: var(--ds-sup-fraco);
+  cursor: not-allowed;
+}
+
+.ds-botao:focus-visible,
+.ds-campo :focus-visible,
+.ds-atributo:focus-visible,
+.ds-bonus:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: 2px;
+}
+
+/* ---------- Campo ---------- */
+
+.ds-campo {
+  display: grid;
+  gap: var(--ds-1);
+}
+
+.ds-campo > span {
+  font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+  color: var(--ds-sup-fraco);
+}
+
+.ds-campo :is(input, select, textarea) {
+  width: 100%;
+  min-height: 38px;
+  padding: var(--ds-2) var(--ds-3);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-campo);
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-texto) / 1.4 var(--ds-fonte-dados);
+}
+
+.ds-campo :is(input, select, textarea):hover {
+  border-color: var(--ds-sup-fraco);
+}
+
+.ds-campo ::placeholder {
+  color: var(--ds-sup-fraco);
+}
+
+/* ---------- Caixa de atributo ----------
+   Como na ficha de papel: o nome em cima, o modificador grande no meio
+   e o valor numa oval presa na borda de baixo. É um botão: clicar rola o teste. */
+
+.ds-atributo {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: var(--ds-2) var(--ds-2) 20px;
+  margin-bottom: 12px;
+  border: var(--ds-traco) solid var(--ds-sup-texto);
+  border-radius: var(--ds-raio-caixa);
+  background: var(--ds-sup-campo);
+  color: var(--ds-sup-texto);
+  font-family: var(--ds-fonte-dados);
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+
+.ds-atributo:hover {
+  background: var(--ds-sup-realce);
+}
+
+.ds-atributo__nome {
+  font: 600 var(--ds-tam-texto) / 1.2 var(--ds-fonte-titulo);
+}
+
+.ds-atributo__modificador {
+  font-size: var(--ds-tam-numero-grande);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.ds-atributo__valor {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  translate: -50% 0;
+  min-width: 40px;
+  padding: 3px var(--ds-2);
+  border: var(--ds-traco) solid var(--ds-sup-texto);
+  border-radius: 999px;
+  background: var(--ds-sup-fundo);
+  font: 600 var(--ds-tam-pequeno) / 1 var(--ds-fonte-dados);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Linha de bônus (salvaguarda, perícia) ----------
+   Bolinha de proficiência, nome, atributo e o bônus. Clicar rola. */
+
+.ds-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-bonus {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto 3ch 18px;
+  align-items: center;
+  gap: var(--ds-2);
+  width: 100%;
+  min-height: 30px;
+  padding: 2px var(--ds-2);
+  border: 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+  background: none;
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-texto) / 1.2 var(--ds-fonte-dados);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ds-bonus:hover {
+  background: var(--ds-sup-realce);
+}
+
+.ds-bonus__marca {
+  width: 10px;
+  height: 10px;
+  border: var(--ds-traco) solid var(--ds-sup-texto);
+  border-radius: 50%;
+}
+
+.ds-bonus__marca[data-proficiente] {
+  background: var(--ds-sup-texto);
+}
+
+/* Especialista: vira um losango no acento, para não confundir com a bolinha de proficiente */
+.ds-bonus__marca[data-especialista] {
+  width: 9px;
+  height: 9px;
+  border-color: var(--ds-sup-acento);
+  border-radius: 1px;
+  background: var(--ds-sup-acento);
+  rotate: 45deg;
+}
+
+.ds-bonus__marca {
+  display: inline-block;
+  flex: none;
+}
+
+/* O d20 avisa que a linha rola; acende quando o mouse passa */
+.ds-bonus__dado {
+  width: 18px;
+  height: 18px;
+  color: var(--ds-sup-fraco);
+  transition: color 120ms ease-out;
+}
+
+.ds-bonus:hover .ds-bonus__dado {
+  color: var(--ds-sup-acento);
+}
+
+.ds-bonus[data-proficiente] .ds-bonus__nome {
+  font-weight: 600;
+}
+
+.ds-bonus__atributo {
+  font-size: var(--ds-tam-mini);
+  color: var(--ds-sup-fraco);
+}
+
+.ds-bonus__valor {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- Etiqueta (condição) ---------- */
+
+.ds-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 var(--ds-2);
+  border: 1px solid var(--ds-sup-acento);
+  border-radius: var(--ds-raio);
+  color: var(--ds-sup-acento);
+  font: 600 var(--ds-tam-pequeno) / 1 var(--ds-fonte-dados);
+}
