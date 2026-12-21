@@ -50,6 +50,10 @@ src/main/java/br/com/flyrpg/
 
 As regras não dependem de Spring nem de banco de dados: guardam as escolhas do jogador e calculam o resto. Assim cada regra é testada sozinha, em milissegundos.
 
+## Licença do código
+
+O código do FlyRPG está sob a licença MIT: veja [LICENSE](LICENSE).
+
 ## Licença do conteúdo de jogo
 
 This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
