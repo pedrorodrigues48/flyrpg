@@ -32,7 +32,7 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 - [x] B12 · Tesouros e recompensas: o mestre distribui e cai no inventário
 - [x] B13 · Ferramentas rápidas: tabelas de consulta e geradores (nomes, tavernas, ganchos)
 - [x] B14 · Compêndio com busca instantânea em painel lateral, sem sair da ficha *(design 3)*
-- [ ] B15 · Fechamento: passo a passo para testar, merge na `main`
+- [x] B15 · Fechamento: passo a passo para testar, merge na `main`
 
 ### Etapa C · Mesa ao vivo (WebSocket)
 - [ ] C1 · Sala da sessão: quem está na mesa e rolagens aparecendo para todos
