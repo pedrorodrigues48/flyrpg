@@ -29,7 +29,7 @@ Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima dela
 
 ## API (Spring Boot)
 
-- [ ] **Bloco 9 · Base da API**: Spring Boot, PostgreSQL no Docker, Flyway, login, Swagger ⚠️ downloads grandes
+- [x] **Bloco 9 · Base da API**: Spring Boot, PostgreSQL no Docker, Flyway, login com JWT, Swagger
 - [ ] **Bloco 10 · Endpoints do jogador**: personagem, ficha, inventário, magias, condições, rolagens, diário
 - [ ] **Bloco 11 · Como testar**: guia de Postman e navegador
 
@@ -43,3 +43,4 @@ Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima dela
 - Bloco 6: em `Bolsa.java`, inverta a lista `DA_MAIOR_PRA_MENOR` (comece pelo PC). Qual teste acusa, e por que o jogador reclamaria? Depois, em `Carga.java`, troque `pesoEmLibras > capacidade` por `>=`. Pergunta: por que o FlyRPG guarda o peso em libras e só converte pra quilos na hora de mostrar?
 - Bloco 7: em `Concentracao.java`, troque `Math.max(CD_MINIMA, dano / 2)` por `dano / 2`. Qual teste acusa e qual personagem sairia ganhando? Depois, em `TabelaDeEspacos.java`, troque `(nivel + 1) / 2` por `nivel / 2`. Pergunta: por que o Paladino de nível 3 deveria ter os mesmos espaços que um Mago de nível 2?
 - Bloco 8: em `Condicoes.java`, no `combinar`, troque `if (vantagem == desvantagem)` por `if (!vantagem && !desvantagem)`. Qual teste acusa? Depois, em `PontosDeVida.java`, troque `sobra >= pvMaximo` por `sobra > pvMaximo`. Pergunta: por que o PV máximo não fica guardado dentro de `PontosDeVida`?
+- Bloco 9: em `ContaService.java`, apague o `.filter(...)` que confere a senha e rode `./testar.cmd`. Qual teste acusa, e o que um invasor conseguiria? Depois, em `ConfiguracaoDeSeguranca.java`, troque `.anyRequest().authenticated()` por `.anyRequest().permitAll()`: por que o teste `semTokenDevolve401` quebra, mas o `/api/contas/eu` também deixa de funcionar? Pergunta: por que o banco guarda `senha_hash` e não a senha?

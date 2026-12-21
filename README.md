@@ -28,21 +28,28 @@ A arquitetura está em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Stack
 
-Java 21 · Maven · JUnit 5. Próximos passos: Spring Boot, Spring Data JPA, Spring Security, PostgreSQL (Docker), Flyway, WebSocket, Swagger, deploy na AWS e interface em React + TypeScript.
+Java 21 · Spring Boot 4 · Spring Data JPA · Spring Security (JWT) · PostgreSQL 18 · Flyway · Swagger (springdoc) · JUnit 5 + Testcontainers.
+Próximos passos: WebSocket, deploy na AWS e interface em React + TypeScript.
 
-## Rodando os testes
+## Rodando
 
-Precisa só do Java 21 (o Maven vem junto, pelo wrapper).
+Precisa do Java 21 e do Docker (o Maven vem junto, pelo wrapper).
 
 ```bash
-./testar.cmd        # Windows: diz OK ou QUEBROU e mostra qual teste falhou
-./mvnw test         # Linux, macOS ou qualquer terminal
+./testar.cmd           # Windows: roda os testes e diz OK ou QUEBROU
+./mvnw test            # Linux, macOS ou qualquer terminal
+./mvnw spring-boot:run # sobe a API em http://localhost:8080 (e o PostgreSQL no Docker, sozinho)
 ```
+
+Com a API no ar, a documentação interativa fica em http://localhost:8080/swagger-ui.html.
+Os testes sobem um PostgreSQL de verdade no Docker (Testcontainers), igual ao de produção.
 
 ## Organização do código
 
 ```
 src/main/java/br/com/flyrpg/
+├── comum/                 segurança (JWT), erros da API, Swagger
+├── conta/                 cadastro, login e token
 ├── dados/                 rolador de dados (independente do sistema de RPG)
 └── regras/dnd5e/          regras do D&D 5e, sem framework nem banco
     └── srd/               catálogos do SRD 5.1: raças, classes, armaduras, itens, magias
