@@ -1,0 +1,65 @@
+.diario {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.indice {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--quadriculado);
+  background: none;
+  color: var(--grafite);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--tinta-fundo);
+}
+
+.item[aria-current] {
+  box-shadow: inset 3px 0 0 var(--tinta);
+  background: var(--tinta-fundo);
+}
+
+.tituloDoItem {
+  font-weight: 700;
+}
+
+.item :global(.discreto) {
+  font-size: 0.8125rem;
+}
+
+/* O texto do diário em linhas de caderno, alinhadas à grade */
+.texto {
+  min-height: calc(var(--q) * 14);
+  background-image: linear-gradient(transparent calc(var(--q) - 1px), var(--quadriculado) calc(var(--q) - 1px));
+  background-size: 100% var(--q);
+  background-attachment: local;
+  padding-top: 8px;
+  line-height: var(--q);
+}
+
+@media (max-width: 760px) {
+  .diario {
+    grid-template-columns: 1fr;
+  }
+}

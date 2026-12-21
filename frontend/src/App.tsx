@@ -5,6 +5,7 @@ import { PaginaDeDados } from './paginas/PaginaDeDados'
 import { Acesso } from './paginas/acesso/Acesso'
 import { CriarPersonagem } from './paginas/criar/CriarPersonagem'
 import { Personagens } from './paginas/Personagens'
+import { Diario } from './paginas/personagem/Diario'
 import { Estado } from './paginas/personagem/Estado'
 import { Ficha } from './paginas/personagem/Ficha'
 import { Inventario } from './paginas/personagem/Inventario'
@@ -34,6 +35,7 @@ export function App() {
               <Route path="inventario" element={<Inventario />} />
               <Route path="magias" element={<Magias />} />
               <Route path="estado" element={<Estado />} />
+              <Route path="diario" element={<Diario />} />
             </Route>
           </Route>
         </Route>
