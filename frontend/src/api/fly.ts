@@ -1,5 +1,5 @@
 // Um atalho para cada endpoint da API do FlyRPG, agrupados como os pacotes do backend.
-import { chamar } from './cliente'
+import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Classe, Condicao, Conjuracao, Conta, DescansoCurto,
   Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
@@ -78,6 +78,8 @@ export const estado = {
   cura: (id: number, valor: number) => chamar<Estado>(`${doPersonagem(id)}/estado/cura`, { metodo: 'POST', corpo: { valor } }),
   pvTemporarios: (id: number, valor: number) =>
     chamar<Estado>(`${doPersonagem(id)}/estado/pv-temporarios`, { metodo: 'POST', corpo: { valor } }),
+  perderTemporarios: (id: number, valor: number) =>
+    chamar<Estado>(`${doPersonagem(id)}/estado/pv-temporarios/perder`, { metodo: 'POST', corpo: { valor } }),
   testeContraMorte: (id: number) =>
     chamar<TesteContraMorte>(`${doPersonagem(id)}/estado/testes-contra-morte`, { metodo: 'POST' }),
   estabilizar: (id: number) => chamar<Estado>(`${doPersonagem(id)}/estado/estabilizar`, { metodo: 'POST' }),
@@ -106,4 +108,11 @@ export const rolagens = {
   rolar: (expressao: string, modo: Modo, descricao?: string) =>
     chamar<Rolagem>('/rolagens', { metodo: 'POST', corpo: { expressao, modo, descricao } }),
   historico: (quantas = 20) => chamar<Rolagem[]>('/rolagens', { consulta: { quantas } }),
+}
+
+/** O retrato do personagem: a imagem vai e volta crua. ver() devolve null se ainda não tem. */
+export const retrato = {
+  ver: (id: number) => chamarArquivo(`${doPersonagem(id)}/retrato`),
+  trocar: (id: number, imagem: Blob) => chamarArquivo(`${doPersonagem(id)}/retrato`, { metodo: 'PUT', arquivo: imagem }),
+  tirar: (id: number) => chamarArquivo(`${doPersonagem(id)}/retrato`, { metodo: 'DELETE' }),
 }

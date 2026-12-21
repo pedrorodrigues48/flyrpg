@@ -98,3 +98,31 @@ export async function chamar<T>(caminho: string, { metodo = 'GET', corpo, consul
   }
   return json as T
 }
+
+/** Para arquivos (ex.: o retrato): manda e recebe bytes crus. Devolve null quando a API responde 204. */
+export async function chamarArquivo(
+  caminho: string,
+  { metodo = 'GET', arquivo }: { metodo?: 'GET' | 'PUT' | 'DELETE'; arquivo?: Blob } = {},
+): Promise<Blob | null> {
+  const token = tokenGuardado()
+  const cabecalhos: Record<string, string> = {}
+  if (arquivo) cabecalhos['Content-Type'] = arquivo.type || 'application/octet-stream'
+  if (token) cabecalhos.Authorization = `Bearer ${token}`
+
+  let resposta: Response
+  try {
+    resposta = await fetch('/api' + caminho, { method: metodo, headers: cabecalhos, body: arquivo })
+  } catch {
+    throw new ErroDaApi(0, [API_FORA_DO_AR])
+  }
+  if (!resposta.ok) {
+    if (resposta.status === 401 && token) window.dispatchEvent(new Event(SESSAO_EXPIRADA))
+    const json: unknown = await resposta
+      .text()
+      .then((t) => JSON.parse(t) as unknown)
+      .catch(() => null)
+    throw erroDaResposta(resposta.status, json)
+  }
+  if (resposta.status === 204 || metodo !== 'GET') return null
+  return resposta.blob()
+}

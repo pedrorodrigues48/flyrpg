@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { personagens } from '../../api/fly'
 import type { Bonus, Pericia } from '../../api/tipos'
 import { Erro } from '../../componentes/Erro'
+import { IconeD20 } from '../../componentes/icones/Icones'
 import { useBandeja } from '../../dados/contexto'
 import { ATRIBUTOS, PERICIAS, infoDoAtributo, sinal } from '../../util/formato'
 import { useAcao } from '../../util/usarDados'
@@ -13,6 +14,9 @@ import { SubirDeNivel } from './SubirDeNivel'
 
 /** As perícias em ordem alfabética, como na ficha de papel, cada uma com a sigla do seu atributo. */
 const PERICIAS_EM_ORDEM = (Object.keys(PERICIAS) as Pericia[]).sort((a, b) => PERICIAS[a].nome.localeCompare(PERICIAS[b].nome, 'pt'))
+
+/** Os atributos em volta do hexágono, a partir do topo, no sentido do relógio. */
+const ANGULOS = [-90, -30, 30, 90, 150, 210]
 
 export function Ficha() {
   const { id, ficha: completa, recarregarFicha, recarregarEstado, recarregarMagias } = useDoPersonagem()
@@ -25,33 +29,7 @@ export function Ficha() {
 
   return (
     <div className={`ds-pergaminho ${estilo.folha}`}>
-      <p className={`ds-rotulo ${estilo.dica}`}>Clique em um atributo, salvaguarda ou perícia para rolar o d20 com o bônus.</p>
-
       <div className={estilo.grade}>
-        <section className={estilo.atributos} aria-labelledby="titulo-atributos">
-          <h2 id="titulo-atributos" className="so-leitor">
-            Atributos
-          </h2>
-          {ATRIBUTOS.map((a) => {
-            const valor = ficha.atributos[a.codigo]
-            return (
-              <button
-                key={a.codigo}
-                type="button"
-                className="ds-atributo"
-                onClick={() => rolar(valor.modificador, `Teste de ${a.nome}`)}
-              >
-                <span className="ds-atributo__nome">{a.nome}</span>
-                <span className="ds-atributo__modificador">{sinal(valor.modificador)}</span>
-                <span className="ds-atributo__valor">
-                  <span className="so-leitor">valor </span>
-                  {valor.valor}
-                </span>
-              </button>
-            )
-          })}
-        </section>
-
         <div className={estilo.coluna}>
           <section aria-labelledby="titulo-salvaguardas">
             <h2 id="titulo-salvaguardas" className={`ds-titulo ${estilo.tituloDaLista}`}>
@@ -100,6 +78,39 @@ export function Ficha() {
           )}
         </div>
 
+        <section className={estilo.roda} aria-labelledby="titulo-atributos">
+          <h2 id="titulo-atributos" className="so-leitor">
+            Atributos
+          </h2>
+          <svg className={estilo.hexagono} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points={ANGULOS.map((g) => `${ponto(g).x},${ponto(g).y}`).join(' ')} />
+          </svg>
+          <div className={estilo.centro}>
+            <span className={estilo.rotuloDoCentro}>Proficiência</span>
+            <span className="ds-numero">{sinal(ficha.bonusDeProficiencia)}</span>
+          </div>
+          {ATRIBUTOS.map((a, i) => {
+            const valor = ficha.atributos[a.codigo]
+            const { x, y } = ponto(ANGULOS[i]!)
+            return (
+              <button
+                key={a.codigo}
+                type="button"
+                className={`ds-atributo ${estilo.atributo}`}
+                style={{ left: `${x}%`, top: `${y}%` }}
+                onClick={() => rolar(valor.modificador, `Teste de ${a.nome}`)}
+              >
+                <span className="ds-atributo__nome">{a.nome}</span>
+                <span className="ds-atributo__modificador">{sinal(valor.modificador)}</span>
+                <span className="ds-atributo__valor">
+                  <span className="so-leitor">valor </span>
+                  {valor.valor}
+                </span>
+              </button>
+            )
+          })}
+        </section>
+
         <section aria-labelledby="titulo-pericias">
           <h2 id="titulo-pericias" className={`ds-titulo ${estilo.tituloDaLista}`}>
             Perícias
@@ -115,12 +126,22 @@ export function Ficha() {
               />
             ))}
           </ul>
+          <p className={estilo.legenda}>
+            <span className="ds-bonus__marca" data-proficiente aria-hidden="true" /> proficiente
+            <span className="ds-bonus__marca" data-proficiente data-especialista aria-hidden="true" /> especialista
+          </p>
         </section>
       </div>
 
       <ApagarPersonagem id={id} nome={personagem.nome} />
     </div>
   )
+}
+
+/** Onde fica cada vértice do hexágono, em % da roda. */
+function ponto(graus: number) {
+  const r = (graus * Math.PI) / 180
+  return { x: 50 + 38 * Math.cos(r), y: 50 + 39 * Math.sin(r) }
 }
 
 function Linha({ nome, sigla, bonus, aoRolar }: { nome: string; sigla?: string; bonus: Bonus; aoRolar: () => void }) {
@@ -143,6 +164,7 @@ function Linha({ nome, sigla, bonus, aoRolar }: { nome: string; sigla?: string; 
         </span>
         <span className="ds-bonus__atributo">{sigla}</span>
         <span className="ds-bonus__valor">{sinal(bonus.valor)}</span>
+        <IconeD20 className="ds-bonus__dado" />
       </button>
     </li>
   )

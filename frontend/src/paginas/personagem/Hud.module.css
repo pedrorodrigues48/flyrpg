@@ -1,4 +1,4 @@
-/* ---------- Cabeçalho: quem é e o que se gasta ---------- */
+/* ---------- Cabeçalho: retrato, quem é e o que se gasta ---------- */
 
 .cabecalho {
   display: flex;
@@ -7,6 +7,13 @@
   justify-content: space-between;
   gap: var(--ds-4) var(--ds-6);
   padding-bottom: var(--ds-4);
+}
+
+.quemE {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-4);
+  min-width: 0;
 }
 
 .nome {
@@ -97,23 +104,41 @@
   background: var(--ds-sangue-claro);
 }
 
-/* ---------- Faixa fixa: PV, CA e iniciativa sempre à vista ---------- */
+/* ---------- Faixa fixa: PV, CA, iniciativa e deslocamento sempre à vista ---------- */
 
 .vitais {
   position: sticky;
   top: 0;
   z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(300px, 1.4fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-2) var(--ds-5);
+  gap: var(--ds-3) var(--ds-5);
   margin-bottom: var(--ds-5);
-  padding: var(--ds-2) var(--ds-4);
+  padding: var(--ds-3) var(--ds-4);
   border: 1px solid var(--ds-mesa-borda);
   border-radius: var(--ds-raio-caixa);
   background: var(--ds-mesa-alta);
   box-shadow: 0 6px 16px rgb(0 0 0 / 0.3);
+}
+
+.pv {
+  display: grid;
+  gap: var(--ds-2);
+  min-width: 0;
+}
+
+.carregandoPv {
+  color: var(--ds-mesa-texto-fraco);
+}
+
+.morte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-3);
+  color: var(--ds-sangue-claro);
+  font: 600 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
 }
 
 .numeros {
@@ -125,13 +150,14 @@
 .numeros > div {
   display: grid;
   align-content: center;
-  gap: 2px;
+  justify-items: center;
+  gap: 4px;
   padding: 0 var(--ds-5);
   border-left: 1px solid var(--ds-mesa-borda);
+  text-align: center;
 }
 
 .numeros > div:first-child {
-  padding-left: 0;
   border-left: 0;
 }
 
@@ -140,68 +166,129 @@
   color: var(--ds-mesa-texto);
 }
 
-.grande {
+.grande,
+.rolavel :global(.ds-numero) {
   font-size: var(--ds-tam-numero-grande);
 }
 
-.pv {
-  min-width: 200px;
+/* O escudo da CA: o número dentro de um escudo desenhado */
+.escudo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 60px;
 }
 
-.valorDePv {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-}
-
-.maximo {
-  font: 600 1.0625rem / 1 var(--ds-fonte-dados);
-  color: var(--ds-mesa-texto-fraco);
-  font-variant-numeric: tabular-nums;
-}
-
-.temporarios {
-  margin-left: var(--ds-2);
-  font: 600 var(--ds-tam-pequeno) / 1 var(--ds-fonte-dados);
-}
-
-.barra {
-  height: 5px;
-  margin-top: 4px !important;
-  border-radius: 3px;
-  background: var(--ds-mesa-funda);
-  overflow: hidden;
-}
-
-.barra > span {
-  display: block;
+.formaDoEscudo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  background: var(--ds-sangue-claro);
-  transition: width 300ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  fill: var(--ds-mesa-funda);
+  stroke: var(--ds-mesa-texto);
+  stroke-width: 2;
 }
 
-.vitais[data-caido] .pv .grande {
-  color: var(--ds-sangue-claro);
+.escudo :global(.ds-numero) {
+  position: relative;
+  margin-top: -4px;
+  font-size: 1.625rem;
 }
 
-.morte dt {
-  color: var(--ds-sangue-claro) !important;
-  font-weight: 600 !important;
+/* Iniciativa: o número é um botão de rolar, com o d20 do lado */
+.rolavel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-raio);
+  background: none;
+  color: var(--ds-mesa-texto);
+  cursor: pointer;
+}
+
+.rolavel:hover {
+  border-color: var(--ds-mesa-borda);
+  background: var(--ds-mesa-realce);
+}
+
+.rolavel:focus-visible {
+  outline: 2px solid var(--ds-sangue-claro);
+  outline-offset: 2px;
+}
+
+.dado {
+  width: 20px;
+  height: 20px;
+  color: var(--ds-mesa-texto-fraco);
+}
+
+.rolavel:hover .dado {
+  color: var(--ds-mesa-texto);
+}
+
+.lado {
+  display: grid;
+  justify-items: end;
+  align-content: center;
+  gap: var(--ds-2);
+  min-width: 0;
 }
 
 .condicoes {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 6px;
+}
+
+.aviso {
+  color: var(--ds-mesa-texto);
+  font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+  text-align: right;
+}
+
+/* "Salvo": discreto, só pra dar a certeza de que a mudança ficou */
+.salvo {
+  min-height: 1.3em;
+  color: var(--ds-mesa-texto-fraco);
+  font: 500 var(--ds-tam-mini) / 1.3 var(--ds-fonte-dados);
+}
+
+.salvo[data-situacao='erro'] {
+  color: var(--ds-sangue-claro);
+  font-weight: 600;
 }
 
 .curto {
   display: none;
 }
 
+@media (max-width: 1080px) {
+  .vitais {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .lado {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr auto;
+    justify-items: start;
+  }
+
+  .lado .salvo {
+    justify-self: end;
+  }
+
+  .condicoes {
+    justify-content: flex-start;
+  }
+}
+
 @media (max-width: 640px) {
   .nome {
-    font-size: 2.125rem;
+    font-size: 2rem;
   }
 
   .recursos {
@@ -209,24 +296,21 @@
   }
 
   .vitais {
+    grid-template-columns: 1fr;
     padding: var(--ds-2) var(--ds-3);
   }
 
   .numeros {
-    width: 100%;
+    justify-content: space-around;
   }
 
   .numeros > div {
     padding: 0 var(--ds-3);
   }
 
-  .pv {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .grande {
-    font-size: 1.75rem;
+  .escudo {
+    width: 44px;
+    height: 50px;
   }
 
   .longo {

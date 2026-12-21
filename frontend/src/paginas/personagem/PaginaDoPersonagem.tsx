@@ -6,6 +6,7 @@ import { Bandeja } from '../../dados/Bandeja'
 import { useCarregar } from '../../util/usarDados'
 import type { DoPersonagem } from './contexto'
 import { Hud } from './Hud'
+import { ProvedorDoSalvamento } from './Salvamento'
 import estilo from './Personagem.module.css'
 
 /** Cada aba tem a cor do seu assunto: vida, itens, magia; ficha e diário usam a cor geral. */
@@ -41,8 +42,15 @@ export function PaginaDoPersonagem() {
 
   return (
     // data-ds liga o design system novo nesta página (ver styles/ponte.css)
+    <ProvedorDoSalvamento>
     <div className={estilo.pagina} data-ds>
-      <Hud ficha={ficha.dados} estado={estado.dados} magias={magias.dados} />
+      <Hud
+        ficha={ficha.dados}
+        estado={estado.dados}
+        magias={magias.dados}
+        trocarEstado={estado.trocar}
+        recarregarMagias={magias.recarregar}
+      />
 
       <nav className={estilo.abas} aria-label="Partes da ficha">
         {ABAS.map((aba) => (
@@ -67,5 +75,6 @@ export function PaginaDoPersonagem() {
         </aside>
       </div>
     </div>
+    </ProvedorDoSalvamento>
   )
 }

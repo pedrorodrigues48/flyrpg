@@ -1,27 +1,18 @@
-/* A ficha de papel: atributos numa coluna, salvaguardas e nível no meio, perícias à direita.
+/* A ficha: salvaguardas e nível à esquerda, a roda de atributos no centro, perícias à direita.
    O canto de cima à esquerda é reto porque a aba aberta encosta nele. */
 .folha {
   display: grid;
   gap: var(--ds-4);
   margin-top: calc(-1 * var(--ds-4));
-  padding: var(--ds-4) var(--ds-5) var(--ds-5);
+  padding: var(--ds-5);
   border-top-left-radius: 0;
-}
-
-.dica {
-  margin: 0;
 }
 
 .grade {
   display: grid;
-  grid-template-columns: 124px minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(290px, 1.15fr) minmax(0, 1.3fr);
   align-items: start;
   gap: var(--ds-5);
-}
-
-.atributos {
-  display: grid;
-  gap: var(--ds-2);
 }
 
 .coluna {
@@ -35,6 +26,69 @@
   padding-bottom: var(--ds-1);
   border-bottom: var(--ds-traco) solid var(--ds-tinta);
 }
+
+/* ---------- A roda de atributos ---------- */
+
+.roda {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  aspect-ratio: 1 / 1.08;
+  justify-self: center;
+}
+
+.hexagono {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hexagono polygon {
+  fill: none;
+  stroke: var(--ds-tinta-fraca);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.centro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--ds-tinta);
+}
+
+.rotuloDoCentro {
+  font: 500 var(--ds-tam-pequeno) / 1.2 var(--ds-fonte-dados);
+  color: var(--ds-tinta-fraca);
+}
+
+.centro :global(.ds-numero) {
+  font-size: 1.75rem;
+}
+
+/* Cada atributo é uma caixa do design system, presa num vértice do hexágono */
+.atributo {
+  position: absolute;
+  width: 96px;
+  margin: 0;
+  translate: -50% -55%;
+}
+
+.atributo :global(.ds-atributo__valor) {
+  min-width: 44px;
+  padding: 4px var(--ds-2);
+  font-size: var(--ds-tam-texto);
+  font-weight: 700;
+}
+
+/* ---------- Nível, avisos e rodapé ---------- */
 
 .nivel {
   display: grid;
@@ -52,6 +106,20 @@
   color: var(--ds-sangue);
 }
 
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--ds-2);
+  color: var(--ds-tinta-fraca);
+  font-size: var(--ds-tam-mini);
+}
+
+.legenda :global(.ds-bonus__marca) + :global(.ds-bonus__marca) {
+  margin-left: var(--ds-3);
+}
+
 .rodape {
   display: flex;
   flex-wrap: wrap;
@@ -62,19 +130,20 @@
   border-top: 1px solid var(--ds-fio);
 }
 
-/* Tela média: perícias descem para baixo das salvaguardas */
-@media (max-width: 860px) {
+/* Tela média: a roda em cima, as duas listas lado a lado embaixo */
+@media (max-width: 1240px) {
   .grade {
-    grid-template-columns: 124px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .grade > :last-child {
+  .roda {
     grid-column: 1 / -1;
+    grid-row: 1;
   }
 }
 
-/* Celular: atributos em três colunas no topo, listas embaixo, tudo em uma coluna */
-@media (max-width: 560px) {
+/* Celular: tudo em uma coluna, a roda primeiro */
+@media (max-width: 640px) {
   .folha {
     padding: var(--ds-3) var(--ds-3) var(--ds-4);
   }
@@ -83,8 +152,7 @@
     grid-template-columns: 1fr;
   }
 
-  .atributos {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: var(--ds-2);
+  .atributo {
+    width: 88px;
   }
 }

@@ -27,6 +27,13 @@
   --ds-sangue-claro: #e2665b;
   --ds-sangue-fundo: #3a1d19;
 
+  /* As exceções ao acento único: a barra de PV muda de cor com o PV, e o 20 natural brilha dourado */
+  --ds-pv-cheio: #7fb069;
+  --ds-pv-baixo: #e0a43a;
+  --ds-pv-critico: var(--ds-sangue-claro);
+  --ds-pv-temporario: #c9bfa8;
+  --ds-ouro: #e8b84a;
+
   /* Tipografia: serifada de livro nos títulos, sans legível nos dados */
   --ds-fonte-titulo: 'EB Garamond', Georgia, serif;
   --ds-fonte-dados: 'Inter', system-ui, sans-serif;
