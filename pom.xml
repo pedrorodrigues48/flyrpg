@@ -53,6 +53,15 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
+        <!-- Login: o Spring Security confere o token (JWT) de cada requisição -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
         <!-- Ao rodar a aplicação no PC, sobe o docker-compose.yml sozinho -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

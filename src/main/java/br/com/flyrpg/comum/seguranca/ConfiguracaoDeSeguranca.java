@@ -1,0 +1,75 @@
+package br.com.flyrpg.comum.seguranca;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * Quem pode chamar o quê. Toda requisição passa por aqui antes do controller:
+ * sem token válido, a resposta é 401 e o controller nem fica sabendo.
+ */
+@Configuration
+@EnableConfigurationProperties(PropriedadesDoToken.class)
+public class ConfiguracaoDeSeguranca {
+
+    /** Quem assina o token (o login) e quem confere (o filtro) precisam concordar nisso. */
+    public static final String EMISSOR = "flyrpg";
+
+    @Bean
+    SecurityFilterChain filtroDeSeguranca(HttpSecurity http) throws Exception {
+        http
+                // Sem cookie de sessão: o token vai no cabeçalho, então não há CSRF a evitar
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(pedidos -> pedidos
+                        .requestMatchers(HttpMethod.POST, "/api/contas", "/api/contas/login").permitAll()
+                        .requestMatchers("/error").permitAll()
+                        .anyRequest().authenticated())
+                // Confere o "Authorization: Bearer ..." de cada requisição
+                .oauth2ResourceServer(servidor -> servidor.jwt(Customizer.withDefaults()));
+        return http.build();
+    }
+
+    @Bean
+    SecretKey chaveDoToken(PropriedadesDoToken propriedades) {
+        return new SecretKeySpec(propriedades.segredo().getBytes(UTF_8), "HmacSHA256");
+    }
+
+    @Bean
+    JwtEncoder codificadorDeToken(SecretKey chave) {
+        return NimbusJwtEncoder.withSecretKey(chave).build();
+    }
+
+    @Bean
+    JwtDecoder decodificadorDeToken(SecretKey chave) {
+        NimbusJwtDecoder decodificador = NimbusJwtDecoder.withSecretKey(chave)
+                .macAlgorithm(MacAlgorithm.HS256)
+                .build();
+        // Além da assinatura e do prazo, confere se fomos nós que emitimos
+        decodificador.setJwtValidator(JwtValidators.createDefaultWithIssuer(EMISSOR));
+        return decodificador;
+    }
+
+    /** BCrypt, com o prefixo {bcrypt} no hash: dá pra trocar de algoritmo no futuro. */
+    @Bean
+    PasswordEncoder codificadorDeSenha() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+}

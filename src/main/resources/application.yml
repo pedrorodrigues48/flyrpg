@@ -7,3 +7,10 @@ spring:
       ddl-auto: validate
     # Fecha a conexão com o banco ao fim do service, não da requisição inteira
     open-in-view: false
+
+flyrpg:
+  token:
+    # Chave que assina os tokens do login. Esta serve só pra desenvolver no PC:
+    # em produção ela vem da variável de ambiente FLYRPG_TOKEN_SEGREDO.
+    segredo: ${FLYRPG_TOKEN_SEGREDO:segredo-so-pra-desenvolver-no-pc-troque-em-producao}
+    validade: 8h
