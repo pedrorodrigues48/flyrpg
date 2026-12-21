@@ -10,6 +10,7 @@ import estilo from './Campanha.module.css'
 import { CartaoNaMesa } from './CartaoNaMesa'
 import { EscudoDoMestre } from './EscudoDoMestre'
 import { EscolhaDePersonagem } from './EscolhaDePersonagem'
+import { SessoesDaMesa } from './SessoesDaMesa'
 import { RolagensDaMesa } from './RolagensDaMesa'
 
 export function PaginaDaCampanha() {
@@ -101,6 +102,8 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
           </ul>
         )}
       </section>
+
+      <SessoesDaMesa campanhaId={campanha.id} souMestre={souMestre} />
 
       <RolagensDaMesa campanhaId={campanha.id} souMestre={souMestre} />
 

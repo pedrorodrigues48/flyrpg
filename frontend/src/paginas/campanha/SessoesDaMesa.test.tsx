@@ -1,0 +1,57 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Sessao } from '../../api/tipos'
+import { apiFalsa, quando } from '../../testes/apiFalsa'
+import { SessoesDaMesa } from './SessoesDaMesa'
+
+const SESSAO: Sessao = {
+  id: 1,
+  titulo: 'Sessão 1',
+  agendadaPara: null,
+  resumo: 'Chegaram em Pedravila.',
+  notasDoMestre: 'O ferreiro é o vilão.',
+  atualizadoEm: '2026-12-21T04:00:00Z',
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('sessões da mesa', () => {
+  it('o mestre vê as notas privadas e os botões de editar', async () => {
+    apiFalsa(quando('GET', '/campanhas/3/sessoes', { corpo: [SESSAO] }))
+    render(<SessoesDaMesa campanhaId={3} souMestre />)
+
+    expect(await screen.findByText('O ferreiro é o vilão.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nova sessão' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Editar' })).toBeInTheDocument()
+  })
+
+  it('o jogador só lê o resumo, sem botões', async () => {
+    apiFalsa(quando('GET', '/campanhas/3/sessoes', { corpo: [{ ...SESSAO, notasDoMestre: null }] }))
+    render(<SessoesDaMesa campanhaId={3} souMestre={false} />)
+
+    expect(await screen.findByText('Chegaram em Pedravila.')).toBeInTheDocument()
+    expect(screen.queryByText('Notas privadas')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('o mestre cria uma sessão', async () => {
+    const chamadas = apiFalsa(
+      quando('GET', '/campanhas/3/sessoes', { corpo: [] }),
+      quando('POST', '/campanhas/3/sessoes', { status: 201, corpo: SESSAO }),
+    )
+    render(<SessoesDaMesa campanhaId={3} souMestre />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Nova sessão' }))
+    await userEvent.type(screen.getByLabelText('Título'), 'Sessão 1')
+    await userEvent.type(screen.getByLabelText(/Notas privadas/), 'Segredo')
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar sessão' }))
+
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({
+      titulo: 'Sessão 1',
+      agendadaPara: null,
+      resumo: '',
+      notasDoMestre: 'Segredo',
+    })
+  })
+})

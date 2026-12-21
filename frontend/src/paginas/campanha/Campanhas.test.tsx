@@ -115,6 +115,7 @@ describe('campanhas', () => {
 
   it('o mestre rola em segredo na mesa', async () => {
     const chamadas = apiFalsa(
+      quando('GET', '/campanhas/3/sessoes', { corpo: [] }),
       quando('GET', '/campanhas/3/escudo', { corpo: { grupo: [] } }),
       quando('GET', '/campanhas/3/rolagens', { corpo: [] }),
       quando('GET', '/campanhas/3', { corpo: MINA }),

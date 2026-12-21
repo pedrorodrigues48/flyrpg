@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  PedidoDePersonagem, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -140,4 +140,14 @@ export const campanhas = {
   verConvite: (codigo: string) => chamar<Convite>(`/convites/${encodeURIComponent(codigo)}`),
   aceitarConvite: (codigo: string, personagemId: number | null) =>
     chamar<Campanha>(`/convites/${encodeURIComponent(codigo)}`, { metodo: 'POST', corpo: { personagemId } }),
+}
+
+export const sessoes = {
+  listar: (campanhaId: number) => chamar<Sessao[]>(`/campanhas/${campanhaId}/sessoes`),
+  criar: (campanhaId: number, pedido: PedidoDeSessao) =>
+    chamar<Sessao>(`/campanhas/${campanhaId}/sessoes`, { metodo: 'POST', corpo: pedido }),
+  editar: (campanhaId: number, id: number, pedido: PedidoDeSessao) =>
+    chamar<Sessao>(`/campanhas/${campanhaId}/sessoes/${id}`, { metodo: 'PUT', corpo: pedido }),
+  apagar: (campanhaId: number, id: number) =>
+    chamar<void>(`/campanhas/${campanhaId}/sessoes/${id}`, { metodo: 'DELETE' }),
 }

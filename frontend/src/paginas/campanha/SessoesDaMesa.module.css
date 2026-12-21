@@ -1,0 +1,53 @@
+/* A agenda de sessões: uma lista densa, a mais nova primeiro. */
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-3);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--ds-3);
+  padding-bottom: var(--ds-4);
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sessao {
+  display: grid;
+  gap: var(--ds-2);
+  padding: var(--ds-3) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-2) var(--ds-3);
+}
+
+.cabecalho strong {
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
+}
+
+.texto {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notas {
+  display: grid;
+  gap: var(--ds-1);
+  justify-items: start;
+  padding-left: var(--ds-3);
+  border-left: 3px solid var(--ds-acento);
+}

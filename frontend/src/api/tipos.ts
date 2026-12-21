@@ -300,6 +300,16 @@ export type LinhaDoEscudo = {
   condicoes: string[]
 }
 export type Escudo = { grupo: LinhaDoEscudo[] }
+/** Uma sessão da campanha. As notas do mestre só chegam para o mestre (para os outros vêm null). */
+export type Sessao = {
+  id: number
+  titulo: string
+  agendadaPara: string | null
+  resumo: string
+  notasDoMestre: string | null
+  atualizadoEm: string
+}
+export type PedidoDeSessao = { titulo: string; agendadaPara: string | null; resumo: string; notasDoMestre: string }
 export type Convite = { campanhaId: number; nome: string; mestre: string; sistema: Sistema; jaParticipo: boolean }
 export type Campanha = {
   id: number
