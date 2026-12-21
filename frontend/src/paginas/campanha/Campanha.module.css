@@ -88,3 +88,12 @@ a.principal:hover strong {
 .texto {
   white-space: pre-wrap;
 }
+
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--ds-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

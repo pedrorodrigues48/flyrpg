@@ -7,6 +7,7 @@ import { Erro } from '../../componentes/Erro'
 import { temaDoSistema, useTema } from '../../tema/tema'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './Campanha.module.css'
+import { CartaoNaMesa } from './CartaoNaMesa'
 import { EscolhaDePersonagem } from './EscolhaDePersonagem'
 
 export function PaginaDaCampanha() {
@@ -26,6 +27,8 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
   const souMestre = campanha.meuPapel === 'MESTRE'
 
   const eu = campanha.membros.find((m) => m.souEu)
+  const mestre = campanha.membros.find((m) => m.papel === 'MESTRE')
+  const jogadores = campanha.membros.filter((m) => m.papel === 'JOGADOR')
 
   async function escolher(personagemId: number | null) {
     const nova = await acao.executar(() => campanhas.escolherPersonagem(campanha.id, personagemId))
@@ -65,37 +68,34 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
         <h2 id="mesa" className="ds-titulo">
           Quem está na mesa
         </h2>
-        <ul className={estilo.linhas}>
-          {campanha.membros.map((m) => (
-            <li key={m.id}>
-              <span className={estilo.principal}>
-                <strong>{m.personagem?.nome ?? m.nome}</strong>
-                <span className="ds-rotulo">
-                  {m.personagem
-                    ? `${m.personagem.raca}, ${m.personagem.classe.toLowerCase()} de nível ${m.personagem.nivel} · ${m.nome}`
-                    : m.papel === 'MESTRE'
-                      ? 'Mestre'
-                      : 'Ainda sem personagem'}
-                  {m.souEu && ' · você'}
-                </span>
-              </span>
-              {m.souEu && m.personagem && (
-                <Link to={`/personagens/${m.personagem.id}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
-                  Abrir ficha
-                </Link>
-              )}
-              {souMestre && !m.souEu && (
-                <button
-                  type="button"
-                  className="ds-botao ds-botao--perigo ds-botao--pequeno"
-                  onClick={() => void tirar(m.id, `Tirar ${m.nome} da campanha?`, false)}
-                >
-                  Remover
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <p className="ds-rotulo">
+          Mestre: {mestre?.nome}
+          {souMestre && ' (você)'}
+        </p>
+        {jogadores.length === 0 ? (
+          <p>Ainda não entrou nenhum jogador.{souMestre && ' Mande o link de convite para o grupo.'}</p>
+        ) : (
+          <ul className={estilo.cartoes}>
+            {jogadores.map((m) => (
+              <CartaoNaMesa key={m.id} campanhaId={campanha.id} membro={m}>
+                {m.souEu && m.personagem && (
+                  <Link to={`/personagens/${m.personagem.id}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
+                    Abrir ficha
+                  </Link>
+                )}
+                {souMestre && (
+                  <button
+                    type="button"
+                    className="ds-botao ds-botao--perigo ds-botao--pequeno"
+                    onClick={() => void tirar(m.id, `Tirar ${m.nome} da campanha?`, false)}
+                  >
+                    Remover
+                  </button>
+                )}
+              </CartaoNaMesa>
+            ))}
+          </ul>
+        )}
       </section>
 
       {souMestre && campanha.codigoDeConvite && (

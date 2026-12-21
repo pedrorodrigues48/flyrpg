@@ -253,7 +253,21 @@ export type ResumoDeCampanha = {
   mestre: string
   jogadores: number
 }
-export type PersonagemNaMesa = { id: number; nome: string; raca: string; classe: string; nivel: number }
+export type FaixaDePv = 'CHEIO' | 'BAIXO' | 'CRITICO' | 'CAIDO' | 'MORTO'
+/** Os números só chegam para o mestre e para o dono do personagem; para os outros vêm null. */
+export type PvNaMesa = { faixa: FaixaDePv; atual: number | null; maximo: number | null; temporarios: number | null }
+export type PersonagemNaMesa = {
+  id: number
+  nome: string
+  raca: string
+  classe: string
+  codigoDaClasse: string
+  nivel: number
+  classeDeArmadura: number
+  pv: PvNaMesa
+  condicoes: string[]
+  temRetrato: boolean
+}
 export type MembroDaCampanha = {
   id: number
   nome: string

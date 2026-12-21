@@ -76,4 +76,37 @@ describe('campanhas', () => {
     expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ personagemId: 7 })
     expect(screen.queryByText('Convidar jogadores')).not.toBeInTheDocument()
   })
+
+  it('o cartão mostra o PV exato quando a API manda, e só a faixa quando não manda', async () => {
+    const thorin = {
+      id: 7, nome: 'Thorin', raca: 'Anão da Colina', classe: 'Guerreiro', codigoDaClasse: 'guerreiro', nivel: 1,
+      classeDeArmadura: 16, condicoes: ['Envenenado'], temRetrato: false,
+      pv: { faixa: 'BAIXO' as const, atual: 5, maximo: 14, temporarios: 0 },
+    }
+    const elara = {
+      ...thorin, id: 8, nome: 'Elara', condicoes: [],
+      pv: { faixa: 'CRITICO' as const, atual: null, maximo: null, temporarios: null },
+    }
+    apiFalsa(
+      quando('GET', '/campanhas/3', {
+        corpo: {
+          ...MINA,
+          membros: [
+            ...MINA.membros,
+            { id: 2, nome: 'Pedro', papel: 'JOGADOR', souEu: false, personagem: thorin },
+            { id: 3, nome: 'Bia', papel: 'JOGADOR', souEu: false, personagem: elara },
+          ],
+        },
+      }),
+    )
+    abrir('/campanhas/3')
+
+    const deThorin = await screen.findByRole('listitem', { name: 'Thorin' })
+    expect(deThorin).toHaveTextContent('5 / 14')
+    expect(deThorin).toHaveTextContent('16CA')
+    expect(deThorin).toHaveTextContent('Envenenado')
+    const deElara = screen.getByRole('listitem', { name: 'Elara' })
+    expect(deElara).toHaveTextContent('Muito ferido')
+    expect(deElara).not.toHaveTextContent('/')
+  })
 })

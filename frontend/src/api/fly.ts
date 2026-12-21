@@ -130,6 +130,7 @@ export const campanhas = {
     chamar<Campanha>(`/campanhas/${id}/personagem`, { metodo: 'PUT', corpo: { personagemId } }),
   remover: (id: number, membroId: number) =>
     chamar<void>(`/campanhas/${id}/membros/${membroId}`, { metodo: 'DELETE' }),
+  retratoNaMesa: (id: number, membroId: number) => chamarArquivo(`/campanhas/${id}/membros/${membroId}/retrato`),
   verConvite: (codigo: string) => chamar<Convite>(`/convites/${encodeURIComponent(codigo)}`),
   aceitarConvite: (codigo: string, personagemId: number | null) =>
     chamar<Campanha>(`/convites/${encodeURIComponent(codigo)}`, { metodo: 'POST', corpo: { personagemId } }),
