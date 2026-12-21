@@ -18,8 +18,8 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 - [x] 0 · Merge de `feat/design-ficha` e `feat/design-temas` na `main`
 
 ### Etapa B · Mestre
-- [ ] B1 · Campanhas: criar, listar, apagar, papéis de mestre e jogador → tela "Campanhas"
-- [ ] B2 · Convite por código: entrar com um personagem, trocar de personagem, sair, remover → link de convite
+- [x] B1 · Campanhas: criar, listar, apagar, papéis de mestre e jogador → tela "Campanhas"
+- [x] B2 · Convite por código: entrar com um personagem, trocar de personagem, sair, remover → link de convite
 - [ ] B3 · Cartões dos personagens na campanha (retrato, nome, PV, CA, condições); PV exato só para o mestre e o dono *(design 3)*
 - [ ] B4 · Histórico de rolagens compartilhado na campanha, com rolagem secreta do mestre *(design 2)*
 - [ ] B5 · Rolagens com impacto: animação de 1 s, 20 natural dourado, 1 natural treme, dado descartado riscado *(design 2)*
