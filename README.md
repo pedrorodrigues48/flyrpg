@@ -2,24 +2,28 @@
 
 Portal para jogadores e mestres de RPG de mesa, do preparo da sessão até a mesa ao vivo. Começa com D&D 5e (SRD 5.1) e foi pensado para aceitar outros sistemas depois.
 
-> Em construção. A Etapa A (lado do jogador) está sendo feita agora: as regras do jogo já estão prontas e testadas; a API vem em seguida.
+> Em construção. A Etapa A (lado do jogador) está pronta: regras do jogo e API REST. A Etapa B (mestre) vem em seguida.
 
 ## O que já funciona
 
-Regras do D&D 5e em Java puro, cada uma coberta por testes JUnit:
+Uma API REST com login (JWT) em cima das regras do D&D 5e, que são Java puro. Cada regra tem testes JUnit, e cada endpoint tem testes contra um PostgreSQL de verdade:
 
-- **Criação de personagem**: 9 raças, 12 classes, atributos por valores padrão, compra de pontos ou rolagem 4d6
-- **Ficha que calcula sozinha**: modificadores, perícias, salvaguardas, CA, PV, iniciativa, deslocamento
-- **Subir de nível**: XP, PV pela média ou rolagem, aumento de atributo, características de cada classe
-- **Inventário**: itens do SRD, moedas com troco, peso em kg ou lb, capacidade de carga
-- **Magias**: espaços de magia, preparadas e conhecidas, rituais, concentração
-- **Rolador de dados**: `2d6+3`, vantagem e desvantagem
+- **Criação de personagem**: 9 raças, 12 classes, atributos por valores padrão, compra de pontos ou rolagem 4d6 (rolada no servidor)
+- **Ficha que calcula sozinha**: modificadores, perícias, salvaguardas, CA (com a armadura vestida), PV, iniciativa, deslocamento
+- **Subir de nível**: PV pela média ou rolagem, aumento de atributo, características de cada classe
+- **Inventário**: itens do SRD e próprios, moedas com troco, peso em kg ou lb, capacidade de carga
+- **Magias**: espaços de magia, preparadas e conhecidas, rituais, concentração (com a salvaguarda ao sofrer dano)
+- **PV, condições e descansos**: PV temporários, testes contra a morte, 14 condições e exaustão, descanso curto e longo
+- **Rolador de dados com histórico**: `2d6+3`, vantagem e desvantagem
+- **Diário do personagem** e **compêndio do SRD** público
+
+Como rodar e testar (navegador, Postman ou `curl`): [docs/como-testar.md](docs/como-testar.md).
 
 ## Planejado
 
 | Etapa | O quê |
 |---|---|
-| A · Jogador | API REST com login, ficha, inventário, magias, condições, descansos, diário |
+| A · Jogador | ✅ API REST com login, ficha, inventário, magias, condições, descansos, diário |
 | B · Mestre | Campanhas, sessões, bestiário, construtor de encontros, iniciativa, wiki da campanha |
 | C · Mesa ao vivo | Sala da sessão em tempo real (WebSocket): rolagens, chat e iniciativa para todos |
 | D · Ecossistema | Compêndio do SRD, conteúdo próprio (homebrew), outros sistemas, PDF da ficha |
@@ -28,22 +32,35 @@ A arquitetura está em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Stack
 
-Java 21 · Maven · JUnit 5. Próximos passos: Spring Boot, Spring Data JPA, Spring Security, PostgreSQL (Docker), Flyway, WebSocket, Swagger, deploy na AWS e interface em React + TypeScript.
+Java 21 · Spring Boot 4 · Spring Data JPA · Spring Security (JWT) · PostgreSQL 18 · Flyway · Swagger (springdoc) · JUnit 5 + Testcontainers.
+Próximos passos: WebSocket, deploy na AWS e interface em React + TypeScript.
 
-## Rodando os testes
+## Rodando
 
-Precisa só do Java 21 (o Maven vem junto, pelo wrapper).
+Precisa do Java 21 e do Docker (o Maven vem junto, pelo wrapper).
 
 ```bash
-./testar.cmd        # Windows: diz OK ou QUEBROU e mostra qual teste falhou
-./mvnw test         # Linux, macOS ou qualquer terminal
+./testar.cmd           # Windows: roda os testes e diz OK ou QUEBROU
+./mvnw test            # Linux, macOS ou qualquer terminal
+./mvnw spring-boot:run # sobe a API em http://localhost:8080 (e o PostgreSQL no Docker, sozinho)
 ```
+
+Com a API no ar, a documentação interativa fica em http://localhost:8080/swagger-ui.html.
+Os testes sobem um PostgreSQL de verdade no Docker (Testcontainers), igual ao de produção.
 
 ## Organização do código
 
 ```
 src/main/java/br/com/flyrpg/
-├── dados/                 rolador de dados (independente do sistema de RPG)
+├── comum/                 segurança (JWT), erros da API, Swagger
+├── conta/                 cadastro, login e token
+├── dados/                 rolador de dados e histórico de rolagens
+├── personagem/            criação, ficha e subir de nível
+├── inventario/            itens, moedas, carga e armadura vestida
+├── magia/                 magias escolhidas, espaços e concentração
+├── condicao/              PV, condições e descansos
+├── diario/                anotações do personagem
+├── compendio/             listas públicas do SRD
 └── regras/dnd5e/          regras do D&D 5e, sem framework nem banco
     └── srd/               catálogos do SRD 5.1: raças, classes, armaduras, itens, magias
 ```

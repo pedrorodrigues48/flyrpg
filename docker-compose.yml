@@ -1,0 +1,18 @@
+# PostgreSQL pra desenvolver no PC.
+# O Spring Boot sobe este arquivo sozinho ao rodar ./mvnw spring-boot:run
+# (ou rode na mão: docker compose up -d).
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: flyrpg
+      POSTGRES_USER: flyrpg
+      POSTGRES_PASSWORD: flyrpg
+    ports:
+      - "5432:5432"
+    volumes:
+      # Os dados ficam num volume do Docker: sobrevivem quando o contêiner para
+      - dados-postgres:/var/lib/postgresql
+
+volumes:
+  dados-postgres:

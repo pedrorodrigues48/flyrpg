@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: flyrpg
+  jackson:
+    deserialization:
+      # Campo que não veio no JSON fica com o padrão do Java: false, 0.
+      # Assim { "valor": 5 } basta, sem precisar mandar "critico": false.
+      FAIL_ON_NULL_FOR_PRIMITIVES: false
+  jpa:
+    # Quem cria as tabelas é o Flyway; o Hibernate só confere se as entidades batem com elas
+    hibernate:
+      ddl-auto: validate
+    # Fecha a conexão com o banco ao fim do service, não da requisição inteira
+    open-in-view: false
+
+flyrpg:
+  token:
+    # Chave que assina os tokens do login. Esta serve só pra desenvolver no PC:
+    # em produção ela vem da variável de ambiente FLYRPG_TOKEN_SEGREDO.
+    segredo: ${FLYRPG_TOKEN_SEGREDO:segredo-so-pra-desenvolver-no-pc-troque-em-producao}
+    validade: 8h

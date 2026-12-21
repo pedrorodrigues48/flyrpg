@@ -1,0 +1,28 @@
+package br.com.flyrpg.dados.dto;
+
+import br.com.flyrpg.dados.Modo;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+/**
+ * O JSON de POST /api/rolagens.
+ *
+ * @param expressao  "1d20+5", "2d6+1d4-1"...
+ * @param modo       NORMAL (se vier vazio), VANTAGEM ou DESVANTAGEM
+ * @param descricao  opcional, pra lembrar do que era: "Ataque com a espada longa"
+ */
+public record PedidoDeRolagem(
+        @NotBlank(message = "Informe a expressão, por exemplo 1d20+5")
+        @Size(max = 60, message = "A expressão pode ter até 60 caracteres")
+        String expressao,
+
+        Modo modo,
+
+        @Size(max = 80, message = "A descrição pode ter até 80 caracteres")
+        String descricao) {
+
+    public PedidoDeRolagem {
+        modo = modo == null ? Modo.NORMAL : modo;
+        descricao = descricao == null || descricao.isBlank() ? null : descricao.strip();
+    }
+}

@@ -1,0 +1,116 @@
+package br.com.flyrpg.personagem;
+
+import br.com.flyrpg.comum.NaoEncontradoException;
+import br.com.flyrpg.comum.ProibidoException;
+import br.com.flyrpg.dados.FonteAleatoria;
+import br.com.flyrpg.personagem.dto.FichaDto;
+import br.com.flyrpg.personagem.dto.PedidoDePersonagem;
+import br.com.flyrpg.personagem.dto.PersonagemDto;
+import br.com.flyrpg.personagem.dto.RolagemDeAtributosDto;
+import br.com.flyrpg.regras.dnd5e.CalculadoraDeFicha;
+import br.com.flyrpg.regras.dnd5e.CriadorDePersonagem;
+import br.com.flyrpg.regras.dnd5e.DadosDaFicha;
+import br.com.flyrpg.regras.dnd5e.Ficha;
+import br.com.flyrpg.regras.dnd5e.MetodoDeAtributos;
+import br.com.flyrpg.regras.dnd5e.PersonagemCriado;
+import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.dnd5e.RolagemDeAtributos;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Criar, listar, ver a ficha e apagar. Só o dono mexe no personagem. */
+@Service
+public class PersonagemService {
+
+    private final PersonagemRepository personagens;
+    private final RolagemDeAtributosRepository rolagensDeAtributos;
+    private final CriadorDePersonagem criador;
+    private final CalculadoraDeFicha calculadora;
+    private final FonteAleatoria fonte;
+
+    public PersonagemService(PersonagemRepository personagens, RolagemDeAtributosRepository rolagensDeAtributos,
+                             CriadorDePersonagem criador, CalculadoraDeFicha calculadora, FonteAleatoria fonte) {
+        this.personagens = personagens;
+        this.rolagensDeAtributos = rolagensDeAtributos;
+        this.criador = criador;
+        this.calculadora = calculadora;
+        this.fonte = fonte;
+    }
+
+    @Transactional
+    public RolagemDeAtributosDto rolarAtributos(long usuarioId) {
+        RolagemDeAtributosSalva rolagem = new RolagemDeAtributosSalva(usuarioId, RolagemDeAtributos.rolar(fonte));
+        return RolagemDeAtributosDto.de(rolagensDeAtributos.save(rolagem));
+    }
+
+    @Transactional
+    public PersonagemDto criar(long usuarioId, PedidoDePersonagem pedido) {
+        RolagemDeAtributosSalva rolagem = pedido.metodo() == MetodoDeAtributos.ROLAGEM
+                ? rolagemParaUsar(usuarioId, pedido.rolagemDeAtributosId())
+                : null;
+        List<Integer> valoresRolados = rolagem == null ? List.of() : rolagem.numeros();
+
+        PersonagemCriado criado = criador.criar(pedido.paraRegras(valoresRolados));
+        int pvMaximo = calculadora.calcular(DadosDaFicha.de(criado)).pvMaximo();
+        Personagem salvo = personagens.save(new Personagem(usuarioId, criado, pvMaximo));
+
+        if (rolagem != null) {
+            rolagem.marcarComoUsada(); // o JPA grava a mudança no fim da transação
+        }
+        return PersonagemDto.de(salvo);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PersonagemDto> meus(long usuarioId) {
+        return personagens.findByDonoIdOrderByNomeAsc(usuarioId).stream().map(PersonagemDto::de).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PersonagemDto buscar(long personagemId, long usuarioId) {
+        return PersonagemDto.de(doDono(personagemId, usuarioId));
+    }
+
+    @Transactional(readOnly = true)
+    public FichaDto ficha(long personagemId, long usuarioId) {
+        Personagem personagem = doDono(personagemId, usuarioId);
+        return new FichaDto(PersonagemDto.de(personagem), calcularFicha(personagem));
+    }
+
+    @Transactional
+    public void apagar(long personagemId, long usuarioId) {
+        personagens.delete(doDono(personagemId, usuarioId));
+    }
+
+    /**
+     * Busca o personagem e confere se é de quem pediu: 404 se não existe, 403 se é de outro.
+     * Os outros módulos (inventário, magias...) usam este método antes de mexer em qualquer coisa.
+     */
+    @Transactional(readOnly = true)
+    public Personagem doDono(long personagemId, long usuarioId) {
+        Personagem personagem = personagens.findById(personagemId)
+                .orElseThrow(() -> new NaoEncontradoException("Personagem não encontrado"));
+        if (!personagem.ehDe(usuarioId)) {
+            throw new ProibidoException("Esse personagem não é seu");
+        }
+        return personagem;
+    }
+
+    public Ficha calcularFicha(Personagem personagem) {
+        return calculadora.calcular(personagem.dadosDaFicha());
+    }
+
+    private RolagemDeAtributosSalva rolagemParaUsar(long usuarioId, Long rolagemId) {
+        if (rolagemId == null) {
+            throw new RegraVioladaException(List.of("No método de rolagem, os dados são rolados pelo FlyRPG: "
+                    + "role em POST /api/personagens/rolagens-de-atributos e mande o id em rolagemDeAtributosId"));
+        }
+        RolagemDeAtributosSalva rolagem = rolagensDeAtributos.findById(rolagemId)
+                .filter(encontrada -> encontrada.getUsuarioId() == usuarioId)
+                .orElseThrow(() -> new NaoEncontradoException("Rolagem de atributos não encontrada"));
+        if (rolagem.isUsada()) {
+            throw new RegraVioladaException(List.of("Essa rolagem de atributos já foi usada em outro personagem"));
+        }
+        return rolagem;
+    }
+}
