@@ -3,6 +3,7 @@ import { Moldura } from './componentes/Moldura'
 import { ProvedorDaBandeja } from './dados/ProvedorDaBandeja'
 import { Campanhas } from './paginas/campanha/Campanhas'
 import { Bestiario } from './paginas/campanha/Bestiario'
+import { Encontros } from './paginas/campanha/Encontros'
 import { FichaEmLeitura } from './paginas/campanha/FichaEmLeitura'
 import { PaginaDoConvite } from './paginas/campanha/PaginaDoConvite'
 import { PaginaDaCampanha } from './paginas/campanha/PaginaDaCampanha'
@@ -37,6 +38,7 @@ export function App() {
             <Route path="campanhas" element={<Campanhas />} />
             <Route path="campanhas/:id" element={<PaginaDaCampanha />} />
             <Route path="campanhas/:id/bestiario" element={<Bestiario />} />
+            <Route path="campanhas/:id/encontros" element={<Encontros />} />
             <Route path="campanhas/:id/membros/:membroId" element={<FichaEmLeitura />} />
             <Route path="convite/:codigo" element={<PaginaDoConvite />} />
             <Route path="personagens/novo" element={<CriarPersonagem />} />

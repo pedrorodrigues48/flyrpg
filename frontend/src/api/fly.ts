@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  Monstro, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Encontro, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -161,4 +161,14 @@ export const monstrosDaCampanha = {
     chamar<Monstro>(`/campanhas/${campanhaId}/monstros/${id}`, { metodo: 'PUT', corpo: pedido }),
   apagar: (campanhaId: number, id: number) =>
     chamar<void>(`/campanhas/${campanhaId}/monstros/${id}`, { metodo: 'DELETE' }),
+}
+
+export const encontros = {
+  listar: (campanhaId: number) => chamar<Encontro[]>(`/campanhas/${campanhaId}/encontros`),
+  avaliar: (campanhaId: number, criaturas: PedidoDeCriatura[]) =>
+    chamar<Encontro>(`/campanhas/${campanhaId}/encontros/avaliar`, { metodo: 'POST', corpo: criaturas }),
+  criar: (campanhaId: number, nome: string, criaturas: PedidoDeCriatura[]) =>
+    chamar<Encontro>(`/campanhas/${campanhaId}/encontros`, { metodo: 'POST', corpo: { nome, criaturas } }),
+  apagar: (campanhaId: number, id: number) =>
+    chamar<void>(`/campanhas/${campanhaId}/encontros/${id}`, { metodo: 'DELETE' }),
 }

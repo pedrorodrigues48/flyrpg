@@ -346,6 +346,30 @@ export type PedidoDeMonstro = {
   nd: string
   acoes: string
 }
+export type Dificuldade = 'FACIL' | 'BAIXA' | 'MODERADA' | 'ALTA'
+export type Avaliacao = {
+  xpTotal: number
+  orcamento: { baixa: number; moderada: number; alta: number }
+  dificuldade: Dificuldade
+}
+export type CriaturaDoEncontro = {
+  codigo: string | null
+  monstroId: number | null
+  nome: string
+  nd: string
+  xp: number
+  quantidade: number
+}
+/** Quantos de qual monstro: do SRD (codigo) ou da campanha (monstroId). */
+export type PedidoDeCriatura = { codigo: string | null; monstroId: number | null; quantidade: number }
+export type Encontro = {
+  id: number | null
+  nome: string
+  criaturas: CriaturaDoEncontro[]
+  xpTotal: number
+  /** null se ainda não há personagens na mesa. */
+  avaliacao: Avaliacao | null
+}
 export type Convite = { campanhaId: number; nome: string; mestre: string; sistema: Sistema; jaParticipo: boolean }
 export type Campanha = {
   id: number

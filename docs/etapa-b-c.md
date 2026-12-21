@@ -26,7 +26,7 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 - [x] B6 · Escudo do Mestre: PV, CA, percepção passiva, CD de magia e condições do grupo; mestre abre a ficha (só leitura) *(design 3)*
 - [x] B7 · Sessões: agenda, resumo para todos, notas privadas do mestre
 - [x] B8 · Bestiário: monstros do SRD e monstros próprios, com busca
-- [ ] B9 · Construtor de encontros com dificuldade calculada pelo grupo *(ver "Decisões em aberto")*
+- [x] B9 · Construtor de encontros com dificuldade calculada pelo grupo *(ver "Decisões em aberto")*
 - [ ] B10 · Rastreador de iniciativa com PV e condições dos monstros, dentro do Escudo *(design 3)*
 - [ ] B11 · Wiki da campanha: NPCs, lugares, facções e linha do tempo, com o que os jogadores veem
 - [ ] B12 · Tesouros e recompensas: o mestre distribui e cai no inventário
@@ -49,4 +49,4 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 
 ## Decisões em aberto
 
-- **B9, dificuldade do encontro:** o SRD 5.1 não traz a tabela de orçamento de XP por nível (ela é do Livro do Mestre). O SRD 5.2, também CC-BY 4.0, traz uma (baixa, moderada, alta). Proposta: usar a do SRD 5.2 e citar a atribuição. Falta o Pedro confirmar.
+- **B9, dificuldade do encontro:** o SRD 5.1 não traz a tabela de orçamento de XP por nível (ela é do Livro do Mestre). O SRD 5.2, também CC-BY 4.0, traz uma (baixa, moderada, alta). Proposta: usar a do SRD 5.2 e citar a atribuição. Pedro confirmou ("pode seguir"): usada a tabela do SRD 5.2, valores digitados de memória (conferir com o SRD 5.2 oficial se quiser).
