@@ -40,7 +40,7 @@ class PontosDeVidaTest {
         }
 
         @Test
-        void chegarA0DeixaCaidoEnaoNegativo() {
+        void chegarA0DeixaCaidoENaoNegativo() {
             PontosDeVida pv = cheio.sofrerDano(25, MAXIMO, false);
 
             assertEquals(0, pv.atual());
