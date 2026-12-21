@@ -3,6 +3,7 @@ import { Moldura } from './componentes/Moldura'
 import { ProvedorDaBandeja } from './dados/ProvedorDaBandeja'
 import { PaginaDeDados } from './paginas/PaginaDeDados'
 import { Acesso } from './paginas/acesso/Acesso'
+import { CriarPersonagem } from './paginas/criar/CriarPersonagem'
 import { Personagens } from './paginas/Personagens'
 import { RotaProtegida } from './sessao/RotaProtegida'
 
@@ -22,6 +23,7 @@ export function App() {
           <Route element={<Moldura />}>
             <Route index element={<Personagens />} />
             <Route path="dados" element={<PaginaDeDados />} />
+            <Route path="personagens/novo" element={<CriarPersonagem />} />
           </Route>
         </Route>
       </Route>

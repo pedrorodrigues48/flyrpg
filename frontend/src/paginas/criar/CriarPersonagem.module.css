@@ -1,0 +1,248 @@
+.pagina {
+  display: grid;
+  gap: 18px;
+  max-width: 920px;
+}
+
+/* A sequência de passos: cada número numa casa do quadriculado */
+.passos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.botaoDoPasso {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--folha);
+  color: var(--grafite);
+  font: 600 0.9375rem / 1 var(--fonte);
+  cursor: pointer;
+}
+
+.botaoDoPasso:disabled {
+  color: var(--grafite-claro);
+  cursor: not-allowed;
+}
+
+.numeroDoPasso {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid currentColor;
+  font: 800 1rem / 1 var(--fonte-titulo);
+}
+
+.botaoDoPasso[aria-current='step'] {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: #fff;
+}
+
+.botaoDoPasso[data-pronto] .numeroDoPasso {
+  background: var(--marca-texto);
+  border-color: var(--grafite);
+}
+
+.conteudo {
+  display: grid;
+  gap: 18px;
+  border: 2px solid var(--grafite);
+}
+
+.passo {
+  display: grid;
+  gap: 18px;
+}
+
+.opcoes,
+.opcoesEmLinha {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.opcoesEmLinha legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.opcao {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  row-gap: 2px;
+  align-content: start;
+  padding: 12px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+
+.opcao > :not(input) {
+  grid-column: 2;
+}
+
+.opcao input {
+  grid-row: 1;
+  margin-top: 4px;
+}
+
+.opcao:hover {
+  border-color: var(--tinta);
+}
+
+.opcao[data-escolhida] {
+  border: 2px solid var(--tinta);
+  padding: 11px;
+  background: var(--tinta-fundo);
+}
+
+.opcao:has(input:focus-visible) {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+.nomeDaOpcao {
+  font: 800 1.5rem / 1.1 var(--fonte-titulo);
+}
+
+.rolar {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.rolados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rolados li {
+  display: grid;
+  justify-items: center;
+  min-width: 84px;
+  padding: 8px;
+  border: 1px solid var(--tinta);
+  border-radius: var(--raio);
+  font-size: 0.8125rem;
+}
+
+.rolados :global(.numero) {
+  font-size: 2.25rem;
+  color: var(--tinta);
+}
+
+.tabelaDeAtributos {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabelaDeAtributos th,
+.tabelaDeAtributos td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--quadriculado);
+  text-align: left;
+}
+
+.tabelaDeAtributos thead th {
+  font-size: 0.875rem;
+  color: var(--grafite-claro);
+  font-weight: 600;
+}
+
+.tabelaDeAtributos td :global(.numero) {
+  font-size: 1.75rem;
+}
+
+.tabelaDeAtributos select {
+  max-width: 130px;
+}
+
+.contador {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.contador :global(.numero) {
+  min-width: 2ch;
+  text-align: center;
+}
+
+.pericias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 18px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.pericias legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.pericias label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.pericias label:has(input:disabled) {
+  color: var(--grafite-claro);
+  cursor: not-allowed;
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 18px;
+  margin: 0;
+}
+
+.resumo dt {
+  font-weight: 600;
+}
+
+.resumo dd {
+  margin: 0;
+}
+
+.rodape {
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--linha);
+}
+
+.botoes {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .tabelaDeAtributos th,
+  .tabelaDeAtributos td {
+    padding: 6px 4px;
+  }
+}
