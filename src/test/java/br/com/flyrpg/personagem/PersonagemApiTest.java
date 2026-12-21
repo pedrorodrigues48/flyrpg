@@ -27,6 +27,7 @@ class PersonagemApiTest extends ApiTest {
             postar("/api/personagens", pedro, THORIN)
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.nome").value("Thorin"))
+                    .andExpect(jsonPath("$.sistema").value("DND_5E"))
                     .andExpect(jsonPath("$.raca.nome").value("Anão da Colina"))
                     .andExpect(jsonPath("$.classe.codigo").value("guerreiro"))
                     .andExpect(jsonPath("$.nivel").value(1))
