@@ -1,9 +1,9 @@
 // Um atalho para cada endpoint da API do FlyRPG, agrupados como os pacotes do backend.
 import { chamar, chamarArquivo } from './cliente'
 import type {
-  Anotacao, Antecedente, Armadura, Atributo, Bolsa, Classe, Condicao, Conjuracao, Conta, DescansoCurto,
-  Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  PedidoDePersonagem, Personagem, Preco, Raca, ResultadoDoDano, Rolagem, RolagemDeAtributos, SubidaDeNivel,
+  Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
+  Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
+  Gerador, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -15,7 +15,14 @@ export const contas = {
   eu: () => chamar<Conta>('/contas/eu'),
 }
 
+export const ferramentas = {
+  tabelas: () => chamar<Tabela[]>('/compendio/tabelas'),
+  geradores: () => chamar<Gerador[]>('/compendio/geradores'),
+  gerar: (tipo: string, quantidade = 5) => chamar<string[]>(`/compendio/geradores/${tipo}`, { consulta: { quantidade } }),
+}
+
 export const compendio = {
+  monstros: () => chamar<Monstro[]>('/compendio/monstros'),
   racas: () => chamar<Raca[]>('/compendio/racas'),
   classes: () => chamar<Classe[]>('/compendio/classes'),
   antecedentes: () => chamar<Antecedente[]>('/compendio/antecedentes'),
@@ -23,6 +30,7 @@ export const compendio = {
   condicoes: () => chamar<Opcao[]>('/compendio/condicoes'),
   armaduras: () => chamar<Armadura[]>('/compendio/armaduras'),
   itens: (unidade: UnidadeDePeso) => chamar<ItemDoCompendio[]>('/compendio/itens', { consulta: { unidade } }),
+  todasAsMagias: () => chamar<MagiaDoCompendio[]>('/compendio/magias'),
   magias: (classe: string, circuloMaximo?: number) =>
     chamar<MagiaDoCompendio[]>('/compendio/magias', { consulta: { classe, circuloMaximo } }),
 }
@@ -104,9 +112,13 @@ export const diario = {
     chamar<void>(`${doPersonagem(id)}/diario/${anotacaoId}`, { metodo: 'DELETE' }),
 }
 
+/** De onde a rolagem veio: é o que decide se ela aparece para alguma mesa. */
+export type DestinoDaRolagem = { personagemId?: number; campanhaId?: number; secreta?: boolean }
+
 export const rolagens = {
-  rolar: (expressao: string, modo: Modo, descricao?: string) =>
-    chamar<Rolagem>('/rolagens', { metodo: 'POST', corpo: { expressao, modo, descricao } }),
+  rolar: (expressao: string, modo: Modo, descricao?: string, destino?: DestinoDaRolagem) =>
+    chamar<Rolagem>('/rolagens', { metodo: 'POST', corpo: { expressao, modo, descricao, ...destino } }),
+  daMesa: (campanhaId: number) => chamar<RolagemNaMesa[]>(`/campanhas/${campanhaId}/rolagens`),
   historico: (quantas = 20) => chamar<Rolagem[]>('/rolagens', { consulta: { quantas } }),
 }
 
@@ -115,4 +127,85 @@ export const retrato = {
   ver: (id: number) => chamarArquivo(`${doPersonagem(id)}/retrato`),
   trocar: (id: number, imagem: Blob) => chamarArquivo(`${doPersonagem(id)}/retrato`, { metodo: 'PUT', arquivo: imagem }),
   tirar: (id: number) => chamarArquivo(`${doPersonagem(id)}/retrato`, { metodo: 'DELETE' }),
+}
+
+export const campanhas = {
+  listar: () => chamar<ResumoDeCampanha[]>('/campanhas'),
+  criar: (nome: string, descricao: string) =>
+    chamar<Campanha>('/campanhas', { metodo: 'POST', corpo: { nome, descricao } }),
+  ver: (id: number) => chamar<Campanha>(`/campanhas/${id}`),
+  editar: (id: number, nome: string, descricao: string) =>
+    chamar<Campanha>(`/campanhas/${id}`, { metodo: 'PUT', corpo: { nome, descricao } }),
+  apagar: (id: number) => chamar<void>(`/campanhas/${id}`, { metodo: 'DELETE' }),
+  novoCodigo: (id: number) => chamar<Campanha>(`/campanhas/${id}/convite`, { metodo: 'POST' }),
+  escolherPersonagem: (id: number, personagemId: number | null) =>
+    chamar<Campanha>(`/campanhas/${id}/personagem`, { metodo: 'PUT', corpo: { personagemId } }),
+  remover: (id: number, membroId: number) =>
+    chamar<void>(`/campanhas/${id}/membros/${membroId}`, { metodo: 'DELETE' }),
+  escudo: (id: number) => chamar<Escudo>(`/campanhas/${id}/escudo`),
+  fichaDoMembro: (id: number, membroId: number) => chamar<FichaCompleta>(`/campanhas/${id}/membros/${membroId}/ficha`),
+  retratoNaMesa: (id: number, membroId: number) => chamarArquivo(`/campanhas/${id}/membros/${membroId}/retrato`),
+  verConvite: (codigo: string) => chamar<Convite>(`/convites/${encodeURIComponent(codigo)}`),
+  aceitarConvite: (codigo: string, personagemId: number | null) =>
+    chamar<Campanha>(`/convites/${encodeURIComponent(codigo)}`, { metodo: 'POST', corpo: { personagemId } }),
+}
+
+export const sessoes = {
+  listar: (campanhaId: number) => chamar<Sessao[]>(`/campanhas/${campanhaId}/sessoes`),
+  criar: (campanhaId: number, pedido: PedidoDeSessao) =>
+    chamar<Sessao>(`/campanhas/${campanhaId}/sessoes`, { metodo: 'POST', corpo: pedido }),
+  editar: (campanhaId: number, id: number, pedido: PedidoDeSessao) =>
+    chamar<Sessao>(`/campanhas/${campanhaId}/sessoes/${id}`, { metodo: 'PUT', corpo: pedido }),
+  apagar: (campanhaId: number, id: number) =>
+    chamar<void>(`/campanhas/${campanhaId}/sessoes/${id}`, { metodo: 'DELETE' }),
+}
+
+export const monstrosDaCampanha = {
+  listar: (campanhaId: number) => chamar<Monstro[]>(`/campanhas/${campanhaId}/monstros`),
+  criar: (campanhaId: number, pedido: PedidoDeMonstro) =>
+    chamar<Monstro>(`/campanhas/${campanhaId}/monstros`, { metodo: 'POST', corpo: pedido }),
+  editar: (campanhaId: number, id: number, pedido: PedidoDeMonstro) =>
+    chamar<Monstro>(`/campanhas/${campanhaId}/monstros/${id}`, { metodo: 'PUT', corpo: pedido }),
+  apagar: (campanhaId: number, id: number) =>
+    chamar<void>(`/campanhas/${campanhaId}/monstros/${id}`, { metodo: 'DELETE' }),
+}
+
+export const encontros = {
+  listar: (campanhaId: number) => chamar<Encontro[]>(`/campanhas/${campanhaId}/encontros`),
+  avaliar: (campanhaId: number, criaturas: PedidoDeCriatura[]) =>
+    chamar<Encontro>(`/campanhas/${campanhaId}/encontros/avaliar`, { metodo: 'POST', corpo: criaturas }),
+  criar: (campanhaId: number, nome: string, criaturas: PedidoDeCriatura[]) =>
+    chamar<Encontro>(`/campanhas/${campanhaId}/encontros`, { metodo: 'POST', corpo: { nome, criaturas } }),
+  apagar: (campanhaId: number, id: number) =>
+    chamar<void>(`/campanhas/${campanhaId}/encontros/${id}`, { metodo: 'DELETE' }),
+}
+
+export const combate = {
+  ver: (campanhaId: number) => chamar<Combate>(`/campanhas/${campanhaId}/combate`),
+  comecar: (campanhaId: number, encontroId: number | null, incluirGrupo: boolean) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate`, { metodo: 'POST', corpo: { encontroId, incluirGrupo } }),
+  encerrar: (campanhaId: number) => chamar<void>(`/campanhas/${campanhaId}/combate`, { metodo: 'DELETE' }),
+  rolarIniciativa: (campanhaId: number) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/rolar-iniciativa`, { metodo: 'POST' }),
+  proximoTurno: (campanhaId: number) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/proximo-turno`, { metodo: 'POST' }),
+  mudar: (campanhaId: number, combatenteId: number, mudanca: MudancaDeCombatente) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}`, { metodo: 'PUT', corpo: mudanca }),
+  tirar: (campanhaId: number, combatenteId: number) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}`, { metodo: 'DELETE' }),
+}
+
+export const wiki = {
+  listar: (campanhaId: number) => chamar<EntradaDaWiki[]>(`/campanhas/${campanhaId}/wiki`),
+  criar: (campanhaId: number, pedido: PedidoDeEntrada) =>
+    chamar<EntradaDaWiki>(`/campanhas/${campanhaId}/wiki`, { metodo: 'POST', corpo: pedido }),
+  editar: (campanhaId: number, id: number, pedido: PedidoDeEntrada) =>
+    chamar<EntradaDaWiki>(`/campanhas/${campanhaId}/wiki/${id}`, { metodo: 'PUT', corpo: pedido }),
+  apagar: (campanhaId: number, id: number) => chamar<void>(`/campanhas/${campanhaId}/wiki/${id}`, { metodo: 'DELETE' }),
+}
+
+export const tesouros = {
+  listar: (campanhaId: number) => chamar<EntregaDeTesouro[]>(`/campanhas/${campanhaId}/tesouros`),
+  entregar: (campanhaId: number, pedido: PedidoDeTesouro) =>
+    chamar<EntregaDeTesouro[]>(`/campanhas/${campanhaId}/tesouros`, { metodo: 'POST', corpo: pedido }),
 }

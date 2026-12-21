@@ -1,0 +1,129 @@
+/* O rastreador de iniciativa: uma lista na ordem do combate, a vez em destaque. */
+.rastreador {
+  display: grid;
+  gap: var(--ds-3);
+  align-content: start;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-3);
+}
+
+.botoes,
+.ajustes,
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-2);
+}
+
+.novo {
+  display: grid;
+  gap: var(--ds-3);
+  justify-items: start;
+}
+
+.novo > label:first-child {
+  justify-self: stretch;
+}
+
+.marcar {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+}
+
+.ordem {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 4.5ch minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--ds-3);
+  padding: var(--ds-2) var(--ds-2);
+  border-bottom: 1px solid var(--ds-sup-borda);
+  border-left: 4px solid transparent;
+}
+
+.linha[aria-current='true'] {
+  border-left-color: var(--ds-acento);
+  background: var(--ds-sup-realce);
+}
+
+.linha[data-faixa='MORTO'] .quem strong {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.iniciativa {
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.iniciativa input {
+  width: 100%;
+  font: inherit;
+  text-align: center;
+}
+
+.quem {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.condicoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vida {
+  display: grid;
+  gap: var(--ds-1);
+  justify-items: end;
+}
+
+.vida .ds-numero {
+  font-size: 1.375rem;
+}
+
+.linha[data-faixa='BAIXO'] .vida .ds-numero,
+.linha[data-faixa='BAIXO'] .faixa {
+  color: var(--ds-pv-baixo);
+}
+
+.linha[data-faixa='CRITICO'] .vida .ds-numero,
+.linha[data-faixa='CRITICO'] .faixa,
+.linha[data-faixa='CAIDO'] .faixa,
+.linha[data-faixa='MORTO'] .faixa {
+  color: var(--ds-pv-critico);
+}
+
+@media (max-width: 760px) {
+  .linha {
+    grid-template-columns: 4ch minmax(0, 1fr);
+  }
+
+  .vida,
+  .acoes {
+    grid-column: 2;
+    justify-items: start;
+  }
+}
+
+.folha {
+  padding: var(--ds-5);
+}

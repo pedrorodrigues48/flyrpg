@@ -1,0 +1,121 @@
+/* O cartão do personagem na mesa: retrato, nome, CA, barra de PV e condições. */
+.cartao {
+  display: grid;
+  gap: var(--ds-3);
+  align-content: start;
+  padding: var(--ds-3);
+  border: var(--ds-traco) solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio-caixa);
+  background: var(--ds-sup-campo);
+}
+
+.topo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-3);
+}
+
+.retrato {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio-caixa);
+  color: var(--ds-sup-fraco);
+  font-size: 32px;
+  overflow: hidden;
+}
+
+.retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quem {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quem strong {
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.1 var(--ds-fonte-titulo);
+}
+
+.escudo {
+  display: grid;
+  justify-items: center;
+  flex: none;
+  min-width: 48px;
+  padding: var(--ds-1) var(--ds-2);
+  border: var(--ds-traco) solid var(--ds-sup-texto);
+  border-radius: var(--ds-raio) var(--ds-raio) 50% 50%;
+}
+
+.escudo > :first-child {
+  font-size: 1.5rem;
+}
+
+.vida {
+  --cor-do-pv: var(--ds-pv-cheio);
+  display: grid;
+  gap: var(--ds-1);
+}
+
+.vida[data-faixa='BAIXO'] {
+  --cor-do-pv: var(--ds-pv-baixo);
+}
+
+.vida:is([data-faixa='CRITICO'], [data-faixa='CAIDO'], [data-faixa='MORTO']) {
+  --cor-do-pv: var(--ds-pv-critico);
+}
+
+.linhaDaVida {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ds-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.pv {
+  font-size: 1.5rem;
+}
+
+.faixa {
+  font-weight: 700;
+}
+
+.temporarios {
+  font-weight: 600;
+}
+
+.barra {
+  height: 8px;
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.barra > span {
+  display: block;
+  height: 100%;
+  background: var(--cor-do-pv);
+}
+
+.condicoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-2);
+}

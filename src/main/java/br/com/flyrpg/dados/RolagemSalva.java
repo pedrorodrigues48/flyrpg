@@ -30,6 +30,12 @@ public class RolagemSalva {
 
     private String descricao;
 
+    /** A campanha que vê a rolagem; null é rolagem só de quem rolou. */
+    @Column(name = "campanha_id")
+    private Long campanhaId;
+
+    private boolean secreta;
+
     @Column(nullable = false)
     private String expressao;
 
@@ -62,6 +68,15 @@ public class RolagemSalva {
         this.bonus = rolagem.bonus();
         this.total = rolagem.total();
         this.criadoEm = Instant.now();
+    }
+
+    public void mostrarNaMesa(Long campanhaId, boolean secreta) {
+        this.campanhaId = campanhaId;
+        this.secreta = secreta;
+    }
+
+    public boolean isSecreta() {
+        return secreta;
     }
 
     /** Volta a ser a Rolagem do domínio (pra saber de 20 natural, por exemplo). */

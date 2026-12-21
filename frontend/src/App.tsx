@@ -1,6 +1,15 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router'
 import { Moldura } from './componentes/Moldura'
 import { ProvedorDaBandeja } from './dados/ProvedorDaBandeja'
+import { Campanhas } from './paginas/campanha/Campanhas'
+import { Bestiario } from './paginas/campanha/Bestiario'
+import { Encontros } from './paginas/campanha/Encontros'
+import { Wiki } from './paginas/campanha/Wiki'
+import { Tesouros } from './paginas/campanha/Tesouros'
+import { FichaEmLeitura } from './paginas/campanha/FichaEmLeitura'
+import { PaginaDoConvite } from './paginas/campanha/PaginaDoConvite'
+import { PaginaDaCampanha } from './paginas/campanha/PaginaDaCampanha'
+import { Ferramentas } from './paginas/Ferramentas'
 import { PaginaDeDados } from './paginas/PaginaDeDados'
 import { Acesso } from './paginas/acesso/Acesso'
 import { CriarPersonagem } from './paginas/criar/CriarPersonagem'
@@ -28,7 +37,16 @@ export function App() {
         >
           <Route element={<Moldura />}>
             <Route index element={<Personagens />} />
+            <Route path="ferramentas" element={<Ferramentas />} />
             <Route path="dados" element={<PaginaDeDados />} />
+            <Route path="campanhas" element={<Campanhas />} />
+            <Route path="campanhas/:id" element={<PaginaDaCampanha />} />
+            <Route path="campanhas/:id/bestiario" element={<Bestiario />} />
+            <Route path="campanhas/:id/encontros" element={<Encontros />} />
+            <Route path="campanhas/:id/wiki" element={<Wiki />} />
+            <Route path="campanhas/:id/tesouros" element={<Tesouros />} />
+            <Route path="campanhas/:id/membros/:membroId" element={<FichaEmLeitura />} />
+            <Route path="convite/:codigo" element={<PaginaDoConvite />} />
             <Route path="personagens/novo" element={<CriarPersonagem />} />
             <Route path="personagens/:id" element={<PaginaDoPersonagem />}>
               <Route index element={<Ficha />} />

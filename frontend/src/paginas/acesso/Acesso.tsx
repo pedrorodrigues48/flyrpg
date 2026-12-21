@@ -20,9 +20,9 @@ export function Acesso({ modo }: { modo: Modo }) {
   const [erro, setErro] = useState<ErroDaApi | null>(null)
   const [enviando, setEnviando] = useState(false)
 
-  if (sessao.conta) return <Navigate to="/" replace />
-
   const voltarPara = (local.state as { voltarPara?: string } | null)?.voltarPara ?? '/'
+  if (sessao.conta) return <Navigate to={voltarPara} replace />
+
   const cadastrando = modo === 'cadastrar'
 
   async function enviar(evento: FormEvent) {
@@ -105,11 +105,11 @@ export function Acesso({ modo }: { modo: Modo }) {
         <p className={estilo.troca}>
           {cadastrando ? (
             <>
-              Já tem conta? <Link to="/entrar">Entrar</Link>
+              Já tem conta? <Link to="/entrar" state={local.state}>Entrar</Link>
             </>
           ) : (
             <>
-              Ainda não tem conta? <Link to="/cadastrar">Criar conta</Link>
+              Ainda não tem conta? <Link to="/cadastrar" state={local.state}>Criar conta</Link>
             </>
           )}
         </p>

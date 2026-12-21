@@ -1,6 +1,7 @@
 package br.com.flyrpg.retrato;
 
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
+import java.util.Optional;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -28,7 +29,12 @@ public class RetratoController {
     /** 200 com a imagem, ou 204 se o personagem ainda não tem retrato. */
     @GetMapping
     public ResponseEntity<byte[]> ver(UsuarioLogado eu, @PathVariable long id) {
-        return retratos.ver(id, eu.id())
+        return resposta(retratos.ver(id, eu.id()));
+    }
+
+    /** A imagem crua, ou 204 sem corpo. */
+    public static ResponseEntity<byte[]> resposta(Optional<Retrato> retrato) {
+        return retrato
                 .map(r -> ResponseEntity.ok()
                         .contentType(MediaType.parseMediaType(r.getTipo()))
                         .cacheControl(CacheControl.noCache().cachePrivate())

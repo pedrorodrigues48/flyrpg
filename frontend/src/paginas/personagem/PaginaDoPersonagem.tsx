@@ -3,6 +3,7 @@ import { estado as apiDoEstado, magias as apiDeMagias, personagens } from '../..
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { Bandeja } from '../../dados/Bandeja'
+import { useDestinoDaRolagem } from '../../dados/contexto'
 import { temaDoSistema, useTema } from '../../tema/tema'
 import { useCarregar } from '../../util/usarDados'
 import type { DoPersonagem } from './contexto'
@@ -20,6 +21,7 @@ const ABAS = [
 
 export function PaginaDoPersonagem() {
   const id = Number(useParams().id)
+  useDestinoDaRolagem(id)
   const ficha = useCarregar(() => personagens.ficha(id), `ficha-${id}`)
   const estado = useCarregar(() => apiDoEstado.ver(id), `estado-${id}`)
   const magias = useCarregar(() => apiDeMagias.ver(id), `magias-${id}`)

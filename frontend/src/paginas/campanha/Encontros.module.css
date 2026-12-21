@@ -1,0 +1,87 @@
+/* O construtor de encontros. */
+.candidatos,
+.linhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.candidato {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-3);
+  width: 100%;
+  padding: var(--ds-2);
+  border: 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.candidato:hover {
+  background: var(--ds-sup-realce);
+}
+
+.linhas li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-2) var(--ds-3);
+  padding: var(--ds-2) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.nomeDaLinha {
+  flex: 1;
+  min-width: 8em;
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
+}
+
+.quantidade {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-2);
+}
+
+.medida {
+  display: grid;
+  gap: var(--ds-1);
+  padding: var(--ds-3);
+  border-left: 4px solid var(--ds-sup-borda);
+  background: var(--ds-sup-realce);
+}
+
+.medida .ds-numero {
+  font-size: 1.75rem;
+}
+
+.medida[data-dificuldade='MODERADA'] {
+  border-left-color: var(--ds-pv-baixo);
+}
+
+.medida[data-dificuldade='ALTA'] {
+  border-left-color: var(--ds-pv-critico);
+}
+
+.medida[data-dificuldade='FACIL'],
+.medida[data-dificuldade='BAIXA'] {
+  border-left-color: var(--ds-pv-cheio);
+}
+
+.aviso {
+  margin: 0;
+  padding: var(--ds-3);
+  background: var(--ds-sup-realce);
+}
+
+.salvar {
+  display: grid;
+  gap: var(--ds-3);
+  justify-items: start;
+}
+
+.salvar > label {
+  justify-self: stretch;
+}

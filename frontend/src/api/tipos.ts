@@ -159,6 +159,9 @@ export type Rolagem = {
   criadoEm: string
 }
 
+/** Uma linha do histórico compartilhado da campanha. */
+export type RolagemNaMesa = { quem: string; personagem: string | null; secreta: boolean; rolagem: Rolagem }
+
 // Inventário
 export type Bolsa = { pc: number; pp: number; pe: number; po: number; pl: number }
 export type LinhaDoInventario = {
@@ -242,3 +245,193 @@ export type DescansoCurto = { estado: Estado; rolagens: number[]; pvRecuperados:
 
 // Diário
 export type Anotacao = { id: number; titulo: string; texto: string; criadoEm: string; atualizadoEm: string }
+
+// Campanhas
+export type Papel = 'MESTRE' | 'JOGADOR'
+export type ResumoDeCampanha = {
+  id: number
+  nome: string
+  sistema: Sistema
+  meuPapel: Papel
+  mestre: string
+  jogadores: number
+}
+export type FaixaDePv = 'CHEIO' | 'BAIXO' | 'CRITICO' | 'CAIDO' | 'MORTO'
+/** Os números só chegam para o mestre e para o dono do personagem; para os outros vêm null. */
+export type PvNaMesa = { faixa: FaixaDePv; atual: number | null; maximo: number | null; temporarios: number | null }
+export type PersonagemNaMesa = {
+  id: number
+  nome: string
+  raca: string
+  classe: string
+  codigoDaClasse: string
+  nivel: number
+  classeDeArmadura: number
+  pv: PvNaMesa
+  condicoes: string[]
+  temRetrato: boolean
+}
+export type MembroDaCampanha = {
+  id: number
+  nome: string
+  papel: Papel
+  souEu: boolean
+  personagem: PersonagemNaMesa | null
+}
+/** Uma linha do Escudo do Mestre. */
+export type LinhaDoEscudo = {
+  membroId: number
+  jogador: string
+  personagemId: number
+  nome: string
+  classe: string
+  codigoDaClasse: string
+  nivel: number
+  pvAtual: number
+  pvMaximo: number
+  pvTemporarios: number
+  faixa: FaixaDePv
+  classeDeArmadura: number
+  iniciativa: number
+  deslocamento: number
+  percepcaoPassiva: number
+  /** null se a classe não conjura. */
+  cdDeMagia: number | null
+  condicoes: string[]
+}
+export type Escudo = { grupo: LinhaDoEscudo[] }
+/** Uma sessão da campanha. As notas do mestre só chegam para o mestre (para os outros vêm null). */
+export type Sessao = {
+  id: number
+  titulo: string
+  agendadaPara: string | null
+  resumo: string
+  notasDoMestre: string | null
+  atualizadoEm: string
+}
+export type PedidoDeSessao = { titulo: string; agendadaPara: string | null; resumo: string; notasDoMestre: string }
+/** Um monstro do SRD (codigo) ou da campanha (id). O deslocamento vem em pés. */
+export type Monstro = {
+  codigo: string | null
+  id: number | null
+  proprio: boolean
+  nome: string
+  tamanho: string
+  tipo: string
+  alinhamento: string
+  classeDeArmadura: number
+  pv: number
+  dadosDeVida: string
+  deslocamento: number
+  atributos: Atributos
+  nd: string
+  xp: number
+  acoes: string
+}
+export type PedidoDeMonstro = {
+  nome: string
+  tamanho: string
+  tipo: string
+  alinhamento: string
+  classeDeArmadura: number
+  pv: number
+  dadosDeVida: string
+  deslocamento: number
+  forca: number
+  destreza: number
+  constituicao: number
+  inteligencia: number
+  sabedoria: number
+  carisma: number
+  nd: string
+  acoes: string
+}
+export type Dificuldade = 'FACIL' | 'BAIXA' | 'MODERADA' | 'ALTA'
+export type Avaliacao = {
+  xpTotal: number
+  orcamento: { baixa: number; moderada: number; alta: number }
+  dificuldade: Dificuldade
+}
+export type CriaturaDoEncontro = {
+  codigo: string | null
+  monstroId: number | null
+  nome: string
+  nd: string
+  xp: number
+  quantidade: number
+}
+/** Quantos de qual monstro: do SRD (codigo) ou da campanha (monstroId). */
+export type PedidoDeCriatura = { codigo: string | null; monstroId: number | null; quantidade: number }
+export type Encontro = {
+  id: number | null
+  nome: string
+  criaturas: CriaturaDoEncontro[]
+  xpTotal: number
+  /** null se ainda não há personagens na mesa. */
+  avaliacao: Avaliacao | null
+}
+export type Combatente = {
+  id: number
+  nome: string
+  tipo: 'MONSTRO' | 'PERSONAGEM'
+  personagemId: number | null
+  iniciativa: number | null
+  /** Só o mestre (e o dono, no personagem) recebe os números. */
+  pvAtual: number | null
+  pvMaximo: number | null
+  faixa: FaixaDePv
+  /** Só o mestre recebe. */
+  classeDeArmadura: number | null
+  condicoes: string[]
+  codigosDasCondicoes: string[]
+}
+export type Combate = { ativo: boolean; rodada: number; turnoAtualId: number | null; combatentes: Combatente[] }
+export type MudancaDeCombatente = { iniciativa?: number; pvAtual?: number; condicoes?: string[] }
+export type TipoDeEntrada = 'NPC' | 'LUGAR' | 'FACCAO' | 'EVENTO'
+/** Uma página da wiki. As notas do mestre só chegam para o mestre. */
+export type EntradaDaWiki = {
+  id: number
+  tipo: TipoDeEntrada
+  titulo: string
+  texto: string
+  notasDoMestre: string | null
+  revelada: boolean
+  quando: string
+  ordem: number | null
+  atualizadoEm: string
+}
+export type PedidoDeEntrada = {
+  tipo: TipoDeEntrada
+  titulo: string
+  texto: string
+  notasDoMestre: string
+  revelada: boolean
+  quando: string
+  ordem: number | null
+}
+export type EntregaDeTesouro = { id: number; personagem: string; descricao: string; entregue: string; criadoEm: string }
+export type PedidoDeTesouro = {
+  descricao: string
+  entregas: {
+    membroId: number
+    pc: number
+    pp: number
+    pe: number
+    po: number
+    pl: number
+    itens: { codigo: string; quantidade: number }[]
+  }[]
+}
+export type Tabela = { codigo: string; titulo: string; nota: string; colunas: string[]; linhas: string[][] }
+export type Gerador = { codigo: string; nome: string }
+export type Convite = { campanhaId: number; nome: string; mestre: string; sistema: Sistema; jaParticipo: boolean }
+export type Campanha = {
+  id: number
+  nome: string
+  descricao: string
+  sistema: Sistema
+  meuPapel: Papel
+  /** Só o mestre recebe. */
+  codigoDeConvite: string | null
+  membros: MembroDaCampanha[]
+}

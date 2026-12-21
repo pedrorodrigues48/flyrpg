@@ -1,0 +1,52 @@
+/* A ficha em leitura: números grandes no topo e duas listas densas. */
+.destaques {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--ds-3);
+  margin: 0;
+}
+
+.destaque {
+  display: grid;
+  gap: var(--ds-1);
+  justify-items: center;
+}
+
+.destaque dd {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.destaque dt {
+  order: 2;
+}
+
+.colunas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-5);
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .colunas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-3);
+  padding: var(--ds-2) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.linha > :first-child {
+  flex: 1;
+}
+
+.linha > :last-child {
+  min-width: 3ch;
+  text-align: right;
+}

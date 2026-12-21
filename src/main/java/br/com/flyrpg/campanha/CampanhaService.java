@@ -1,0 +1,295 @@
+package br.com.flyrpg.campanha;
+
+import br.com.flyrpg.campanha.dto.CampanhaDto;
+import br.com.flyrpg.campanha.dto.ConviteDto;
+import br.com.flyrpg.campanha.dto.PedidoDeCampanha;
+import br.com.flyrpg.campanha.dto.ResumoDeCampanhaDto;
+import br.com.flyrpg.comum.NaoEncontradoException;
+import br.com.flyrpg.comum.ProibidoException;
+import br.com.flyrpg.conta.Usuario;
+import br.com.flyrpg.conta.UsuarioRepository;
+import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.regras.dnd5e.Condicao;
+import br.com.flyrpg.regras.dnd5e.Condicoes;
+import br.com.flyrpg.regras.dnd5e.FaixaDePv;
+import br.com.flyrpg.regras.dnd5e.Ficha;
+import br.com.flyrpg.regras.dnd5e.PontosDeVida;
+import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.retrato.Retrato;
+import br.com.flyrpg.retrato.RetratoService;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Criar, listar, editar e apagar campanhas, e dizer quem pode o quê em cada uma. */
+@Service
+public class CampanhaService {
+
+    private final CampanhaRepository campanhas;
+    private final MembroRepository membros;
+    private final UsuarioRepository usuarios;
+    private final PersonagemService personagens;
+    private final RetratoService retratos;
+
+    public CampanhaService(CampanhaRepository campanhas, MembroRepository membros, UsuarioRepository usuarios,
+                           PersonagemService personagens, RetratoService retratos) {
+        this.personagens = personagens;
+        this.retratos = retratos;
+        this.campanhas = campanhas;
+        this.membros = membros;
+        this.usuarios = usuarios;
+    }
+
+    /** Quem cria a campanha é o mestre dela. */
+    @Transactional
+    public CampanhaDto criar(long usuarioId, PedidoDeCampanha pedido) {
+        Campanha campanha = campanhas.save(new Campanha(pedido.nome(), pedido.descricao()));
+        membros.save(new Membro(campanha.getId(), usuarioId, Papel.MESTRE, null));
+        return mostrar(campanha, membroDe(campanha.getId(), usuarioId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ResumoDeCampanhaDto> minhas(long usuarioId) {
+        Map<Long, Membro> euPorCampanha = membros.findByUsuarioId(usuarioId).stream()
+                .collect(Collectors.toMap(Membro::getCampanhaId, Function.identity()));
+        Map<Long, List<Membro>> todos = membros.findByCampanhaIdIn(euPorCampanha.keySet()).stream()
+                .collect(Collectors.groupingBy(Membro::getCampanhaId));
+        Map<Long, String> nomes = nomesDe(todos.values().stream().flatMap(List::stream).toList());
+
+        return campanhas.findAllById(euPorCampanha.keySet()).stream()
+                .sorted(Comparator.comparing(Campanha::getNome, String.CASE_INSENSITIVE_ORDER))
+                .map(campanha -> {
+                    List<Membro> daCampanha = todos.get(campanha.getId());
+                    String mestre = daCampanha.stream().filter(Membro::ehMestre)
+                            .map(m -> nomes.get(m.getUsuarioId())).findFirst().orElse("");
+                    int jogadores = (int) daCampanha.stream().filter(m -> !m.ehMestre()).count();
+                    return new ResumoDeCampanhaDto(campanha.getId(), campanha.getNome(), campanha.getSistema(),
+                            euPorCampanha.get(campanha.getId()).getPapel(), mestre, jogadores);
+                })
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public CampanhaDto ver(long campanhaId, long usuarioId) {
+        Membro eu = membroDe(campanhaId, usuarioId);
+        return mostrar(campanhas.findById(campanhaId).orElseThrow(), eu);
+    }
+
+    @Transactional
+    public CampanhaDto editar(long campanhaId, long usuarioId, PedidoDeCampanha pedido) {
+        Membro eu = doMestre(campanhaId, usuarioId);
+        Campanha campanha = campanhas.findById(campanhaId).orElseThrow();
+        campanha.editar(pedido.nome(), pedido.descricao());
+        return mostrar(campanha, eu);
+    }
+
+    @Transactional
+    public void apagar(long campanhaId, long usuarioId) {
+        doMestre(campanhaId, usuarioId);
+        // O banco apaga junto os membros e tudo que é da campanha
+        campanhas.deleteById(campanhaId);
+    }
+
+    @Transactional
+    public CampanhaDto trocarCodigoDeConvite(long campanhaId, long usuarioId) {
+        Membro eu = doMestre(campanhaId, usuarioId);
+        Campanha campanha = campanhas.findById(campanhaId).orElseThrow();
+        campanha.trocarCodigoDeConvite();
+        return mostrar(campanha, eu);
+    }
+
+    @Transactional(readOnly = true)
+    public ConviteDto verConvite(String codigo, long usuarioId) {
+        Campanha campanha = comConvite(codigo);
+        List<Membro> daCampanha = membros.findByCampanhaIdOrderByIdAsc(campanha.getId());
+        Map<Long, String> nomes = nomesDe(daCampanha);
+        String mestre = daCampanha.stream().filter(Membro::ehMestre)
+                .map(m -> nomes.get(m.getUsuarioId())).findFirst().orElse("");
+        boolean jaParticipo = daCampanha.stream().anyMatch(m -> m.getUsuarioId() == usuarioId);
+        return new ConviteDto(campanha.getId(), campanha.getNome(), mestre, campanha.getSistema(), jaParticipo);
+    }
+
+    /** Entrar como jogador. Quem já participa só recebe a campanha de volta. */
+    @Transactional
+    public CampanhaDto aceitarConvite(String codigo, long usuarioId, Long personagemId) {
+        Campanha campanha = comConvite(codigo);
+        Membro eu = membros.findByCampanhaIdAndUsuarioId(campanha.getId(), usuarioId).orElseGet(() -> {
+            conferirPersonagem(campanha, usuarioId, personagemId);
+            return membros.save(new Membro(campanha.getId(), usuarioId, Papel.JOGADOR, personagemId));
+        });
+        return mostrar(campanha, eu);
+    }
+
+    @Transactional
+    public CampanhaDto escolherPersonagem(long campanhaId, long usuarioId, Long personagemId) {
+        Membro eu = membroDe(campanhaId, usuarioId);
+        if (eu.ehMestre()) {
+            throw new RegraVioladaException(List.of("O mestre não joga com personagem na própria campanha"));
+        }
+        Campanha campanha = campanhas.findById(campanhaId).orElseThrow();
+        conferirPersonagem(campanha, usuarioId, personagemId);
+        eu.jogarCom(personagemId);
+        return mostrar(campanha, eu);
+    }
+
+    /** O mestre tira um jogador; o jogador tira a si mesmo. O mestre não sai: apaga a campanha. */
+    @Transactional
+    public void remover(long campanhaId, long usuarioId, long membroId) {
+        Membro eu = membroDe(campanhaId, usuarioId);
+        Membro alvo = daCampanha(campanhaId, membroId);
+        if (!eu.ehMestre() && !eu.getId().equals(alvo.getId())) {
+            throw new ProibidoException("Só o mestre pode remover outra pessoa");
+        }
+        if (alvo.ehMestre()) {
+            throw new RegraVioladaException(List.of("O mestre não sai da campanha: se quiser encerrar, apague a campanha"));
+        }
+        membros.delete(alvo);
+    }
+
+    /**
+     * A participação de quem pediu: 404 se a campanha não existe, 403 se não participa dela.
+     * Os outros módulos (sessões, encontros, wiki...) passam por aqui antes de qualquer coisa.
+     */
+    @Transactional(readOnly = true)
+    public Membro membroDe(long campanhaId, long usuarioId) {
+        if (!campanhas.existsById(campanhaId)) {
+            throw new NaoEncontradoException("Campanha não encontrada");
+        }
+        return membros.findByCampanhaIdAndUsuarioId(campanhaId, usuarioId)
+                .orElseThrow(() -> new ProibidoException("Você não participa dessa campanha"));
+    }
+
+    /** Como o membroDe, mas só deixa passar o mestre. */
+    @Transactional(readOnly = true)
+    public Membro doMestre(long campanhaId, long usuarioId) {
+        Membro eu = membroDe(campanhaId, usuarioId);
+        if (!eu.ehMestre()) {
+            throw new ProibidoException("Só o mestre da campanha pode fazer isso");
+        }
+        return eu;
+    }
+
+    /** Para onde vai a rolagem feita pela ficha: a campanha mais recente em que o personagem está. */
+    @Transactional(readOnly = true)
+    public Optional<Long> campanhaDoPersonagem(long personagemId) {
+        return membros.findFirstByPersonagemIdOrderByIdDesc(personagemId).map(Membro::getCampanhaId);
+    }
+
+    /** Quem participa da campanha (o mestre e os jogadores). */
+    @Transactional(readOnly = true)
+    public List<Membro> membrosDaMesa(long campanhaId) {
+        return membros.findByCampanhaIdOrderByIdAsc(campanhaId);
+    }
+
+    /** Os personagens que estão na mesa. */
+    @Transactional(readOnly = true)
+    public List<Personagem> personagensDaMesa(long campanhaId) {
+        List<Long> ids = membros.findByCampanhaIdOrderByIdAsc(campanhaId).stream()
+                .map(Membro::getPersonagemId).filter(Objects::nonNull).toList();
+        return personagens.porIds(ids);
+    }
+
+    /** Os níveis dos personagens que estão na mesa, para medir a dificuldade dos encontros. */
+    @Transactional(readOnly = true)
+    public List<Integer> niveisDoGrupo(long campanhaId) {
+        return personagensDaMesa(campanhaId).stream().map(Personagem::getNivel).toList();
+    }
+
+    private Campanha comConvite(String codigo) {
+        return campanhas.findByCodigoDeConvite(CodigoDeConvite.arrumar(codigo))
+                .orElseThrow(() -> new NaoEncontradoException("Convite não encontrado: peça um novo ao mestre"));
+    }
+
+    /** O personagem precisa ser de quem está entrando e do mesmo sistema da campanha. */
+    private void conferirPersonagem(Campanha campanha, long usuarioId, Long personagemId) {
+        if (personagemId == null) {
+            return;
+        }
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        if (personagem.getSistema() != campanha.getSistema()) {
+            throw new RegraVioladaException(List.of("Esse personagem é de outro sistema de RPG"));
+        }
+    }
+
+    private CampanhaDto mostrar(Campanha campanha, Membro eu) {
+        List<Membro> daCampanha = membros.findByCampanhaIdOrderByIdAsc(campanha.getId());
+        Map<Long, String> nomes = nomesDe(daCampanha);
+        Map<Long, Personagem> naMesa = personagens.porIds(daCampanha.stream()
+                        .map(Membro::getPersonagemId).filter(Objects::nonNull).toList()).stream()
+                .collect(Collectors.toMap(Personagem::getId, Function.identity()));
+        Set<Long> comRetrato = retratos.quaisTem(naMesa.keySet());
+        List<CampanhaDto.MembroDto> lista = daCampanha.stream()
+                .sorted(Comparator.comparing(Membro::getPapel))
+                .map(m -> new CampanhaDto.MembroDto(m.getId(), nomes.get(m.getUsuarioId()), m.getPapel(),
+                        m.getUsuarioId() == eu.getUsuarioId(), cartao(naMesa.get(m.getPersonagemId()), eu, comRetrato)))
+                .toList();
+        return new CampanhaDto(campanha.getId(), campanha.getNome(), campanha.getDescricao(), campanha.getSistema(),
+                eu.getPapel(), eu.ehMestre() ? campanha.getCodigoDeConvite() : null, lista);
+    }
+
+    /** O PV exato é do mestre e do dono do personagem; os outros só veem a faixa. */
+    private CampanhaDto.PersonagemNaMesaDto cartao(Personagem personagem, Membro eu, Set<Long> comRetrato) {
+        if (personagem == null) {
+            return null;
+        }
+        Ficha ficha = personagens.calcularFicha(personagem);
+        Condicoes condicoes = personagem.getCondicoes();
+        PontosDeVida pv = personagem.getPontosDeVida();
+        int maximo = condicoes.pvMaximoCom(ficha.pvMaximo());
+        boolean veOsNumeros = eu.ehMestre() || personagem.ehDe(eu.getUsuarioId());
+        CampanhaDto.PvNaMesa pvNaMesa = new CampanhaDto.PvNaMesa(FaixaDePv.de(pv, maximo),
+                veOsNumeros ? pv.atual() : null,
+                veOsNumeros ? maximo : null,
+                veOsNumeros ? pv.temporarios() : null);
+
+        return new CampanhaDto.PersonagemNaMesaDto(personagem.getId(), personagem.getNome(),
+                personagem.getRaca().nome(), personagem.getClasse().nome(), personagem.getClasse().codigo(),
+                personagem.getNivel(), ficha.classeDeArmadura(), pvNaMesa, nomesDasCondicoes(condicoes),
+                comRetrato.contains(personagem.getId()));
+    }
+
+    /** Os nomes das condições marcadas, com a exaustão no fim. */
+    public static List<String> nomesDasCondicoes(Condicoes condicoes) {
+        List<String> nomes = new ArrayList<>(Arrays.stream(Condicao.values())
+                .filter(condicoes.marcadas()::contains)
+                .map(Condicao::nome)
+                .toList());
+        if (condicoes.exaustao() > 0) {
+            nomes.add("Exaustão " + condicoes.exaustao());
+        }
+        return nomes;
+    }
+
+    /**
+     * O retrato de quem está na mesa, para qualquer participante da campanha.
+     * O retrato pelo caminho do personagem continua sendo só do dono.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Retrato> retratoNaMesa(long campanhaId, long usuarioId, long membroId) {
+        membroDe(campanhaId, usuarioId);
+        Membro alvo = daCampanha(campanhaId, membroId);
+        return Optional.ofNullable(alvo.getPersonagemId()).flatMap(retratos::doPersonagem);
+    }
+
+    private Membro daCampanha(long campanhaId, long membroId) {
+        return membros.findById(membroId)
+                .filter(m -> m.getCampanhaId() == campanhaId)
+                .orElseThrow(() -> new NaoEncontradoException("Essa pessoa não está na campanha"));
+    }
+
+    private Map<Long, String> nomesDe(Collection<Membro> deQuem) {
+        return usuarios.findAllById(deQuem.stream().map(Membro::getUsuarioId).distinct().toList()).stream()
+                .collect(Collectors.toMap(Usuario::getId, Usuario::getNome));
+    }
+}

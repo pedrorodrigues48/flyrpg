@@ -1,0 +1,51 @@
+/* Entregar tesouros: grupos de campos compactos. */
+.grupo {
+  display: grid;
+  gap: var(--ds-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.marcar {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+}
+
+.moedas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: var(--ds-3);
+}
+
+.candidatos,
+.itens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.candidatos button {
+  width: 100%;
+  padding: var(--ds-2);
+  border: 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.candidatos button:hover {
+  background: var(--ds-sup-realce);
+}
+
+.itens li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-3);
+  padding: var(--ds-1) 0;
+}

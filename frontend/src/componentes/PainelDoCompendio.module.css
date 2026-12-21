@@ -1,0 +1,92 @@
+/* O painel lateral do compêndio: fica por cima da página, sem tirar ninguém da ficha. */
+.painel {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  gap: 12px;
+  width: min(420px, 100vw);
+  padding: 16px;
+  overflow: hidden;
+  background: var(--painel);
+  border-left: 1px solid var(--linha);
+  box-shadow: var(--sombra);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topo h2 {
+  font-size: 1.75rem;
+}
+
+.abas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+
+.abas button {
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: 600 0.875rem / 1 inherit;
+  cursor: pointer;
+}
+
+.abas button + button {
+  border-left: 1px solid var(--linha);
+}
+
+.abas button[aria-selected='true'] {
+  background: var(--painel-alto);
+  box-shadow: inset 0 -3px 0 var(--dano);
+}
+
+.resultados {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--linha-fraca);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover,
+.item[aria-expanded='true'] {
+  background: var(--painel-alto);
+}
+
+.detalhe {
+  padding: 8px 4px 12px;
+  border-bottom: 1px solid var(--linha-fraca);
+}
+
+.detalhe p {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}

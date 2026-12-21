@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { useSessao } from '../sessao/contexto'
+import { CompendioLateral } from './PainelDoCompendio'
 import estilo from './Moldura.module.css'
 
 /** O topo com o nome do site, o menu e a conta; o conteúdo da página vem no meio. */
@@ -16,11 +17,18 @@ export function Moldura() {
           <NavLink to="/" end className={classe}>
             Personagens
           </NavLink>
+          <NavLink to="/campanhas" className={classe}>
+            Campanhas
+          </NavLink>
+          <NavLink to="/ferramentas" className={classe}>
+            Ferramentas
+          </NavLink>
           <NavLink to="/dados" className={classe}>
             Dados
           </NavLink>
         </nav>
         <div className={estilo.conta}>
+          <CompendioLateral />
           <span>{conta?.nome}</span>
           <button type="button" className="botao-texto" onClick={sair}>
             Sair
@@ -31,7 +39,7 @@ export function Moldura() {
         <Outlet />
       </main>
       <footer className={estilo.rodape}>
-        Regras, magias e itens do SRD 5.1 da Wizards of the Coast, sob a licença CC-BY 4.0.
+        Regras, magias, itens e monstros do SRD 5.1 da Wizards of the Coast, sob a licença CC-BY 4.0. Orçamento de XP dos encontros: SRD 5.2, também CC-BY 4.0.
       </footer>
     </div>
   )

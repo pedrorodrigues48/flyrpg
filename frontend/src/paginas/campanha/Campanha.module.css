@@ -1,0 +1,99 @@
+/* Campanhas: listas densas, como o índice de um caderno de mestre. */
+.pagina {
+  display: grid;
+  gap: var(--ds-5);
+  max-width: 960px;
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--ds-3);
+}
+
+.folha {
+  display: grid;
+  gap: var(--ds-3);
+  align-content: start;
+  padding: var(--ds-5);
+}
+
+.colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--ds-5);
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .colunas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pilha {
+  display: grid;
+  gap: var(--ds-5);
+}
+
+.linhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linhas > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-2) var(--ds-3);
+  padding: var(--ds-3) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.principal {
+  flex: 1;
+  min-width: 12em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.principal strong {
+  display: block;
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
+}
+
+a.principal:hover strong {
+  text-decoration: underline;
+}
+
+.formulario {
+  display: grid;
+  gap: var(--ds-3);
+  justify-items: start;
+}
+
+.formulario > label {
+  justify-self: stretch;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-2);
+}
+
+.texto {
+  white-space: pre-wrap;
+}
+
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--ds-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

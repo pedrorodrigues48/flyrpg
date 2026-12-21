@@ -11,6 +11,9 @@ import jakarta.validation.constraints.Size;
  * @param expressao  "1d20+5", "2d6+1d4-1"...
  * @param modo       NORMAL (se vier vazio), VANTAGEM ou DESVANTAGEM
  * @param descricao  opcional, pra lembrar do que era: "Ataque com a espada longa"
+ * @param personagemId opcional: a ficha de onde veio; leva a rolagem para a campanha dele
+ * @param campanhaId   opcional: rolar direto na mesa dessa campanha
+ * @param secreta      só o mestre pode: a mesa não vê
  */
 public record PedidoDeRolagem(
         @NotBlank(message = "Informe a expressão, por exemplo 1d20+5")
@@ -23,7 +26,13 @@ public record PedidoDeRolagem(
 
         @Size(max = 80, message = "A descrição pode ter até 80 caracteres")
         @Schema(example = "Ataque com o machado")
-        String descricao) {
+        String descricao,
+
+        Long personagemId,
+
+        Long campanhaId,
+
+        boolean secreta) {
 
     public PedidoDeRolagem {
         modo = modo == null ? Modo.NORMAL : modo;
