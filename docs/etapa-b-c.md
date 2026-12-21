@@ -37,7 +37,7 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 ### Etapa C · Mesa ao vivo (WebSocket)
 - [x] C1 · Sala da sessão: quem está na mesa e rolagens aparecendo para todos
 - [x] C2 · Chat da sala
-- [ ] C3 · Iniciativa ao vivo
+- [x] C3 · Iniciativa ao vivo
 - [ ] C4 · Handouts (texto e imagem) que o mestre revela na hora
 - [ ] C5 · Agenda da mesa: cada um marca quando pode jogar
 - [ ] C6 · Mapa simples com as fichas dos personagens
