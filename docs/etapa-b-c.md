@@ -27,7 +27,7 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 - [x] B7 · Sessões: agenda, resumo para todos, notas privadas do mestre
 - [x] B8 · Bestiário: monstros do SRD e monstros próprios, com busca
 - [x] B9 · Construtor de encontros com dificuldade calculada pelo grupo *(ver "Decisões em aberto")*
-- [ ] B10 · Rastreador de iniciativa com PV e condições dos monstros, dentro do Escudo *(design 3)*
+- [x] B10 · Rastreador de iniciativa com PV e condições dos monstros, dentro do Escudo *(design 3)*
 - [ ] B11 · Wiki da campanha: NPCs, lugares, facções e linha do tempo, com o que os jogadores veem
 - [ ] B12 · Tesouros e recompensas: o mestre distribui e cai no inventário
 - [ ] B13 · Ferramentas rápidas: tabelas de consulta e geradores (nomes, tavernas, ganchos)

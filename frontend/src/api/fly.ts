@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  Encontro, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Combate, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -171,4 +171,19 @@ export const encontros = {
     chamar<Encontro>(`/campanhas/${campanhaId}/encontros`, { metodo: 'POST', corpo: { nome, criaturas } }),
   apagar: (campanhaId: number, id: number) =>
     chamar<void>(`/campanhas/${campanhaId}/encontros/${id}`, { metodo: 'DELETE' }),
+}
+
+export const combate = {
+  ver: (campanhaId: number) => chamar<Combate>(`/campanhas/${campanhaId}/combate`),
+  comecar: (campanhaId: number, encontroId: number | null, incluirGrupo: boolean) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate`, { metodo: 'POST', corpo: { encontroId, incluirGrupo } }),
+  encerrar: (campanhaId: number) => chamar<void>(`/campanhas/${campanhaId}/combate`, { metodo: 'DELETE' }),
+  rolarIniciativa: (campanhaId: number) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/rolar-iniciativa`, { metodo: 'POST' }),
+  proximoTurno: (campanhaId: number) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/proximo-turno`, { metodo: 'POST' }),
+  mudar: (campanhaId: number, combatenteId: number, mudanca: MudancaDeCombatente) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}`, { metodo: 'PUT', corpo: mudanca }),
+  tirar: (campanhaId: number, combatenteId: number) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}`, { metodo: 'DELETE' }),
 }

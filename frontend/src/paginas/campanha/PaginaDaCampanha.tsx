@@ -11,6 +11,7 @@ import { CartaoNaMesa } from './CartaoNaMesa'
 import { EscudoDoMestre } from './EscudoDoMestre'
 import { EscolhaDePersonagem } from './EscolhaDePersonagem'
 import { SessoesDaMesa } from './SessoesDaMesa'
+import { RastreadorDeIniciativa } from './RastreadorDeIniciativa'
 import { RolagensDaMesa } from './RolagensDaMesa'
 
 export function PaginaDaCampanha() {
@@ -77,7 +78,11 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
       {campanha.descricao && <p className={estilo.texto}>{campanha.descricao}</p>}
       <Erro erro={acao.erro} />
 
-      {souMestre && <EscudoDoMestre campanhaId={campanha.id} />}
+      {souMestre ? (
+        <EscudoDoMestre campanhaId={campanha.id} />
+      ) : (
+        <RastreadorDeIniciativa campanhaId={campanha.id} souMestre={false} emFolha />
+      )}
 
       <section className={`ds-folha ${estilo.folha}`} aria-labelledby="mesa">
         <h2 id="mesa" className="ds-titulo">

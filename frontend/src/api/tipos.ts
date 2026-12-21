@@ -370,6 +370,23 @@ export type Encontro = {
   /** null se ainda não há personagens na mesa. */
   avaliacao: Avaliacao | null
 }
+export type Combatente = {
+  id: number
+  nome: string
+  tipo: 'MONSTRO' | 'PERSONAGEM'
+  personagemId: number | null
+  iniciativa: number | null
+  /** Só o mestre (e o dono, no personagem) recebe os números. */
+  pvAtual: number | null
+  pvMaximo: number | null
+  faixa: FaixaDePv
+  /** Só o mestre recebe. */
+  classeDeArmadura: number | null
+  condicoes: string[]
+  codigosDasCondicoes: string[]
+}
+export type Combate = { ativo: boolean; rodada: number; turnoAtualId: number | null; combatentes: Combatente[] }
+export type MudancaDeCombatente = { iniciativa?: number; pvAtual?: number; condicoes?: string[] }
 export type Convite = { campanhaId: number; nome: string; mestre: string; sistema: Sistema; jaParticipo: boolean }
 export type Campanha = {
   id: number

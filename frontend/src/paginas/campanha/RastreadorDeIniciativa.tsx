@@ -1,0 +1,246 @@
+import { useEffect, useRef, useState } from 'react'
+import { combate as api, compendio, encontros } from '../../api/fly'
+import type { Combatente, FaixaDePv } from '../../api/tipos'
+import { Erro } from '../../componentes/Erro'
+import { useAcao, useCarregar } from '../../util/usarDados'
+import estilo from './RastreadorDeIniciativa.module.css'
+
+const FAIXAS: Record<FaixaDePv, string> = {
+  CHEIO: 'Bem',
+  BAIXO: 'Ferido',
+  CRITICO: 'Muito ferido',
+  CAIDO: 'Caído',
+  MORTO: 'Morto',
+}
+
+/** Até a mesa ao vivo (WebSocket) chegar, o combate é buscado de novo de tempos em tempos. */
+const SEGUNDOS_ENTRE_BUSCAS = 4
+
+/** A ordem de iniciativa. O mestre conduz; os jogadores só acompanham (sem os números dos monstros). */
+export function RastreadorDeIniciativa({
+  campanhaId,
+  souMestre,
+  emFolha = false,
+}: {
+  campanhaId: number
+  souMestre: boolean
+  /** Desenha o rastreador como uma folha própria (na tela dos jogadores, onde ele só aparece durante o combate). */
+  emFolha?: boolean
+}) {
+  const atual = useCarregar(() => api.ver(campanhaId), `combate-${campanhaId}`)
+  const acao = useAcao()
+
+  const recarregar = useRef(atual.recarregar)
+  useEffect(() => {
+    recarregar.current = atual.recarregar
+  })
+  useEffect(() => {
+    const relogio = setInterval(() => recarregar.current(), SEGUNDOS_ENTRE_BUSCAS * 1000)
+    return () => clearInterval(relogio)
+  }, [])
+
+  const combate = atual.dados
+  if (!combate) return atual.erro ? <Erro erro={atual.erro} /> : null
+
+  async function executar(chamada: () => Promise<unknown>) {
+    await acao.executar(chamada)
+    atual.recarregar()
+  }
+
+  if (!combate.ativo) {
+    return souMestre ? <NovoCombate campanhaId={campanhaId} depois={atual.recarregar} /> : null
+  }
+
+  return (
+    <section className={`${estilo.rastreador} ${emFolha ? `ds-folha ${estilo.folha}` : ''}`} aria-labelledby="iniciativa">
+      <div className={estilo.topo}>
+        <h3 id="iniciativa" className="ds-titulo">
+          Iniciativa · rodada {combate.rodada}
+        </h3>
+        {souMestre && (
+          <div className={estilo.botoes}>
+            <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" onClick={() => void executar(() => api.rolarIniciativa(campanhaId))}>
+              Rolar iniciativa
+            </button>
+            <button type="button" className="ds-botao ds-botao--pequeno" onClick={() => void executar(() => api.proximoTurno(campanhaId))}>
+              Próximo turno
+            </button>
+            <button
+              type="button"
+              className="ds-botao ds-botao--perigo ds-botao--pequeno"
+              onClick={() => {
+                if (window.confirm('Encerrar o combate? A ordem e os PV dos monstros somem.')) void executar(() => api.encerrar(campanhaId))
+              }}
+            >
+              Encerrar
+            </button>
+          </div>
+        )}
+      </div>
+      <Erro erro={acao.erro} />
+
+      <ol className={estilo.ordem} aria-label="Ordem de iniciativa">
+        {combate.combatentes.map((c) => (
+          <Linha
+            key={c.id}
+            combatente={c}
+            daVez={c.id === combate.turnoAtualId}
+            souMestre={souMestre}
+            mudar={(mudanca) => void executar(() => api.mudar(campanhaId, c.id, mudanca))}
+            tirar={() => void executar(() => api.tirar(campanhaId, c.id))}
+          />
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function NovoCombate({ campanhaId, depois }: { campanhaId: number; depois: () => void }) {
+  const salvos = useCarregar(() => encontros.listar(campanhaId), `encontros-${campanhaId}`)
+  const acao = useAcao()
+  const [encontroId, setEncontroId] = useState('')
+  const [grupo, setGrupo] = useState(true)
+
+  async function comecar() {
+    const feito = await acao.executar(() => api.comecar(campanhaId, encontroId ? Number(encontroId) : null, grupo))
+    if (feito) depois()
+  }
+
+  return (
+    <section className={estilo.rastreador} aria-labelledby="novo-combate">
+      <h3 id="novo-combate" className="ds-titulo">
+        Iniciativa
+      </h3>
+      <p>Nenhum combate em andamento.</p>
+      <div className={estilo.novo}>
+        <label className="ds-campo">
+          <span>Encontro</span>
+          <select value={encontroId} onChange={(e) => setEncontroId(e.target.value)}>
+            <option value="">Sem monstros (adiciono depois)</option>
+            {salvos.dados?.map((e) => (
+              <option key={e.id} value={e.id ?? ''}>
+                {e.nome}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={estilo.marcar}>
+          <input type="checkbox" checked={grupo} onChange={(e) => setGrupo(e.target.checked)} />
+          Incluir os personagens da mesa
+        </label>
+        <button type="button" className="ds-botao" disabled={acao.ocupado} onClick={() => void comecar()}>
+          Começar combate
+        </button>
+      </div>
+      <Erro erro={acao.erro} />
+    </section>
+  )
+}
+
+type LinhaProps = {
+  combatente: Combatente
+  daVez: boolean
+  souMestre: boolean
+  mudar: (mudanca: { iniciativa?: number; pvAtual?: number; condicoes?: string[] }) => void
+  tirar: () => void
+}
+
+function Linha({ combatente: c, daVez, souMestre, mudar, tirar }: LinhaProps) {
+  const condicoes = useCarregar(compendio.condicoes, 'condicoes')
+  const monstro = c.tipo === 'MONSTRO'
+  const comNumeros = c.pvAtual !== null && c.pvMaximo !== null
+
+  return (
+    <li className={estilo.linha} data-faixa={c.faixa} aria-current={daVez ? 'true' : undefined}>
+      <span className={`ds-numero ${estilo.iniciativa}`} title="Iniciativa">
+        {souMestre ? (
+          <input
+            type="number"
+            aria-label={`Iniciativa de ${c.nome}`}
+            value={c.iniciativa ?? ''}
+            placeholder="—"
+            onChange={(e) => e.target.value !== '' && mudar({ iniciativa: Number(e.target.value) })}
+          />
+        ) : (
+          (c.iniciativa ?? '—')
+        )}
+      </span>
+
+      <div className={estilo.quem}>
+        <strong>{c.nome}</strong>
+        <span className="ds-rotulo">
+          {monstro ? 'Monstro' : 'Personagem'}
+          {souMestre && c.classeDeArmadura !== null && ` · CA ${c.classeDeArmadura}`}
+        </span>
+        {c.condicoes.length > 0 && (
+          <ul className={estilo.condicoes} aria-label={`Condições de ${c.nome}`}>
+            {c.condicoes.map((nome, i) => (
+              <li key={nome}>
+                {souMestre && monstro ? (
+                  <button
+                    type="button"
+                    className="ds-etiqueta"
+                    title="Tirar a condição"
+                    onClick={() => mudar({ condicoes: c.codigosDasCondicoes.filter((_, j) => j !== i) })}
+                  >
+                    {nome} ×
+                  </button>
+                ) : (
+                  <span className="ds-etiqueta">{nome}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className={estilo.vida}>
+        {comNumeros ? (
+          <span>
+            <span className="ds-numero">{c.pvAtual}</span> / {c.pvMaximo}
+          </span>
+        ) : (
+          <span className={estilo.faixa}>{FAIXAS[c.faixa]}</span>
+        )}
+        {souMestre && monstro && c.pvAtual !== null && (
+          <span className={estilo.ajustes} role="group" aria-label={`PV de ${c.nome}`}>
+            {[-5, -1, 1, 5].map((delta) => (
+              <button
+                key={delta}
+                type="button"
+                className="ds-botao ds-botao--contorno ds-botao--pequeno"
+                onClick={() => mudar({ pvAtual: Math.max(0, c.pvAtual! + delta) })}
+              >
+                {delta > 0 ? `+${delta}` : `−${-delta}`}
+              </button>
+            ))}
+          </span>
+        )}
+      </div>
+
+      {souMestre && (
+        <div className={estilo.acoes}>
+          {monstro && (
+            <select
+              aria-label={`Adicionar condição a ${c.nome}`}
+              value=""
+              onChange={(e) => e.target.value && mudar({ condicoes: [...c.codigosDasCondicoes, e.target.value] })}
+            >
+              <option value="">Condição…</option>
+              {condicoes.dados
+                ?.filter((o) => !c.codigosDasCondicoes.includes(o.codigo))
+                .map((o) => (
+                  <option key={o.codigo} value={o.codigo}>
+                    {o.nome}
+                  </option>
+                ))}
+            </select>
+          )}
+          <button type="button" className="ds-botao ds-botao--perigo ds-botao--pequeno" onClick={tirar} aria-label={`Tirar ${c.nome} do combate`}>
+            Tirar
+          </button>
+        </div>
+      )}
+    </li>
+  )
+}

@@ -6,6 +6,7 @@ import { Erro } from '../../componentes/Erro'
 import { useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
 import estilo from './EscudoDoMestre.module.css'
+import { RastreadorDeIniciativa } from './RastreadorDeIniciativa'
 import { useEffect, useRef } from 'react'
 
 /** O PV muda sozinho durante a sessão: o escudo busca de novo de tempos em tempos. */
@@ -56,6 +57,8 @@ export function EscudoDoMestre({ campanhaId }: { campanhaId: number }) {
           </table>
         </div>
       )}
+
+      <RastreadorDeIniciativa campanhaId={campanhaId} souMestre />
     </section>
   )
 }
