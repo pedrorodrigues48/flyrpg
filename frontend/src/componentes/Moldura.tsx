@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { useSessao } from '../sessao/contexto'
+import { CompendioLateral } from './PainelDoCompendio'
 import estilo from './Moldura.module.css'
 
 /** O topo com o nome do site, o menu e a conta; o conteúdo da página vem no meio. */
@@ -27,6 +28,7 @@ export function Moldura() {
           </NavLink>
         </nav>
         <div className={estilo.conta}>
+          <CompendioLateral />
           <span>{conta?.nome}</span>
           <button type="button" className="botao-texto" onClick={sair}>
             Sair

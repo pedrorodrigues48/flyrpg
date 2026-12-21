@@ -30,8 +30,8 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 - [x] B10 · Rastreador de iniciativa com PV e condições dos monstros, dentro do Escudo *(design 3)*
 - [x] B11 · Wiki da campanha: NPCs, lugares, facções e linha do tempo, com o que os jogadores veem
 - [x] B12 · Tesouros e recompensas: o mestre distribui e cai no inventário
-- [ ] B13 · Ferramentas rápidas: tabelas de consulta e geradores (nomes, tavernas, ganchos)
-- [ ] B14 · Compêndio com busca instantânea em painel lateral, sem sair da ficha *(design 3)*
+- [x] B13 · Ferramentas rápidas: tabelas de consulta e geradores (nomes, tavernas, ganchos)
+- [x] B14 · Compêndio com busca instantânea em painel lateral, sem sair da ficha *(design 3)*
 - [ ] B15 · Fechamento: passo a passo para testar, merge na `main`
 
 ### Etapa C · Mesa ao vivo (WebSocket)

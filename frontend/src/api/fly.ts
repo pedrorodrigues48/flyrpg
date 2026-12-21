@@ -30,6 +30,7 @@ export const compendio = {
   condicoes: () => chamar<Opcao[]>('/compendio/condicoes'),
   armaduras: () => chamar<Armadura[]>('/compendio/armaduras'),
   itens: (unidade: UnidadeDePeso) => chamar<ItemDoCompendio[]>('/compendio/itens', { consulta: { unidade } }),
+  todasAsMagias: () => chamar<MagiaDoCompendio[]>('/compendio/magias'),
   magias: (classe: string, circuloMaximo?: number) =>
     chamar<MagiaDoCompendio[]>('/compendio/magias', { consulta: { classe, circuloMaximo } }),
 }
