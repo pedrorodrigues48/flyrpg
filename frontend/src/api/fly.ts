@@ -1,7 +1,7 @@
 // Um atalho para cada endpoint da API do FlyRPG, agrupados como os pacotes do backend.
 import { chamar, chamarArquivo } from './cliente'
 import type {
-  Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, DescansoCurto,
+  Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
   PedidoDePersonagem, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
@@ -125,4 +125,12 @@ export const campanhas = {
   editar: (id: number, nome: string, descricao: string) =>
     chamar<Campanha>(`/campanhas/${id}`, { metodo: 'PUT', corpo: { nome, descricao } }),
   apagar: (id: number) => chamar<void>(`/campanhas/${id}`, { metodo: 'DELETE' }),
+  novoCodigo: (id: number) => chamar<Campanha>(`/campanhas/${id}/convite`, { metodo: 'POST' }),
+  escolherPersonagem: (id: number, personagemId: number | null) =>
+    chamar<Campanha>(`/campanhas/${id}/personagem`, { metodo: 'PUT', corpo: { personagemId } }),
+  remover: (id: number, membroId: number) =>
+    chamar<void>(`/campanhas/${id}/membros/${membroId}`, { metodo: 'DELETE' }),
+  verConvite: (codigo: string) => chamar<Convite>(`/convites/${encodeURIComponent(codigo)}`),
+  aceitarConvite: (codigo: string, personagemId: number | null) =>
+    chamar<Campanha>(`/convites/${encodeURIComponent(codigo)}`, { metodo: 'POST', corpo: { personagemId } }),
 }

@@ -43,7 +43,10 @@ export function Campanhas() {
           )}
         </section>
 
-        <NovaCampanha />
+        <div className={estilo.pilha}>
+          <NovaCampanha />
+          <EntrarComCodigo />
+        </div>
       </div>
     </div>
   )
@@ -79,6 +82,32 @@ function NovaCampanha() {
         <button className="ds-botao" disabled={acao.ocupado}>
           Criar e ser o mestre
         </button>
+      </form>
+    </section>
+  )
+}
+
+/** Para quem recebeu só o código, sem o link. */
+function EntrarComCodigo() {
+  const navegar = useNavigate()
+  const [codigo, setCodigo] = useState('')
+
+  function enviar(evento: FormEvent) {
+    evento.preventDefault()
+    if (codigo.trim()) navegar(`/convite/${encodeURIComponent(codigo.trim())}`)
+  }
+
+  return (
+    <section className={`ds-folha ${estilo.folha}`} aria-labelledby="entrar-com-codigo">
+      <h2 id="entrar-com-codigo" className="ds-titulo">
+        Entrar numa mesa
+      </h2>
+      <form className={estilo.formulario} onSubmit={enviar}>
+        <label className="ds-campo">
+          <span>Código de convite</span>
+          <input value={codigo} onChange={(e) => setCodigo(e.target.value)} maxLength={20} required />
+        </label>
+        <button className="ds-botao ds-botao--contorno">Ver convite</button>
       </form>
     </section>
   )

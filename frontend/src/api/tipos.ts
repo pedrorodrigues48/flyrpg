@@ -253,12 +253,22 @@ export type ResumoDeCampanha = {
   mestre: string
   jogadores: number
 }
-export type MembroDaCampanha = { id: number; nome: string; papel: Papel; souEu: boolean }
+export type PersonagemNaMesa = { id: number; nome: string; raca: string; classe: string; nivel: number }
+export type MembroDaCampanha = {
+  id: number
+  nome: string
+  papel: Papel
+  souEu: boolean
+  personagem: PersonagemNaMesa | null
+}
+export type Convite = { campanhaId: number; nome: string; mestre: string; sistema: Sistema; jaParticipo: boolean }
 export type Campanha = {
   id: number
   nome: string
   descricao: string
   sistema: Sistema
   meuPapel: Papel
+  /** Só o mestre recebe. */
+  codigoDeConvite: string | null
   membros: MembroDaCampanha[]
 }

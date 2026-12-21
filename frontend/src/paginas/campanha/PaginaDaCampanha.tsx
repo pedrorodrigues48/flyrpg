@@ -1,4 +1,5 @@
-import { useNavigate, useParams } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
 import { campanhas } from '../../api/fly'
 import type { Campanha } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
@@ -6,6 +7,7 @@ import { Erro } from '../../componentes/Erro'
 import { temaDoSistema, useTema } from '../../tema/tema'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './Campanha.module.css'
+import { EscolhaDePersonagem } from './EscolhaDePersonagem'
 
 export function PaginaDaCampanha() {
   const id = Number(useParams().id)
@@ -13,13 +15,33 @@ export function PaginaDaCampanha() {
   useTema(temaDoSistema(campanha.dados?.sistema))
 
   if (!campanha.dados) return campanha.erro ? <Erro erro={campanha.erro} /> : <Carregando />
-  return <CampanhaAberta campanha={campanha.dados} />
+  return <CampanhaAberta campanha={campanha.dados} trocar={campanha.trocar} recarregar={campanha.recarregar} />
 }
 
-function CampanhaAberta({ campanha }: { campanha: Campanha }) {
+type Aberta = { campanha: Campanha; trocar: (c: Campanha) => void; recarregar: () => void }
+
+function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
   const navegar = useNavigate()
   const acao = useAcao()
   const souMestre = campanha.meuPapel === 'MESTRE'
+
+  const eu = campanha.membros.find((m) => m.souEu)
+
+  async function escolher(personagemId: number | null) {
+    const nova = await acao.executar(() => campanhas.escolherPersonagem(campanha.id, personagemId))
+    if (nova) trocar(nova)
+  }
+
+  async function tirar(membroId: number, pergunta: string, saindo: boolean) {
+    if (!window.confirm(pergunta)) return
+    const feito = await acao.executar(async () => {
+      await campanhas.remover(campanha.id, membroId)
+      return true
+    })
+    if (!feito) return
+    if (saindo) navegar('/campanhas')
+    else recarregar()
+  }
 
   async function apagar() {
     if (!window.confirm(`Apagar a campanha "${campanha.nome}"? Sessões, wiki e encontros vão junto.`)) return
@@ -47,16 +69,60 @@ function CampanhaAberta({ campanha }: { campanha: Campanha }) {
           {campanha.membros.map((m) => (
             <li key={m.id}>
               <span className={estilo.principal}>
-                <strong>{m.nome}</strong>
+                <strong>{m.personagem?.nome ?? m.nome}</strong>
                 <span className="ds-rotulo">
-                  {m.papel === 'MESTRE' ? 'Mestre' : 'Jogador'}
+                  {m.personagem
+                    ? `${m.personagem.raca}, ${m.personagem.classe.toLowerCase()} de nível ${m.personagem.nivel} · ${m.nome}`
+                    : m.papel === 'MESTRE'
+                      ? 'Mestre'
+                      : 'Ainda sem personagem'}
                   {m.souEu && ' · você'}
                 </span>
               </span>
+              {m.souEu && m.personagem && (
+                <Link to={`/personagens/${m.personagem.id}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
+                  Abrir ficha
+                </Link>
+              )}
+              {souMestre && !m.souEu && (
+                <button
+                  type="button"
+                  className="ds-botao ds-botao--perigo ds-botao--pequeno"
+                  onClick={() => void tirar(m.id, `Tirar ${m.nome} da campanha?`, false)}
+                >
+                  Remover
+                </button>
+              )}
             </li>
           ))}
         </ul>
       </section>
+
+      {souMestre && campanha.codigoDeConvite && (
+        <Convidar codigo={campanha.codigoDeConvite} campanhaId={campanha.id} trocar={trocar} />
+      )}
+
+      {!souMestre && eu && (
+        <section className={`ds-folha ${estilo.folha}`} aria-labelledby="meu-personagem">
+          <h2 id="meu-personagem" className="ds-titulo">
+            Seu personagem nesta mesa
+          </h2>
+          <EscolhaDePersonagem
+            escolhido={eu.personagem?.id ?? null}
+            escolher={(novo) => void escolher(novo)}
+            ocupado={acao.ocupado}
+          />
+          <div className={estilo.acoes}>
+            <button
+              type="button"
+              className="ds-botao ds-botao--perigo"
+              onClick={() => void tirar(eu.id, `Sair da campanha "${campanha.nome}"?`, true)}
+            >
+              Sair da campanha
+            </button>
+          </div>
+        </section>
+      )}
 
       {souMestre && (
         <div className={estilo.acoes}>
@@ -66,5 +132,50 @@ function CampanhaAberta({ campanha }: { campanha: Campanha }) {
         </div>
       )}
     </div>
+  )
+}
+
+/** O link que o mestre manda no grupo. */
+function Convidar({ codigo, campanhaId, trocar }: { codigo: string; campanhaId: number; trocar: (c: Campanha) => void }) {
+  const acao = useAcao()
+  const [copiado, setCopiado] = useState(false)
+  const link = `${window.location.origin}/convite/${codigo}`
+
+  async function copiar() {
+    const feito = await acao.executar(async () => {
+      await navigator.clipboard.writeText(link)
+      return true
+    })
+    if (feito) setCopiado(true)
+  }
+
+  async function gerarOutro() {
+    if (!window.confirm('Gerar outro código? O link antigo para de funcionar.')) return
+    const nova = await acao.executar(() => campanhas.novoCodigo(campanhaId))
+    if (nova) {
+      setCopiado(false)
+      trocar(nova)
+    }
+  }
+
+  return (
+    <section className={`ds-folha ${estilo.folha}`} aria-labelledby="convidar">
+      <h2 id="convidar" className="ds-titulo">
+        Convidar jogadores
+      </h2>
+      <label className="ds-campo">
+        <span>Link de convite (código {codigo})</span>
+        <input value={link} readOnly onFocus={(e) => e.target.select()} />
+      </label>
+      <Erro erro={acao.erro} />
+      <div className={estilo.acoes}>
+        <button type="button" className="ds-botao" onClick={() => void copiar()}>
+          {copiado ? 'Link copiado' : 'Copiar link'}
+        </button>
+        <button type="button" className="ds-botao ds-botao--contorno" onClick={() => void gerarOutro()}>
+          Gerar outro código
+        </button>
+      </div>
+    </section>
   )
 }

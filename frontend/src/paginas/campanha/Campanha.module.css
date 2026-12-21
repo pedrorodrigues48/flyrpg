@@ -33,6 +33,11 @@
   }
 }
 
+.pilha {
+  display: grid;
+  gap: var(--ds-5);
+}
+
 .linhas {
   margin: 0;
   padding: 0;
