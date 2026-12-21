@@ -409,6 +409,19 @@ export type PedidoDeEntrada = {
   quando: string
   ordem: number | null
 }
+export type EntregaDeTesouro = { id: number; personagem: string; descricao: string; entregue: string; criadoEm: string }
+export type PedidoDeTesouro = {
+  descricao: string
+  entregas: {
+    membroId: number
+    pc: number
+    pp: number
+    pe: number
+    po: number
+    pl: number
+    itens: { codigo: string; quantidade: number }[]
+  }[]
+}
 export type Convite = { campanhaId: number; nome: string; mestre: string; sistema: Sistema; jaParticipo: boolean }
 export type Campanha = {
   id: number

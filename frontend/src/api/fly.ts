@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  Combate, EntradaDaWiki, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -195,4 +195,10 @@ export const wiki = {
   editar: (campanhaId: number, id: number, pedido: PedidoDeEntrada) =>
     chamar<EntradaDaWiki>(`/campanhas/${campanhaId}/wiki/${id}`, { metodo: 'PUT', corpo: pedido }),
   apagar: (campanhaId: number, id: number) => chamar<void>(`/campanhas/${campanhaId}/wiki/${id}`, { metodo: 'DELETE' }),
+}
+
+export const tesouros = {
+  listar: (campanhaId: number) => chamar<EntregaDeTesouro[]>(`/campanhas/${campanhaId}/tesouros`),
+  entregar: (campanhaId: number, pedido: PedidoDeTesouro) =>
+    chamar<EntregaDeTesouro[]>(`/campanhas/${campanhaId}/tesouros`, { metodo: 'POST', corpo: pedido }),
 }

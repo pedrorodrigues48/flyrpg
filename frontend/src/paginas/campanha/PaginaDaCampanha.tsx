@@ -68,6 +68,9 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
           <Link to={`/campanhas/${campanha.id}/wiki`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
             Wiki
           </Link>
+          <Link to={`/campanhas/${campanha.id}/tesouros`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
+            Tesouros
+          </Link>
           {souMestre && (
             <>
               <Link to={`/campanhas/${campanha.id}/bestiario`} className="ds-botao ds-botao--contorno ds-botao--pequeno">

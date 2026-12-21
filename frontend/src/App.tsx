@@ -5,6 +5,7 @@ import { Campanhas } from './paginas/campanha/Campanhas'
 import { Bestiario } from './paginas/campanha/Bestiario'
 import { Encontros } from './paginas/campanha/Encontros'
 import { Wiki } from './paginas/campanha/Wiki'
+import { Tesouros } from './paginas/campanha/Tesouros'
 import { FichaEmLeitura } from './paginas/campanha/FichaEmLeitura'
 import { PaginaDoConvite } from './paginas/campanha/PaginaDoConvite'
 import { PaginaDaCampanha } from './paginas/campanha/PaginaDaCampanha'
@@ -41,6 +42,7 @@ export function App() {
             <Route path="campanhas/:id/bestiario" element={<Bestiario />} />
             <Route path="campanhas/:id/encontros" element={<Encontros />} />
             <Route path="campanhas/:id/wiki" element={<Wiki />} />
+            <Route path="campanhas/:id/tesouros" element={<Tesouros />} />
             <Route path="campanhas/:id/membros/:membroId" element={<FichaEmLeitura />} />
             <Route path="convite/:codigo" element={<PaginaDoConvite />} />
             <Route path="personagens/novo" element={<CriarPersonagem />} />
