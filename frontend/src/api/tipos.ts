@@ -387,6 +387,28 @@ export type Combatente = {
 }
 export type Combate = { ativo: boolean; rodada: number; turnoAtualId: number | null; combatentes: Combatente[] }
 export type MudancaDeCombatente = { iniciativa?: number; pvAtual?: number; condicoes?: string[] }
+export type TipoDeEntrada = 'NPC' | 'LUGAR' | 'FACCAO' | 'EVENTO'
+/** Uma página da wiki. As notas do mestre só chegam para o mestre. */
+export type EntradaDaWiki = {
+  id: number
+  tipo: TipoDeEntrada
+  titulo: string
+  texto: string
+  notasDoMestre: string | null
+  revelada: boolean
+  quando: string
+  ordem: number | null
+  atualizadoEm: string
+}
+export type PedidoDeEntrada = {
+  tipo: TipoDeEntrada
+  titulo: string
+  texto: string
+  notasDoMestre: string
+  revelada: boolean
+  quando: string
+  ordem: number | null
+}
 export type Convite = { campanhaId: number; nome: string; mestre: string; sistema: Sistema; jaParticipo: boolean }
 export type Campanha = {
   id: number

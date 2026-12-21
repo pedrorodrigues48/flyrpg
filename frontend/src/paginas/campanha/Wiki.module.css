@@ -1,0 +1,84 @@
+/* A wiki: abas por assunto e entradas densas; a linha do tempo ganha um fio vertical. */
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-1);
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.aba {
+  padding: var(--ds-2) var(--ds-4);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: inherit;
+  font: 600 var(--ds-tam-pequeno) / 1 var(--ds-fonte-dados);
+  cursor: pointer;
+}
+
+.aba[aria-selected='true'] {
+  border-bottom-color: var(--ds-acento);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--ds-3);
+  padding-bottom: var(--ds-4);
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.duas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--ds-3);
+}
+
+.marcar {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+}
+
+.lista,
+.tempo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tempo {
+  padding-left: var(--ds-4);
+  border-left: 2px solid var(--ds-sup-borda);
+}
+
+.entrada {
+  display: grid;
+  gap: var(--ds-2);
+  padding: var(--ds-3) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-2) var(--ds-3);
+}
+
+.titulo strong {
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
+}
+
+.texto {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.segredo {
+  display: grid;
+  gap: var(--ds-1);
+  justify-items: start;
+  padding-left: var(--ds-3);
+  border-left: 3px solid var(--ds-acento);
+}

@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  Combate, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Combate, EntradaDaWiki, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -186,4 +186,13 @@ export const combate = {
     chamar<Combate>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}`, { metodo: 'PUT', corpo: mudanca }),
   tirar: (campanhaId: number, combatenteId: number) =>
     chamar<Combate>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}`, { metodo: 'DELETE' }),
+}
+
+export const wiki = {
+  listar: (campanhaId: number) => chamar<EntradaDaWiki[]>(`/campanhas/${campanhaId}/wiki`),
+  criar: (campanhaId: number, pedido: PedidoDeEntrada) =>
+    chamar<EntradaDaWiki>(`/campanhas/${campanhaId}/wiki`, { metodo: 'POST', corpo: pedido }),
+  editar: (campanhaId: number, id: number, pedido: PedidoDeEntrada) =>
+    chamar<EntradaDaWiki>(`/campanhas/${campanhaId}/wiki/${id}`, { metodo: 'PUT', corpo: pedido }),
+  apagar: (campanhaId: number, id: number) => chamar<void>(`/campanhas/${campanhaId}/wiki/${id}`, { metodo: 'DELETE' }),
 }
