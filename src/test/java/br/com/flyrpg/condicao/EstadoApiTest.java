@@ -236,7 +236,8 @@ class EstadoApiTest extends ApiTest {
 
             dano(elara, 3)
                     .andExpect(jsonPath("$.salvaguardaDeConcentracao.total").value(3))
-                    .andExpect(jsonPath("$.concentracaoEncerrada").value("detectar-magia"));
+                    .andExpect(jsonPath("$.concentracaoEncerrada.codigo").value("detectar-magia"))
+                    .andExpect(jsonPath("$.concentracaoEncerrada.nome").value("Detectar Magia"));
 
             buscar(de(elara, "/magias"), pedro).andExpect(jsonPath("$.concentrandoEm").doesNotExist());
         }
@@ -245,7 +246,8 @@ class EstadoApiTest extends ApiTest {
         void cairInconscienteDerrubaSemRolar() throws Exception {
             dano(elara, 7)
                     .andExpect(jsonPath("$.salvaguardaDeConcentracao").doesNotExist())
-                    .andExpect(jsonPath("$.concentracaoEncerrada").value("detectar-magia"));
+                    .andExpect(jsonPath("$.concentracaoEncerrada.codigo").value("detectar-magia"))
+                    .andExpect(jsonPath("$.concentracaoEncerrada.nome").value("Detectar Magia"));
         }
     }
 

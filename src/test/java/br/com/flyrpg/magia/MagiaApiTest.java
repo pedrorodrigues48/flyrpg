@@ -166,7 +166,8 @@ class MagiaApiTest extends ApiTest {
             conjurar("detectar-magia", 0, true);
 
             conjurar("recuo-acelerado", 1, false)
-                    .andExpect(jsonPath("$.concentracaoEncerrada").value("detectar-magia"))
+                    .andExpect(jsonPath("$.concentracaoEncerrada.codigo").value("detectar-magia"))
+                    .andExpect(jsonPath("$.concentracaoEncerrada.nome").value("Detectar Magia"))
                     .andExpect(jsonPath("$.magias.concentrandoEm.codigo").value("recuo-acelerado"));
         }
 

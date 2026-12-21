@@ -76,7 +76,7 @@ public class MagiaService {
                 pedido.magia(), pedido.circulo(), pedido.ritual());
         guardar(personagem, resultado.magias());
         return new ConjuracaoDto(mostrar(personagem, conjuracao, resultado.magias()),
-                resultado.circuloDoEspaco(), resultado.concentracaoEncerrada());
+                resultado.circuloDoEspaco(), MagiasDto.MagiaDto.doCodigo(resultado.concentracaoEncerrada()));
     }
 
     @Transactional
@@ -172,7 +172,7 @@ public class MagiaService {
                 conjuracao.truquesNo(nivel), conjuracao.limiteDeMagias(nivel, atributos),
                 emOrdem(magias.truques()), emOrdem(magias.magias()),
                 espacos, magias.espacos().dePacto(),
-                magias.concentracao().flatMap(Magias::porCodigo).map(MagiaService::paraDto).orElse(null));
+                magias.concentracao().map(MagiasDto.MagiaDto::doCodigo).orElse(null));
     }
 
     private static List<MagiasDto.MagiaDto> emOrdem(Set<String> codigos) {
@@ -180,12 +180,7 @@ public class MagiaService {
                 .map(Magias::porCodigo)
                 .flatMap(Optional::stream)
                 .sorted(Comparator.comparingInt(Magia::circulo).thenComparing(Magia::nome))
-                .map(MagiaService::paraDto)
+                .map(MagiasDto.MagiaDto::de)
                 .toList();
-    }
-
-    private static MagiasDto.MagiaDto paraDto(Magia magia) {
-        return new MagiasDto.MagiaDto(magia.codigo(), magia.nome(), magia.circulo(),
-                magia.concentracao(), magia.ritual());
     }
 }
