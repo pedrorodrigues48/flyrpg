@@ -11,6 +11,8 @@ public interface MembroRepository extends JpaRepository<Membro, Long> {
 
     List<Membro> findByUsuarioId(long usuarioId);
 
+    Optional<Membro> findFirstByPersonagemIdOrderByIdDesc(long personagemId);
+
     List<Membro> findByCampanhaIdOrderByIdAsc(long campanhaId);
 
     List<Membro> findByCampanhaIdIn(Collection<Long> campanhaIds);

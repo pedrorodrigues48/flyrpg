@@ -180,6 +180,12 @@ public class CampanhaService {
         return eu;
     }
 
+    /** Para onde vai a rolagem feita pela ficha: a campanha mais recente em que o personagem está. */
+    @Transactional(readOnly = true)
+    public Optional<Long> campanhaDoPersonagem(long personagemId) {
+        return membros.findFirstByPersonagemIdOrderByIdDesc(personagemId).map(Membro::getCampanhaId);
+    }
+
     private Campanha comConvite(String codigo) {
         return campanhas.findByCodigoDeConvite(CodigoDeConvite.arrumar(codigo))
                 .orElseThrow(() -> new NaoEncontradoException("Convite não encontrado: peça um novo ao mestre"));
