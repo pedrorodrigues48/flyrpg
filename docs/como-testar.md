@@ -14,9 +14,11 @@ Ele diz `OK` ou `QUEBROU`, e mostra qual teste falhou. Os testes da API sobem um
 ## 2. Subir a API
 
 ```bash
-./mvnw spring-boot:run
+./rodar.cmd
 ```
 
+- Ele recompila tudo antes de subir (`clean`), igual ao `./testar.cmd`. Assim a API nunca roda com classes velhas que o VS Code compilou sozinho, que fazem tudo responder 400 "Valor inválido".
+- Se a porta 8080 já estiver ocupada por uma API antiga, ele para e avisa: feche a antiga (Ctrl + C no terminal dela) e rode de novo.
 - Espere aparecer `Started FlyRpgApplication`. A API fica em **http://localhost:8080**.
 - O Spring sobe o PostgreSQL do `docker-compose.yml` sozinho. O Flyway cria as tabelas na primeira vez.
 - Pra parar: **Ctrl + C** no terminal. O PostgreSQL para junto, e os dados continuam guardados no volume do Docker.

@@ -579,6 +579,7 @@ Pacote por funcionalidade: tudo de um módulo fica junto.
 ```text
 flyrpg/
 ├── testar.cmd                  ← roda os testes: OK ou QUEBROU
+├── rodar.cmd                   ← sobe a API limpa em localhost:8080
 ├── pom.xml                     ← dependências (Maven)
 ├── docker-compose.yml          ← sobe o PostgreSQL
 ├── docs/

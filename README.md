@@ -41,8 +41,9 @@ Precisa do Java 21 e do Docker (o Maven vem junto, pelo wrapper).
 
 ```bash
 ./testar.cmd           # Windows: roda os testes e diz OK ou QUEBROU
+./rodar.cmd            # Windows: sobe a API em http://localhost:8080 (e o PostgreSQL no Docker, sozinho)
 ./mvnw test            # Linux, macOS ou qualquer terminal
-./mvnw spring-boot:run # sobe a API em http://localhost:8080 (e o PostgreSQL no Docker, sozinho)
+./mvnw clean spring-boot:run  # sobe a API em qualquer terminal
 ```
 
 Com a API no ar, a documentação interativa fica em http://localhost:8080/swagger-ui.html.
