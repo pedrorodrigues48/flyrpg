@@ -310,6 +310,42 @@ export type Sessao = {
   atualizadoEm: string
 }
 export type PedidoDeSessao = { titulo: string; agendadaPara: string | null; resumo: string; notasDoMestre: string }
+/** Um monstro do SRD (codigo) ou da campanha (id). O deslocamento vem em pés. */
+export type Monstro = {
+  codigo: string | null
+  id: number | null
+  proprio: boolean
+  nome: string
+  tamanho: string
+  tipo: string
+  alinhamento: string
+  classeDeArmadura: number
+  pv: number
+  dadosDeVida: string
+  deslocamento: number
+  atributos: Atributos
+  nd: string
+  xp: number
+  acoes: string
+}
+export type PedidoDeMonstro = {
+  nome: string
+  tamanho: string
+  tipo: string
+  alinhamento: string
+  classeDeArmadura: number
+  pv: number
+  dadosDeVida: string
+  deslocamento: number
+  forca: number
+  destreza: number
+  constituicao: number
+  inteligencia: number
+  sabedoria: number
+  carisma: number
+  nd: string
+  acoes: string
+}
 export type Convite = { campanhaId: number; nome: string; mestre: string; sistema: Sistema; jaParticipo: boolean }
 export type Campanha = {
   id: number

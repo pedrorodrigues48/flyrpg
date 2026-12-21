@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Monstro, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -16,6 +16,7 @@ export const contas = {
 }
 
 export const compendio = {
+  monstros: () => chamar<Monstro[]>('/compendio/monstros'),
   racas: () => chamar<Raca[]>('/compendio/racas'),
   classes: () => chamar<Classe[]>('/compendio/classes'),
   antecedentes: () => chamar<Antecedente[]>('/compendio/antecedentes'),
@@ -150,4 +151,14 @@ export const sessoes = {
     chamar<Sessao>(`/campanhas/${campanhaId}/sessoes/${id}`, { metodo: 'PUT', corpo: pedido }),
   apagar: (campanhaId: number, id: number) =>
     chamar<void>(`/campanhas/${campanhaId}/sessoes/${id}`, { metodo: 'DELETE' }),
+}
+
+export const monstrosDaCampanha = {
+  listar: (campanhaId: number) => chamar<Monstro[]>(`/campanhas/${campanhaId}/monstros`),
+  criar: (campanhaId: number, pedido: PedidoDeMonstro) =>
+    chamar<Monstro>(`/campanhas/${campanhaId}/monstros`, { metodo: 'POST', corpo: pedido }),
+  editar: (campanhaId: number, id: number, pedido: PedidoDeMonstro) =>
+    chamar<Monstro>(`/campanhas/${campanhaId}/monstros/${id}`, { metodo: 'PUT', corpo: pedido }),
+  apagar: (campanhaId: number, id: number) =>
+    chamar<void>(`/campanhas/${campanhaId}/monstros/${id}`, { metodo: 'DELETE' }),
 }

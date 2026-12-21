@@ -62,7 +62,14 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
     <div className={estilo.pagina}>
       <div className={estilo.cabecalho}>
         <h1>{campanha.nome}</h1>
-        {souMestre && <span className="ds-etiqueta">Você mestra</span>}
+        {souMestre && (
+          <div className={estilo.acoes}>
+            <span className="ds-etiqueta">Você mestra</span>
+            <Link to={`/campanhas/${campanha.id}/bestiario`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
+              Bestiário
+            </Link>
+          </div>
+        )}
       </div>
       {campanha.descricao && <p className={estilo.texto}>{campanha.descricao}</p>}
       <Erro erro={acao.erro} />

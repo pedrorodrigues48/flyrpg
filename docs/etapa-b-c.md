@@ -25,7 +25,7 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 - [x] B5 · Rolagens com impacto: animação de 1 s, 20 natural dourado, 1 natural treme, dado descartado riscado *(design 2)*
 - [x] B6 · Escudo do Mestre: PV, CA, percepção passiva, CD de magia e condições do grupo; mestre abre a ficha (só leitura) *(design 3)*
 - [x] B7 · Sessões: agenda, resumo para todos, notas privadas do mestre
-- [ ] B8 · Bestiário: monstros do SRD e monstros próprios, com busca
+- [x] B8 · Bestiário: monstros do SRD e monstros próprios, com busca
 - [ ] B9 · Construtor de encontros com dificuldade calculada pelo grupo *(ver "Decisões em aberto")*
 - [ ] B10 · Rastreador de iniciativa com PV e condições dos monstros, dentro do Escudo *(design 3)*
 - [ ] B11 · Wiki da campanha: NPCs, lugares, facções e linha do tempo, com o que os jogadores veem
