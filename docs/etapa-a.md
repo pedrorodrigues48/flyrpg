@@ -20,17 +20,19 @@ Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima dela
 - Números que crescem com o nível (Ataque Furtivo, dado de Artes Marciais, usos de Fúria)
 - Multiclasse e talentos no lugar do aumento de atributo (regras opcionais)
 - Dano das armas (entra quando a ficha calcular ataques)
-- Ligar a armadura vestida na ficha com a do inventário (no Bloco 10, quando houver banco)
 - Dois itens próprios com o mesmo nome viram uma linha só, mesmo com pesos diferentes
 - Grimório do Mago: hoje ele prepara direto da lista da classe, e ritual só das preparadas
 - O resto das magias do SRD (do 4º ao 9º círculo e as menos usadas) entra no compêndio, na Etapa D
 - Recuperação Arcana do Mago (recupera espaços no descanso curto, uma vez por dia)
 - Amedrontado só deveria dar desvantagem enquanto a fonte do medo está à vista
+- Guardar o XP do personagem: a regra (`Experiencia`) existe, mas a API sobe de nível sem conferir XP (serve pra mesa que sobe por marco)
+- Trocar o nome do personagem pela API
+- Comprar armadura: o catálogo de armaduras ainda não tem preço, então ela entra com "ganhar item"
 
 ## API (Spring Boot)
 
 - [x] **Bloco 9 · Base da API**: Spring Boot, PostgreSQL no Docker, Flyway, login com JWT, Swagger
-- [ ] **Bloco 10 · Endpoints do jogador**: personagem, ficha, inventário, magias, condições, rolagens, diário
+- [x] **Bloco 10 · Endpoints do jogador**: rolagens com histórico, personagem (com a rolagem de atributos feita no servidor), ficha, subir de nível, inventário (com a armadura vestida mudando a CA), magias, PV, condições e descansos, diário e o compêndio público do SRD
 - [ ] **Bloco 11 · Como testar**: guia de Postman e navegador
 
 ## Exercícios guardados pro estudo
@@ -44,3 +46,4 @@ Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima dela
 - Bloco 7: em `Concentracao.java`, troque `Math.max(CD_MINIMA, dano / 2)` por `dano / 2`. Qual teste acusa e qual personagem sairia ganhando? Depois, em `TabelaDeEspacos.java`, troque `(nivel + 1) / 2` por `nivel / 2`. Pergunta: por que o Paladino de nível 3 deveria ter os mesmos espaços que um Mago de nível 2?
 - Bloco 8: em `Condicoes.java`, no `combinar`, troque `if (vantagem == desvantagem)` por `if (!vantagem && !desvantagem)`. Qual teste acusa? Depois, em `PontosDeVida.java`, troque `sobra >= pvMaximo` por `sobra > pvMaximo`. Pergunta: por que o PV máximo não fica guardado dentro de `PontosDeVida`?
 - Bloco 9: em `ContaService.java`, apague o `.filter(...)` que confere a senha e rode `./testar.cmd`. Qual teste acusa, e o que um invasor conseguiria? Depois, em `ConfiguracaoDeSeguranca.java`, troque `.anyRequest().authenticated()` por `.anyRequest().permitAll()`: qual teste quebra, e que resposta o `/api/contas/eu` passa a dar quando chega sem token? Pergunta: por que o banco guarda `senha_hash` e não a senha?
+- Bloco 10: em `EstadoService.java`, apague a linha que aplica `Condicao.INCONSCIENTE` quando o PV chega a 0 e rode `./testar.cmd`. Quantos testes quebram, e por que um deles é de concentração? Depois, em `PersonagemService.java`, troque o `throw new ProibidoException(...)` por `return personagem;`. Qual teste acusa, e o que a Ana conseguiria fazer com o Thorin? Pergunta: por que a rolagem de atributos é feita no servidor e guardada, em vez de o jogador mandar os seis números?

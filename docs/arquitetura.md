@@ -326,6 +326,18 @@ erDiagram
 - **Descansos não têm tabela:** um descanso só zera `espaco_magia_usado`, recupera `pv_atual` e `dados_vida_usados`.
 - **CA não tem coluna:** vem da armadura `equipado = true` + destreza.
 
+**Como ficou no código (Etapa A).** Ao construir, algumas tabelas mudaram um pouco. Os scripts em `src/main/resources/db/migration/` são a versão de verdade:
+
+| No desenho | No código | Por quê |
+|---|---|---|
+| `proficiencia` (com tipo e origem) | `pericia_do_personagem` | Salvaguardas vêm da classe e são calculadas; só as perícias precisam ser guardadas |
+| `item_inventario.conteudo_id` | `item_inventario.codigo` | O catálogo do SRD ainda está no código Java; a tabela `conteudo` chega na Etapa D |
+| `item_inventario.equipado` | `personagem.armadura_vestida` e `com_escudo` | Assim o `personagem` calcula a CA sem depender do módulo `inventario` |
+| `magia_do_personagem.conteudo_id` | `magia_do_personagem.magia` (código) | Mesmo motivo do inventário |
+| `condicao_ativa.nivel` | `personagem.exaustao` | Só a exaustão tem nível; as outras condições são marcadas ou não |
+| `personagem.xp` | (ainda não existe) | A API sobe de nível sem conferir XP; anotado em `docs/etapa-a.md` |
+| (não tinha) | `rolagem_de_atributos` | Os 4d6 são rolados no servidor; a criação aponta pra rolagem, que só vale uma vez |
+
 ### 6b · Mestre (Etapa B)
 
 ```mermaid
