@@ -40,6 +40,8 @@ public class ConfiguracaoDeSeguranca {
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(pedidos -> pedidos
                         .requestMatchers(HttpMethod.POST, "/api/contas", "/api/contas/login").permitAll()
+                        // O conteúdo do SRD é público
+                        .requestMatchers(HttpMethod.GET, "/api/compendio/**").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
