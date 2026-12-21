@@ -1,10 +1,12 @@
 package br.com.flyrpg.campanha;
 
 import br.com.flyrpg.campanha.dto.CampanhaDto;
+import br.com.flyrpg.campanha.dto.EscudoDto;
 import br.com.flyrpg.campanha.dto.PedidoDeCampanha;
 import br.com.flyrpg.campanha.dto.PedidoDePersonagemNaMesa;
 import br.com.flyrpg.campanha.dto.ResumoDeCampanhaDto;
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
+import br.com.flyrpg.personagem.dto.FichaDto;
 import br.com.flyrpg.retrato.RetratoController;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -26,9 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class CampanhaController {
 
     private final CampanhaService campanhas;
+    private final EscudoService escudo;
 
-    public CampanhaController(CampanhaService campanhas) {
+    public CampanhaController(CampanhaService campanhas, EscudoService escudo) {
         this.campanhas = campanhas;
+        this.escudo = escudo;
     }
 
     @PostMapping
@@ -51,6 +55,18 @@ public class CampanhaController {
     @GetMapping("/{id}/membros/{membroId}/retrato")
     public ResponseEntity<byte[]> retrato(UsuarioLogado eu, @PathVariable long id, @PathVariable long membroId) {
         return RetratoController.resposta(campanhas.retratoNaMesa(id, eu.id(), membroId));
+    }
+
+    /** O Escudo do Mestre: só o mestre. */
+    @GetMapping("/{id}/escudo")
+    public EscudoDto escudo(UsuarioLogado eu, @PathVariable long id) {
+        return escudo.ver(id, eu.id());
+    }
+
+    /** A ficha de um jogador, só para o mestre olhar. */
+    @GetMapping("/{id}/membros/{membroId}/ficha")
+    public FichaDto fichaDoMembro(UsuarioLogado eu, @PathVariable long id, @PathVariable long membroId) {
+        return escudo.fichaDe(id, eu.id(), membroId);
     }
 
     @PutMapping("/{id}")

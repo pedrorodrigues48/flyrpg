@@ -233,17 +233,22 @@ public class CampanhaService {
                 veOsNumeros ? maximo : null,
                 veOsNumeros ? pv.temporarios() : null);
 
-        List<String> nomesDasCondicoes = new ArrayList<>(Arrays.stream(Condicao.values())
+        return new CampanhaDto.PersonagemNaMesaDto(personagem.getId(), personagem.getNome(),
+                personagem.getRaca().nome(), personagem.getClasse().nome(), personagem.getClasse().codigo(),
+                personagem.getNivel(), ficha.classeDeArmadura(), pvNaMesa, nomesDasCondicoes(condicoes),
+                comRetrato.contains(personagem.getId()));
+    }
+
+    /** Os nomes das condições marcadas, com a exaustão no fim. */
+    public static List<String> nomesDasCondicoes(Condicoes condicoes) {
+        List<String> nomes = new ArrayList<>(Arrays.stream(Condicao.values())
                 .filter(condicoes.marcadas()::contains)
                 .map(Condicao::nome)
                 .toList());
         if (condicoes.exaustao() > 0) {
-            nomesDasCondicoes.add("Exaustão " + condicoes.exaustao());
+            nomes.add("Exaustão " + condicoes.exaustao());
         }
-        return new CampanhaDto.PersonagemNaMesaDto(personagem.getId(), personagem.getNome(),
-                personagem.getRaca().nome(), personagem.getClasse().nome(), personagem.getClasse().codigo(),
-                personagem.getNivel(), ficha.classeDeArmadura(), pvNaMesa, nomesDasCondicoes,
-                comRetrato.contains(personagem.getId()));
+        return nomes;
     }
 
     /**
