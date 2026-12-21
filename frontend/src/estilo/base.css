@@ -1,27 +1,48 @@
 /*
-  FlyRPG: papel quadriculado e lápis.
-  A grade de fundo tem 24px (um "quadradinho"); os espaçamentos andam em múltiplos de 6px.
+  FlyRPG: painel de aventureiro.
+  Fundo azul-noite, painéis um tom acima, e uma cor para cada assunto do jogo:
+  vida (PV), magia, dados, itens e dano. Os números grandes usam a fonte condensada.
 */
 :root {
-  --papel: #f5f8fa;
-  --folha: #ffffff;
-  --quadriculado: #d3e3f0;
-  --linha: #a9c3d9;
-  --grafite: #23272e;
-  --grafite-claro: #5a626e;
-  --tinta: #1f3fa0;
-  --tinta-fundo: #e8edfa;
-  --vermelho: #b4232a;
-  --vermelho-fundo: #fbe9ea;
-  --marca-texto: #fff07a;
+  --fundo: #0f1420;
+  --fundo-fundo: #0b0f19;
+  --painel: #182033;
+  --painel-alto: #1f2940;
+  --linha: #2c3753;
+  --linha-fraca: #222c44;
+  --texto: #e6e9f0;
+  --texto-fraco: #97a1b8;
 
-  --fonte: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --fonte-titulo: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  /* Ação geral (navegação, botões que não são de um assunto) */
+  --acao: #6aa8ff;
+  --acao-forte: #8dbcff;
+  --acao-fundo: #1b2a48;
+  --sobre-acao: #0b1220;
+
+  /* Uma cor por assunto */
+  --vida: #3fbf7f;
+  --vida-fundo: #173326;
+  --magia: #8b6cf0;
+  --magia-clara: #c9bcff;
+  --magia-fundo: #241d45;
+  --dado: #f0a83c;
+  --dado-fundo: #2a1f0c;
+  --item: #3cc0b4;
+  --item-fundo: #12302e;
+  --dano: #ef5a5a;
+  --dano-claro: #ff9a9a;
+  --dano-fundo: #3a1d24;
+
+  --fonte: 'Barlow', system-ui, sans-serif;
+  --fonte-titulo: 'Barlow Semi Condensed', 'Barlow', sans-serif;
 
   --q: 24px;
-  --raio: 3px;
+  --raio: 8px;
+  --raio-grande: 14px;
+  --sombra: 0 10px 24px rgb(0 0 0 / 0.35);
 
-  color-scheme: light;
+  color-scheme: dark;
+  accent-color: var(--acao);
 }
 
 *,
@@ -37,14 +58,14 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  color: var(--grafite);
-  font: 400 1rem / 1.5 var(--fonte);
-  background-color: var(--papel);
-  background-image:
-    linear-gradient(var(--quadriculado) 1px, transparent 1px),
-    linear-gradient(90deg, var(--quadriculado) 1px, transparent 1px);
-  background-size: var(--q) var(--q);
-  background-position: -1px -1px;
+  color: var(--texto);
+  font: 500 1rem / 1.5 var(--fonte);
+  background: var(--fundo);
+}
+
+::selection {
+  background: var(--acao);
+  color: var(--sobre-acao);
 }
 
 h1,
@@ -54,7 +75,7 @@ h3 {
   font-family: var(--fonte-titulo);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
 }
 
 h1 {
@@ -62,11 +83,11 @@ h1 {
 }
 
 h2 {
-  font-size: 2.25rem;
+  font-size: 1.75rem;
 }
 
 h3 {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
 }
 
 p {
@@ -74,66 +95,81 @@ p {
 }
 
 a {
-  color: var(--tinta);
+  color: var(--acao);
   text-underline-offset: 0.18em;
 }
 
 :focus-visible {
-  outline: 3px solid var(--tinta);
+  outline: 2px solid var(--acao-forte);
   outline-offset: 2px;
 }
 
-/* Folha: o papel branco onde fica o conteúdo, por cima da grade. */
+/* Painel: a superfície onde fica cada bloco de conteúdo. */
 .folha {
-  background: var(--folha);
+  background: var(--painel);
   border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  padding: var(--q);
+  border-radius: var(--raio-grande);
+  padding: 20px;
 }
 
-/* Botões: caneta azul para a ação principal, contorno para as outras. */
+/* Botões: azul para a ação geral; cada aba pode trocar --cor-da-acao pela cor do assunto. */
 .botao {
+  --cor: var(--cor-da-acao, var(--acao));
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   min-height: 42px;
   padding: 6px 18px;
-  border: 2px solid var(--tinta);
+  border: 1px solid var(--cor);
   border-radius: var(--raio);
-  background: var(--tinta);
-  color: #fff;
-  font: 600 1rem / 1.2 var(--fonte);
+  background: var(--cor);
+  color: var(--sobre-cor, var(--sobre-acao));
+  font: 700 1rem / 1.2 var(--fonte);
   cursor: pointer;
   text-decoration: none;
+  transition:
+    filter 150ms ease-out,
+    background-color 150ms ease-out;
 }
 
 .botao:hover {
-  background: #17318a;
+  filter: brightness(1.12);
 }
 
-.botao:disabled {
-  opacity: 0.55;
+.botao:active {
+  filter: brightness(0.92);
+}
+
+/* Desligado: cinza neutro e legível, sem a cor do assunto */
+.botao:disabled,
+.botao:disabled:hover {
+  border-color: var(--linha);
+  background: var(--painel-alto);
+  color: var(--texto-fraco);
+  filter: none;
   cursor: not-allowed;
 }
 
 .botao-contorno {
-  background: var(--folha);
-  color: var(--tinta);
+  background: transparent;
+  color: var(--cor);
 }
 
 .botao-contorno:hover {
-  background: var(--tinta-fundo);
+  background: color-mix(in srgb, var(--cor) 14%, transparent);
+  filter: none;
 }
 
 .botao-perigo {
-  border-color: var(--vermelho);
-  background: var(--folha);
-  color: var(--vermelho);
+  --cor: var(--dano);
+  background: transparent;
+  color: var(--dano-claro);
 }
 
 .botao-perigo:hover {
-  background: var(--vermelho-fundo);
+  background: var(--dano-fundo);
+  filter: none;
 }
 
 .botao-pequeno {
@@ -146,12 +182,16 @@ a {
   border: 0;
   background: none;
   padding: 6px;
-  color: var(--tinta);
+  color: var(--acao);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.18em;
   cursor: pointer;
+}
+
+.botao-texto:hover {
+  color: var(--acao-forte);
 }
 
 /* Campos de formulário */
@@ -163,14 +203,15 @@ a {
 .campo > span {
   font-weight: 600;
   font-size: 0.9375rem;
+  color: var(--texto-fraco);
 }
 
 .campo small {
-  color: var(--grafite-claro);
+  color: var(--texto-fraco);
 }
 
 .campo .erro-do-campo {
-  color: var(--vermelho);
+  color: var(--dano-claro);
   font-weight: 600;
 }
 
@@ -179,13 +220,38 @@ select,
 textarea {
   width: 100%;
   min-height: 42px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--linha);
-  border-bottom: 2px solid var(--grafite);
-  border-radius: var(--raio) var(--raio) 0 0;
-  background: var(--folha);
-  color: var(--grafite);
+  border-radius: var(--raio);
+  background: var(--fundo-fundo);
+  color: var(--texto);
   font: inherit;
+  transition: border-color 150ms ease-out;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #6f7a93;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: #3d4a6b;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--acao);
+  outline: none;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--acao-forte);
+  outline-offset: 1px;
 }
 
 input[type='checkbox'],
@@ -193,11 +259,11 @@ input[type='radio'] {
   width: 18px;
   min-height: 0;
   height: 18px;
-  accent-color: var(--tinta);
+  accent-color: var(--cor-da-acao, var(--acao));
 }
 
 input[aria-invalid='true'] {
-  border-bottom-color: var(--vermelho);
+  border-color: var(--dano);
 }
 
 textarea {
@@ -206,20 +272,19 @@ textarea {
   resize: vertical;
 }
 
-/* Grifo de marca-texto: o que o personagem domina. */
+/* O que o personagem domina: texto aceso na cor da ação. */
 .grifado {
-  background: linear-gradient(104deg, transparent 2%, var(--marca-texto) 4%, var(--marca-texto) 96%, transparent 98%);
-  background-size: 100% 70%;
-  background-position: 0 60%;
-  background-repeat: no-repeat;
+  color: var(--texto);
+  font-weight: 700;
 }
 
 /* Mensagens */
 .alerta {
-  border-left: 4px solid var(--vermelho);
-  background: var(--vermelho-fundo);
+  border: 1px solid #6b2a33;
+  border-radius: var(--raio);
+  background: var(--dano-fundo);
   padding: 10px 14px;
-  color: #7d1419;
+  color: #ffc9c9;
 }
 
 .alerta ul {
@@ -228,13 +293,14 @@ textarea {
 }
 
 .aviso {
-  border-left: 4px solid var(--tinta);
-  background: var(--tinta-fundo);
+  border: 1px solid #2f4470;
+  border-radius: var(--raio);
+  background: var(--acao-fundo);
   padding: 10px 14px;
 }
 
 .discreto {
-  color: var(--grafite-claro);
+  color: var(--texto-fraco);
 }
 
 .so-leitor {
@@ -246,25 +312,31 @@ textarea {
   white-space: nowrap;
 }
 
-/* Números grandes nas caixas da ficha */
+/* Números grandes */
 .numero {
   font-family: var(--fonte-titulo);
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
 dialog {
   width: min(560px, calc(100vw - 24px));
-  border: 2px solid var(--grafite);
-  border-radius: var(--raio);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
   padding: var(--q);
-  background: var(--folha);
-  color: var(--grafite);
+  background: var(--painel);
+  color: var(--texto);
+  box-shadow: var(--sombra);
 }
 
 dialog::backdrop {
-  background: rgb(35 39 46 / 0.45);
+  background: rgb(5 8 14 / 0.7);
+}
+
+/* Barras de rolagem no tom do painel */
+* {
+  scrollbar-color: #33405f transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

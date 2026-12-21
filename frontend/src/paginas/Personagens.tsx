@@ -39,7 +39,7 @@ export function Personagens() {
                 <span className={estilo.descricao}>
                   {p.raca.nome}, {p.classe.nome.toLowerCase()} de nível {p.nivel}
                 </span>
-                <span className={estilo.pv}>
+                <span className={estilo.pv} data-zerado={p.pvAtual === 0 || undefined}>
                   <span className="numero">{p.pvAtual}</span> PV
                 </span>
               </Link>

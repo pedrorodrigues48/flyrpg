@@ -5,9 +5,10 @@
 }
 
 .atributo {
-  background: var(--folha);
-  border: 2px solid var(--grafite);
-  border-radius: var(--raio);
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  overflow: hidden;
 }
 
 .cabecaDoAtributo {
@@ -22,14 +23,14 @@
   border: 0;
   border-bottom: 1px solid var(--linha);
   background: none;
-  color: var(--grafite);
+  color: var(--texto);
   text-align: left;
   font: inherit;
   cursor: pointer;
 }
 
 .cabecaDoAtributo:hover {
-  background: var(--tinta-fundo);
+  background: var(--painel-alto);
 }
 
 .nomeDoAtributo {
@@ -42,14 +43,16 @@
   font-size: 3rem;
 }
 
-/* O valor bruto numa casinha do canto, como na ficha de papel */
+/* O valor bruto num selo do canto; o modificador é o número grande */
 .valor {
   grid-area: valor;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--grafite);
+  border-radius: var(--raio);
+  background: var(--painel-alto);
+  color: var(--texto-fraco);
   font: 800 1.375rem / 1 var(--fonte-titulo);
 }
 
@@ -68,29 +71,29 @@
   padding: 5px 12px;
   border: 0;
   background: none;
-  color: var(--grafite);
+  color: var(--texto);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .linha:hover {
-  background: var(--tinta-fundo);
+  background: var(--painel-alto);
 }
 
-/* Bolinha de proficiência: vazia ou pintada a lápis */
+/* Bolinha de proficiência: vazia ou acesa */
 .marca {
   width: 12px;
   height: 12px;
-  border: 1.5px solid var(--grafite);
+  border: 1.5px solid var(--texto-fraco);
   border-radius: 50%;
 }
 
 .marca[data-proficiente] {
-  background: var(--grafite);
+  border-color: var(--acao);
+  background: var(--acao);
 }
 
-/* O grifo só cobre a palavra, não a linha toda */
 .nomeDaLinha {
   justify-self: start;
   padding: 0 3px;

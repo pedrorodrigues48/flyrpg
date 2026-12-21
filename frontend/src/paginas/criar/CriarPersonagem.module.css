@@ -4,7 +4,7 @@
   max-width: 920px;
 }
 
-/* A sequência de passos: cada número numa casa do quadriculado */
+/* A sequência de passos, numerada porque é uma ordem de verdade */
 .passos {
   display: flex;
   flex-wrap: wrap;
@@ -21,14 +21,14 @@
   padding: 6px 12px 6px 6px;
   border: 1px solid var(--linha);
   border-radius: var(--raio);
-  background: var(--folha);
-  color: var(--grafite);
+  background: var(--painel);
+  color: var(--texto);
   font: 600 0.9375rem / 1 var(--fonte);
   cursor: pointer;
 }
 
 .botaoDoPasso:disabled {
-  color: var(--grafite-claro);
+  color: var(--texto-fraco);
   cursor: not-allowed;
 }
 
@@ -37,25 +37,31 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: var(--painel-alto);
   font: 800 1rem / 1 var(--fonte-titulo);
 }
 
 .botaoDoPasso[aria-current='step'] {
-  border-color: var(--tinta);
-  background: var(--tinta);
-  color: #fff;
+  border-color: var(--acao);
+  background: var(--acao-fundo);
+  color: var(--acao-forte);
+}
+
+.botaoDoPasso[aria-current='step'] .numeroDoPasso {
+  background: var(--acao);
+  color: var(--sobre-acao);
 }
 
 .botaoDoPasso[data-pronto] .numeroDoPasso {
-  background: var(--marca-texto);
-  border-color: var(--grafite);
+  background: var(--vida-fundo);
+  color: var(--vida);
 }
 
 .conteudo {
   display: grid;
   gap: 18px;
-  border: 2px solid var(--grafite);
+  border: 1px solid var(--linha);
 }
 
 .passo {
@@ -100,17 +106,17 @@
 }
 
 .opcao:hover {
-  border-color: var(--tinta);
+  border-color: var(--acao);
 }
 
 .opcao[data-escolhida] {
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--acao);
   padding: 11px;
-  background: var(--tinta-fundo);
+  background: var(--acao-fundo);
 }
 
 .opcao:has(input:focus-visible) {
-  outline: 3px solid var(--tinta);
+  outline: 3px solid var(--acao);
   outline-offset: 2px;
 }
 
@@ -138,14 +144,14 @@
   justify-items: center;
   min-width: 84px;
   padding: 8px;
-  border: 1px solid var(--tinta);
+  border: 1px solid var(--acao);
   border-radius: var(--raio);
   font-size: 0.8125rem;
 }
 
 .rolados :global(.numero) {
   font-size: 2.25rem;
-  color: var(--tinta);
+  color: var(--acao);
 }
 
 .tabelaDeAtributos {
@@ -156,13 +162,13 @@
 .tabelaDeAtributos th,
 .tabelaDeAtributos td {
   padding: 8px 10px;
-  border-bottom: 1px solid var(--quadriculado);
+  border-bottom: 1px solid var(--linha-fraca);
   text-align: left;
 }
 
 .tabelaDeAtributos thead th {
   font-size: 0.875rem;
-  color: var(--grafite-claro);
+  color: var(--texto-fraco);
   font-weight: 600;
 }
 
@@ -208,7 +214,7 @@
 }
 
 .pericias label:has(input:disabled) {
-  color: var(--grafite-claro);
+  color: var(--texto-fraco);
   cursor: not-allowed;
 }
 

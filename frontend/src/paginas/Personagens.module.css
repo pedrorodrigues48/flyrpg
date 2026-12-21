@@ -23,8 +23,8 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  background: var(--folha);
-  border: 2px solid var(--grafite);
+  background: var(--painel);
+  border: 1px solid var(--linha);
   border-radius: var(--raio);
 }
 
@@ -41,12 +41,12 @@
   align-items: center;
   gap: 2px 18px;
   padding: 14px 18px;
-  color: var(--grafite);
+  color: var(--texto);
   text-decoration: none;
 }
 
 .linha:hover {
-  background: var(--tinta-fundo);
+  background: var(--acao-fundo);
 }
 
 .nome {
@@ -56,12 +56,17 @@
 
 .descricao {
   grid-area: descricao;
-  color: var(--grafite-claro);
+  color: var(--texto-fraco);
 }
 
 .pv {
   grid-area: pv;
   font-weight: 600;
+  color: var(--vida);
+}
+
+.pv[data-zerado] {
+  color: var(--dano-claro);
 }
 
 .pv :global(.numero) {

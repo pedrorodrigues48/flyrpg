@@ -42,7 +42,7 @@
 .tabela th,
 .tabela td {
   padding: 8px 6px;
-  border-bottom: 1px solid var(--quadriculado);
+  border-bottom: 1px solid var(--linha-fraca);
   text-align: left;
   vertical-align: middle;
 }
@@ -50,7 +50,7 @@
 .tabela thead th {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--grafite-claro);
+  color: var(--texto-fraco);
 }
 
 .numeroNaTabela {
@@ -66,7 +66,10 @@
 }
 
 .resultado {
-  border-left: 4px solid var(--tinta);
-  padding: 8px 12px;
-  background: var(--tinta-fundo);
+  padding: 10px 14px;
+  border: 1px solid var(--acao);
+  border-radius: var(--raio);
+  background: var(--acao-fundo);
+  color: var(--acao-forte);
+  font-weight: 600;
 }

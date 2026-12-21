@@ -23,21 +23,21 @@
   width: 100%;
   padding: 8px;
   border: 0;
-  border-bottom: 1px solid var(--quadriculado);
+  border-bottom: 1px solid var(--linha-fraca);
   background: none;
-  color: var(--grafite);
+  color: var(--texto);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .item:hover {
-  background: var(--tinta-fundo);
+  background: var(--painel-alto);
 }
 
 .item[aria-current] {
-  box-shadow: inset 3px 0 0 var(--tinta);
-  background: var(--tinta-fundo);
+  background: var(--acao-fundo);
+  color: var(--acao-forte);
 }
 
 .tituloDoItem {
@@ -48,10 +48,10 @@
   font-size: 0.8125rem;
 }
 
-/* O texto do diário em linhas de caderno, alinhadas à grade */
+/* O texto do diário em linhas de caderno bem fracas */
 .texto {
   min-height: calc(var(--q) * 14);
-  background-image: linear-gradient(transparent calc(var(--q) - 1px), var(--quadriculado) calc(var(--q) - 1px));
+  background-image: linear-gradient(transparent calc(var(--q) - 1px), var(--linha-fraca) calc(var(--q) - 1px));
   background-size: 100% var(--q);
   background-attachment: local;
   padding-top: 8px;

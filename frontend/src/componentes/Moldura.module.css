@@ -10,13 +10,13 @@
   align-items: center;
   gap: 12px 30px;
   padding: 12px 24px;
-  background: var(--folha);
-  border-bottom: 2px solid var(--grafite);
+  background: var(--fundo-fundo);
+  border-bottom: 1px solid var(--linha);
 }
 
 .marca {
   font: 800 2rem / 1 var(--fonte-titulo);
-  color: var(--grafite);
+  color: var(--texto);
   text-decoration: none;
   letter-spacing: 0.02em;
 }
@@ -30,26 +30,25 @@
 .menu a {
   padding: 6px 12px;
   border-radius: var(--raio);
-  color: var(--grafite);
+  color: var(--texto);
   font-weight: 600;
   text-decoration: none;
 }
 
 .menu a:hover {
-  background: var(--tinta-fundo);
+  background: var(--painel);
 }
 
 .menu .ativo {
-  color: var(--tinta);
-  box-shadow: inset 0 -3px 0 var(--tinta);
-  border-radius: 0;
+  background: var(--painel-alto);
+  color: var(--acao-forte);
 }
 
 .conta {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--grafite-claro);
+  color: var(--texto-fraco);
 }
 
 .conteudo {
@@ -62,7 +61,7 @@
 .rodape {
   padding: 18px 24px;
   font-size: 0.8125rem;
-  color: var(--grafite-claro);
+  color: var(--texto-fraco);
   text-align: center;
 }
 
