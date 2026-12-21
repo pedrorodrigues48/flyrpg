@@ -7,6 +7,7 @@ import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.regras.dnd5e.Atributos;
 import br.com.flyrpg.regras.dnd5e.NivelDeDesafio;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.dnd5e.srd.Monstros;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +50,19 @@ public class BestiarioService {
     public void apagar(long campanhaId, long monstroId, long usuarioId) {
         campanhas.doMestre(campanhaId, usuarioId);
         monstros.delete(daCampanha(campanhaId, monstroId));
+    }
+
+    /** Um monstro do SRD (por código) ou da campanha (por id), para quem monta encontros. Sem checar o mestre. */
+    @Transactional(readOnly = true)
+    public MonstroDto monstro(long campanhaId, String codigo, Long id) {
+        if (codigo != null) {
+            return Monstros.porCodigo(codigo).map(MonstroDto::doSrd)
+                    .orElseThrow(() -> new NaoEncontradoException("Monstro do SRD não encontrado: " + codigo));
+        }
+        if (id == null) {
+            throw new RegraVioladaException(List.of("Diga o código do monstro do SRD ou o id de um monstro da campanha"));
+        }
+        return mostrar(daCampanha(campanhaId, id));
     }
 
     private static void conferir(PedidoDeMonstro pedido) {

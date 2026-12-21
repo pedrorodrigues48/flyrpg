@@ -186,6 +186,14 @@ public class CampanhaService {
         return membros.findFirstByPersonagemIdOrderByIdDesc(personagemId).map(Membro::getCampanhaId);
     }
 
+    /** Os níveis dos personagens que estão na mesa, para medir a dificuldade dos encontros. */
+    @Transactional(readOnly = true)
+    public List<Integer> niveisDoGrupo(long campanhaId) {
+        List<Long> ids = membros.findByCampanhaIdOrderByIdAsc(campanhaId).stream()
+                .map(Membro::getPersonagemId).filter(Objects::nonNull).toList();
+        return personagens.porIds(ids).stream().map(Personagem::getNivel).toList();
+    }
+
     private Campanha comConvite(String codigo) {
         return campanhas.findByCodigoDeConvite(CodigoDeConvite.arrumar(codigo))
                 .orElseThrow(() -> new NaoEncontradoException("Convite não encontrado: peça um novo ao mestre"));
