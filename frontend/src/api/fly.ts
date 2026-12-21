@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Gerador, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -13,6 +13,12 @@ export const contas = {
   entrar: (email: string, senha: string) =>
     chamar<TokenDeAcesso>('/contas/login', { metodo: 'POST', corpo: { email, senha } }),
   eu: () => chamar<Conta>('/contas/eu'),
+}
+
+export const ferramentas = {
+  tabelas: () => chamar<Tabela[]>('/compendio/tabelas'),
+  geradores: () => chamar<Gerador[]>('/compendio/geradores'),
+  gerar: (tipo: string, quantidade = 5) => chamar<string[]>(`/compendio/geradores/${tipo}`, { consulta: { quantidade } }),
 }
 
 export const compendio = {

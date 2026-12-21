@@ -19,6 +19,9 @@ export function Moldura() {
           <NavLink to="/campanhas" className={classe}>
             Campanhas
           </NavLink>
+          <NavLink to="/ferramentas" className={classe}>
+            Ferramentas
+          </NavLink>
           <NavLink to="/dados" className={classe}>
             Dados
           </NavLink>
@@ -34,7 +37,7 @@ export function Moldura() {
         <Outlet />
       </main>
       <footer className={estilo.rodape}>
-        Regras, magias e itens do SRD 5.1 da Wizards of the Coast, sob a licença CC-BY 4.0.
+        Regras, magias, itens e monstros do SRD 5.1 da Wizards of the Coast, sob a licença CC-BY 4.0. Orçamento de XP dos encontros: SRD 5.2, também CC-BY 4.0.
       </footer>
     </div>
   )

@@ -1,0 +1,56 @@
+/* Ferramentas do mestre: botões de gerador e tabelas densas. */
+.pagina {
+  display: grid;
+  gap: var(--ds-5);
+  max-width: 960px;
+}
+
+.folha {
+  display: grid;
+  gap: var(--ds-3);
+  align-content: start;
+  padding: var(--ds-5);
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-2);
+}
+
+.resultados {
+  margin: 0;
+  padding-left: var(--ds-4);
+}
+
+.resultados li {
+  padding: var(--ds-1) 0;
+}
+
+.tabela {
+  display: grid;
+  gap: var(--ds-1);
+}
+
+.rolagem {
+  overflow-x: auto;
+}
+
+.tabela table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--ds-2) var(--ds-3);
+  border-bottom: 1px solid var(--ds-sup-borda);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabela thead th {
+  font: 600 var(--ds-tam-pequeno) / 1.2 var(--ds-fonte-dados);
+  color: var(--ds-sup-fraco);
+  text-transform: uppercase;
+}

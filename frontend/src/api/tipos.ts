@@ -422,6 +422,8 @@ export type PedidoDeTesouro = {
     itens: { codigo: string; quantidade: number }[]
   }[]
 }
+export type Tabela = { codigo: string; titulo: string; nota: string; colunas: string[]; linhas: string[][] }
+export type Gerador = { codigo: string; nome: string }
 export type Convite = { campanhaId: number; nome: string; mestre: string; sistema: Sistema; jaParticipo: boolean }
 export type Campanha = {
   id: number

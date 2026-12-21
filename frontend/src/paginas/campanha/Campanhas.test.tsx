@@ -91,6 +91,12 @@ describe('campanhas', () => {
       pv: { faixa: 'CRITICO' as const, atual: null, maximo: null, temporarios: null },
     }
     apiFalsa(
+      quando('GET', '/campanhas/3/escudo', { corpo: { grupo: [] } }),
+      quando('GET', '/campanhas/3/combate', { corpo: { ativo: false, rodada: 0, turnoAtualId: null, combatentes: [] } }),
+      quando('GET', '/campanhas/3/encontros', { corpo: [] }),
+      quando('GET', '/campanhas/3/sessoes', { corpo: [] }),
+      quando('GET', '/campanhas/3/rolagens', { corpo: [] }),
+      quando('GET', '/api/rolagens', { corpo: [] }),
       quando('GET', '/campanhas/3', {
         corpo: {
           ...MINA,
@@ -101,11 +107,6 @@ describe('campanhas', () => {
           ],
         },
       }),
-      quando('GET', '/campanhas/3/escudo', { corpo: { grupo: [] } }),
-      quando('GET', '/campanhas/3/combate', { corpo: { ativo: false, rodada: 0, turnoAtualId: null, combatentes: [] } }),
-      quando('GET', '/campanhas/3/encontros', { corpo: [] }),
-      quando('GET', '/campanhas/3/sessoes', { corpo: [] }),
-      quando('GET', '/campanhas/3/rolagens', { corpo: [] }),
     )
     abrir('/campanhas/3')
 

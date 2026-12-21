@@ -1,0 +1,90 @@
+import { useState } from 'react'
+import { ferramentas } from '../api/fly'
+import { Carregando } from '../componentes/Carregando'
+import { Erro } from '../componentes/Erro'
+import { useTema, temaDoSistema } from '../tema/tema'
+import { useAcao, useCarregar } from '../util/usarDados'
+import estilo from './Ferramentas.module.css'
+
+/** Ferramentas rápidas do mestre: geradores para improvisar e tabelas para consultar na mesa. */
+export function Ferramentas() {
+  useTema(temaDoSistema('DND_5E'))
+  const geradores = useCarregar(ferramentas.geradores, 'geradores')
+  const tabelas = useCarregar(ferramentas.tabelas, 'tabelas')
+  const acao = useAcao()
+  const [resultados, setResultados] = useState<{ nome: string; linhas: string[] } | null>(null)
+
+  const erro = geradores.erro ?? tabelas.erro
+  if (erro) return <Erro erro={erro} />
+  if (!geradores.dados || !tabelas.dados) return <Carregando />
+
+  async function gerar(codigo: string, nome: string) {
+    const linhas = await acao.executar(() => ferramentas.gerar(codigo))
+    if (linhas) setResultados({ nome, linhas })
+  }
+
+  return (
+    <div className={estilo.pagina}>
+      <h1>Ferramentas do mestre</h1>
+
+      <section className={`ds-folha ${estilo.folha}`} aria-labelledby="geradores">
+        <h2 id="geradores" className="ds-titulo">
+          Geradores
+        </h2>
+        <div className={estilo.botoes}>
+          {geradores.dados.map((g) => (
+            <button key={g.codigo} type="button" className="ds-botao ds-botao--contorno" disabled={acao.ocupado} onClick={() => void gerar(g.codigo, g.nome)}>
+              {g.nome}
+            </button>
+          ))}
+        </div>
+        <Erro erro={acao.erro} />
+        {resultados ? (
+          <div role="status">
+            <h3>{resultados.nome}: 5 ideias</h3>
+            <ul className={estilo.resultados}>
+              {resultados.linhas.map((linha, i) => (
+                <li key={i}>{linha}</li>
+              ))}
+            </ul>
+            <p className="ds-rotulo">Clique de novo no gerador para sortear outras.</p>
+          </div>
+        ) : (
+          <p>Escolha um gerador para sortear nomes, tavernas ou ganchos de aventura.</p>
+        )}
+      </section>
+
+      <section className={`ds-folha ${estilo.folha}`} aria-labelledby="tabelas">
+        <h2 id="tabelas" className="ds-titulo">
+          Tabelas de consulta
+        </h2>
+        {tabelas.dados.map((t) => (
+          <div key={t.codigo} className={estilo.tabela}>
+            <h3>{t.titulo}</h3>
+            <p className="ds-rotulo">{t.nota}</p>
+            <div className={estilo.rolagem}>
+              <table>
+                <thead>
+                  <tr>
+                    {t.colunas.map((c) => (
+                      <th key={c} scope="col">
+                        {c}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {t.linhas.map((linha) => (
+                    <tr key={linha[0]}>
+                      {linha.map((celula, i) => (i === 0 ? <th key={i} scope="row">{celula}</th> : <td key={i}>{celula}</td>))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </section>
+    </div>
+  )
+}
