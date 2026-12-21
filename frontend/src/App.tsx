@@ -1,5 +1,7 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Outlet, Route, Routes } from 'react-router'
 import { Moldura } from './componentes/Moldura'
+import { ProvedorDaBandeja } from './dados/ProvedorDaBandeja'
+import { PaginaDeDados } from './paginas/PaginaDeDados'
 import { Acesso } from './paginas/acesso/Acesso'
 import { Personagens } from './paginas/Personagens'
 import { RotaProtegida } from './sessao/RotaProtegida'
@@ -10,8 +12,17 @@ export function App() {
       <Route path="/entrar" element={<Acesso modo="entrar" />} />
       <Route path="/cadastrar" element={<Acesso modo="cadastrar" />} />
       <Route element={<RotaProtegida />}>
-        <Route element={<Moldura />}>
-          <Route index element={<Personagens />} />
+        <Route
+          element={
+            <ProvedorDaBandeja>
+              <Outlet />
+            </ProvedorDaBandeja>
+          }
+        >
+          <Route element={<Moldura />}>
+            <Route index element={<Personagens />} />
+            <Route path="dados" element={<PaginaDeDados />} />
+          </Route>
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
