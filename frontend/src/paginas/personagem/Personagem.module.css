@@ -1,6 +1,5 @@
 .pagina {
   display: grid;
-  gap: 18px;
 }
 
 /* A cor de cada assunto: a aba e os botões de dentro dela usam --cor-da-acao. */
@@ -21,50 +20,60 @@
   --sobre-cor: #fff;
 }
 
-/* Abas: sublinhado grosso na cor do assunto */
+/* Abas como as orelhas de uma pasta: a aberta é de pergaminho e encosta na ficha */
 .abas {
   display: flex;
   gap: 2px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--linha);
+  border-bottom: 2px solid var(--ds-pergaminho);
   scrollbar-width: none;
 }
 
 .abas a {
   flex: none;
-  padding: 12px 16px 10px;
-  border-bottom: 3px solid transparent;
-  color: var(--texto-fraco);
-  font-weight: 700;
+  padding: var(--ds-2) var(--ds-4);
+  border-radius: var(--ds-raio-caixa) var(--ds-raio-caixa) 0 0;
+  color: var(--ds-mesa-texto-fraco);
+  font: 600 var(--ds-tam-texto) / 1.4 var(--ds-fonte-dados);
   text-decoration: none;
-  transition: color 150ms ease-out;
+  transition: color 120ms ease-out, background-color 120ms ease-out;
 }
 
 .abas a:hover {
-  color: var(--texto);
+  background: var(--ds-mesa-alta);
+  color: var(--ds-mesa-texto);
 }
 
-.abas .abaAtiva {
-  color: var(--texto);
-  border-bottom-color: var(--cor-da-acao);
+.abas .abaAtiva,
+.abas .abaAtiva:hover {
+  background: var(--ds-pergaminho);
+  color: var(--ds-tinta);
+}
+
+.abas a:focus-visible {
+  outline: 2px solid var(--ds-sangue-claro);
+  outline-offset: -2px;
 }
 
 .corpo {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   align-items: start;
-  gap: 24px;
+  gap: var(--ds-5);
 }
 
 .principal {
   display: grid;
   gap: 18px;
   min-width: 0;
+  padding-top: var(--ds-4);
 }
 
+/* A bandeja gruda logo abaixo da faixa de PV, CA e iniciativa */
 .lateral {
   position: sticky;
-  top: 12px;
+  top: 96px;
+  margin-top: var(--ds-4);
 }
 
 @media (max-width: 1080px) {
@@ -85,6 +94,6 @@
   }
 
   .abas a {
-    padding: 10px 12px 8px;
+    padding: var(--ds-2) var(--ds-3);
   }
 }

@@ -1,15 +1,18 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { personagens } from '../../api/fly'
-import type { Bonus } from '../../api/tipos'
+import type { Bonus, Pericia } from '../../api/tipos'
 import { Erro } from '../../componentes/Erro'
 import { useBandeja } from '../../dados/contexto'
-import { ATRIBUTOS, PERICIAS, periciasDo, sinal } from '../../util/formato'
+import { ATRIBUTOS, PERICIAS, infoDoAtributo, sinal } from '../../util/formato'
 import { useAcao } from '../../util/usarDados'
 import { useDoPersonagem } from './contexto'
 import estilo from './Ficha.module.css'
 import secoes from './Secoes.module.css'
 import { SubirDeNivel } from './SubirDeNivel'
+
+/** As perícias em ordem alfabética, como na ficha de papel, cada uma com a sigla do seu atributo. */
+const PERICIAS_EM_ORDEM = (Object.keys(PERICIAS) as Pericia[]).sort((a, b) => PERICIAS[a].nome.localeCompare(PERICIAS[b].nome, 'pt'))
 
 export function Ficha() {
   const { id, ficha: completa, recarregarFicha, recarregarEstado, recarregarMagias } = useDoPersonagem()
@@ -21,87 +24,125 @@ export function Ficha() {
   }
 
   return (
-    <div className={secoes.secao}>
-      <p className="discreto">Clique num atributo, salvaguarda ou perícia para rolar o d20 com o bônus.</p>
+    <div className={`ds-pergaminho ${estilo.folha}`}>
+      <p className={`ds-rotulo ${estilo.dica}`}>Clique em um atributo, salvaguarda ou perícia para rolar o d20 com o bônus.</p>
 
-      <div className={estilo.atributos}>
-        {ATRIBUTOS.map((a) => {
-          const valor = ficha.atributos[a.codigo]
-          const salvaguarda = ficha.salvaguardas[a.codigo]
-          return (
-            <section key={a.codigo} className={estilo.atributo} aria-label={a.nome}>
+      <div className={estilo.grade}>
+        <section className={estilo.atributos} aria-labelledby="titulo-atributos">
+          <h2 id="titulo-atributos" className="so-leitor">
+            Atributos
+          </h2>
+          {ATRIBUTOS.map((a) => {
+            const valor = ficha.atributos[a.codigo]
+            return (
               <button
+                key={a.codigo}
                 type="button"
-                className={estilo.cabecaDoAtributo}
+                className="ds-atributo"
                 onClick={() => rolar(valor.modificador, `Teste de ${a.nome}`)}
               >
-                <span className={estilo.nomeDoAtributo}>{a.nome}</span>
-                <span className={`numero ${estilo.modificador}`}>{sinal(valor.modificador)}</span>
-                <span className={estilo.valor} title="Valor do atributo">
+                <span className="ds-atributo__nome">{a.nome}</span>
+                <span className="ds-atributo__modificador">{sinal(valor.modificador)}</span>
+                <span className="ds-atributo__valor">
+                  <span className="so-leitor">valor </span>
                   {valor.valor}
                 </span>
               </button>
-              <ul className={estilo.bonus}>
-                <Linha nome="Salvaguarda" bonus={salvaguarda} aoRolar={() => rolar(salvaguarda.valor, `Salvaguarda de ${a.nome}`)} />
-                {periciasDo(a.codigo).map((p) => (
-                  <Linha
-                    key={p}
-                    nome={PERICIAS[p].nome}
-                    bonus={ficha.pericias[p]}
-                    aoRolar={() => rolar(ficha.pericias[p].valor, PERICIAS[p].nome)}
-                  />
-                ))}
-              </ul>
-            </section>
-          )
-        })}
-      </div>
-
-      {ficha.desvantagemEmFurtividade && (
-        <p className="aviso">A armadura vestida dá desvantagem em Furtividade.</p>
-      )}
-
-      <div className={secoes.grade2}>
-        <section className={`folha ${secoes.secao}`} aria-labelledby="titulo-nivel">
-          <h2 id="titulo-nivel">Nível {personagem.nivel}</h2>
-          {proximoNivel ? (
-            <>
-              <p>
-                No nível {proximoNivel.nivel}:{' '}
-                {proximoNivel.ganhos.length ? proximoNivel.ganhos.join(', ') : 'mais pontos de vida'}.
-              </p>
-              <SubirDeNivel
-                id={id}
-                proximoNivel={proximoNivel}
-                atributos={ficha.atributos}
-                aoSubir={() => {
-                  recarregarFicha()
-                  recarregarEstado()
-                  recarregarMagias()
-                }}
-              />
-            </>
-          ) : (
-            <p>Nível máximo. Não há mais para onde subir.</p>
-          )}
+            )
+          })}
         </section>
-        <ApagarPersonagem id={id} nome={personagem.nome} />
+
+        <div className={estilo.coluna}>
+          <section aria-labelledby="titulo-salvaguardas">
+            <h2 id="titulo-salvaguardas" className={`ds-titulo ${estilo.tituloDaLista}`}>
+              Salvaguardas
+            </h2>
+            <ul className="ds-lista">
+              {ATRIBUTOS.map((a) => (
+                <Linha
+                  key={a.codigo}
+                  nome={a.nome}
+                  bonus={ficha.salvaguardas[a.codigo]}
+                  aoRolar={() => rolar(ficha.salvaguardas[a.codigo].valor, `Salvaguarda de ${a.nome}`)}
+                />
+              ))}
+            </ul>
+          </section>
+
+          <section className={estilo.nivel} aria-labelledby="titulo-nivel">
+            <h2 id="titulo-nivel" className="ds-titulo">
+              Nível {personagem.nivel}
+            </h2>
+            {proximoNivel ? (
+              <>
+                <p>
+                  No nível {proximoNivel.nivel}:{' '}
+                  {proximoNivel.ganhos.length ? proximoNivel.ganhos.join(', ') : 'mais pontos de vida'}.
+                </p>
+                <SubirDeNivel
+                  id={id}
+                  proximoNivel={proximoNivel}
+                  atributos={ficha.atributos}
+                  aoSubir={() => {
+                    recarregarFicha()
+                    recarregarEstado()
+                    recarregarMagias()
+                  }}
+                />
+              </>
+            ) : (
+              <p>Nível máximo. Não há mais para onde subir.</p>
+            )}
+          </section>
+
+          {ficha.desvantagemEmFurtividade && (
+            <p className={estilo.nota}>A armadura vestida dá desvantagem em Furtividade.</p>
+          )}
+        </div>
+
+        <section aria-labelledby="titulo-pericias">
+          <h2 id="titulo-pericias" className={`ds-titulo ${estilo.tituloDaLista}`}>
+            Perícias
+          </h2>
+          <ul className="ds-lista">
+            {PERICIAS_EM_ORDEM.map((p) => (
+              <Linha
+                key={p}
+                nome={PERICIAS[p].nome}
+                sigla={infoDoAtributo(PERICIAS[p].atributo).sigla}
+                bonus={ficha.pericias[p]}
+                aoRolar={() => rolar(ficha.pericias[p].valor, PERICIAS[p].nome)}
+              />
+            ))}
+          </ul>
+        </section>
       </div>
+
+      <ApagarPersonagem id={id} nome={personagem.nome} />
     </div>
   )
 }
 
-function Linha({ nome, bonus, aoRolar }: { nome: string; bonus: Bonus; aoRolar: () => void }) {
+function Linha({ nome, sigla, bonus, aoRolar }: { nome: string; sigla?: string; bonus: Bonus; aoRolar: () => void }) {
   return (
     <li>
-      <button type="button" className={estilo.linha} onClick={aoRolar}>
-        <span className={estilo.marca} aria-hidden="true" data-proficiente={bonus.proficiente || undefined} />
-        <span className={`${estilo.nomeDaLinha} ${bonus.proficiente ? 'grifado' : ''}`}>
+      <button type="button" className="ds-bonus" data-proficiente={bonus.proficiente || undefined} onClick={aoRolar}>
+        <span
+          className="ds-bonus__marca"
+          aria-hidden="true"
+          data-proficiente={bonus.proficiente || undefined}
+          data-especialista={bonus.especialista || undefined}
+        />
+        <span className="ds-bonus__nome">
           {nome}
-          {bonus.proficiente && <span className="so-leitor"> (proficiente)</span>}
-          {bonus.especialista && <span className="discreto"> (especialista)</span>}
+          {bonus.especialista ? (
+            <span className="so-leitor"> (especialista)</span>
+          ) : (
+            bonus.proficiente && <span className="so-leitor"> (proficiente)</span>
+          )}
         </span>
-        <span className={estilo.valorDoBonus}>{sinal(bonus.valor)}</span>
+        <span className="ds-bonus__atributo">{sigla}</span>
+        <span className="ds-bonus__valor">{sinal(bonus.valor)}</span>
       </button>
     </li>
   )
@@ -122,29 +163,29 @@ function ApagarPersonagem({ id, nome }: { id: number; nome: string }) {
   }
 
   return (
-    <section className={`folha ${secoes.secao}`} aria-labelledby="titulo-apagar">
-      <h2 id="titulo-apagar">Apagar</h2>
-      <p className="discreto">Apaga a ficha, o inventário, as magias e o diário deste personagem. Não dá para desfazer.</p>
-      <div>
-        <button type="button" className="botao botao-perigo" onClick={() => dialogo.current?.showModal()}>
-          Apagar {nome}
-        </button>
-      </div>
+    <section className={estilo.rodape} aria-labelledby="titulo-apagar">
+      <h2 id="titulo-apagar" className="so-leitor">
+        Apagar
+      </h2>
+      <p className="ds-rotulo">Apagar tira a ficha, o inventário, as magias e o diário. Não dá para desfazer.</p>
+      <button type="button" className="ds-botao ds-botao--perigo ds-botao--pequeno" onClick={() => dialogo.current?.showModal()}>
+        Apagar {nome}
+      </button>
       <dialog ref={dialogo} aria-labelledby="titulo-confirmar-apagar">
         <form method="dialog" className={secoes.secao} onSubmit={(e) => e.preventDefault()}>
           <h2 id="titulo-confirmar-apagar">Apagar {nome}?</h2>
-          <label className="campo">
+          <label className="ds-campo">
             <span>Escreva o nome do personagem para confirmar</span>
             <input value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} autoComplete="off" />
           </label>
           <Erro erro={acao.erro} />
           <div className={secoes.acoes}>
-            <button type="button" className="botao botao-contorno" onClick={() => dialogo.current?.close()}>
+            <button type="button" className="ds-botao ds-botao--contorno" onClick={() => dialogo.current?.close()}>
               Cancelar
             </button>
             <button
               type="button"
-              className="botao botao-perigo"
+              className="ds-botao"
               disabled={confirmacao.trim() !== nome || acao.ocupado}
               onClick={() => void apagar()}
             >

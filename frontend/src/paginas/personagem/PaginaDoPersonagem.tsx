@@ -40,7 +40,8 @@ export function PaginaDoPersonagem() {
   const abaAberta = ABAS.find((aba) => aba.caminho && pathname.endsWith(`/${aba.caminho}`)) ?? ABAS[0]
 
   return (
-    <div className={estilo.pagina}>
+    // data-ds liga o design system novo nesta página (ver styles/ponte.css)
+    <div className={estilo.pagina} data-ds>
       <Hud ficha={ficha.dados} estado={estado.dados} magias={magias.dados} />
 
       <nav className={estilo.abas} aria-label="Partes da ficha">

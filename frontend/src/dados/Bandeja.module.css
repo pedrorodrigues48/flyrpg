@@ -22,7 +22,7 @@
 /* Normal / Vantagem / Desvantagem como três casas de uma régua */
 .modos {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   border: 1px solid var(--dado);
@@ -34,8 +34,8 @@
   position: relative;
   display: flex;
   justify-content: center;
-  padding: 8px 4px;
-  font-size: 0.875rem;
+  padding: 8px 2px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--dado);
   cursor: pointer;
@@ -62,7 +62,7 @@
 
 .atalhos {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -72,7 +72,7 @@
   border-radius: var(--raio);
   background: var(--painel-alto);
   color: var(--texto);
-  font: 800 1.125rem / 1 var(--fonte-titulo);
+  font: 700 0.9375rem / 1 var(--fonte-titulo);
   cursor: pointer;
 }
 
