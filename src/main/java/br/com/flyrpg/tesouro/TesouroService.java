@@ -1,0 +1,70 @@
+package br.com.flyrpg.tesouro;
+
+import br.com.flyrpg.campanha.CampanhaService;
+import br.com.flyrpg.campanha.Membro;
+import br.com.flyrpg.comum.EventoDaMesa;
+import br.com.flyrpg.inventario.InventarioService;
+import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.regras.dnd5e.Bolsa;
+import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.tesouro.dto.EntregaDto;
+import br.com.flyrpg.tesouro.dto.PedidoDeTesouro;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** O mestre distribui moedas e itens; o que chega cai direto no inventário do personagem. */
+@Service
+public class TesouroService {
+
+    private final EntregaRepository entregas;
+    private final CampanhaService campanhas;
+    private final PersonagemService personagens;
+    private final InventarioService inventarios;
+    private final ApplicationEventPublisher eventos;
+
+    public TesouroService(EntregaRepository entregas, CampanhaService campanhas, PersonagemService personagens,
+                          InventarioService inventarios, ApplicationEventPublisher eventos) {
+        this.entregas = entregas;
+        this.campanhas = campanhas;
+        this.personagens = personagens;
+        this.inventarios = inventarios;
+        this.eventos = eventos;
+    }
+
+    /** O registro da mesa: qualquer participante lê. */
+    @Transactional(readOnly = true)
+    public List<EntregaDto> listar(long campanhaId, long usuarioId) {
+        campanhas.membroDe(campanhaId, usuarioId);
+        return entregas.findTop50ByCampanhaIdOrderByIdDesc(campanhaId).stream().map(EntregaDto::de).toList();
+    }
+
+    /** Tudo ou nada: se uma entrega falhar (item que não existe, membro sem personagem), nenhuma vale. */
+    @Transactional
+    public List<EntregaDto> entregar(long campanhaId, long usuarioId, PedidoDeTesouro pedido) {
+        campanhas.doMestre(campanhaId, usuarioId);
+        List<Membro> daMesa = campanhas.membrosDaMesa(campanhaId);
+        List<EntregaDto> feitas = new ArrayList<>();
+
+        for (PedidoDeTesouro.Entrega e : pedido.entregas()) {
+            Membro membro = daMesa.stream().filter(m -> m.getId().equals(e.membroId())).findFirst()
+                    .orElseThrow(() -> new RegraVioladaException(List.of("Essa pessoa não está na campanha")));
+            if (membro.getPersonagemId() == null) {
+                throw new RegraVioladaException(List.of("Um dos jogadores ainda não escolheu personagem"));
+            }
+            Personagem personagem = personagens.porIds(List.of(membro.getPersonagemId())).get(0);
+            String entregue = inventarios.receberTesouro(personagem, new Bolsa(e.pc(), e.pp(), e.pe(), e.po(), e.pl()),
+                    e.itens());
+            if (entregue.isBlank()) {
+                throw new RegraVioladaException(List.of("A entrega para " + personagem.getNome() + " está vazia"));
+            }
+            feitas.add(EntregaDto.de(entregas.save(new Entrega(campanhaId, personagem.getId(), personagem.getNome(),
+                    pedido.descricao(), entregue))));
+        }
+        eventos.publishEvent(EventoDaMesa.de(campanhaId, "tesouro"));
+        return feitas;
+    }
+}

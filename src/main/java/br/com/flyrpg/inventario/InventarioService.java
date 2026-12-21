@@ -8,6 +8,7 @@ import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.regras.dnd5e.Armadura;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
+import br.com.flyrpg.regras.dnd5e.Moeda;
 import br.com.flyrpg.regras.dnd5e.Carga;
 import br.com.flyrpg.regras.dnd5e.Inventario;
 import br.com.flyrpg.regras.dnd5e.Item;
@@ -98,6 +99,29 @@ public class InventarioService {
         }
         personagem.vestir(pedido.armadura(), pedido.escudo());
         return mostrar(personagem, inventario, UnidadeDePeso.KG, false);
+    }
+
+    /**
+     * O mestre entrega um tesouro a um personagem da mesa. Quem chama já conferiu que o mestre pode.
+     * Devolve o que foi entregue, em texto, para o registro do tesouro.
+     */
+    @Transactional
+    public String receberTesouro(Personagem personagem, Bolsa moedas, List<PedidoDeItem> pedidos) {
+        Inventario inventario = carregar(personagem);
+        List<String> partes = new java.util.ArrayList<>();
+        for (Moeda moeda : Moeda.values()) {
+            if (moedas.quantidade(moeda) > 0) {
+                inventario = inventario.comBolsa(inventario.bolsa().adicionar(moeda, moedas.quantidade(moeda)));
+                partes.add(moedas.quantidade(moeda) + " " + moeda.name().toLowerCase());
+            }
+        }
+        for (PedidoDeItem pedido : pedidos) {
+            ItemNoInventario item = doCatalogo(pedido.codigo(), pedido.quantidade());
+            inventario = inventario.adicionar(item);
+            partes.add(pedido.quantidade() + "× " + item.nome());
+        }
+        guardar(personagem, inventario);
+        return String.join(", ", partes);
     }
 
     private InventarioDto mudar(long personagemId, long usuarioId, UnaryOperator<Inventario> operacao) {

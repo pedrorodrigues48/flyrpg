@@ -186,6 +186,12 @@ public class CampanhaService {
         return membros.findFirstByPersonagemIdOrderByIdDesc(personagemId).map(Membro::getCampanhaId);
     }
 
+    /** Quem participa da campanha (o mestre e os jogadores). */
+    @Transactional(readOnly = true)
+    public List<Membro> membrosDaMesa(long campanhaId) {
+        return membros.findByCampanhaIdOrderByIdAsc(campanhaId);
+    }
+
     /** Os personagens que estão na mesa. */
     @Transactional(readOnly = true)
     public List<Personagem> personagensDaMesa(long campanhaId) {
