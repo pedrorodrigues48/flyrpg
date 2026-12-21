@@ -40,6 +40,30 @@ class FerramentasApiTest extends ApiTest {
     }
 
     @Test
+    void osGanchosContraemAPreposicaoComOArtigo() {
+        // Sorteios, em ordem: pedido 6 ("de"), lugar 8 ("o desfiladeiro das águias"), quem 1, complicação 1
+        String gancho = Geradores.gerar(Tipo.GANCHO, new br.com.flyrpg.dados.FonteAleatoria() {
+            private final int[] fila = {6, 8, 1, 1};
+            private int i;
+
+            @Override
+            public int rolar(int faces) {
+                return fila[i++];
+            }
+        });
+        assertEquals("Um mercador assustado quer que alguém encontre os desaparecidos do desfiladeiro das águias, "
+                + "mas alguém já chegou lá primeiro.", gancho);
+    }
+
+    @Test
+    void ganchosNuncaTemPreposicaoSemContrair() {
+        for (int i = 0; i < 400; i++) {
+            String gancho = Geradores.gerar(Tipo.GANCHO, faces -> 1 + (int) (Math.random() * faces));
+            assertFalse(gancho.matches(".*\\b(de|em) (o|a|os|as) .*"), gancho);
+        }
+    }
+
+    @Test
     void todoGeradorProduzTextoDeVerdade() {
         for (Tipo tipo : Tipo.values()) {
             for (int i = 0; i < 50; i++) {
