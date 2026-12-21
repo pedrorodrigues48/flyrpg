@@ -1,0 +1,257 @@
+.hud {
+  display: grid;
+  gap: 12px;
+}
+
+/* A faixa do HUD: nome à esquerda, medidores à direita */
+.painel {
+  display: grid;
+  grid-template-columns: minmax(220px, auto) minmax(0, 1fr);
+  align-items: end;
+  gap: 18px 32px;
+  padding: 20px 24px;
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+}
+
+.nome {
+  font-size: clamp(2.75rem, 5vw, 4rem);
+  line-height: 0.9;
+  overflow-wrap: anywhere;
+}
+
+.quem {
+  margin-top: 8px;
+  color: var(--texto-fraco);
+  max-width: 34ch;
+}
+
+.medidores {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.medidor {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.medidor dt {
+  color: var(--texto-fraco);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.medidor dd {
+  margin: 0;
+}
+
+.valor {
+  font-size: 1.625rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+[data-assunto='vida'] .valor {
+  color: var(--vida);
+}
+
+[data-assunto='magia'] .valor {
+  color: var(--magia-clara);
+}
+
+[data-caido] .valor,
+.situacao {
+  color: var(--dano-claro);
+}
+
+.situacao {
+  grid-column: 2 / -1;
+  font-weight: 700;
+}
+
+.temporarios {
+  color: var(--acao);
+}
+
+/* PV: barra em pedaços */
+.barra {
+  display: grid;
+  gap: 3px;
+}
+
+.barra span {
+  height: 16px;
+  border-radius: 3px;
+  background: var(--vida-fundo);
+}
+
+.barra span[data-aceso] {
+  background: var(--vida);
+}
+
+[data-caido] .barra span {
+  background: var(--dano-fundo);
+}
+
+/* Espaços de magia: gemas; a gasta fica vazada */
+.gemas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.circulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.rotuloDoCirculo {
+  margin-right: 2px;
+  font: 700 0.9375rem / 1 var(--fonte-titulo);
+  color: var(--magia-clara);
+}
+
+.gema {
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  border: 2px solid var(--magia);
+  border-radius: 2px;
+  background: var(--magia);
+}
+
+.gema[data-gasta] {
+  background: transparent;
+  border-color: #5a4aa6;
+}
+
+/* Dados de vida e testes contra a morte: pontos; o gasto fica vazado */
+.pontos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.grupoDePontos {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ponto {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #c7d0e4;
+  border-radius: 50%;
+  background: #c7d0e4;
+}
+
+.ponto:not([data-cheio]) {
+  background: transparent;
+  border-color: #4a5675;
+}
+
+[data-assunto='morte'] .ponto[data-cheio] {
+  border-color: var(--vida);
+  background: var(--vida);
+}
+
+[data-assunto='morte'] [data-perigo] .ponto[data-cheio] {
+  border-color: var(--dano);
+  background: var(--dano);
+}
+
+/* A fileira de números sob o HUD */
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+}
+
+.numeros div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  padding: 6px 16px;
+  border-left: 1px solid var(--linha);
+}
+
+.numeros div:first-child {
+  border-left: 0;
+}
+
+.numeros dt {
+  color: var(--texto-fraco);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.numeros dd {
+  margin: 0;
+  font-size: 2.5rem;
+}
+
+.condicoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.etiqueta {
+  padding: 3px 12px;
+  border: 1px solid #6b2a33;
+  border-radius: 999px;
+  background: var(--dano-fundo);
+  color: #ffc9c9;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+@media (max-width: 1080px) {
+  .painel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .painel {
+    padding: 16px;
+  }
+
+  .medidor {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .medidor dt {
+    grid-column: 1;
+  }
+
+  .medidor .valor {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .medidor dd:not(.valor) {
+    grid-column: 1 / -1;
+  }
+
+  .numeros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+
+  .numeros div:nth-child(4) {
+    border-left: 0;
+  }
+
+  .numeros dd {
+    font-size: 2rem;
+  }
+}

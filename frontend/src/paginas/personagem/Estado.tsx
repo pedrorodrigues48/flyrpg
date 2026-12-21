@@ -24,7 +24,7 @@ const EXAUSTAO = [
 const NOME_DO_MODO: Record<Modo, string> = { NORMAL: 'normal', VANTAGEM: 'vantagem', DESVANTAGEM: 'desvantagem' }
 
 export function Estado() {
-  const { id, estado, trocarEstado, recarregarFicha } = useDoPersonagem()
+  const { id, estado, trocarEstado, recarregarFicha, recarregarMagias } = useDoPersonagem()
   const bandeja = useBandeja()
   const acao = useAcao()
   const condicoes = useCarregar(compendio.condicoes, 'condicoes')
@@ -110,13 +110,7 @@ export function Estado() {
 
       <div className={secoes.grade2}>
         <section className={`folha ${secoes.secao}`} aria-labelledby="titulo-pv">
-          <h2 id="titulo-pv">Pontos de vida</h2>
-          <p className={estilo.pv}>
-            <span className="numero">{pv.atual}</span>
-            <span className="discreto"> de {pv.maximo}</span>
-            {pv.temporarios > 0 && <span className={estilo.temporarios}> e {pv.temporarios} temporários</span>}
-          </p>
-          <BarraDePv atual={pv.atual} maximo={pv.maximo} temporarios={pv.temporarios} />
+          <h2 id="titulo-pv">Dano e cura</h2>
 
           {pv.morto ? (
             <p className="alerta">{'Morto. Só magia de ressurreição traz de volta.'}</p>
@@ -243,7 +237,10 @@ export function Estado() {
                 void aplicar(
                   () => api.exaustao(id, Number(e.target.value)),
                   (n) => (n.exaustao === 0 ? 'Sem exaustão.' : `Exaustão ${n.exaustao}: ${EXAUSTAO[n.exaustao]}.`),
-                ).then(recarregarFicha)
+                ).then(() => {
+                  recarregarFicha()
+                  recarregarMagias()
+                })
               }
             >
               {EXAUSTAO.map((efeito, nivel) => (
@@ -290,7 +287,12 @@ export function Estado() {
                 type="button"
                 className="botao botao-contorno"
                 disabled={acao.ocupado || pv.atual < 1}
-                onClick={() => void aplicar(() => api.descansoLongo(id), () => 'Descanso longo feito.').then(recarregarFicha)}
+                onClick={() =>
+                  void aplicar(() => api.descansoLongo(id), () => 'Descanso longo feito.').then(() => {
+                    recarregarFicha()
+                    recarregarMagias()
+                  })
+                }
               >
                 Fazer descanso longo
               </button>
@@ -298,16 +300,6 @@ export function Estado() {
           </div>
         </div>
       </section>
-    </div>
-  )
-}
-
-function BarraDePv({ atual, maximo, temporarios }: { atual: number; maximo: number; temporarios: number }) {
-  const total = Math.max(maximo, 1)
-  return (
-    <div className={estilo.barra} aria-hidden="true">
-      <span className={estilo.barraAtual} style={{ width: `${Math.min(100, (atual / total) * 100)}%` }} />
-      {temporarios > 0 && <span className={estilo.barraTemporaria} style={{ width: `${Math.min(100, (temporarios / total) * 100)}%` }} />}
     </div>
   )
 }

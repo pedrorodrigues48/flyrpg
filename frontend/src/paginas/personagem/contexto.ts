@@ -1,14 +1,19 @@
 import { useOutletContext } from 'react-router'
-import type { Estado, FichaCompleta } from '../../api/tipos'
+import type { ErroDaApi } from '../../api/cliente'
+import type { Estado, FichaCompleta, Magias } from '../../api/tipos'
 
 /** O que a página do personagem passa para cada aba. */
 export type DoPersonagem = {
   id: number
   ficha: FichaCompleta
   estado: Estado | undefined
+  /** As magias ficam aqui em cima porque o HUD também mostra os espaços de magia. */
+  magias: { dados: Magias | undefined; erro: ErroDaApi | undefined }
   recarregarFicha: () => void
   recarregarEstado: () => void
+  recarregarMagias: () => void
   trocarEstado: (estado: Estado) => void
+  trocarMagias: (magias: Magias) => void
 }
 
 export function useDoPersonagem(): DoPersonagem {

@@ -12,7 +12,7 @@ import secoes from './Secoes.module.css'
 import { SubirDeNivel } from './SubirDeNivel'
 
 export function Ficha() {
-  const { id, ficha: completa, recarregarFicha, recarregarEstado } = useDoPersonagem()
+  const { id, ficha: completa, recarregarFicha, recarregarEstado, recarregarMagias } = useDoPersonagem()
   const { ficha, personagem, proximoNivel } = completa
   const bandeja = useBandeja()
 
@@ -77,6 +77,7 @@ export function Ficha() {
                 aoSubir={() => {
                   recarregarFicha()
                   recarregarEstado()
+                  recarregarMagias()
                 }}
               />
             </>

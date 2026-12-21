@@ -52,9 +52,12 @@ function abrir() {
     id: 1,
     ficha: {} as FichaCompleta,
     estado: ELARA,
+    magias: { dados: undefined, erro: undefined },
     recarregarFicha: () => {},
     recarregarEstado: () => {},
+    recarregarMagias: () => {},
     trocarEstado: () => {},
+    trocarMagias: () => {},
   }
   return render(
     <MemoryRouter>

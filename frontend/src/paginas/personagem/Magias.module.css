@@ -10,16 +10,15 @@
   flex-direction: column-reverse;
   justify-content: flex-end;
   gap: 4px;
-  padding: 10px 12px;
-  background: var(--folha);
-  border: 2px solid var(--grafite);
+  padding: 10px 14px;
+  background: var(--magia-fundo);
   border-radius: var(--raio);
 }
 
 .numeros dt {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--grafite-claro);
+  color: var(--texto-fraco);
 }
 
 .numeros dd {
@@ -29,50 +28,15 @@
 
 .numeros dd:global(.numero) {
   font-size: 2.5rem;
-}
-
-.espacos {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.espacos li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.circulo {
-  width: 32px;
-  font: 800 1.25rem / 1 var(--fonte-titulo);
-}
-
-.casinhas {
-  display: flex;
-  gap: 4px;
-}
-
-/* Cada espaço é uma casinha; as gastas ficam riscadas a lápis */
-.casinha {
-  width: 22px;
-  height: 22px;
-  border: 2px solid var(--tinta);
-  border-radius: 2px;
-  background: var(--tinta-fundo);
-}
-
-.casinha[data-gasta] {
-  border-color: var(--grafite-claro);
-  background: linear-gradient(135deg, transparent 45%, var(--grafite-claro) 45%, var(--grafite-claro) 55%, transparent 55%);
+  color: var(--magia-clara);
 }
 
 .lista {
   margin: 0;
   padding: 0;
   list-style: none;
+  display: grid;
+  gap: 6px;
 }
 
 .magia {
@@ -81,12 +45,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--quadriculado);
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--raio);
+  background: var(--painel-alto);
 }
 
 .nomeDaMagia {
-  font-weight: 600;
+  display: grid;
+  font-weight: 700;
+}
+
+.nomeDaMagia :global(.discreto) {
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .seletor {
@@ -117,5 +88,5 @@
 }
 
 .escolha label:has(input:disabled) {
-  color: var(--grafite-claro);
+  color: var(--texto-fraco);
 }

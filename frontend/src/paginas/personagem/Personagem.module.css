@@ -3,144 +3,55 @@
   gap: 18px;
 }
 
-.cabecalho {
-  display: grid;
-  gap: 18px;
+/* A cor de cada assunto: a aba e os botões de dentro dela usam --cor-da-acao. */
+[data-assunto='geral'] {
+  --cor-da-acao: var(--acao);
 }
 
-.nome {
-  font-size: clamp(3rem, 7vw, 4.5rem);
-  line-height: 0.9;
+[data-assunto='vida'] {
+  --cor-da-acao: var(--vida);
 }
 
-.identidade p {
-  margin-top: 6px;
-  font-size: 1.0625rem;
+[data-assunto='item'] {
+  --cor-da-acao: var(--item);
 }
 
-/* As caixas da ficha: rótulo pequeno, número grande */
-.caixas {
-  display: grid;
-  /* 7 colunas: a caixa de PV ocupa duas */
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
+[data-assunto='magia'] {
+  --cor-da-acao: var(--magia);
+  --sobre-cor: #fff;
 }
 
-.caixa {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 6px;
-  min-height: 96px;
-  padding: 10px 12px;
-  background: var(--folha);
-  border: 2px solid var(--grafite);
-  border-radius: var(--raio);
-}
-
-.caixa dt {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--grafite-claro);
-}
-
-.caixa dd {
-  margin: 0;
-  font-size: 2.75rem;
-}
-
-.caixaDePv {
-  grid-column: span 2;
-}
-
-.caixaDePv dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 6px;
-  font-size: 1rem;
-}
-
-.caixaDePv :global(.numero) {
-  font-size: 2.75rem;
-}
-
-.caixaDePv[data-caido] {
-  border-color: var(--vermelho);
-}
-
-.caixaDePv[data-caido] :global(.numero) {
-  color: var(--vermelho);
-}
-
-.maximo {
-  color: var(--grafite-claro);
-  font-weight: 600;
-}
-
-.temporarios {
-  color: var(--tinta);
-  font-weight: 600;
-}
-
-.situacao {
-  color: var(--vermelho);
-  font-weight: 700;
-}
-
-.condicoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.etiqueta {
-  padding: 2px 10px;
-  border: 1px solid var(--vermelho);
-  border-radius: 999px;
-  background: var(--vermelho-fundo);
-  color: #7d1419;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-/* Abas como as divisórias de um caderno */
+/* Abas: sublinhado grosso na cor do assunto */
 .abas {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   overflow-x: auto;
-  border-bottom: 2px solid var(--grafite);
+  border-bottom: 1px solid var(--linha);
+  scrollbar-width: none;
 }
 
 .abas a {
   flex: none;
-  padding: 10px 16px 8px;
-  border: 1px solid var(--linha);
-  border-bottom: 0;
-  border-radius: var(--raio) var(--raio) 0 0;
-  background: var(--papel);
-  color: var(--grafite);
-  font-weight: 600;
+  padding: 12px 16px 10px;
+  border-bottom: 3px solid transparent;
+  color: var(--texto-fraco);
+  font-weight: 700;
   text-decoration: none;
+  transition: color 150ms ease-out;
 }
 
 .abas a:hover {
-  background: var(--tinta-fundo);
+  color: var(--texto);
 }
 
 .abas .abaAtiva {
-  border: 2px solid var(--grafite);
-  border-bottom: 0;
-  margin-bottom: -2px;
-  padding-bottom: 10px;
-  background: var(--folha);
-  color: var(--tinta);
+  color: var(--texto);
+  border-bottom-color: var(--cor-da-acao);
 }
 
 .corpo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   align-items: start;
   gap: 24px;
 }
@@ -157,10 +68,6 @@
 }
 
 @media (max-width: 1080px) {
-  .caixas {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .corpo {
     grid-template-columns: 1fr;
   }
@@ -170,8 +77,14 @@
   }
 }
 
-@media (max-width: 560px) {
-  .caixas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* No celular as cinco abas quebram em duas linhas: nenhuma fica escondida */
+@media (max-width: 640px) {
+  .abas {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .abas a {
+    padding: 10px 12px 8px;
   }
 }

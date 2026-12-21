@@ -10,8 +10,7 @@ import estilo from './Magias.module.css'
 import secoes from './Secoes.module.css'
 
 export function Magias() {
-  const { id } = useDoPersonagem()
-  const magias = useCarregar(() => api.ver(id), `magias-${id}`)
+  const { id, magias, trocarMagias } = useDoPersonagem()
   const [editando, setEditando] = useState(false)
 
   if (!magias.dados) {
@@ -29,12 +28,12 @@ export function Magias() {
       id={id}
       atual={magias.dados}
       aoTerminar={(novas) => {
-        if (novas) magias.trocar(novas)
+        if (novas) trocarMagias(novas)
         setEditando(false)
       }}
     />
   ) : (
-    <Grimorio id={id} magias={magias.dados} trocar={magias.trocar} editar={() => setEditando(true)} />
+    <Grimorio id={id} magias={magias.dados} trocar={trocarMagias} editar={() => setEditando(true)} />
   )
 }
 
@@ -91,6 +90,13 @@ function Grimorio(props: {
           <dd className="numero">{sinal(magias.bonusDeAtaque)}</dd>
         </div>
       </dl>
+      {magias.espacos.length > 0 && (
+        <p className="discreto">
+          {magias.dePacto
+            ? 'Seus espaços são de pacto: voltam no descanso curto e no longo.'
+            : 'Os espaços de magia, no topo, voltam no descanso longo.'}
+        </p>
+      )}
 
       <Erro erro={acao.erro} />
       {recado && (
@@ -106,32 +112,6 @@ function Grimorio(props: {
             Encerrar concentração
           </button>
         </p>
-      )}
-
-      {magias.espacos.length > 0 && (
-        <section className={`folha ${secoes.secao}`} aria-labelledby="titulo-espacos">
-          <h2 id="titulo-espacos">Espaços de magia{magias.dePacto && ' (de pacto)'}</h2>
-          <ul className={estilo.espacos}>
-            {magias.espacos.map((e) => (
-              <li key={e.circulo}>
-                <span className={estilo.circulo}>{e.circulo}º</span>
-                <span className={estilo.casinhas} aria-hidden="true">
-                  {Array.from({ length: e.maximo }, (_, i) => (
-                    <span key={i} className={estilo.casinha} data-gasta={i >= e.disponiveis || undefined} />
-                  ))}
-                </span>
-                <span className="discreto">
-                  {e.disponiveis} de {e.maximo}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="discreto">
-            {magias.dePacto
-              ? 'Os espaços de pacto voltam no descanso curto e no longo.'
-              : 'Os espaços voltam no descanso longo.'}
-          </p>
-        </section>
       )}
 
       <section className={`folha ${secoes.secao}`} aria-labelledby="titulo-lista">
