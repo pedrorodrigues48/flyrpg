@@ -2,8 +2,7 @@
 rem Roda todos os testes e diz OK ou QUEBROU, mostrando qual teste falhou.
 setlocal
 cd /d "%~dp0"
-if not exist target mkdir target
-set "LOG=target\testes.log"
+set "LOG=%TEMP%\flyrpg-testes.log"
 
 rem Os testes da API sobem um PostgreSQL de verdade, entao o Docker precisa estar aberto.
 docker info >nul 2>&1
@@ -16,7 +15,9 @@ if errorlevel 1 (
 )
 
 echo Rodando os testes...
-call "%~dp0mvnw.cmd" -B test > "%LOG%" 2>&1
+rem "clean" recompila tudo: assim o resultado nunca depende de classes que o
+rem VS Code compilou sozinho (sem a opcao -parameters que o Spring precisa).
+call "%~dp0mvnw.cmd" -B clean test > "%LOG%" 2>&1
 set "RESULTADO=%ERRORLEVEL%"
 
 rem A ultima linha "Tests run:" do log e o total de todos os testes.
