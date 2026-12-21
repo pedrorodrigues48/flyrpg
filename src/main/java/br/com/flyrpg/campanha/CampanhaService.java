@@ -186,12 +186,18 @@ public class CampanhaService {
         return membros.findFirstByPersonagemIdOrderByIdDesc(personagemId).map(Membro::getCampanhaId);
     }
 
+    /** Os personagens que estão na mesa. */
+    @Transactional(readOnly = true)
+    public List<Personagem> personagensDaMesa(long campanhaId) {
+        List<Long> ids = membros.findByCampanhaIdOrderByIdAsc(campanhaId).stream()
+                .map(Membro::getPersonagemId).filter(Objects::nonNull).toList();
+        return personagens.porIds(ids);
+    }
+
     /** Os níveis dos personagens que estão na mesa, para medir a dificuldade dos encontros. */
     @Transactional(readOnly = true)
     public List<Integer> niveisDoGrupo(long campanhaId) {
-        List<Long> ids = membros.findByCampanhaIdOrderByIdAsc(campanhaId).stream()
-                .map(Membro::getPersonagemId).filter(Objects::nonNull).toList();
-        return personagens.porIds(ids).stream().map(Personagem::getNivel).toList();
+        return personagensDaMesa(campanhaId).stream().map(Personagem::getNivel).toList();
     }
 
     private Campanha comConvite(String codigo) {

@@ -26,4 +26,15 @@ public enum FaixaDePv {
         }
         return pv.atual() * 2 <= maximo ? BAIXO : CHEIO;
     }
+
+    /** Para monstros, que não têm teste contra a morte: a 0 PV está morto. */
+    public static FaixaDePv deMonstro(int atual, int maximo) {
+        if (atual <= 0) {
+            return MORTO;
+        }
+        if (atual * 4 <= maximo) {
+            return CRITICO;
+        }
+        return atual * 2 <= maximo ? BAIXO : CHEIO;
+    }
 }
