@@ -14,6 +14,7 @@ import { EscudoDoMestre } from './EscudoDoMestre'
 import { EscolhaDePersonagem } from './EscolhaDePersonagem'
 import { SessoesDaMesa } from './SessoesDaMesa'
 import { RastreadorDeIniciativa } from './RastreadorDeIniciativa'
+import { AgendaDaMesa } from './AgendaDaMesa'
 import { HandoutsDaMesa } from './HandoutsDaMesa'
 import { ChatDaMesa } from './ChatDaMesa'
 import { RolagensDaMesa } from './RolagensDaMesa'
@@ -138,6 +139,8 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
       <SessoesDaMesa campanhaId={campanha.id} souMestre={souMestre} />
 
       <RolagensDaMesa campanhaId={campanha.id} souMestre={souMestre} />
+
+      <AgendaDaMesa campanhaId={campanha.id} />
 
       <HandoutsDaMesa campanhaId={campanha.id} souMestre={souMestre} />
 

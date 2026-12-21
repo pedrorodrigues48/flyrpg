@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  Gerador, Handout, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Agenda, Gerador, Handout, Horario, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -178,6 +178,12 @@ export const handouts = {
   imagem: (campanhaId: number, id: number) => chamarArquivo(`/campanhas/${campanhaId}/handouts/${id}/imagem`),
   trocarImagem: (campanhaId: number, id: number, imagem: Blob) =>
     chamarArquivo(`/campanhas/${campanhaId}/handouts/${id}/imagem`, { metodo: 'PUT', arquivo: imagem }),
+}
+
+export const agenda = {
+  ver: (campanhaId: number) => chamar<Agenda>(`/campanhas/${campanhaId}/agenda`),
+  marcar: (campanhaId: number, horarios: Horario[]) =>
+    chamar<Agenda>(`/campanhas/${campanhaId}/agenda`, { metodo: 'PUT', corpo: { horarios } }),
 }
 
 export const monstrosDaCampanha = {

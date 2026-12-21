@@ -449,3 +449,14 @@ export type Handout = {
   reveladoEm: string | null
   criadoEm: string
 }
+
+export type DiaDaSemana = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
+export type Periodo = 'MANHA' | 'TARDE' | 'NOITE'
+export type Horario = { dia: DiaDaSemana; periodo: Periodo }
+/** O que a mesa marcou: celulas só traz os horários em que alguém pode; melhores são os de mais gente. */
+export type Agenda = {
+  meus: Horario[]
+  celulas: { horario: Horario; quem: string[]; todos: boolean }[]
+  totalDeMembros: number
+  melhores: Horario[]
+}
