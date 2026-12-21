@@ -4,3 +4,7 @@ target/
 *.iml
 .vscode/
 .env
+
+# Frontend: dependencias baixadas pelo npm e o site compilado
+node_modules/
+frontend/dist/
