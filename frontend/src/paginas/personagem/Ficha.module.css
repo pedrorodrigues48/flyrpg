@@ -1,0 +1,102 @@
+.atributos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.atributo {
+  background: var(--folha);
+  border: 2px solid var(--grafite);
+  border-radius: var(--raio);
+}
+
+.cabecaDoAtributo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'nome valor'
+    'modificador valor';
+  align-items: end;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  background: none;
+  color: var(--grafite);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cabecaDoAtributo:hover {
+  background: var(--tinta-fundo);
+}
+
+.nomeDoAtributo {
+  grid-area: nome;
+  font-weight: 700;
+}
+
+.modificador {
+  grid-area: modificador;
+  font-size: 3rem;
+}
+
+/* O valor bruto numa casinha do canto, como na ficha de papel */
+.valor {
+  grid-area: valor;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--grafite);
+  font: 800 1.375rem / 1 var(--fonte-titulo);
+}
+
+.bonus {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 12px;
+  border: 0;
+  background: none;
+  color: var(--grafite);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.linha:hover {
+  background: var(--tinta-fundo);
+}
+
+/* Bolinha de proficiência: vazia ou pintada a lápis */
+.marca {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--grafite);
+  border-radius: 50%;
+}
+
+.marca[data-proficiente] {
+  background: var(--grafite);
+}
+
+/* O grifo só cobre a palavra, não a linha toda */
+.nomeDaLinha {
+  justify-self: start;
+  padding: 0 3px;
+}
+
+.valorDoBonus {
+  font: 800 1.25rem / 1 var(--fonte-titulo);
+  font-variant-numeric: tabular-nums;
+}

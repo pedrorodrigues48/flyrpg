@@ -1,0 +1,72 @@
+/* Peças comuns às abas do personagem */
+.secao {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.linhaDeFormulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.linhaDeFormulario > :global(.campo) {
+  flex: 1 1 140px;
+}
+
+.estreito {
+  flex: 0 1 110px !important;
+}
+
+.grade2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th,
+.tabela td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--quadriculado);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela thead th {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--grafite-claro);
+}
+
+.numeroNaTabela {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.resultado {
+  border-left: 4px solid var(--tinta);
+  padding: 8px 12px;
+  background: var(--tinta-fundo);
+}
