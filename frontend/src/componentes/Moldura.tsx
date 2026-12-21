@@ -1,0 +1,38 @@
+import { Link, NavLink, Outlet } from 'react-router'
+import { useSessao } from '../sessao/contexto'
+import estilo from './Moldura.module.css'
+
+/** O topo com o nome do site, o menu e a conta; o conteúdo da página vem no meio. */
+export function Moldura() {
+  const { conta, sair } = useSessao()
+  const classe = ({ isActive }: { isActive: boolean }) => (isActive ? estilo.ativo : undefined)
+  return (
+    <div className={estilo.moldura}>
+      <header className={estilo.topo}>
+        <Link to="/" className={estilo.marca}>
+          FlyRPG
+        </Link>
+        <nav aria-label="Principal" className={estilo.menu}>
+          <NavLink to="/" end className={classe}>
+            Personagens
+          </NavLink>
+          <NavLink to="/dados" className={classe}>
+            Dados
+          </NavLink>
+        </nav>
+        <div className={estilo.conta}>
+          <span>{conta?.nome}</span>
+          <button type="button" className="botao-texto" onClick={sair}>
+            Sair
+          </button>
+        </div>
+      </header>
+      <main className={estilo.conteudo}>
+        <Outlet />
+      </main>
+      <footer className={estilo.rodape}>
+        Regras, magias e itens do SRD 5.1 da Wizards of the Coast, sob a licença CC-BY 4.0.
+      </footer>
+    </div>
+  )
+}

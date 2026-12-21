@@ -1,0 +1,60 @@
+.pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 420px);
+  align-items: center;
+  gap: 48px;
+  max-width: 1120px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.apresentacao {
+  display: grid;
+  gap: 18px;
+}
+
+.marca {
+  font-size: clamp(4rem, 9vw, 7.5rem);
+  line-height: 0.85;
+  color: var(--grafite);
+}
+
+.frase {
+  max-width: 34em;
+  font-size: 1.125rem;
+}
+
+.mapa {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+}
+
+.cartao {
+  display: grid;
+  gap: 18px;
+  border: 2px solid var(--grafite);
+}
+
+.formulario {
+  display: grid;
+  gap: 18px;
+}
+
+.troca {
+  color: var(--grafite-claro);
+}
+
+@media (max-width: 860px) {
+  .pagina {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 24px 12px;
+    align-items: start;
+  }
+
+  .mapa {
+    max-height: 220px;
+  }
+}

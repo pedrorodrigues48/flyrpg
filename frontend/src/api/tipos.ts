@@ -1,0 +1,241 @@
+// Os formatos que a API do FlyRPG devolve e recebe. Espelham os DTOs do Java.
+
+export type Atributo = 'FORCA' | 'DESTREZA' | 'CONSTITUICAO' | 'INTELIGENCIA' | 'SABEDORIA' | 'CARISMA'
+
+export type Pericia =
+  | 'ACROBACIA' | 'ARCANISMO' | 'ATLETISMO' | 'ATUACAO' | 'ENGANACAO' | 'FURTIVIDADE'
+  | 'HISTORIA' | 'INTIMIDACAO' | 'INTUICAO' | 'INVESTIGACAO' | 'LIDAR_COM_ANIMAIS' | 'MEDICINA'
+  | 'NATUREZA' | 'PERCEPCAO' | 'PERSUASAO' | 'PRESTIDIGITACAO' | 'RELIGIAO' | 'SOBREVIVENCIA'
+
+export type Condicao =
+  | 'AGARRADO' | 'AMEDRONTADO' | 'ATORDOADO' | 'CAIDO' | 'CEGO' | 'CONTIDO' | 'ENFEITICADO'
+  | 'ENVENENADO' | 'INCAPACITADO' | 'INCONSCIENTE' | 'INVISIVEL' | 'PARALISADO' | 'PETRIFICADO' | 'SURDO'
+
+export type Modo = 'NORMAL' | 'VANTAGEM' | 'DESVANTAGEM'
+export type MetodoDeAtributos = 'VALORES_PADRAO' | 'COMPRA_DE_PONTOS' | 'ROLAGEM'
+export type MetodoDePv = 'MEDIA' | 'ROLAGEM'
+export type UnidadeDePeso = 'KG' | 'LB'
+export type Moeda = 'PC' | 'PP' | 'PE' | 'PO' | 'PL'
+export type CategoriaDeItem = 'EQUIPAMENTO' | 'ARMA' | 'MUNICAO' | 'ARMADURA' | 'PROPRIO'
+export type EstadoDeCarga =
+  | 'LIVRE' | 'SOBRECARREGADO' | 'MUITO_SOBRECARREGADO' | 'ACIMA_DA_CAPACIDADE' | 'PESADO_DEMAIS'
+
+export type Atributos = {
+  forca: number
+  destreza: number
+  constituicao: number
+  inteligencia: number
+  sabedoria: number
+  carisma: number
+}
+
+// Conta
+export type Conta = { id: number; email: string; nome: string }
+export type TokenDeAcesso = { token: string; tipo: string; expiraEmSegundos: number }
+
+// Compêndio
+export type Opcao = { codigo: string; nome: string }
+export type Raca = {
+  codigo: string
+  nome: string
+  tamanho: 'PEQUENO' | 'MEDIO'
+  deslocamento: number
+  bonusDeAtributo: Partial<Record<Atributo, number>>
+  atributosAEscolher: number
+  atributosProibidosNaEscolha: Atributo[]
+  pericias: Pericia[]
+  periciasAEscolher: number
+  pvExtraPorNivel: number
+}
+export type Classe = {
+  codigo: string
+  nome: string
+  dadoDeVida: number
+  salvaguardas: Atributo[]
+  periciasAEscolher: number
+  opcoesDePericia: Pericia[]
+}
+export type Antecedente = { codigo: string; nome: string; pericias: Pericia[] }
+export type Preco = { quantidade: number; moeda: Moeda }
+export type ItemDoCompendio = {
+  codigo: string
+  nome: string
+  categoria: CategoriaDeItem
+  peso: number
+  unidade: UnidadeDePeso
+  preco: Preco | null
+}
+export type Armadura = {
+  codigo: string
+  nome: string
+  tipo: 'LEVE' | 'MEDIA' | 'PESADA' | 'ESCUDO'
+  caBase: number
+  forcaMinima: number
+  desvantagemEmFurtividade: boolean
+  peso: number
+}
+export type MagiaDoCompendio = {
+  codigo: string
+  nome: string
+  circulo: number
+  escola: string
+  concentracao: boolean
+  ritual: boolean
+  classes: string[]
+}
+
+// Personagem
+export type Referencia = { codigo: string; nome: string }
+export type Personagem = {
+  id: number
+  nome: string
+  raca: Referencia
+  classe: Referencia
+  antecedente: Referencia
+  nivel: number
+  atributos: Atributos
+  pericias: Pericia[]
+  pvAtual: number
+}
+export type PedidoDePersonagem = {
+  nome: string
+  raca: string
+  classe: string
+  antecedente: string
+  metodo: MetodoDeAtributos
+  atributos: Atributos
+  rolagemDeAtributosId?: number
+  periciasDaClasse: Pericia[]
+  periciasDaRaca: Pericia[]
+  atributosDaRaca: Atributo[]
+}
+export type ValorRolado = { dados: number[]; descartado: number; valor: number }
+export type RolagemDeAtributos = { id: number; valores: number[]; detalhes: ValorRolado[] }
+
+export type Bonus = { valor: number; proficiente: boolean; especialista: boolean }
+export type Ficha = {
+  nivel: number
+  bonusDeProficiencia: number
+  atributos: Record<Atributo, { valor: number; modificador: number }>
+  salvaguardas: Record<Atributo, Bonus>
+  pericias: Record<Pericia, Bonus>
+  percepcaoPassiva: number
+  iniciativa: number
+  classeDeArmadura: number
+  pvMaximo: number
+  deslocamento: number
+  desvantagemEmFurtividade: boolean
+}
+export type ProximoNivel = { nivel: number; daAumentoDeAtributo: boolean; ganhos: string[] }
+export type FichaCompleta = { personagem: Personagem; ficha: Ficha; proximoNivel: ProximoNivel | null }
+export type SubidaDeNivel = {
+  personagem: Personagem
+  nivel: number
+  pvDoDado: number
+  pvGanhos: number
+  pvMaximoAntes: number
+  pvMaximoDepois: number
+  bonusDeProficiencia: number
+  proficienciaSubiu: boolean
+  ganhos: string[]
+}
+
+// Dados
+export type DadoRolado = { faces: number; valor: number; sinal: number; descartado: boolean }
+export type Rolagem = {
+  id: number
+  personagemId: number | null
+  descricao: string | null
+  expressao: string
+  modo: Modo
+  dados: DadoRolado[]
+  bonus: number
+  total: number
+  vinteNatural: boolean
+  umNatural: boolean
+  criadoEm: string
+}
+
+// Inventário
+export type Bolsa = { pc: number; pp: number; pe: number; po: number; pl: number }
+export type LinhaDoInventario = {
+  codigo: string
+  nome: string
+  categoria: CategoriaDeItem
+  quantidade: number
+  pesoUnitario: number
+  pesoTotal: number
+  vestido: boolean
+}
+export type Inventario = {
+  itens: LinhaDoInventario[]
+  bolsa: Bolsa
+  valorEmPc: number
+  unidade: UnidadeDePeso
+  peso: { valor: number; texto: string }
+  carga: {
+    estado: EstadoDeCarga
+    capacidade: number
+    limiteDeEmpurrar: number
+    cabeAinda: number
+    deslocamento: number
+    desvantagem: boolean
+    regraVariante: boolean
+  }
+  armaduraVestida: string | null
+  escudo: boolean
+}
+
+// Magias
+export type MagiaConhecida = { codigo: string; nome: string; circulo: number; concentracao: boolean; ritual: boolean }
+export type Magias = {
+  classe: string
+  atributo: Atributo
+  cd: number
+  bonusDeAtaque: number
+  prepara: boolean
+  limiteDeTruques: number
+  limiteDeMagias: number
+  truques: MagiaConhecida[]
+  magias: MagiaConhecida[]
+  espacos: { circulo: number; maximo: number; disponiveis: number }[]
+  dePacto: boolean
+  concentrandoEm: MagiaConhecida | null
+}
+export type Conjuracao = { magias: Magias; circuloGasto: number; concentracaoEncerrada: MagiaConhecida | null }
+
+// Estado (PV, condições, descansos)
+export type Estado = {
+  pv: {
+    atual: number
+    maximo: number
+    temporarios: number
+    caido: boolean
+    estavel: boolean
+    morto: boolean
+    sucessosContraMorte: number
+    falhasContraMorte: number
+  }
+  dadosDeVida: { faces: number; total: number; disponiveis: number }
+  condicoes: { codigo: Condicao; nome: string }[]
+  exaustao: number
+  incapacitado: boolean
+  deslocamento: number
+  modos: {
+    ataques: Modo
+    testes: Modo
+    ataquesContraDePerto: Modo
+    ataquesContraDeLonge: Modo
+    acertoDePertoViraCritico: boolean
+  }
+}
+export type ResultadoDoDano = {
+  estado: Estado
+  salvaguardaDeConcentracao: Rolagem | null
+  concentracaoEncerrada: MagiaConhecida | null
+}
+export type TesteContraMorte = { estado: Estado; rolagem: Rolagem }
+export type DescansoCurto = { estado: Estado; rolagens: number[]; pvRecuperados: number }
+
+// Diário
+export type Anotacao = { id: number; titulo: string; texto: string; criadoEm: string; atualizadoEm: string }

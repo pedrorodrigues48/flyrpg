@@ -1,0 +1,69 @@
+.pagina {
+  display: grid;
+  gap: 24px;
+  max-width: 860px;
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vazio {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 34em;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--folha);
+  border: 2px solid var(--grafite);
+  border-radius: var(--raio);
+}
+
+.lista li + li {
+  border-top: 1px solid var(--linha);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'nome pv'
+    'descricao pv';
+  align-items: center;
+  gap: 2px 18px;
+  padding: 14px 18px;
+  color: var(--grafite);
+  text-decoration: none;
+}
+
+.linha:hover {
+  background: var(--tinta-fundo);
+}
+
+.nome {
+  grid-area: nome;
+  font: 800 2rem / 1 var(--fonte-titulo);
+}
+
+.descricao {
+  grid-area: descricao;
+  color: var(--grafite-claro);
+}
+
+.pv {
+  grid-area: pv;
+  font-weight: 600;
+}
+
+.pv :global(.numero) {
+  font-size: 1.75rem;
+}

@@ -1,0 +1,109 @@
+// Um atalho para cada endpoint da API do FlyRPG, agrupados como os pacotes do backend.
+import { chamar } from './cliente'
+import type {
+  Anotacao, Antecedente, Armadura, Atributo, Bolsa, Classe, Condicao, Conjuracao, Conta, DescansoCurto,
+  Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
+  PedidoDePersonagem, Personagem, Preco, Raca, ResultadoDoDano, Rolagem, RolagemDeAtributos, SubidaDeNivel,
+  TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
+} from './tipos'
+
+export const contas = {
+  cadastrar: (nome: string, email: string, senha: string) =>
+    chamar<Conta>('/contas', { metodo: 'POST', corpo: { nome, email, senha } }),
+  entrar: (email: string, senha: string) =>
+    chamar<TokenDeAcesso>('/contas/login', { metodo: 'POST', corpo: { email, senha } }),
+  eu: () => chamar<Conta>('/contas/eu'),
+}
+
+export const compendio = {
+  racas: () => chamar<Raca[]>('/compendio/racas'),
+  classes: () => chamar<Classe[]>('/compendio/classes'),
+  antecedentes: () => chamar<Antecedente[]>('/compendio/antecedentes'),
+  pericias: () => chamar<Opcao[]>('/compendio/pericias'),
+  condicoes: () => chamar<Opcao[]>('/compendio/condicoes'),
+  armaduras: () => chamar<Armadura[]>('/compendio/armaduras'),
+  itens: (unidade: UnidadeDePeso) => chamar<ItemDoCompendio[]>('/compendio/itens', { consulta: { unidade } }),
+  magias: (classe: string, circuloMaximo?: number) =>
+    chamar<MagiaDoCompendio[]>('/compendio/magias', { consulta: { classe, circuloMaximo } }),
+}
+
+const doPersonagem = (id: number) => `/personagens/${id}`
+
+export const personagens = {
+  listar: () => chamar<Personagem[]>('/personagens'),
+  criar: (pedido: PedidoDePersonagem) => chamar<Personagem>('/personagens', { metodo: 'POST', corpo: pedido }),
+  ficha: (id: number) => chamar<FichaCompleta>(`${doPersonagem(id)}/ficha`),
+  apagar: (id: number) => chamar<void>(doPersonagem(id), { metodo: 'DELETE' }),
+  rolarAtributos: () => chamar<RolagemDeAtributos>('/personagens/rolagens-de-atributos', { metodo: 'POST' }),
+  subirDeNivel: (id: number, metodoDePv: MetodoDePv, aumento?: Partial<Record<Atributo, number>>) =>
+    chamar<SubidaDeNivel>(`${doPersonagem(id)}/subir-de-nivel`, { metodo: 'POST', corpo: { metodoDePv, aumento } }),
+}
+
+export const inventario = {
+  ver: (id: number, unidade: UnidadeDePeso, regraVariante: boolean) =>
+    chamar<Inventario>(`${doPersonagem(id)}/inventario`, { consulta: { unidade, regraVariante } }),
+  ganhar: (id: number, codigo: string, quantidade: number) =>
+    chamar<Inventario>(`${doPersonagem(id)}/inventario/itens`, { metodo: 'POST', corpo: { codigo, quantidade } }),
+  comprar: (id: number, codigo: string, quantidade: number) =>
+    chamar<Inventario>(`${doPersonagem(id)}/inventario/compras`, { metodo: 'POST', corpo: { codigo, quantidade } }),
+  ganharProprio: (id: number, nome: string, peso: number, unidade: UnidadeDePeso, quantidade: number) =>
+    chamar<Inventario>(`${doPersonagem(id)}/inventario/itens-proprios`, {
+      metodo: 'POST', corpo: { nome, peso, unidade, quantidade },
+    }),
+  remover: (id: number, codigo: string, quantidade: number) =>
+    chamar<Inventario>(`${doPersonagem(id)}/inventario/itens/${encodeURIComponent(codigo)}`, {
+      metodo: 'DELETE', consulta: { quantidade },
+    }),
+  trocarMoedas: (id: number, bolsa: Bolsa) =>
+    chamar<Inventario>(`${doPersonagem(id)}/inventario/moedas`, { metodo: 'PUT', corpo: bolsa }),
+  pagar: (id: number, preco: Preco) =>
+    chamar<Inventario>(`${doPersonagem(id)}/inventario/pagamentos`, { metodo: 'POST', corpo: preco }),
+  vestir: (id: number, armadura: string | null, escudo: boolean) =>
+    chamar<Inventario>(`${doPersonagem(id)}/inventario/equipamento`, { metodo: 'PUT', corpo: { armadura, escudo } }),
+}
+
+export const magias = {
+  ver: (id: number) => chamar<Magias>(`${doPersonagem(id)}/magias`),
+  escolher: (id: number, truques: string[], escolhidas: string[]) =>
+    chamar<Magias>(`${doPersonagem(id)}/magias`, { metodo: 'PUT', corpo: { truques, magias: escolhidas } }),
+  conjurar: (id: number, magia: string, circulo: number, ritual: boolean) =>
+    chamar<Conjuracao>(`${doPersonagem(id)}/magias/conjuracoes`, { metodo: 'POST', corpo: { magia, circulo, ritual } }),
+  encerrarConcentracao: (id: number) => chamar<Magias>(`${doPersonagem(id)}/magias/concentracao`, { metodo: 'DELETE' }),
+}
+
+export const estado = {
+  ver: (id: number) => chamar<Estado>(`${doPersonagem(id)}/estado`),
+  dano: (id: number, valor: number, critico: boolean) =>
+    chamar<ResultadoDoDano>(`${doPersonagem(id)}/estado/dano`, { metodo: 'POST', corpo: { valor, critico } }),
+  cura: (id: number, valor: number) => chamar<Estado>(`${doPersonagem(id)}/estado/cura`, { metodo: 'POST', corpo: { valor } }),
+  pvTemporarios: (id: number, valor: number) =>
+    chamar<Estado>(`${doPersonagem(id)}/estado/pv-temporarios`, { metodo: 'POST', corpo: { valor } }),
+  testeContraMorte: (id: number) =>
+    chamar<TesteContraMorte>(`${doPersonagem(id)}/estado/testes-contra-morte`, { metodo: 'POST' }),
+  estabilizar: (id: number) => chamar<Estado>(`${doPersonagem(id)}/estado/estabilizar`, { metodo: 'POST' }),
+  adicionarCondicao: (id: number, condicao: Condicao) =>
+    chamar<Estado>(`${doPersonagem(id)}/estado/condicoes`, { metodo: 'POST', corpo: { condicao } }),
+  removerCondicao: (id: number, condicao: Condicao) =>
+    chamar<Estado>(`${doPersonagem(id)}/estado/condicoes/${condicao}`, { metodo: 'DELETE' }),
+  exaustao: (id: number, nivel: number) =>
+    chamar<Estado>(`${doPersonagem(id)}/estado/exaustao`, { metodo: 'PUT', corpo: { nivel } }),
+  descansoCurto: (id: number, dados: number) =>
+    chamar<DescansoCurto>(`${doPersonagem(id)}/descansos/curto`, { metodo: 'POST', corpo: { dados } }),
+  descansoLongo: (id: number) => chamar<Estado>(`${doPersonagem(id)}/descansos/longo`, { metodo: 'POST' }),
+}
+
+export const diario = {
+  listar: (id: number) => chamar<Anotacao[]>(`${doPersonagem(id)}/diario`),
+  criar: (id: number, titulo: string, texto: string) =>
+    chamar<Anotacao>(`${doPersonagem(id)}/diario`, { metodo: 'POST', corpo: { titulo, texto } }),
+  atualizar: (id: number, anotacaoId: number, titulo: string, texto: string) =>
+    chamar<Anotacao>(`${doPersonagem(id)}/diario/${anotacaoId}`, { metodo: 'PUT', corpo: { titulo, texto } }),
+  apagar: (id: number, anotacaoId: number) =>
+    chamar<void>(`${doPersonagem(id)}/diario/${anotacaoId}`, { metodo: 'DELETE' }),
+}
+
+export const rolagens = {
+  rolar: (expressao: string, modo: Modo, descricao?: string) =>
+    chamar<Rolagem>('/rolagens', { metodo: 'POST', corpo: { expressao, modo, descricao } }),
+  historico: (quantas = 20) => chamar<Rolagem[]>('/rolagens', { consulta: { quantas } }),
+}
