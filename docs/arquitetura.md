@@ -23,7 +23,7 @@
 flowchart LR
     J([Jogador]) --> WEB
     M([Mestre]) --> WEB
-    WEB["Interface web<br/>React + TypeScript<br/>(depois)"] -->|"HTTP + JSON"| API
+    WEB["Interface web<br/>React + TypeScript<br/>(frontend/)"] -->|"HTTP + JSON"| API
     WEB <-->|"WebSocket<br/>(mesa ao vivo)"| API
     SW["Swagger<br/>(testar no navegador)"] -->|"HTTP + JSON"| API
     API["API FlyRPG<br/>Java 21 + Spring Boot"] -->|"JPA / SQL"| DB[("PostgreSQL<br/>no Docker")]
@@ -31,7 +31,8 @@ flowchart LR
 ```
 
 - **Tudo passa pela API.** A interface nunca fala direto com o banco.
-- Enquanto a interface React não existe, a gente usa o **Swagger** pra chamar a API.
+- A interface React fica na pasta `frontend/` do mesmo repositório. Em desenvolvimento, o Vite (porta 5173) repassa tudo que começa com `/api` para a API (porta 8080).
+- O **Swagger** continua servindo pra chamar a API direto, sem tela.
 - **Um tipo de usuário, dois chapéus:** a mesma pessoa pode ser mestre numa campanha e jogadora em outra.
 
 **Pergunta do bloco:** por que a interface não acessa o banco direto?

@@ -9,22 +9,42 @@
 ./testar.cmd
 ```
 
-Ele diz `OK` ou `QUEBROU`, e mostra qual teste falhou. Os testes da API sobem um PostgreSQL de verdade no Docker (Testcontainers) e apagam tudo no fim.
+Ele confere primeiro as telas (TypeScript, ESLint e os testes do Vitest, em segundos) e depois a API. Diz `OK` ou `QUEBROU`, e mostra qual teste falhou. Os testes da API sobem um PostgreSQL de verdade no Docker (Testcontainers) e apagam tudo no fim.
 
-## 2. Subir a API
+Na primeira vez, baixe as dependências das telas (uns 35 MB de download): `cd frontend`, `npm install` e `cd ..`.
+
+## 2. Subir o FlyRPG
 
 ```bash
 ./rodar.cmd
 ```
 
+- Ele abre uma janela nova, **FlyRPG - telas**, com as telas (Vite). A API sobe no terminal onde você rodou o comando.
+- Quando a API fica pronta, o navegador abre sozinho em **http://localhost:5173**.
 - Ele recompila tudo antes de subir (`clean`), igual ao `./testar.cmd`. Assim a API nunca roda com classes velhas que o VS Code compilou sozinho, que fazem tudo responder 400 "Valor inválido".
-- Se a porta 8080 já estiver ocupada por uma API antiga, ele para e avisa: feche a antiga (Ctrl + C no terminal dela) e rode de novo.
-- Espere aparecer `Started FlyRpgApplication`. A API fica em **http://localhost:8080**.
+- Se a porta 8080 (API) ou 5173 (telas) já estiver ocupada por um FlyRPG antigo, ele para e avisa: feche o antigo (Ctrl + C nas janelas dele) e rode de novo.
+- No terminal da API, espere aparecer `Started FlyRpgApplication`. A API fica em **http://localhost:8080**.
 - O Spring sobe o PostgreSQL do `docker-compose.yml` sozinho. O Flyway cria as tabelas na primeira vez.
-- Pra parar: **Ctrl + C** no terminal. O PostgreSQL para junto, e os dados continuam guardados no volume do Docker.
+- Pra parar: **Ctrl + C** no terminal da API e na janela das telas. O PostgreSQL para junto, e os dados continuam guardados no volume do Docker.
 - Pra apagar todos os dados e começar do zero: `docker compose down -v`.
 
-## 3. Testar no navegador (Swagger)
+## 3. Usar as telas
+
+Com o `./rodar.cmd` no ar, no navegador em **http://localhost:5173**:
+
+1. **Criar conta:** clique em "Criar conta", preencha nome, e-mail e senha (de 8 a 72 caracteres).
+2. **Criar o Thorin:** "Criar personagem". Anão da Colina, Guerreiro, Acólito. Em atributos, "Valores padrão": Força 15, Constituição 14, Sabedoria 13, Carisma 12, Destreza 10, Inteligência 8. Perícias: Atletismo e Percepção. Nome: Thorin.
+3. **Ficha:** confira CA 10, PV 14 e Percepção passiva 14. Clique em **Atletismo**: o resultado aparece na bandeja de dados, à direita (no celular, no pé da tela).
+4. **Vantagem:** na bandeja, marque "Vantagem" e clique em **Força**. Ela rola dois d20 e risca o menor.
+5. **PV e condições:** sofra 20 de dano. O Thorin cai (0 PV) e aparecem os testes contra a morte. Cure 5, adicione "Envenenado", faça um descanso curto.
+6. **Inventário:** em "Item do SRD", escolha Cota de Malha e clique em **Ganhar**. Em "Armadura", vista a Cota de Malha: a CA no topo vira 16.
+7. **Subir de nível:** na aba Ficha, "Subir para o nível 2". No nível 4 ele pede o aumento de atributo.
+8. **Magias:** o Guerreiro não conjura. Crie uma maga (Alto Elfo, Mago) e, na aba Magias, clique em "Mudar a lista": escolha 3 truques e as magias preparadas. Conjure Mísseis Mágicos (gasta um espaço) e Detectar Magia "Como ritual" (não gasta).
+9. **Diário:** escreva uma anotação da sessão e salve.
+
+Se uma tela disser que "A API não respondeu", a API ainda está subindo: espere o `Started FlyRpgApplication` e tente de novo.
+
+## 4. Testar a API no navegador (Swagger)
 
 Abra **http://localhost:8080/swagger-ui.html**. Cada endpoint tem um botão **Try it out**.
 
@@ -52,7 +72,7 @@ Abra **http://localhost:8080/swagger-ui.html**. Cada endpoint tem um botão **Tr
 
 Os códigos de raças, classes, itens e magias estão no compêndio, que abre sem login: `GET /api/compendio/racas`, `/classes`, `/itens`, `/magias?classe=mago`.
 
-## 4. Testar no Postman
+## 5. Testar no Postman
 
 1. No Postman: **Import** → escolha `docs/postman/flyrpg-etapa-a.postman_collection.json`.
 2. Rode as pastas **na ordem** (1 · Conta, 2 · Compêndio...).
@@ -61,7 +81,7 @@ Os códigos de raças, classes, itens e magias estão no compêndio, que abre se
    - A pasta 8 cria a Elara (maga) e passa a usar o id dela.
 3. Se o cadastro der **409**, a conta já existe: siga pro "Entrar".
 
-## 5. O que cada resposta de erro quer dizer
+## 6. O que cada resposta de erro quer dizer
 
 | Código | Quando | Exemplo |
 |---|---|---|
@@ -74,7 +94,7 @@ Os códigos de raças, classes, itens e magias estão no compêndio, que abre se
 
 Toda resposta de erro tem `title` e `detail`. As de regra do jogo também têm `erros`, com a lista do que está errado.
 
-## 6. Olhar o banco por dentro (opcional)
+## 7. Olhar o banco por dentro (opcional)
 
 Com a API rodando:
 

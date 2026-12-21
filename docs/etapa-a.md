@@ -1,6 +1,6 @@
 # Etapa A · Jogador: progresso
 
-Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima delas.
+Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima delas. Por fim, as telas no navegador.
 
 ## Regras do jogo (domínio)
 
@@ -24,6 +24,7 @@ Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima dela
 - Grimório do Mago: hoje ele prepara direto da lista da classe, e ritual só das preparadas
 - O resto das magias do SRD (do 4º ao 9º círculo e as menos usadas) entra no compêndio, na Etapa D
 - Recuperação Arcana do Mago (recupera espaços no descanso curto, uma vez por dia)
+- Duração das magias: a concentração só acaba por dano, condição, outra magia ou pelo botão; o tempo ainda não conta (nem as 8 horas do descanso longo)
 - Amedrontado só deveria dar desvantagem enquanto a fonte do medo está à vista
 - Guardar o XP do personagem: a regra (`Experiencia`) existe, mas a API sobe de nível sem conferir XP (serve pra mesa que sobe por marco)
 - Trocar o nome do personagem pela API
@@ -34,6 +35,10 @@ Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima dela
 - [x] **Bloco 9 · Base da API**: Spring Boot, PostgreSQL no Docker, Flyway, login com JWT, Swagger
 - [x] **Bloco 10 · Endpoints do jogador**: rolagens com histórico, personagem (com a rolagem de atributos feita no servidor), ficha, subir de nível, inventário (com a armadura vestida mudando a CA), magias, PV, condições e descansos, diário e o compêndio público do SRD
 - [x] **Bloco 11 · Como testar**: [docs/como-testar.md](como-testar.md) (Swagger, Postman e `curl`) e a coleção [docs/postman/](postman/)
+
+## Telas (React + TypeScript)
+
+- [x] **Bloco 12 · Telas da Etapa A**: entrar e cadastrar, lista de personagens, criação passo a passo (valores padrão, compra de pontos e rolagem), ficha com rolagem por clique, subir de nível, PV e condições, inventário, magias, diário e a bandeja de dados com histórico. Testes no Vitest, conferidos pelo `./testar.cmd`; o passo a passo está em [docs/como-testar.md](como-testar.md)
 
 ## Exercícios guardados pro estudo
 
@@ -47,3 +52,4 @@ Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima dela
 - Bloco 8: em `Condicoes.java`, no `combinar`, troque `if (vantagem == desvantagem)` por `if (!vantagem && !desvantagem)`. Qual teste acusa? Depois, em `PontosDeVida.java`, troque `sobra >= pvMaximo` por `sobra > pvMaximo`. Pergunta: por que o PV máximo não fica guardado dentro de `PontosDeVida`?
 - Bloco 9: em `ContaService.java`, apague o `.filter(...)` que confere a senha e rode `./testar.cmd`. Qual teste acusa, e o que um invasor conseguiria? Depois, em `ConfiguracaoDeSeguranca.java`, troque `.anyRequest().authenticated()` por `.anyRequest().permitAll()`: qual teste quebra, e que resposta o `/api/contas/eu` passa a dar quando chega sem token? Pergunta: por que o banco guarda `senha_hash` e não a senha?
 - Bloco 10: em `EstadoService.java`, apague a linha que aplica `Condicao.INCONSCIENTE` quando o PV chega a 0 e rode `./testar.cmd`. Quantos testes quebram, e por que um deles é de concentração? Depois, em `PersonagemService.java`, troque o `throw new ProibidoException(...)` por `return personagem;`. Qual teste acusa, e o que a Ana conseguiria fazer com o Thorin? Pergunta: por que a rolagem de atributos é feita no servidor e guardada, em vez de o jogador mandar os seis números?
+- Bloco 12: em `frontend/src/dados/contexto.ts`, faça o `modoPara` devolver sempre o `modo` e rode `./testar.cmd`. Qual teste das telas acusa? Depois, em `Estado.tsx`, troque `concentracaoEncerrada.nome` por `concentracaoEncerrada.codigo`: o que o jogador passaria a ler? Pergunta: por que a tela não calcula a CA nem o PV, e só mostra o que a API devolve?
