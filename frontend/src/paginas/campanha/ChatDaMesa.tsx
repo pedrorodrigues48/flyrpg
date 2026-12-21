@@ -14,7 +14,7 @@ export function ChatDaMesa({ campanhaId }: { campanhaId: number }) {
   const lista = useCarregar(() => chat.listar(campanhaId), `chat-${campanhaId}`)
   const acao = useAcao()
   const [texto, setTexto] = useState('')
-  const fim = useRef<HTMLLIElement>(null)
+  const rolagem = useRef<HTMLOListElement>(null)
 
   const recarregar = useRef(lista.recarregar)
   useEffect(() => {
@@ -24,8 +24,10 @@ export function ChatDaMesa({ campanhaId }: { campanhaId: number }) {
   useAoVivo(['chat', 'reconectou'], () => recarregar.current())
 
   const total = lista.dados?.length ?? 0
+  // Mostra a mensagem mais nova rolando só a lista do chat, nunca a página inteira
   useEffect(() => {
-    fim.current?.scrollIntoView?.({ block: 'nearest' })
+    const caixa = rolagem.current
+    if (caixa) caixa.scrollTop = caixa.scrollHeight
   }, [total])
 
   async function enviar(evento: FormEvent) {
@@ -45,7 +47,7 @@ export function ChatDaMesa({ campanhaId }: { campanhaId: number }) {
       </h2>
       {lista.dados?.length === 0 && <p>Ninguém escreveu ainda. Diga olá para a mesa.</p>}
       {lista.dados && lista.dados.length > 0 && (
-        <ol className={estilo.lista} aria-label="Mensagens da mesa">
+        <ol ref={rolagem} className={estilo.lista} aria-label="Mensagens da mesa">
           {lista.dados.map((m) => (
             <li key={m.id} className={`${estilo.mensagem} ${m.souEu ? estilo.minha : ''}`}>
               <span className="ds-rotulo">
@@ -54,7 +56,6 @@ export function ChatDaMesa({ campanhaId }: { campanhaId: number }) {
               <span className={estilo.texto}>{m.texto}</span>
             </li>
           ))}
-          <li ref={fim} aria-hidden="true" />
         </ol>
       )}
       <Erro erro={acao.erro ?? lista.erro ?? null} />

@@ -46,7 +46,7 @@
 
 .linha {
   display: grid;
-  grid-template-columns: 4.5ch minmax(0, 1fr) auto auto;
+  grid-template-columns: 5ch minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--ds-3);
   padding: var(--ds-2) var(--ds-2);
@@ -71,8 +71,21 @@
 
 .iniciativa input {
   width: 100%;
+  min-width: 0;
+  padding: var(--ds-1) 0;
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-campo);
+  color: var(--ds-sup-texto);
   font: inherit;
   text-align: center;
+  appearance: textfield;
+}
+
+.iniciativa input::-webkit-inner-spin-button,
+.iniciativa input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
 }
 
 .quem {
@@ -126,4 +139,14 @@
 
 .folha {
   padding: var(--ds-5);
+}
+
+.acoes select {
+  min-height: 34px;
+  padding: var(--ds-1) var(--ds-2);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-campo);
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
 }
