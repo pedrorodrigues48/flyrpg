@@ -4,6 +4,7 @@ import static br.com.flyrpg.regras.dnd5e.Atributo.CARISMA;
 import static br.com.flyrpg.regras.dnd5e.Atributo.CONSTITUICAO;
 import static br.com.flyrpg.regras.dnd5e.Atributo.DESTREZA;
 import static br.com.flyrpg.regras.dnd5e.Atributo.FORCA;
+import static br.com.flyrpg.regras.dnd5e.Pericia.ACROBACIA;
 import static br.com.flyrpg.regras.dnd5e.Pericia.ARCANISMO;
 import static br.com.flyrpg.regras.dnd5e.Pericia.ATLETISMO;
 import static br.com.flyrpg.regras.dnd5e.Pericia.FURTIVIDADE;
@@ -17,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Set;
-
 import org.junit.jupiter.api.Test;
 
 class CriadorDePersonagemTest {
@@ -109,8 +109,23 @@ class CriadorDePersonagemTest {
     void racaQueNaoEscolheNaoAceitaEscolhas() {
         Pedido pedido = new Pedido();
         pedido.atributosDaRaca = Set.of(DESTREZA);
+        pedido.periciasDaRaca = Set.of(ACROBACIA);
 
-        assertTrue(algumErroFalaDe(errosDe(pedido), "Anão da Colina escolhe 0 atributo"));
+        List<String> erros = errosDe(pedido);
+        assertTrue(erros.contains("Anão da Colina não escolhe atributo pra ganhar +1: os bônus da raça já vêm prontos"));
+        assertTrue(erros.contains("Anão da Colina não escolhe perícia: as da raça já vêm prontas"));
+    }
+
+    @Test
+    void meioElfoQueEscolheMenosOuveQuantosFaltam() {
+        Pedido pedido = new Pedido();
+        pedido.raca = "meio-elfo";
+        pedido.atributosDaRaca = Set.of(DESTREZA);
+        pedido.periciasDaRaca = Set.of(FURTIVIDADE);
+
+        List<String> erros = errosDe(pedido);
+        assertTrue(erros.contains("Meio-Elfo escolhe 2 atributos pra ganhar +1, vieram 1"));
+        assertTrue(erros.contains("Meio-Elfo escolhe 2 perícias, vieram 1"));
     }
 
     @Test

@@ -1,15 +1,14 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
+import br.com.flyrpg.regras.dnd5e.srd.Classes;
+import br.com.flyrpg.regras.dnd5e.srd.Racas;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-
-import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
-import br.com.flyrpg.regras.dnd5e.srd.Classes;
-import br.com.flyrpg.regras.dnd5e.srd.Racas;
 
 /**
  * Confere todas as regras da criação e monta o personagem de nível 1.
@@ -87,8 +86,10 @@ public final class CriadorDePersonagem {
     private void conferirEscolhasDaRaca(Raca raca, PedidoDeCriacao pedido, List<String> erros) {
         Set<Atributo> escolhidos = pedido.atributosEscolhidosDaRaca();
         if (escolhidos.size() != raca.atributosAEscolher()) {
-            erros.add(raca.nome() + " escolhe " + raca.atributosAEscolher()
-                    + " atributo(s) pra ganhar +1, vieram " + escolhidos.size());
+            erros.add(raca.atributosAEscolher() == 0
+                    ? raca.nome() + " não escolhe atributo pra ganhar +1: os bônus da raça já vêm prontos"
+                    : raca.nome() + " escolhe " + quantos(raca.atributosAEscolher(), "atributo", "atributos")
+                            + " pra ganhar +1, vieram " + escolhidos.size());
         }
         for (Atributo atributo : escolhidos) {
             if (raca.atributosProibidosNaEscolha().contains(atributo)) {
@@ -96,9 +97,15 @@ public final class CriadorDePersonagem {
             }
         }
         if (pedido.periciasDaRaca().size() != raca.periciasAEscolher()) {
-            erros.add(raca.nome() + " escolhe " + raca.periciasAEscolher()
-                    + " perícia(s), vieram " + pedido.periciasDaRaca().size());
+            erros.add(raca.periciasAEscolher() == 0
+                    ? raca.nome() + " não escolhe perícia: as da raça já vêm prontas"
+                    : raca.nome() + " escolhe " + quantos(raca.periciasAEscolher(), "perícia", "perícias")
+                            + ", vieram " + pedido.periciasDaRaca().size());
         }
+    }
+
+    private static String quantos(int quantidade, String singular, String plural) {
+        return quantidade + " " + (quantidade == 1 ? singular : plural);
     }
 
     private void conferirPericiasDaClasse(Classe classe, PedidoDeCriacao pedido, List<String> erros) {
