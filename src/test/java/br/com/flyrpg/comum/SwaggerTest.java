@@ -24,6 +24,20 @@ class SwaggerTest extends ApiTest {
     }
 
     @Test
+    void criarPersonagemVemComOExemploDoThorin() throws Exception {
+        api.perform(get("/v3/api-docs"))
+                .andExpect(jsonPath("$.paths['/api/personagens'].post.requestBody.content['application/json']"
+                        + ".examples['Thorin, anão guerreiro'].value.raca").value("anao-da-colina"));
+    }
+
+    @Test
+    void osCamposTemExemplosDeVerdadeEmVezDeString() throws Exception {
+        api.perform(get("/v3/api-docs"))
+                .andExpect(jsonPath("$.components.schemas.PedidoDeItem.properties.codigo.example")
+                        .value("corda-de-canhamo"));
+    }
+
+    @Test
     void aTelaDoSwaggerAbreNoNavegador() throws Exception {
         api.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
     }

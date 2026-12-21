@@ -5,6 +5,8 @@ import br.com.flyrpg.magia.dto.ConjuracaoDto;
 import br.com.flyrpg.magia.dto.MagiasDto;
 import br.com.flyrpg.magia.dto.PedidoDeConjuracao;
 import br.com.flyrpg.magia.dto.PedidoDeMagias;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,7 +35,13 @@ public class MagiaController {
 
     /** Troca a lista de truques e de magias preparadas (ou conhecidas). */
     @PutMapping
-    public MagiasDto escolher(UsuarioLogado eu, @PathVariable long id, @RequestBody PedidoDeMagias pedido) {
+    public MagiasDto escolher(UsuarioLogado eu, @PathVariable long id,
+                              @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(
+                                      examples = @ExampleObject(name = "Maga de nível 1", value = """
+                                              { "truques": ["luz", "raio-de-fogo", "maos-magicas"],
+                                                "magias": ["misseis-magicos", "detectar-magia", "sono"] }
+                                              """)))
+                              @RequestBody PedidoDeMagias pedido) {
         return magias.escolher(id, eu.id(), pedido);
     }
 

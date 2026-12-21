@@ -1,6 +1,7 @@
 package br.com.flyrpg.dados.dto;
 
 import br.com.flyrpg.dados.Modo;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -14,11 +15,14 @@ import jakarta.validation.constraints.Size;
 public record PedidoDeRolagem(
         @NotBlank(message = "Informe a expressão, por exemplo 1d20+5")
         @Size(max = 60, message = "A expressão pode ter até 60 caracteres")
+        @Schema(example = "1d20+5")
         String expressao,
 
+        @Schema(example = "VANTAGEM")
         Modo modo,
 
         @Size(max = 80, message = "A descrição pode ter até 80 caracteres")
+        @Schema(example = "Ataque com o machado")
         String descricao) {
 
     public PedidoDeRolagem {

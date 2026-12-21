@@ -53,6 +53,13 @@ class PersonagemApiTest extends ApiTest {
         }
 
         @Test
+        void oExemploDoSwaggerCriaUmPersonagemDeVerdade() throws Exception {
+            postar("/api/personagens", pedro, PersonagemController.EXEMPLO_THORIN)
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.nome").value("Thorin"));
+        }
+
+        @Test
         void periciaQueNaoExisteDevolve400() throws Exception {
             postar("/api/personagens", pedro, THORIN.replace("ATLETISMO", "VOAR"))
                     .andExpect(status().isBadRequest());

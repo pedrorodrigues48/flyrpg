@@ -8,6 +8,8 @@ import br.com.flyrpg.inventario.dto.PedidoDeItemProprio;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.Preco;
 import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -67,13 +69,21 @@ public class InventarioController {
 
     /** Deixa a bolsa com estas moedas: { "pc": 0, "pp": 5, "pe": 0, "po": 15, "pl": 0 }. */
     @PutMapping("/moedas")
-    public InventarioDto trocarMoedas(UsuarioLogado eu, @PathVariable long id, @RequestBody Bolsa bolsa) {
+    public InventarioDto trocarMoedas(UsuarioLogado eu, @PathVariable long id,
+                                      @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(
+                                              examples = @ExampleObject(name = "15 PO e 5 PP",
+                                                      value = "{ \"pc\": 0, \"pp\": 5, \"pe\": 0, \"po\": 15, \"pl\": 0 }")))
+                                      @RequestBody Bolsa bolsa) {
         return inventarios.trocarMoedas(id, eu.id(), bolsa);
     }
 
     /** Paga um preço, com troco: { "quantidade": 5, "moeda": "PP" }. */
     @PostMapping("/pagamentos")
-    public InventarioDto pagar(UsuarioLogado eu, @PathVariable long id, @RequestBody Preco preco) {
+    public InventarioDto pagar(UsuarioLogado eu, @PathVariable long id,
+                               @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(
+                                       examples = @ExampleObject(name = "5 PP",
+                                               value = "{ \"quantidade\": 5, \"moeda\": \"PP\" }")))
+                               @RequestBody Preco preco) {
         return inventarios.pagar(id, eu.id(), preco);
     }
 
