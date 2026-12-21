@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  Gerador, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Gerador, Handout, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -164,6 +164,20 @@ export const chat = {
   listar: (campanhaId: number) => chamar<MensagemDoChat[]>(`/campanhas/${campanhaId}/chat`),
   enviar: (campanhaId: number, texto: string) =>
     chamar<MensagemDoChat>(`/campanhas/${campanhaId}/chat`, { metodo: 'POST', corpo: { texto } }),
+}
+
+export const handouts = {
+  listar: (campanhaId: number) => chamar<Handout[]>(`/campanhas/${campanhaId}/handouts`),
+  criar: (campanhaId: number, titulo: string, texto: string) =>
+    chamar<Handout>(`/campanhas/${campanhaId}/handouts`, { metodo: 'POST', corpo: { titulo, texto } }),
+  revelar: (campanhaId: number, id: number) =>
+    chamar<Handout>(`/campanhas/${campanhaId}/handouts/${id}/revelar`, { metodo: 'POST', corpo: {} }),
+  esconder: (campanhaId: number, id: number) =>
+    chamar<Handout>(`/campanhas/${campanhaId}/handouts/${id}/esconder`, { metodo: 'POST', corpo: {} }),
+  apagar: (campanhaId: number, id: number) => chamar<void>(`/campanhas/${campanhaId}/handouts/${id}`, { metodo: 'DELETE' }),
+  imagem: (campanhaId: number, id: number) => chamarArquivo(`/campanhas/${campanhaId}/handouts/${id}/imagem`),
+  trocarImagem: (campanhaId: number, id: number, imagem: Blob) =>
+    chamarArquivo(`/campanhas/${campanhaId}/handouts/${id}/imagem`, { metodo: 'PUT', arquivo: imagem }),
 }
 
 export const monstrosDaCampanha = {

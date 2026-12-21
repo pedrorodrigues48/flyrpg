@@ -438,3 +438,14 @@ export type Campanha = {
 
 /** Uma mensagem do chat da mesa. */
 export type MensagemDoChat = { id: number; quem: string; souEu: boolean; texto: string; criadoEm: string }
+
+/** Um handout do mestre; o jogador só recebe os já revelados. */
+export type Handout = {
+  id: number
+  titulo: string
+  texto: string
+  temImagem: boolean
+  revelado: boolean
+  reveladoEm: string | null
+  criadoEm: string
+}

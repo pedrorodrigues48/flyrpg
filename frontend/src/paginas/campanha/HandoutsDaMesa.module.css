@@ -1,0 +1,68 @@
+/* Handouts: lista de cartas; o revelado ganha a borda no acento. */
+.formulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-3);
+  margin-bottom: var(--ds-4);
+}
+
+.formulario > label {
+  flex: 1;
+  min-width: 12em;
+}
+
+.formulario > .texto {
+  flex-basis: 100%;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-3);
+}
+
+.item {
+  padding: var(--ds-2) var(--ds-3);
+  border-left: 3px solid var(--ds-sup-borda);
+}
+
+.revelado {
+  border-left-color: var(--ds-acento);
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-2);
+}
+
+.cabecalho h3 {
+  margin: 0;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-2);
+}
+
+.imagem {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  margin-top: var(--ds-2);
+  border: 1px solid var(--ds-sup-borda);
+}
+
+.corpo {
+  margin: var(--ds-2) 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

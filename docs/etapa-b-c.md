@@ -38,7 +38,7 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 - [x] C1 · Sala da sessão: quem está na mesa e rolagens aparecendo para todos
 - [x] C2 · Chat da sala
 - [x] C3 · Iniciativa ao vivo
-- [ ] C4 · Handouts (texto e imagem) que o mestre revela na hora
+- [x] C4 · Handouts (texto e imagem) que o mestre revela na hora
 - [ ] C5 · Agenda da mesa: cada um marca quando pode jogar
 - [ ] C6 · Mapa simples com as fichas dos personagens
 - [ ] C7 · Fechamento: passo a passo para testar, merge na `main`
