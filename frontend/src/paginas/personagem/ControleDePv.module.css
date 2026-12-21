@@ -67,7 +67,7 @@
 
 .editavel:focus-visible,
 .botoes button:focus-visible {
-  outline: 2px solid var(--ds-sangue-claro);
+  outline: 2px solid var(--ds-acento-claro);
   outline-offset: 2px;
 }
 
@@ -122,8 +122,8 @@
 }
 
 .botoes .menos:hover:not(:disabled) {
-  border-color: var(--ds-sangue-claro);
-  color: var(--ds-sangue-claro);
+  border-color: var(--ds-acento-claro);
+  color: var(--ds-acento-claro);
 }
 
 .botoes .mais:hover:not(:disabled) {

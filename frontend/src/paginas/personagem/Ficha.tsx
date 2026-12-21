@@ -10,7 +10,6 @@ import { useAcao } from '../../util/usarDados'
 import { useDoPersonagem } from './contexto'
 import estilo from './Ficha.module.css'
 import secoes from './Secoes.module.css'
-import { SubirDeNivel } from './SubirDeNivel'
 
 /** As perícias em ordem alfabética, como na ficha de papel, cada uma com a sigla do seu atributo. */
 const PERICIAS_EM_ORDEM = (Object.keys(PERICIAS) as Pericia[]).sort((a, b) => PERICIAS[a].nome.localeCompare(PERICIAS[b].nome, 'pt'))
@@ -19,8 +18,8 @@ const PERICIAS_EM_ORDEM = (Object.keys(PERICIAS) as Pericia[]).sort((a, b) => PE
 const ANGULOS = [-90, -30, 30, 90, 150, 210]
 
 export function Ficha() {
-  const { id, ficha: completa, recarregarFicha, recarregarEstado, recarregarMagias } = useDoPersonagem()
-  const { ficha, personagem, proximoNivel } = completa
+  const { id, ficha: completa } = useDoPersonagem()
+  const { ficha, personagem } = completa
   const bandeja = useBandeja()
 
   function rolar(bonus: number, descricao: string) {
@@ -28,7 +27,7 @@ export function Ficha() {
   }
 
   return (
-    <div className={`ds-pergaminho ${estilo.folha}`}>
+    <div className={`ds-folha ${estilo.folha}`}>
       <div className={estilo.grade}>
         <div className={estilo.coluna}>
           <section aria-labelledby="titulo-salvaguardas">
@@ -45,32 +44,6 @@ export function Ficha() {
                 />
               ))}
             </ul>
-          </section>
-
-          <section className={estilo.nivel} aria-labelledby="titulo-nivel">
-            <h2 id="titulo-nivel" className="ds-titulo">
-              Nível {personagem.nivel}
-            </h2>
-            {proximoNivel ? (
-              <>
-                <p>
-                  No nível {proximoNivel.nivel}:{' '}
-                  {proximoNivel.ganhos.length ? proximoNivel.ganhos.join(', ') : 'mais pontos de vida'}.
-                </p>
-                <SubirDeNivel
-                  id={id}
-                  proximoNivel={proximoNivel}
-                  atributos={ficha.atributos}
-                  aoSubir={() => {
-                    recarregarFicha()
-                    recarregarEstado()
-                    recarregarMagias()
-                  }}
-                />
-              </>
-            ) : (
-              <p>Nível máximo. Não há mais para onde subir.</p>
-            )}
           </section>
 
           {ficha.desvantagemEmFurtividade && (

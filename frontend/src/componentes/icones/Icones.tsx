@@ -1,4 +1,5 @@
-// Ícones desenhados para o FlyRPG: traço de 1.75 em grade de 24, na cor do texto (currentColor).
+// Ícones desenhados para o FlyRPG: traço em grade de 24, na cor do texto (currentColor).
+// A espessura do traço vem do tema (--ds-icone-traco, na classe .ds-icone).
 import type { ReactNode } from 'react'
 
 type PropsDeIcone = { className?: string; titulo?: string }
@@ -6,13 +7,12 @@ type PropsDeIcone = { className?: string; titulo?: string }
 function Svg({ className, titulo, children }: PropsDeIcone & { children: ReactNode }) {
   return (
     <svg
-      className={className}
+      className={className ? `ds-icone ${className}` : 'ds-icone'}
       viewBox="0 0 24 24"
       width="1em"
       height="1em"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
       strokeLinecap="round"
       strokeLinejoin="round"
       role={titulo ? 'img' : undefined}

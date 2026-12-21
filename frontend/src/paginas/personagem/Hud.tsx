@@ -7,6 +7,7 @@ import { ControleDePv } from './ControleDePv'
 import estilo from './Hud.module.css'
 import { Retrato } from './Retrato'
 import { AvisoDeSalvamento } from './Salvamento'
+import { SubirDeNivel } from './SubirDeNivel'
 
 type Props = {
   ficha: FichaCompleta
@@ -14,6 +15,8 @@ type Props = {
   magias: Magias | undefined
   trocarEstado: (novo: Estado) => void
   recarregarMagias: () => void
+  /** Depois de subir de nível: a ficha, o estado e as magias mudam. */
+  aoSubirDeNivel: () => void
 }
 
 /**
@@ -21,7 +24,8 @@ type Props = {
  * Embaixo, uma faixa que gruda no topo da tela: PV (com os botões), CA, iniciativa,
  * deslocamento e condições ficam sempre à vista e a um clique.
  */
-export function Hud({ ficha: { personagem, ficha }, estado, magias, trocarEstado, recarregarMagias }: Props) {
+export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarMagias, aoSubirDeNivel }: Props) {
+  const { personagem, ficha, proximoNivel } = completa
   const bandeja = useBandeja()
   const [aviso, setAviso] = useState<string | null>(null)
   const pv = estado?.pv
@@ -39,6 +43,25 @@ export function Hud({ ficha: { personagem, ficha }, estado, magias, trocarEstado
               {personagem.raca.nome}, {personagem.classe.nome.toLowerCase()} de nível {personagem.nivel}, antecedente{' '}
               {personagem.antecedente.nome.toLowerCase()}
             </p>
+            {/* Subir de nível fica junto do nome: é sobre quem o personagem é, não sobre a rodada */}
+            <div className={estilo.nivel}>
+              {proximoNivel ? (
+                <>
+                  <SubirDeNivel
+                    id={personagem.id}
+                    proximoNivel={proximoNivel}
+                    atributos={ficha.atributos}
+                    aoSubir={aoSubirDeNivel}
+                  />
+                  <p className={estilo.ganhos}>
+                    No nível {proximoNivel.nivel}:{' '}
+                    {proximoNivel.ganhos.length ? proximoNivel.ganhos.join(', ') : 'mais pontos de vida'}.
+                  </p>
+                </>
+              ) : (
+                <p className={estilo.ganhos}>Nível máximo. Não há mais para onde subir.</p>
+              )}
+            </div>
           </div>
         </div>
 
@@ -64,7 +87,7 @@ export function Hud({ ficha: { personagem, ficha }, estado, magias, trocarEstado
               <dd className={estilo.contadores}>
                 {espacos.map((e) => (
                   <span key={e.circulo} className={estilo.circulo}>
-                    <span className={estilo.rotuloDoCirculo}>{e.circulo}º</span>
+                    <span className="ds-numero">{e.circulo}º</span>
                     <span className="so-leitor">
                       {e.disponiveis} de {e.maximo} disponíveis
                     </span>

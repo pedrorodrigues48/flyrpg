@@ -1,50 +1,8 @@
 /*
-  FlyRPG: painel de aventureiro.
-  Fundo azul-noite, painéis um tom acima, e uma cor para cada assunto do jogo:
-  vida (PV), magia, dados, itens e dano. Os números grandes usam a fonte condensada.
+  A base das telas: reset, texto, botões e campos antigos (.botao, .campo, .alerta...).
+  Nada aqui tem cor ou fonte própria: tudo vem das variáveis de styles/legado.css,
+  que apontam para os tokens do tema ativo (data-theme na raiz).
 */
-:root {
-  --fundo: #0f1420;
-  --fundo-fundo: #0b0f19;
-  --painel: #182033;
-  --painel-alto: #1f2940;
-  --linha: #2c3753;
-  --linha-fraca: #222c44;
-  --texto: #e6e9f0;
-  --texto-fraco: #97a1b8;
-
-  /* Ação geral (navegação, botões que não são de um assunto) */
-  --acao: #6aa8ff;
-  --acao-forte: #8dbcff;
-  --acao-fundo: #1b2a48;
-  --sobre-acao: #0b1220;
-
-  /* Uma cor por assunto */
-  --vida: #3fbf7f;
-  --vida-fundo: #173326;
-  --magia: #8b6cf0;
-  --magia-clara: #c9bcff;
-  --magia-fundo: #241d45;
-  --dado: #f0a83c;
-  --dado-fundo: #2a1f0c;
-  --item: #3cc0b4;
-  --item-fundo: #12302e;
-  --dano: #ef5a5a;
-  --dano-claro: #ff9a9a;
-  --dano-fundo: #3a1d24;
-
-  --fonte: 'Barlow', system-ui, sans-serif;
-  --fonte-titulo: 'Barlow Semi Condensed', 'Barlow', sans-serif;
-
-  --q: 24px;
-  --raio: 8px;
-  --raio-grande: 14px;
-  --sombra: 0 10px 24px rgb(0 0 0 / 0.35);
-
-  color-scheme: dark;
-  accent-color: var(--acao);
-}
-
 *,
 *::before,
 *::after {
@@ -60,7 +18,8 @@ body {
   min-height: 100vh;
   color: var(--texto);
   font: 500 1rem / 1.5 var(--fonte);
-  background: var(--fundo);
+  background-color: var(--fundo);
+  background-image: var(--ds-textura-mesa);
 }
 
 ::selection {
@@ -72,8 +31,8 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--fonte-titulo);
-  font-weight: 800;
+  font-family: var(--ds-fonte-titulo);
+  font-weight: var(--ds-peso-titulo);
   line-height: 1;
   letter-spacing: 0;
 }
@@ -112,7 +71,7 @@ a {
   padding: 20px;
 }
 
-/* Botões: azul para a ação geral; cada aba pode trocar --cor-da-acao pela cor do assunto. */
+/* Botões antigos: o acento do tema; uma área pode trocar --cor-da-acao. */
 .botao {
   --cor: var(--cor-da-acao, var(--acao));
   display: inline-flex;
@@ -231,13 +190,13 @@ textarea {
 
 input::placeholder,
 textarea::placeholder {
-  color: #6f7a93;
+  color: var(--texto-fraco);
 }
 
 input:hover,
 select:hover,
 textarea:hover {
-  border-color: #3d4a6b;
+  border-color: var(--texto-fraco);
 }
 
 input:focus,
@@ -280,11 +239,11 @@ textarea {
 
 /* Mensagens */
 .alerta {
-  border: 1px solid #6b2a33;
+  border: 1px solid var(--dano);
   border-radius: var(--raio);
   background: var(--dano-fundo);
   padding: 10px 14px;
-  color: #ffc9c9;
+  color: var(--texto);
 }
 
 .alerta ul {
@@ -293,7 +252,7 @@ textarea {
 }
 
 .aviso {
-  border: 1px solid #2f4470;
+  border: 1px solid var(--linha);
   border-radius: var(--raio);
   background: var(--acao-fundo);
   padding: 10px 14px;
@@ -331,12 +290,12 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgb(5 8 14 / 0.7);
+  background: var(--ds-veu);
 }
 
-/* Barras de rolagem no tom do painel */
+/* Barras de rolagem no tom da borda */
 * {
-  scrollbar-color: #33405f transparent;
+  scrollbar-color: var(--ds-rolagem) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

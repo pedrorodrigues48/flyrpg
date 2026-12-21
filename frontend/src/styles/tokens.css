@@ -1,42 +1,11 @@
 /*
-  Tokens do FlyRPG: a mesa e a ficha.
-  A mesa é o fundo escuro e quente (grafite puxando pro marrom), onde ficam o topo, as abas e os dados.
-  A ficha é o pergaminho, com tinta escura. Um único acento: vermelho-sangue.
+  Tokens que valem para todos os temas: a escala de espaços e de tamanhos de letra.
+  Cor, fonte, borda, sombra, textura e traço dos ícones mudam com o tema: ficam em temas/.
+  Os nomes são de função, não de cor: --ds-mesa é o fundo da tela, --ds-folha é a ficha,
+  --ds-acento é a única cor de destaque. Cada tema decide como eles são.
 */
 :root {
-  /* A mesa: superfícies escuras */
-  --ds-mesa-funda: #141210;
-  --ds-mesa: #1b1815;
-  --ds-mesa-alta: #25211d;
-  --ds-mesa-realce: #2f2a25;
-  --ds-mesa-borda: #3d362f;
-  --ds-mesa-texto: #ede4d3;
-  --ds-mesa-texto-fraco: #ab9f8c;
-
-  /* A ficha: pergaminho e tinta */
-  --ds-pergaminho: #eee5d1;
-  --ds-pergaminho-campo: #f7f1e3;
-  --ds-pergaminho-realce: #e3d6bc;
-  --ds-tinta: #2b221b;
-  --ds-tinta-fraca: #67594a;
-  --ds-fio: #c7b592;
-
-  /* O único acento: vermelho-sangue. O escuro vai no pergaminho; o claro, na mesa. */
-  --ds-sangue: #9b2a26;
-  --ds-sangue-forte: #7d1f1b;
-  --ds-sangue-claro: #e2665b;
-  --ds-sangue-fundo: #3a1d19;
-
-  /* As exceções ao acento único: a barra de PV muda de cor com o PV, e o 20 natural brilha dourado */
-  --ds-pv-cheio: #7fb069;
-  --ds-pv-baixo: #e0a43a;
-  --ds-pv-critico: var(--ds-sangue-claro);
-  --ds-pv-temporario: #c9bfa8;
-  --ds-ouro: #e8b84a;
-
-  /* Tipografia: serifada de livro nos títulos, sans legível nos dados */
-  --ds-fonte-titulo: 'EB Garamond', Georgia, serif;
-  --ds-fonte-dados: 'Inter', system-ui, sans-serif;
+  /* Tamanhos de letra */
   --ds-tam-mini: 0.75rem;
   --ds-tam-pequeno: 0.8125rem;
   --ds-tam-texto: 0.9375rem;
@@ -53,18 +22,12 @@
   --ds-5: 24px;
   --ds-6: 32px;
 
-  /* Formas */
-  --ds-raio: 4px;
-  --ds-raio-caixa: 6px;
-  --ds-traco: 1.5px;
-  --ds-sombra: 0 8px 24px rgb(0 0 0 / 0.35);
-
-  /* A superfície padrão é a mesa; .ds-pergaminho troca estas. */
+  /* A superfície padrão é a mesa; .ds-folha troca estas. */
   --ds-sup-fundo: var(--ds-mesa);
   --ds-sup-texto: var(--ds-mesa-texto);
   --ds-sup-fraco: var(--ds-mesa-texto-fraco);
   --ds-sup-borda: var(--ds-mesa-borda);
   --ds-sup-campo: var(--ds-mesa-funda);
   --ds-sup-realce: var(--ds-mesa-realce);
-  --ds-sup-acento: var(--ds-sangue-claro);
+  --ds-sup-acento: var(--ds-acento-claro);
 }

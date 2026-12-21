@@ -1,4 +1,4 @@
-/* A ficha: salvaguardas e nível à esquerda, a roda de atributos no centro, perícias à direita.
+/* A ficha: salvaguardas à esquerda, a roda de atributos no centro, perícias à direita.
    O canto de cima à esquerda é reto porque a aba aberta encosta nele. */
 .folha {
   display: grid;
@@ -88,22 +88,12 @@
   font-weight: 700;
 }
 
-/* ---------- Nível, avisos e rodapé ---------- */
-
-.nivel {
-  display: grid;
-  justify-items: start;
-  gap: var(--ds-2);
-  padding: var(--ds-3) var(--ds-4) var(--ds-4);
-  border: 1px solid var(--ds-fio);
-  border-radius: var(--ds-raio-caixa);
-  font-size: var(--ds-tam-texto);
-}
+/* ---------- Avisos e rodapé ---------- */
 
 .nota {
   font-size: var(--ds-tam-pequeno);
   font-weight: 600;
-  color: var(--ds-sangue);
+  color: var(--ds-acento);
 }
 
 .legenda {

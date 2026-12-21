@@ -2,30 +2,12 @@
   display: grid;
 }
 
-/* A cor de cada assunto: a aba e os botões de dentro dela usam --cor-da-acao. */
-[data-assunto='geral'] {
-  --cor-da-acao: var(--acao);
-}
-
-[data-assunto='vida'] {
-  --cor-da-acao: var(--vida);
-}
-
-[data-assunto='item'] {
-  --cor-da-acao: var(--item);
-}
-
-[data-assunto='magia'] {
-  --cor-da-acao: var(--magia);
-  --sobre-cor: #fff;
-}
-
-/* Abas como as orelhas de uma pasta: a aberta é de pergaminho e encosta na ficha */
+/* Abas como as orelhas de uma pasta: a aberta tem a cor da folha e encosta nela */
 .abas {
   display: flex;
   gap: 2px;
   overflow-x: auto;
-  border-bottom: 2px solid var(--ds-pergaminho);
+  border-bottom: 2px solid var(--ds-folha);
   scrollbar-width: none;
 }
 
@@ -46,12 +28,12 @@
 
 .abas .abaAtiva,
 .abas .abaAtiva:hover {
-  background: var(--ds-pergaminho);
+  background: var(--ds-folha);
   color: var(--ds-tinta);
 }
 
 .abas a:focus-visible {
-  outline: 2px solid var(--ds-sangue-claro);
+  outline: 2px solid var(--ds-acento-claro);
   outline-offset: -2px;
 }
 

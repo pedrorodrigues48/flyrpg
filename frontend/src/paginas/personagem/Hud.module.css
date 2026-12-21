@@ -28,6 +28,21 @@
   font-size: var(--ds-tam-texto);
 }
 
+/* Subir de nível, logo abaixo de quem é o personagem: o botão e o que o próximo nível traz */
+.nivel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-2) var(--ds-3);
+  margin-top: var(--ds-3);
+}
+
+.ganhos {
+  max-width: 60ch;
+  color: var(--ds-mesa-texto-fraco);
+  font: 500 var(--ds-tam-pequeno) / 1.4 var(--ds-fonte-dados);
+}
+
 .recursos {
   display: flex;
   flex-wrap: wrap;
@@ -54,22 +69,25 @@
   gap: var(--ds-3);
 }
 
+/* Espaços de magia: o círculo no mesmo tamanho dos outros números do topo, com as gemas ao lado */
+.contadores:has(.circulo) {
+  gap: var(--ds-5);
+}
+
 .circulo {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
-.rotuloDoCirculo {
-  margin-right: 2px;
-  font: 600 var(--ds-tam-pequeno) / 1 var(--ds-fonte-dados);
-  color: var(--ds-mesa-texto-fraco);
+.circulo :global(.ds-numero) {
+  margin-right: 4px;
 }
 
 /* Espaço de magia: losango cheio quando disponível, vazado quando gasto */
 .gema {
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 11px;
   rotate: 45deg;
   background: var(--ds-mesa-texto);
 }
@@ -97,11 +115,11 @@
 }
 
 .marcas[data-perigo] .marca {
-  border-color: var(--ds-sangue-claro);
+  border-color: var(--ds-acento-claro);
 }
 
 .marcas[data-perigo] .marca[data-cheia] {
-  background: var(--ds-sangue-claro);
+  background: var(--ds-acento-claro);
 }
 
 /* ---------- Faixa fixa: PV, CA, iniciativa e deslocamento sempre à vista ---------- */
@@ -119,7 +137,7 @@
   border: 1px solid var(--ds-mesa-borda);
   border-radius: var(--ds-raio-caixa);
   background: var(--ds-mesa-alta);
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.3);
+  box-shadow: var(--ds-sombra-faixa);
 }
 
 .pv {
@@ -137,7 +155,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-3);
-  color: var(--ds-sangue-claro);
+  color: var(--ds-acento-claro);
   font: 600 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
 }
 
@@ -215,7 +233,7 @@
 }
 
 .rolavel:focus-visible {
-  outline: 2px solid var(--ds-sangue-claro);
+  outline: 2px solid var(--ds-acento-claro);
   outline-offset: 2px;
 }
 
@@ -258,7 +276,7 @@
 }
 
 .salvo[data-situacao='erro'] {
-  color: var(--ds-sangue-claro);
+  color: var(--ds-acento-claro);
   font-weight: 600;
 }
 

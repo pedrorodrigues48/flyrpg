@@ -1,49 +1,64 @@
 /*
   Componentes do FlyRPG. Todos leem as variáveis --ds-sup-*, então funcionam
-  tanto na mesa (escura) quanto dentro de .ds-pergaminho (a ficha).
+  tanto na mesa (escura) quanto dentro de .ds-folha (a ficha).
+  Nenhum tem cor, fonte ou borda própria: tudo vem do tema ativo (styles/temas).
 */
 
 /* ---------- Superfícies ---------- */
 
-.ds-pergaminho {
-  --ds-sup-fundo: var(--ds-pergaminho);
+.ds-folha {
+  --ds-sup-fundo: var(--ds-folha);
   --ds-sup-texto: var(--ds-tinta);
   --ds-sup-fraco: var(--ds-tinta-fraca);
   --ds-sup-borda: var(--ds-fio);
-  --ds-sup-campo: var(--ds-pergaminho-campo);
-  --ds-sup-realce: var(--ds-pergaminho-realce);
-  --ds-sup-acento: var(--ds-sangue);
-  /* Os botões antigos (.botao) que caem aqui dentro também ficam no sangue */
-  --cor-da-acao: var(--ds-sangue);
-  --sobre-cor: var(--ds-pergaminho-campo);
-  background: var(--ds-pergaminho);
+  --ds-sup-campo: var(--ds-folha-campo);
+  --ds-sup-realce: var(--ds-folha-realce);
+  --ds-sup-acento: var(--ds-acento);
+  /* Os botões antigos (.botao) que caem aqui dentro também ficam no acento escuro */
+  --cor-da-acao: var(--ds-acento);
+  --sobre-cor: var(--ds-sobre-acento);
+  background-color: var(--ds-folha);
+  background-image: var(--ds-textura-folha);
   color: var(--ds-tinta);
   border-radius: var(--ds-raio-caixa);
   font-family: var(--ds-fonte-dados);
 }
 
 /* Um diálogo aberto de dentro da ficha volta a ser mesa (ele flutua por cima da tela) */
-.ds-pergaminho dialog {
+.ds-folha dialog {
   --ds-sup-fundo: var(--ds-mesa-alta);
   --ds-sup-texto: var(--ds-mesa-texto);
   --ds-sup-fraco: var(--ds-mesa-texto-fraco);
   --ds-sup-borda: var(--ds-mesa-borda);
   --ds-sup-campo: var(--ds-mesa-funda);
   --ds-sup-realce: var(--ds-mesa-realce);
-  --ds-sup-acento: var(--ds-sangue-claro);
+  --ds-sup-acento: var(--ds-acento-claro);
   font-family: var(--ds-fonte-dados);
 }
 
-.ds-pergaminho ::selection {
-  background: var(--ds-sangue);
-  color: var(--ds-pergaminho-campo);
+.ds-folha ::selection {
+  background: var(--ds-acento);
+  color: var(--ds-sobre-acento);
+}
+
+/* Os fieldsets das telas antigas (ex.: o diálogo de subir de nível) sem a borda branca do navegador */
+fieldset {
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio-caixa);
+}
+
+/* ---------- Ícones ----------
+   Desenhados em traço, na cor do texto; a espessura do traço é do tema. */
+
+.ds-icone {
+  stroke-width: var(--ds-icone-traco);
 }
 
 /* ---------- Texto ---------- */
 
 .ds-titulo {
   margin: 0;
-  font: 600 var(--ds-tam-titulo) / 1.1 var(--ds-fonte-titulo);
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.1 var(--ds-fonte-titulo);
   color: var(--ds-sup-texto);
 }
 
@@ -69,10 +84,10 @@
   gap: var(--ds-2);
   min-height: 38px;
   padding: 0 var(--ds-4);
-  border: var(--ds-traco) solid var(--ds-sangue);
+  border: var(--ds-traco) solid var(--ds-acento);
   border-radius: var(--ds-raio);
-  background: var(--ds-sangue);
-  color: var(--ds-pergaminho-campo);
+  background: var(--ds-acento);
+  color: var(--ds-sobre-acento);
   font: 600 var(--ds-tam-texto) / 1 var(--ds-fonte-dados);
   text-decoration: none;
   cursor: pointer;
@@ -80,8 +95,8 @@
 }
 
 .ds-botao:hover {
-  border-color: var(--ds-sangue-forte);
-  background: var(--ds-sangue-forte);
+  border-color: var(--ds-acento-forte);
+  background: var(--ds-acento-forte);
 }
 
 .ds-botao--contorno {

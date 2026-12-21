@@ -28,7 +28,7 @@
 
 .moldura:focus-visible,
 .tirar:focus-visible {
-  outline: 2px solid var(--ds-sangue-claro);
+  outline: 2px solid var(--ds-acento-claro);
   outline-offset: 2px;
 }
 
