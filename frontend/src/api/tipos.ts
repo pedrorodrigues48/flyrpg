@@ -242,3 +242,23 @@ export type DescansoCurto = { estado: Estado; rolagens: number[]; pvRecuperados:
 
 // Diário
 export type Anotacao = { id: number; titulo: string; texto: string; criadoEm: string; atualizadoEm: string }
+
+// Campanhas
+export type Papel = 'MESTRE' | 'JOGADOR'
+export type ResumoDeCampanha = {
+  id: number
+  nome: string
+  sistema: Sistema
+  meuPapel: Papel
+  mestre: string
+  jogadores: number
+}
+export type MembroDaCampanha = { id: number; nome: string; papel: Papel; souEu: boolean }
+export type Campanha = {
+  id: number
+  nome: string
+  descricao: string
+  sistema: Sistema
+  meuPapel: Papel
+  membros: MembroDaCampanha[]
+}

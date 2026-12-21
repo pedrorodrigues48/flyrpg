@@ -1,9 +1,9 @@
 // Um atalho para cada endpoint da API do FlyRPG, agrupados como os pacotes do backend.
 import { chamar, chamarArquivo } from './cliente'
 import type {
-  Anotacao, Antecedente, Armadura, Atributo, Bolsa, Classe, Condicao, Conjuracao, Conta, DescansoCurto,
+  Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, DescansoCurto,
   Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  PedidoDePersonagem, Personagem, Preco, Raca, ResultadoDoDano, Rolagem, RolagemDeAtributos, SubidaDeNivel,
+  PedidoDePersonagem, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -115,4 +115,14 @@ export const retrato = {
   ver: (id: number) => chamarArquivo(`${doPersonagem(id)}/retrato`),
   trocar: (id: number, imagem: Blob) => chamarArquivo(`${doPersonagem(id)}/retrato`, { metodo: 'PUT', arquivo: imagem }),
   tirar: (id: number) => chamarArquivo(`${doPersonagem(id)}/retrato`, { metodo: 'DELETE' }),
+}
+
+export const campanhas = {
+  listar: () => chamar<ResumoDeCampanha[]>('/campanhas'),
+  criar: (nome: string, descricao: string) =>
+    chamar<Campanha>('/campanhas', { metodo: 'POST', corpo: { nome, descricao } }),
+  ver: (id: number) => chamar<Campanha>(`/campanhas/${id}`),
+  editar: (id: number, nome: string, descricao: string) =>
+    chamar<Campanha>(`/campanhas/${id}`, { metodo: 'PUT', corpo: { nome, descricao } }),
+  apagar: (id: number) => chamar<void>(`/campanhas/${id}`, { metodo: 'DELETE' }),
 }

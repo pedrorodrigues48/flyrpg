@@ -1,6 +1,8 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router'
 import { Moldura } from './componentes/Moldura'
 import { ProvedorDaBandeja } from './dados/ProvedorDaBandeja'
+import { Campanhas } from './paginas/campanha/Campanhas'
+import { PaginaDaCampanha } from './paginas/campanha/PaginaDaCampanha'
 import { PaginaDeDados } from './paginas/PaginaDeDados'
 import { Acesso } from './paginas/acesso/Acesso'
 import { CriarPersonagem } from './paginas/criar/CriarPersonagem'
@@ -29,6 +31,8 @@ export function App() {
           <Route element={<Moldura />}>
             <Route index element={<Personagens />} />
             <Route path="dados" element={<PaginaDeDados />} />
+            <Route path="campanhas" element={<Campanhas />} />
+            <Route path="campanhas/:id" element={<PaginaDaCampanha />} />
             <Route path="personagens/novo" element={<CriarPersonagem />} />
             <Route path="personagens/:id" element={<PaginaDoPersonagem />}>
               <Route index element={<Ficha />} />

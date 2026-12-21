@@ -16,6 +16,9 @@ export function Moldura() {
           <NavLink to="/" end className={classe}>
             Personagens
           </NavLink>
+          <NavLink to="/campanhas" className={classe}>
+            Campanhas
+          </NavLink>
           <NavLink to="/dados" className={classe}>
             Dados
           </NavLink>
