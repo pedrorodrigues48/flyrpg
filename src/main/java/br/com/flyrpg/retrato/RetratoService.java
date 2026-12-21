@@ -1,11 +1,13 @@
 package br.com.flyrpg.retrato;
 
 import br.com.flyrpg.personagem.PersonagemService;
+import java.util.Collection;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** O retrato do personagem. Só o dono vê e troca. */
+/** O retrato do personagem. Só o dono troca; na campanha, a mesa também vê. */
 @Service
 public class RetratoService {
 
@@ -21,6 +23,17 @@ public class RetratoService {
     public Optional<Retrato> ver(long personagemId, long usuarioId) {
         personagens.doDono(personagemId, usuarioId);
         return retratos.findById(personagemId);
+    }
+
+    /** Para a campanha: ela já conferiu quem pode ver. */
+    @Transactional(readOnly = true)
+    public Optional<Retrato> doPersonagem(long personagemId) {
+        return retratos.findById(personagemId);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<Long> quaisTem(Collection<Long> personagemIds) {
+        return personagemIds.isEmpty() ? Set.of() : retratos.quaisTem(personagemIds);
     }
 
     @Transactional

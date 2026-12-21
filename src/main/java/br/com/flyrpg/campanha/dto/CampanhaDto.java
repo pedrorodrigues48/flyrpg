@@ -2,6 +2,7 @@ package br.com.flyrpg.campanha.dto;
 
 import br.com.flyrpg.campanha.Papel;
 import br.com.flyrpg.regras.Sistema;
+import br.com.flyrpg.regras.dnd5e.FaixaDePv;
 import java.util.List;
 
 /**
@@ -16,6 +17,13 @@ public record CampanhaDto(Long id, String nome, String descricao, Sistema sistem
     public record MembroDto(Long id, String nome, Papel papel, boolean souEu, PersonagemNaMesaDto personagem) {
     }
 
-    public record PersonagemNaMesaDto(Long id, String nome, String raca, String classe, int nivel) {
+    /** O cartão do personagem na mesa. */
+    public record PersonagemNaMesaDto(Long id, String nome, String raca, String classe, String codigoDaClasse,
+                                      int nivel, int classeDeArmadura, PvNaMesa pv, List<String> condicoes,
+                                      boolean temRetrato) {
+    }
+
+    /** Os números vêm só para o mestre e para o dono; os outros recebem apenas a faixa (o resto vem null). */
+    public record PvNaMesa(FaixaDePv faixa, Integer atual, Integer maximo, Integer temporarios) {
     }
 }

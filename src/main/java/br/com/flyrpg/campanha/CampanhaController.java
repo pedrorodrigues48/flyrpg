@@ -5,9 +5,11 @@ import br.com.flyrpg.campanha.dto.PedidoDeCampanha;
 import br.com.flyrpg.campanha.dto.PedidoDePersonagemNaMesa;
 import br.com.flyrpg.campanha.dto.ResumoDeCampanhaDto;
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
+import br.com.flyrpg.retrato.RetratoController;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,6 +45,12 @@ public class CampanhaController {
     @GetMapping("/{id}")
     public CampanhaDto ver(UsuarioLogado eu, @PathVariable long id) {
         return campanhas.ver(id, eu.id());
+    }
+
+    /** O retrato do personagem de alguém da mesa: 204 se não tem. */
+    @GetMapping("/{id}/membros/{membroId}/retrato")
+    public ResponseEntity<byte[]> retrato(UsuarioLogado eu, @PathVariable long id, @PathVariable long membroId) {
+        return RetratoController.resposta(campanhas.retratoNaMesa(id, eu.id(), membroId));
     }
 
     @PutMapping("/{id}")

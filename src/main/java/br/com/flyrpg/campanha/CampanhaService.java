@@ -10,12 +10,23 @@ import br.com.flyrpg.conta.Usuario;
 import br.com.flyrpg.conta.UsuarioRepository;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.regras.dnd5e.Condicao;
+import br.com.flyrpg.regras.dnd5e.Condicoes;
+import br.com.flyrpg.regras.dnd5e.FaixaDePv;
+import br.com.flyrpg.regras.dnd5e.Ficha;
+import br.com.flyrpg.regras.dnd5e.PontosDeVida;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.retrato.Retrato;
+import br.com.flyrpg.retrato.RetratoService;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -28,12 +39,13 @@ public class CampanhaService {
     private final CampanhaRepository campanhas;
     private final MembroRepository membros;
     private final UsuarioRepository usuarios;
-
     private final PersonagemService personagens;
+    private final RetratoService retratos;
 
     public CampanhaService(CampanhaRepository campanhas, MembroRepository membros, UsuarioRepository usuarios,
-                           PersonagemService personagens) {
+                           PersonagemService personagens, RetratoService retratos) {
         this.personagens = personagens;
+        this.retratos = retratos;
         this.campanhas = campanhas;
         this.membros = membros;
         this.usuarios = usuarios;
@@ -135,9 +147,7 @@ public class CampanhaService {
     @Transactional
     public void remover(long campanhaId, long usuarioId, long membroId) {
         Membro eu = membroDe(campanhaId, usuarioId);
-        Membro alvo = membros.findById(membroId)
-                .filter(m -> m.getCampanhaId() == campanhaId)
-                .orElseThrow(() -> new NaoEncontradoException("Essa pessoa não está na campanha"));
+        Membro alvo = daCampanha(campanhaId, membroId);
         if (!eu.ehMestre() && !eu.getId().equals(alvo.getId())) {
             throw new ProibidoException("Só o mestre pode remover outra pessoa");
         }
@@ -192,19 +202,59 @@ public class CampanhaService {
         Map<Long, Personagem> naMesa = personagens.porIds(daCampanha.stream()
                         .map(Membro::getPersonagemId).filter(Objects::nonNull).toList()).stream()
                 .collect(Collectors.toMap(Personagem::getId, Function.identity()));
+        Set<Long> comRetrato = retratos.quaisTem(naMesa.keySet());
         List<CampanhaDto.MembroDto> lista = daCampanha.stream()
                 .sorted(Comparator.comparing(Membro::getPapel))
                 .map(m -> new CampanhaDto.MembroDto(m.getId(), nomes.get(m.getUsuarioId()), m.getPapel(),
-                        m.getUsuarioId() == eu.getUsuarioId(), naMesa(naMesa.get(m.getPersonagemId()))))
+                        m.getUsuarioId() == eu.getUsuarioId(), cartao(naMesa.get(m.getPersonagemId()), eu, comRetrato)))
                 .toList();
         return new CampanhaDto(campanha.getId(), campanha.getNome(), campanha.getDescricao(), campanha.getSistema(),
                 eu.getPapel(), eu.ehMestre() ? campanha.getCodigoDeConvite() : null, lista);
     }
 
-    private static CampanhaDto.PersonagemNaMesaDto naMesa(Personagem personagem) {
-        return personagem == null ? null : new CampanhaDto.PersonagemNaMesaDto(personagem.getId(),
-                personagem.getNome(), personagem.getRaca().nome(), personagem.getClasse().nome(),
-                personagem.getNivel());
+    /** O PV exato é do mestre e do dono do personagem; os outros só veem a faixa. */
+    private CampanhaDto.PersonagemNaMesaDto cartao(Personagem personagem, Membro eu, Set<Long> comRetrato) {
+        if (personagem == null) {
+            return null;
+        }
+        Ficha ficha = personagens.calcularFicha(personagem);
+        Condicoes condicoes = personagem.getCondicoes();
+        PontosDeVida pv = personagem.getPontosDeVida();
+        int maximo = condicoes.pvMaximoCom(ficha.pvMaximo());
+        boolean veOsNumeros = eu.ehMestre() || personagem.ehDe(eu.getUsuarioId());
+        CampanhaDto.PvNaMesa pvNaMesa = new CampanhaDto.PvNaMesa(FaixaDePv.de(pv, maximo),
+                veOsNumeros ? pv.atual() : null,
+                veOsNumeros ? maximo : null,
+                veOsNumeros ? pv.temporarios() : null);
+
+        List<String> nomesDasCondicoes = new ArrayList<>(Arrays.stream(Condicao.values())
+                .filter(condicoes.marcadas()::contains)
+                .map(Condicao::nome)
+                .toList());
+        if (condicoes.exaustao() > 0) {
+            nomesDasCondicoes.add("Exaustão " + condicoes.exaustao());
+        }
+        return new CampanhaDto.PersonagemNaMesaDto(personagem.getId(), personagem.getNome(),
+                personagem.getRaca().nome(), personagem.getClasse().nome(), personagem.getClasse().codigo(),
+                personagem.getNivel(), ficha.classeDeArmadura(), pvNaMesa, nomesDasCondicoes,
+                comRetrato.contains(personagem.getId()));
+    }
+
+    /**
+     * O retrato de quem está na mesa, para qualquer participante da campanha.
+     * O retrato pelo caminho do personagem continua sendo só do dono.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Retrato> retratoNaMesa(long campanhaId, long usuarioId, long membroId) {
+        membroDe(campanhaId, usuarioId);
+        Membro alvo = daCampanha(campanhaId, membroId);
+        return Optional.ofNullable(alvo.getPersonagemId()).flatMap(retratos::doPersonagem);
+    }
+
+    private Membro daCampanha(long campanhaId, long membroId) {
+        return membros.findById(membroId)
+                .filter(m -> m.getCampanhaId() == campanhaId)
+                .orElseThrow(() -> new NaoEncontradoException("Essa pessoa não está na campanha"));
     }
 
     private Map<Long, String> nomesDe(Collection<Membro> deQuem) {
