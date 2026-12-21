@@ -92,6 +92,13 @@ public class EstadoService {
     }
 
     @Transactional
+    public EstadoDto perderTemporarios(long personagemId, long usuarioId, int quantidade) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        personagem.guardar(personagem.getPontosDeVida().perderTemporarios(quantidade));
+        return mostrar(personagem);
+    }
+
+    @Transactional
     public EstadoDto ganharTemporarios(long personagemId, long usuarioId, int quantidade) {
         Personagem personagem = personagens.doDono(personagemId, usuarioId);
         personagem.guardar(personagem.getPontosDeVida().ganharTemporarios(quantidade));

@@ -55,6 +55,13 @@ public class EstadoController {
         return estados.ganharTemporarios(id, eu.id(), pedido.valor());
     }
 
+    /** Os temporários acabaram ou o jogador corrigiu o número: tira só deles. */
+    @PostMapping("/estado/pv-temporarios/perder")
+    public EstadoDto perderTemporarios(UsuarioLogado eu, @PathVariable long id,
+                                       @Valid @RequestBody PedidoDeCura pedido) {
+        return estados.perderTemporarios(id, eu.id(), pedido.valor());
+    }
+
     @PostMapping("/estado/testes-contra-morte")
     public TesteContraMorteDto testeContraMorte(UsuarioLogado eu, @PathVariable long id) {
         return estados.testeContraMorte(id, eu.id());
