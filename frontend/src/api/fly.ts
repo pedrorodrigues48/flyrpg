@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  Gerador, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Gerador, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -158,6 +158,12 @@ export const sessoes = {
     chamar<Sessao>(`/campanhas/${campanhaId}/sessoes/${id}`, { metodo: 'PUT', corpo: pedido }),
   apagar: (campanhaId: number, id: number) =>
     chamar<void>(`/campanhas/${campanhaId}/sessoes/${id}`, { metodo: 'DELETE' }),
+}
+
+export const chat = {
+  listar: (campanhaId: number) => chamar<MensagemDoChat[]>(`/campanhas/${campanhaId}/chat`),
+  enviar: (campanhaId: number, texto: string) =>
+    chamar<MensagemDoChat>(`/campanhas/${campanhaId}/chat`, { metodo: 'POST', corpo: { texto } }),
 }
 
 export const monstrosDaCampanha = {

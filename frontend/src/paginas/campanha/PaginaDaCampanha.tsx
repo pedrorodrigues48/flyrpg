@@ -14,6 +14,7 @@ import { EscudoDoMestre } from './EscudoDoMestre'
 import { EscolhaDePersonagem } from './EscolhaDePersonagem'
 import { SessoesDaMesa } from './SessoesDaMesa'
 import { RastreadorDeIniciativa } from './RastreadorDeIniciativa'
+import { ChatDaMesa } from './ChatDaMesa'
 import { RolagensDaMesa } from './RolagensDaMesa'
 
 export function PaginaDaCampanha() {
@@ -136,6 +137,8 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
       <SessoesDaMesa campanhaId={campanha.id} souMestre={souMestre} />
 
       <RolagensDaMesa campanhaId={campanha.id} souMestre={souMestre} />
+
+      <ChatDaMesa campanhaId={campanha.id} />
 
       {souMestre && campanha.codigoDeConvite && (
         <Convidar codigo={campanha.codigoDeConvite} campanhaId={campanha.id} trocar={trocar} />

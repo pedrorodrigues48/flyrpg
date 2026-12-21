@@ -1,0 +1,36 @@
+/* O chat: mensagens em coluna, as minhas recuadas e com a borda no acento. */
+.lista {
+  margin: 0 0 var(--ds-3);
+  padding: 0;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-2);
+}
+
+.mensagem {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ds-1) var(--ds-3);
+  border-left: 3px solid var(--ds-sup-borda);
+}
+
+.minha {
+  border-left-color: var(--ds-acento);
+}
+
+.texto {
+  overflow-wrap: anywhere;
+}
+
+.formulario {
+  display: flex;
+  align-items: end;
+  gap: var(--ds-3);
+}
+
+.formulario > label {
+  flex: 1;
+}

@@ -435,3 +435,6 @@ export type Campanha = {
   codigoDeConvite: string | null
   membros: MembroDaCampanha[]
 }
+
+/** Uma mensagem do chat da mesa. */
+export type MensagemDoChat = { id: number; quem: string; souEu: boolean; texto: string; criadoEm: string }
