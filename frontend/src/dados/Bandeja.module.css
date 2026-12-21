@@ -102,6 +102,7 @@
 }
 
 .total {
+  animation: aparecerTotal 1s both;
   display: inline-grid;
   place-items: center;
   min-width: 1.2em;
@@ -109,13 +110,17 @@
   color: var(--dado);
 }
 
-/* O 20 natural ganha um anel em volta */
+/* O 20 natural ganha um anel dourado que brilha */
 .critico {
   width: 1.45em;
   height: 1.45em;
-  border: 4px solid var(--dado);
+  border: 4px solid var(--ds-ouro);
   border-radius: 50%;
   font-size: 4.25rem;
+  color: var(--ds-ouro);
+  animation:
+    aparecerTotal 1s both,
+    brilhar 1.4s ease-out 1s both;
 }
 
 .falha {
@@ -123,9 +128,20 @@
   border-color: var(--dano);
 }
 
+/* O 1 natural treme assim que o dado para */
+.total.falha {
+  animation:
+    aparecerTotal 1s both,
+    tremer 450ms linear 1s both;
+}
+
 .selo {
   font-weight: 700;
-  color: var(--dado);
+  color: var(--ds-ouro);
+}
+
+.selo.falha {
+  color: var(--dano) !important;
 }
 
 .legenda {
@@ -142,6 +158,7 @@
 }
 
 .dado {
+  animation: girar 1s cubic-bezier(0.2, 0.7, 0.3, 1) both;
   display: inline-grid;
   place-items: center;
   min-width: 30px;
@@ -215,6 +232,66 @@
 .totalBoiando {
   font-size: 2.75rem;
   color: var(--dado);
+}
+
+/* O dado gira por 1 segundo e o total só aparece quando ele para */
+@keyframes girar {
+  0% {
+    transform: rotate(0) scale(0.6);
+    opacity: 0.3;
+  }
+  70% {
+    transform: rotate(560deg) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(720deg) scale(1);
+  }
+}
+
+@keyframes aparecerTotal {
+  0%,
+  70% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes brilhar {
+  0% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  35% {
+    box-shadow:
+      0 0 28px 6px var(--ds-ouro),
+      inset 0 0 18px var(--ds-ouro);
+  }
+  100% {
+    box-shadow: 0 0 10px 1px var(--ds-ouro);
+  }
+}
+
+@keyframes tremer {
+  0%,
+  100% {
+    translate: 0;
+  }
+  20% {
+    translate: -8px;
+  }
+  40% {
+    translate: 7px;
+  }
+  60% {
+    translate: -5px;
+  }
+  80% {
+    translate: 4px;
+  }
 }
 
 /* O único movimento da tela: o resultado assenta quando você rola */

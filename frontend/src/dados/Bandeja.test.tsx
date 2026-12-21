@@ -40,6 +40,27 @@ describe('Bandeja de dados', () => {
     expect(await screen.findByText('20 natural')).toBeInTheDocument()
   })
 
+  it('mostra os dois dados da vantagem, com o descartado riscado, e o 1 natural', async () => {
+    const UM: Rolagem = {
+      ...VINTE,
+      modo: 'DESVANTAGEM',
+      dados: [
+        { faces: 20, valor: 1, sinal: 1, descartado: false },
+        { faces: 20, valor: 14, sinal: 1, descartado: true },
+      ],
+      total: 1,
+      vinteNatural: false,
+      umNatural: true,
+    }
+    apiFalsa(quando('GET', '/api/rolagens', { corpo: [] }), quando('POST', '/api/rolagens', { status: 201, corpo: UM }))
+    abrir()
+
+    await userEvent.click(screen.getByRole('button', { name: 'd20' }))
+
+    expect(await screen.findByText('1 natural')).toBeInTheDocument()
+    expect(screen.getByTitle('d20, descartado')).toHaveTextContent('14')
+  })
+
   it('manda vantagem num d20, mas não num 2d6', async () => {
     const chamadas = apiFalsa(
       quando('GET', '/api/rolagens', { corpo: [] }),

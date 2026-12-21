@@ -22,7 +22,7 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 - [x] B2 · Convite por código: entrar com um personagem, trocar de personagem, sair, remover → link de convite
 - [x] B3 · Cartões dos personagens na campanha (retrato, nome, PV, CA, condições); PV exato só para o mestre e o dono *(design 3)*
 - [x] B4 · Histórico de rolagens compartilhado na campanha, com rolagem secreta do mestre *(design 2)*
-- [ ] B5 · Rolagens com impacto: animação de 1 s, 20 natural dourado, 1 natural treme, dado descartado riscado *(design 2)*
+- [x] B5 · Rolagens com impacto: animação de 1 s, 20 natural dourado, 1 natural treme, dado descartado riscado *(design 2)*
 - [ ] B6 · Escudo do Mestre: PV, CA, percepção passiva, CD de magia e condições do grupo; mestre abre a ficha (só leitura) *(design 3)*
 - [ ] B7 · Sessões: agenda, resumo para todos, notas privadas do mestre
 - [ ] B8 · Bestiário: monstros do SRD e monstros próprios, com busca

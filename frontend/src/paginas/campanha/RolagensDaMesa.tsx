@@ -99,7 +99,12 @@ export function RolagensDaMesa({ campanhaId, souMestre }: { campanhaId: number; 
 function Linha({ linha: { quem, personagem, secreta, rolagem } }: { linha: RolagemNaMesa }) {
   return (
     <li className={estilo.linha}>
-      <span className={`ds-numero ${estilo.total}`}>{rolagem.total}</span>
+      <span
+        className={`ds-numero ${estilo.total} ${rolagem.vinteNatural ? estilo.critico : ''} ${rolagem.umNatural ? estilo.falha : ''}`}
+        title={rolagem.vinteNatural ? '20 natural' : rolagem.umNatural ? '1 natural' : undefined}
+      >
+        {rolagem.total}
+      </span>
       <span className={estilo.oQue}>
         <strong>{personagem ?? quem}</strong> · {rolagem.descricao ?? rolagem.expressao}
         <span className={estilo.dados}>
