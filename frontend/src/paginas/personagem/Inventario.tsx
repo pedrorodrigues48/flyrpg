@@ -6,6 +6,7 @@ import { Erro } from '../../componentes/Erro'
 import { CARGAS, CATEGORIAS, formatarNumero, metros, MOEDAS } from '../../util/formato'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import { useDoPersonagem } from './contexto'
+import { useSalvamento } from './contextoDoSalvamento'
 import secoes from './Secoes.module.css'
 
 const BOLSA_VAZIA: Bolsa = { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 }
@@ -18,6 +19,7 @@ export function Inventario() {
   const itens = useCarregar(() => compendio.itens(unidade), `itens-${unidade}`)
   const armaduras = useCarregar(compendio.armaduras, 'armaduras')
   const acao = useAcao()
+  const { salvar } = useSalvamento()
 
   const [codigo, setCodigo] = useState('')
   const [quantidade, setQuantidade] = useState(1)
@@ -41,6 +43,16 @@ export function Inventario() {
   }
 
   const bolsa = moedas ?? atual.bolsa
+
+  /** As moedas salvam sozinhas quando o jogador sai do campo. */
+  async function guardarMoedas() {
+    if (!moedas) return
+    const ok = await salvar(() => api.trocarMoedas(id, moedas))
+    if (ok) {
+      setMoedas(null)
+      inventario.recarregar()
+    }
+  }
   const itemEscolhido = itens.dados?.find((i) => i.codigo === codigo)
   const codigosDeArmadura = new Map((armaduras.dados ?? []).map((a) => [a.codigo, a]))
   const armadurasNoInventario = atual.itens.filter((i) => codigosDeArmadura.get(i.codigo)?.tipo !== 'ESCUDO' && codigosDeArmadura.has(i.codigo))
@@ -255,33 +267,22 @@ export function Inventario() {
 
         <section className={`folha ${secoes.secao}`} aria-labelledby="titulo-moedas">
           <h2 id="titulo-moedas">Moedas</h2>
-          <form
-            className={secoes.secao}
-            onSubmit={(e) => {
-              e.preventDefault()
-              void mudar(() => api.trocarMoedas(id, bolsa), 'Moedas guardadas.').then((ok) => ok && setMoedas(null))
-            }}
-          >
-            <div className={secoes.linhaDeFormulario}>
-              {MOEDAS.map((m) => (
-                <label key={m.codigo} className={`campo ${secoes.estreito}`} style={{ flexBasis: 72 }}>
-                  <span title={m.nome}>{m.codigo}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    aria-label={`Peças de ${m.nome.toLowerCase()}`}
-                    value={bolsa[m.chave]}
-                    onChange={(e) => setMoedas({ ...(moedas ?? atual.bolsa ?? BOLSA_VAZIA), [m.chave]: Math.max(0, Number(e.target.value)) })}
-                  />
-                </label>
-              ))}
-            </div>
-            <div>
-              <button className="botao botao-contorno" disabled={!moedas || acao.ocupado}>
-                Guardar moedas
-              </button>
-            </div>
-          </form>
+          <div className={secoes.linhaDeFormulario}>
+            {MOEDAS.map((m) => (
+              <label key={m.codigo} className={`campo ${secoes.estreito}`} style={{ flexBasis: 72 }}>
+                <span title={m.nome}>{m.codigo}</span>
+                <input
+                  type="number"
+                  min={0}
+                  aria-label={`Peças de ${m.nome.toLowerCase()}`}
+                  value={bolsa[m.chave]}
+                  onChange={(e) => setMoedas({ ...(moedas ?? atual.bolsa ?? BOLSA_VAZIA), [m.chave]: Math.max(0, Number(e.target.value)) })}
+                  onBlur={() => void guardarMoedas()}
+                  onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                />
+              </label>
+            ))}
+          </div>
           <form
             className={secoes.linhaDeFormulario}
             onSubmit={(e) => {
