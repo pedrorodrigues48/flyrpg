@@ -97,7 +97,7 @@ public class PersonagemService {
     }
 
     public Ficha calcularFicha(Personagem personagem) {
-        return calculadora.calcular(personagem.dadosDaFicha(null, false));
+        return calculadora.calcular(personagem.dadosDaFicha());
     }
 
     private RolagemDeAtributosSalva rolagemParaUsar(long usuarioId, Long rolagemId) {

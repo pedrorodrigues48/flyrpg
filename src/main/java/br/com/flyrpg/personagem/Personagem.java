@@ -2,6 +2,7 @@ package br.com.flyrpg.personagem;
 
 import br.com.flyrpg.regras.dnd5e.Armadura;
 import br.com.flyrpg.regras.dnd5e.Atributos;
+import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.Classe;
 import br.com.flyrpg.regras.dnd5e.DadosDaFicha;
 import br.com.flyrpg.regras.dnd5e.Pericia;
@@ -9,6 +10,7 @@ import br.com.flyrpg.regras.dnd5e.PersonagemCriado;
 import br.com.flyrpg.regras.dnd5e.Raca;
 import br.com.flyrpg.regras.dnd5e.ResultadoDaSubida;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
+import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
 import br.com.flyrpg.regras.dnd5e.Antecedente;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import br.com.flyrpg.regras.dnd5e.srd.Racas;
@@ -73,6 +75,18 @@ public class Personagem {
     @Column(name = "pv_atual")
     private int pvAtual;
 
+    private int pc;
+    private int pp;
+    private int pe;
+    private int po;
+    private int pl;
+
+    @Column(name = "armadura_vestida")
+    private String armaduraVestida;
+
+    @Column(name = "com_escudo")
+    private boolean comEscudo;
+
     @ElementCollection
     @CollectionTable(name = "pericia_do_personagem", joinColumns = @JoinColumn(name = "personagem_id"))
     @Column(name = "pericia")
@@ -100,11 +114,39 @@ public class Personagem {
         this.criadoEm = Instant.now();
     }
 
-    /** O que as regras precisam pra calcular a ficha. */
-    public DadosDaFicha dadosDaFicha(Armadura armadura, boolean escudo) {
+    /** O que as regras precisam pra calcular a ficha, com a armadura que está vestindo. */
+    public DadosDaFicha dadosDaFicha() {
         Classe daClasse = getClasse();
+        Armadura armadura = armaduraVestida == null ? null : Armaduras.porCodigo(armaduraVestida).orElseThrow();
         return new DadosDaFicha(getRaca(), daClasse, nivel, getAtributos(), pericias, Set.of(),
-                daClasse.salvaguardas(), pvBase, armadura, escudo);
+                daClasse.salvaguardas(), pvBase, armadura, comEscudo);
+    }
+
+    public Bolsa getBolsa() {
+        return new Bolsa(pc, pp, pe, po, pl);
+    }
+
+    /** Quem decide se a troca vale (troco, moedas que faltam) é a Bolsa, nas regras. */
+    public void guardarNaBolsa(Bolsa bolsa) {
+        this.pc = bolsa.pc();
+        this.pp = bolsa.pp();
+        this.pe = bolsa.pe();
+        this.po = bolsa.po();
+        this.pl = bolsa.pl();
+    }
+
+    /** Quem confere se a armadura está no inventário é o módulo de inventário. */
+    public void vestir(String codigoDaArmadura, boolean escudo) {
+        this.armaduraVestida = codigoDaArmadura;
+        this.comEscudo = escudo;
+    }
+
+    public String getArmaduraVestida() {
+        return armaduraVestida;
+    }
+
+    public boolean isComEscudo() {
+        return comEscudo;
     }
 
     /** Guarda o novo nível. O PV atual sobe junto com o máximo: quem sobe de nível ganha os PV na hora. */
