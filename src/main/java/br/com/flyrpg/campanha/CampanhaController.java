@@ -1,0 +1,57 @@
+package br.com.flyrpg.campanha;
+
+import br.com.flyrpg.campanha.dto.CampanhaDto;
+import br.com.flyrpg.campanha.dto.PedidoDeCampanha;
+import br.com.flyrpg.campanha.dto.ResumoDeCampanhaDto;
+import br.com.flyrpg.comum.seguranca.UsuarioLogado;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** As campanhas de quem está logado, como mestre ou como jogador. */
+@RestController
+@RequestMapping("/api/campanhas")
+public class CampanhaController {
+
+    private final CampanhaService campanhas;
+
+    public CampanhaController(CampanhaService campanhas) {
+        this.campanhas = campanhas;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CampanhaDto criar(UsuarioLogado eu, @Valid @RequestBody PedidoDeCampanha pedido) {
+        return campanhas.criar(eu.id(), pedido);
+    }
+
+    @GetMapping
+    public List<ResumoDeCampanhaDto> minhas(UsuarioLogado eu) {
+        return campanhas.minhas(eu.id());
+    }
+
+    @GetMapping("/{id}")
+    public CampanhaDto ver(UsuarioLogado eu, @PathVariable long id) {
+        return campanhas.ver(id, eu.id());
+    }
+
+    @PutMapping("/{id}")
+    public CampanhaDto editar(UsuarioLogado eu, @PathVariable long id, @Valid @RequestBody PedidoDeCampanha pedido) {
+        return campanhas.editar(id, eu.id(), pedido);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void apagar(UsuarioLogado eu, @PathVariable long id) {
+        campanhas.apagar(id, eu.id());
+    }
+}
