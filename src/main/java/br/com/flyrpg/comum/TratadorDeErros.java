@@ -1,5 +1,6 @@
 package br.com.flyrpg.comum;
 
+import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpHeaders;
@@ -25,6 +26,23 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
     ProblemDetail erroDaApi(ErroDaApi erro) {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(erro.status(), erro.getMessage());
         problema.setTitle(erro.titulo());
+        return problema;
+    }
+
+    /** 422: o pedido chegou certo, mas quebra uma regra do jogo. Leva todas as regras quebradas. */
+    @ExceptionHandler(RegraVioladaException.class)
+    ProblemDetail regraViolada(RegraVioladaException erro) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, erro.getMessage());
+        problema.setTitle("Regra do jogo");
+        problema.setProperty("erros", erro.erros());
+        return problema;
+    }
+
+    /** 400: as regras recusam valores impossíveis (ex.: "1d0", nível 21) com IllegalArgumentException. */
+    @ExceptionHandler(IllegalArgumentException.class)
+    ProblemDetail valorImpossivel(IllegalArgumentException erro) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, erro.getMessage());
+        problema.setTitle("Valor inválido");
         return problema;
     }
 
