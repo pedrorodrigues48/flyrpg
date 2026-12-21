@@ -8,6 +8,7 @@ import { temaDoSistema, useTema } from '../../tema/tema'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './Campanha.module.css'
 import { CartaoNaMesa } from './CartaoNaMesa'
+import { EscudoDoMestre } from './EscudoDoMestre'
 import { EscolhaDePersonagem } from './EscolhaDePersonagem'
 import { RolagensDaMesa } from './RolagensDaMesa'
 
@@ -64,6 +65,8 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
       </div>
       {campanha.descricao && <p className={estilo.texto}>{campanha.descricao}</p>}
       <Erro erro={acao.erro} />
+
+      {souMestre && <EscudoDoMestre campanhaId={campanha.id} />}
 
       <section className={`ds-folha ${estilo.folha}`} aria-labelledby="mesa">
         <h2 id="mesa" className="ds-titulo">

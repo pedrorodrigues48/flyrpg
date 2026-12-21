@@ -278,6 +278,28 @@ export type MembroDaCampanha = {
   souEu: boolean
   personagem: PersonagemNaMesa | null
 }
+/** Uma linha do Escudo do Mestre. */
+export type LinhaDoEscudo = {
+  membroId: number
+  jogador: string
+  personagemId: number
+  nome: string
+  classe: string
+  codigoDaClasse: string
+  nivel: number
+  pvAtual: number
+  pvMaximo: number
+  pvTemporarios: number
+  faixa: FaixaDePv
+  classeDeArmadura: number
+  iniciativa: number
+  deslocamento: number
+  percepcaoPassiva: number
+  /** null se a classe não conjura. */
+  cdDeMagia: number | null
+  condicoes: string[]
+}
+export type Escudo = { grupo: LinhaDoEscudo[] }
 export type Convite = { campanhaId: number; nome: string; mestre: string; sistema: Sistema; jaParticipo: boolean }
 export type Campanha = {
   id: number

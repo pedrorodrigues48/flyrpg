@@ -2,7 +2,7 @@
 import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
-  Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
+  Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
   PedidoDePersonagem, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -134,6 +134,8 @@ export const campanhas = {
     chamar<Campanha>(`/campanhas/${id}/personagem`, { metodo: 'PUT', corpo: { personagemId } }),
   remover: (id: number, membroId: number) =>
     chamar<void>(`/campanhas/${id}/membros/${membroId}`, { metodo: 'DELETE' }),
+  escudo: (id: number) => chamar<Escudo>(`/campanhas/${id}/escudo`),
+  fichaDoMembro: (id: number, membroId: number) => chamar<FichaCompleta>(`/campanhas/${id}/membros/${membroId}/ficha`),
   retratoNaMesa: (id: number, membroId: number) => chamarArquivo(`/campanhas/${id}/membros/${membroId}/retrato`),
   verConvite: (codigo: string) => chamar<Convite>(`/convites/${encodeURIComponent(codigo)}`),
   aceitarConvite: (codigo: string, personagemId: number | null) =>

@@ -1,0 +1,76 @@
+/* O Escudo do Mestre: uma tabela densa, com o PV pintado pela faixa. */
+.rolagem {
+  overflow-x: auto;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--ds-2) var(--ds-3);
+  border-bottom: 1px solid var(--ds-sup-borda);
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tabela thead th {
+  font: 600 var(--ds-tam-pequeno) / 1.2 var(--ds-fonte-dados);
+  color: var(--ds-sup-fraco);
+  text-transform: uppercase;
+}
+
+.tabela th[scope='row'],
+.tabela thead th:first-child {
+  text-align: left;
+}
+
+.tabela th[scope='row'] {
+  display: grid;
+  font-weight: inherit;
+}
+
+.tabela td:last-child {
+  text-align: left;
+  white-space: normal;
+}
+
+.nome {
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
+  color: inherit;
+}
+
+.nome:hover {
+  text-decoration: underline;
+}
+
+.pv :global(.ds-numero) {
+  font-size: 1.5rem;
+}
+
+.pv[data-faixa='BAIXO'] {
+  color: var(--ds-pv-baixo);
+}
+
+.pv[data-faixa='CRITICO'],
+.pv[data-faixa='CAIDO'],
+.pv[data-faixa='MORTO'] {
+  color: var(--ds-pv-critico);
+}
+
+.temporarios {
+  color: var(--ds-sup-fraco);
+}
+
+.condicoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
