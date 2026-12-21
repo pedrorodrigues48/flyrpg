@@ -8,7 +8,7 @@ export default defineConfig({
     strictPort: true,
     // As telas chamam /api/... e o Vite repassa para a API Spring.
     // Assim navegador e API parecem o mesmo site e não precisa de CORS.
-    proxy: { '/api': 'http://localhost:8080' },
+    proxy: { '/api': 'http://localhost:8080', '/ws': { target: 'ws://localhost:8080', ws: true } },
   },
   test: {
     environment: 'jsdom',

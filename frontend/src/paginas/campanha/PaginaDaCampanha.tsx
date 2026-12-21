@@ -8,6 +8,8 @@ import { temaDoSistema, useTema } from '../../tema/tema'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './Campanha.module.css'
 import { CartaoNaMesa } from './CartaoNaMesa'
+import { NaMesaAgora } from '../../mesa/NaMesaAgora'
+import { ProvedorDaMesa } from '../../mesa/ProvedorDaMesa'
 import { EscudoDoMestre } from './EscudoDoMestre'
 import { EscolhaDePersonagem } from './EscolhaDePersonagem'
 import { SessoesDaMesa } from './SessoesDaMesa'
@@ -20,7 +22,11 @@ export function PaginaDaCampanha() {
   useTema(temaDoSistema(campanha.dados?.sistema))
 
   if (!campanha.dados) return campanha.erro ? <Erro erro={campanha.erro} /> : <Carregando />
-  return <CampanhaAberta campanha={campanha.dados} trocar={campanha.trocar} recarregar={campanha.recarregar} />
+  return (
+    <ProvedorDaMesa campanhaId={campanha.dados.id}>
+      <CampanhaAberta campanha={campanha.dados} trocar={campanha.trocar} recarregar={campanha.recarregar} />
+    </ProvedorDaMesa>
+  )
 }
 
 type Aberta = { campanha: Campanha; trocar: (c: Campanha) => void; recarregar: () => void }
@@ -84,6 +90,7 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
         </div>
       </div>
       {campanha.descricao && <p className={estilo.texto}>{campanha.descricao}</p>}
+      <NaMesaAgora />
       <Erro erro={acao.erro} />
 
       {souMestre ? (

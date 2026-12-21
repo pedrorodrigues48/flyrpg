@@ -29,6 +29,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
+
+        <!-- A mesa ao vivo: rolagens, chat, iniciativa e handouts chegam para todos pelo WebSocket -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
         <!-- Confere os dados que chegam (@NotBlank, @Email...) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -44,6 +44,8 @@ public class ConfiguracaoDeSeguranca {
                         .requestMatchers(HttpMethod.GET, "/api/compendio/**").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // A mesa ao vivo confere o token sozinha, na entrada (o navegador não manda cabeçalho no WebSocket)
+                        .requestMatchers("/ws/**").permitAll()
                         .anyRequest().authenticated())
                 // Confere o "Authorization: Bearer ..." de cada requisição
                 .oauth2ResourceServer(servidor -> servidor.jwt(Customizer.withDefaults()));

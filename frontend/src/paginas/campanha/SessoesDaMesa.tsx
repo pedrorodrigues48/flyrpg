@@ -4,6 +4,7 @@ import type { Sessao } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { quando } from '../../util/formato'
+import { useAoVivo } from '../../mesa/contextoDaMesa'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
 import estilo from './SessoesDaMesa.module.css'
@@ -23,6 +24,7 @@ function paraCampo(iso: string | null): string {
 /** A agenda e o diário de sessões da campanha. Todos leem; só o mestre escreve. */
 export function SessoesDaMesa({ campanhaId, souMestre }: { campanhaId: number; souMestre: boolean }) {
   const lista = useCarregar(() => sessoes.listar(campanhaId), `sessoes-${campanhaId}`)
+  useAoVivo(['sessao', 'reconectou'], lista.recarregar)
   const acao = useAcao()
   const [rascunho, setRascunho] = useState<Rascunho | null>(null)
 
