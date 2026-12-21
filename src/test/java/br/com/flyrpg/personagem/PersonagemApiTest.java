@@ -153,6 +153,31 @@ class PersonagemApiTest extends ApiTest {
                     .andExpect(jsonPath("$.ficha.pvMaximo").value(14))
                     .andExpect(jsonPath("$.ficha.deslocamento").value(25));
         }
+
+        @Test
+        void aFichaContaOQueOProximoNivelTraz() throws Exception {
+            long thorin = criarPersonagem(pedro, THORIN);
+
+            buscar("/api/personagens/" + thorin + "/ficha", pedro)
+                    .andExpect(jsonPath("$.proximoNivel.nivel").value(2))
+                    .andExpect(jsonPath("$.proximoNivel.daAumentoDeAtributo").value(false))
+                    .andExpect(jsonPath("$.proximoNivel.ganhos", hasItem("Surto de Ação (1 uso)")));
+        }
+
+        @Test
+        void aFichaAvisaQuandoOProximoNivelPedeAumentoDeAtributo() throws Exception {
+            long thorin = criarPersonagem(pedro, THORIN);
+            for (int i = 0; i < 2; i++) {
+                postar("/api/personagens/" + thorin + "/subir-de-nivel", pedro, "{ \"metodoDePv\": \"MEDIA\" }")
+                        .andExpect(status().isOk());
+            }
+
+            buscar("/api/personagens/" + thorin + "/ficha", pedro)
+                    .andExpect(jsonPath("$.personagem.nivel").value(3))
+                    .andExpect(jsonPath("$.proximoNivel.nivel").value(4))
+                    .andExpect(jsonPath("$.proximoNivel.daAumentoDeAtributo").value(true))
+                    .andExpect(jsonPath("$.proximoNivel.ganhos", hasItem("Aumento de Valor de Atributo")));
+        }
     }
 
     @Nested

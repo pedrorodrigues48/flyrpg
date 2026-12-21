@@ -15,6 +15,7 @@ import br.com.flyrpg.regras.dnd5e.MetodoDeAtributos;
 import br.com.flyrpg.regras.dnd5e.PersonagemCriado;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.RolagemDeAtributos;
+import br.com.flyrpg.regras.dnd5e.srd.Progressoes;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -74,7 +75,8 @@ public class PersonagemService {
     @Transactional(readOnly = true)
     public FichaDto ficha(long personagemId, long usuarioId) {
         Personagem personagem = doDono(personagemId, usuarioId);
-        return new FichaDto(PersonagemDto.de(personagem), calcularFicha(personagem));
+        return new FichaDto(PersonagemDto.de(personagem), calcularFicha(personagem),
+                FichaDto.ProximoNivel.depoisDo(personagem.getNivel(), Progressoes.da(personagem.getClasse())));
     }
 
     @Transactional
