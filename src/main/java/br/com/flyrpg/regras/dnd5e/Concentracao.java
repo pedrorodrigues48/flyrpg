@@ -29,4 +29,12 @@ public final class Concentracao {
         }
         return resultadoDoTeste >= cdAoSofrer(dano) ? magias : magias.semConcentracao();
     }
+
+    /** Ficar incapacitado (ou morrer) derruba a concentração na hora, sem teste. */
+    public static MagiasDoPersonagem aposCondicoes(MagiasDoPersonagem magias, Condicoes condicoes) {
+        if (magias.concentracao().isPresent() && (condicoes.incapacitado() || condicoes.morto())) {
+            return magias.semConcentracao();
+        }
+        return magias;
+    }
 }
