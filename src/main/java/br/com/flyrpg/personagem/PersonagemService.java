@@ -16,6 +16,7 @@ import br.com.flyrpg.regras.dnd5e.PersonagemCriado;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.RolagemDeAtributos;
 import br.com.flyrpg.regras.dnd5e.srd.Progressoes;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -96,6 +97,12 @@ public class PersonagemService {
             throw new ProibidoException("Esse personagem não é seu");
         }
         return personagem;
+    }
+
+    /** Para a campanha mostrar quem está na mesa: ela já conferiu quem pode ver. */
+    @Transactional(readOnly = true)
+    public List<Personagem> porIds(Collection<Long> ids) {
+        return personagens.findAllById(ids);
     }
 
     public Ficha calcularFicha(Personagem personagem) {

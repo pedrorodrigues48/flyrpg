@@ -46,6 +46,11 @@ public class Membro {
         this.entrouEm = Instant.now();
     }
 
+    /** Trocar o personagem com que joga (ou ficar sem, com null). */
+    public void jogarCom(Long personagemId) {
+        this.personagemId = personagemId;
+    }
+
     public boolean ehMestre() {
         return papel == Papel.MESTRE;
     }

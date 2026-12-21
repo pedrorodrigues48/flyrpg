@@ -1,16 +1,21 @@
 package br.com.flyrpg.campanha;
 
 import br.com.flyrpg.campanha.dto.CampanhaDto;
+import br.com.flyrpg.campanha.dto.ConviteDto;
 import br.com.flyrpg.campanha.dto.PedidoDeCampanha;
 import br.com.flyrpg.campanha.dto.ResumoDeCampanhaDto;
 import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.comum.ProibidoException;
 import br.com.flyrpg.conta.Usuario;
 import br.com.flyrpg.conta.UsuarioRepository;
+import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -24,7 +29,11 @@ public class CampanhaService {
     private final MembroRepository membros;
     private final UsuarioRepository usuarios;
 
-    public CampanhaService(CampanhaRepository campanhas, MembroRepository membros, UsuarioRepository usuarios) {
+    private final PersonagemService personagens;
+
+    public CampanhaService(CampanhaRepository campanhas, MembroRepository membros, UsuarioRepository usuarios,
+                           PersonagemService personagens) {
+        this.personagens = personagens;
         this.campanhas = campanhas;
         this.membros = membros;
         this.usuarios = usuarios;
@@ -80,6 +89,64 @@ public class CampanhaService {
         campanhas.deleteById(campanhaId);
     }
 
+    @Transactional
+    public CampanhaDto trocarCodigoDeConvite(long campanhaId, long usuarioId) {
+        Membro eu = doMestre(campanhaId, usuarioId);
+        Campanha campanha = campanhas.findById(campanhaId).orElseThrow();
+        campanha.trocarCodigoDeConvite();
+        return mostrar(campanha, eu);
+    }
+
+    @Transactional(readOnly = true)
+    public ConviteDto verConvite(String codigo, long usuarioId) {
+        Campanha campanha = comConvite(codigo);
+        List<Membro> daCampanha = membros.findByCampanhaIdOrderByIdAsc(campanha.getId());
+        Map<Long, String> nomes = nomesDe(daCampanha);
+        String mestre = daCampanha.stream().filter(Membro::ehMestre)
+                .map(m -> nomes.get(m.getUsuarioId())).findFirst().orElse("");
+        boolean jaParticipo = daCampanha.stream().anyMatch(m -> m.getUsuarioId() == usuarioId);
+        return new ConviteDto(campanha.getId(), campanha.getNome(), mestre, campanha.getSistema(), jaParticipo);
+    }
+
+    /** Entrar como jogador. Quem já participa só recebe a campanha de volta. */
+    @Transactional
+    public CampanhaDto aceitarConvite(String codigo, long usuarioId, Long personagemId) {
+        Campanha campanha = comConvite(codigo);
+        Membro eu = membros.findByCampanhaIdAndUsuarioId(campanha.getId(), usuarioId).orElseGet(() -> {
+            conferirPersonagem(campanha, usuarioId, personagemId);
+            return membros.save(new Membro(campanha.getId(), usuarioId, Papel.JOGADOR, personagemId));
+        });
+        return mostrar(campanha, eu);
+    }
+
+    @Transactional
+    public CampanhaDto escolherPersonagem(long campanhaId, long usuarioId, Long personagemId) {
+        Membro eu = membroDe(campanhaId, usuarioId);
+        if (eu.ehMestre()) {
+            throw new RegraVioladaException(List.of("O mestre não joga com personagem na própria campanha"));
+        }
+        Campanha campanha = campanhas.findById(campanhaId).orElseThrow();
+        conferirPersonagem(campanha, usuarioId, personagemId);
+        eu.jogarCom(personagemId);
+        return mostrar(campanha, eu);
+    }
+
+    /** O mestre tira um jogador; o jogador tira a si mesmo. O mestre não sai: apaga a campanha. */
+    @Transactional
+    public void remover(long campanhaId, long usuarioId, long membroId) {
+        Membro eu = membroDe(campanhaId, usuarioId);
+        Membro alvo = membros.findById(membroId)
+                .filter(m -> m.getCampanhaId() == campanhaId)
+                .orElseThrow(() -> new NaoEncontradoException("Essa pessoa não está na campanha"));
+        if (!eu.ehMestre() && !eu.getId().equals(alvo.getId())) {
+            throw new ProibidoException("Só o mestre pode remover outra pessoa");
+        }
+        if (alvo.ehMestre()) {
+            throw new RegraVioladaException(List.of("O mestre não sai da campanha: se quiser encerrar, apague a campanha"));
+        }
+        membros.delete(alvo);
+    }
+
     /**
      * A participação de quem pediu: 404 se a campanha não existe, 403 se não participa dela.
      * Os outros módulos (sessões, encontros, wiki...) passam por aqui antes de qualquer coisa.
@@ -103,16 +170,41 @@ public class CampanhaService {
         return eu;
     }
 
+    private Campanha comConvite(String codigo) {
+        return campanhas.findByCodigoDeConvite(CodigoDeConvite.arrumar(codigo))
+                .orElseThrow(() -> new NaoEncontradoException("Convite não encontrado: peça um novo ao mestre"));
+    }
+
+    /** O personagem precisa ser de quem está entrando e do mesmo sistema da campanha. */
+    private void conferirPersonagem(Campanha campanha, long usuarioId, Long personagemId) {
+        if (personagemId == null) {
+            return;
+        }
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        if (personagem.getSistema() != campanha.getSistema()) {
+            throw new RegraVioladaException(List.of("Esse personagem é de outro sistema de RPG"));
+        }
+    }
+
     private CampanhaDto mostrar(Campanha campanha, Membro eu) {
         List<Membro> daCampanha = membros.findByCampanhaIdOrderByIdAsc(campanha.getId());
         Map<Long, String> nomes = nomesDe(daCampanha);
+        Map<Long, Personagem> naMesa = personagens.porIds(daCampanha.stream()
+                        .map(Membro::getPersonagemId).filter(Objects::nonNull).toList()).stream()
+                .collect(Collectors.toMap(Personagem::getId, Function.identity()));
         List<CampanhaDto.MembroDto> lista = daCampanha.stream()
                 .sorted(Comparator.comparing(Membro::getPapel))
                 .map(m -> new CampanhaDto.MembroDto(m.getId(), nomes.get(m.getUsuarioId()), m.getPapel(),
-                        m.getUsuarioId() == eu.getUsuarioId()))
+                        m.getUsuarioId() == eu.getUsuarioId(), naMesa(naMesa.get(m.getPersonagemId()))))
                 .toList();
         return new CampanhaDto(campanha.getId(), campanha.getNome(), campanha.getDescricao(), campanha.getSistema(),
-                eu.getPapel(), lista);
+                eu.getPapel(), eu.ehMestre() ? campanha.getCodigoDeConvite() : null, lista);
+    }
+
+    private static CampanhaDto.PersonagemNaMesaDto naMesa(Personagem personagem) {
+        return personagem == null ? null : new CampanhaDto.PersonagemNaMesaDto(personagem.getId(),
+                personagem.getNome(), personagem.getRaca().nome(), personagem.getClasse().nome(),
+                personagem.getNivel());
     }
 
     private Map<Long, String> nomesDe(Collection<Membro> deQuem) {

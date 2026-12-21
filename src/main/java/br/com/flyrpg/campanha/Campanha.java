@@ -30,6 +30,9 @@ public class Campanha {
     @Column(nullable = false, updatable = false)
     private Sistema sistema = Sistema.DND_5E;
 
+    @Column(name = "codigo_convite", nullable = false, unique = true)
+    private String codigoDeConvite;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
 
@@ -39,12 +42,22 @@ public class Campanha {
     public Campanha(String nome, String descricao) {
         this.nome = nome;
         this.descricao = descricao;
+        this.codigoDeConvite = CodigoDeConvite.novo();
         this.criadoEm = Instant.now();
     }
 
     public void editar(String nome, String descricao) {
         this.nome = nome;
         this.descricao = descricao;
+    }
+
+    /** O código antigo deixa de valer: serve para quando o link vazou. */
+    public void trocarCodigoDeConvite() {
+        this.codigoDeConvite = CodigoDeConvite.novo();
+    }
+
+    public String getCodigoDeConvite() {
+        return codigoDeConvite;
     }
 
     public Long getId() {

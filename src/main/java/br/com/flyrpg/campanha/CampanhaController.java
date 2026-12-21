@@ -2,6 +2,7 @@ package br.com.flyrpg.campanha;
 
 import br.com.flyrpg.campanha.dto.CampanhaDto;
 import br.com.flyrpg.campanha.dto.PedidoDeCampanha;
+import br.com.flyrpg.campanha.dto.PedidoDePersonagemNaMesa;
 import br.com.flyrpg.campanha.dto.ResumoDeCampanhaDto;
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import jakarta.validation.Valid;
@@ -47,6 +48,24 @@ public class CampanhaController {
     @PutMapping("/{id}")
     public CampanhaDto editar(UsuarioLogado eu, @PathVariable long id, @Valid @RequestBody PedidoDeCampanha pedido) {
         return campanhas.editar(id, eu.id(), pedido);
+    }
+
+    /** Gera outro código: o convite antigo para de funcionar. */
+    @PostMapping("/{id}/convite")
+    public CampanhaDto trocarCodigoDeConvite(UsuarioLogado eu, @PathVariable long id) {
+        return campanhas.trocarCodigoDeConvite(id, eu.id());
+    }
+
+    @PutMapping("/{id}/personagem")
+    public CampanhaDto escolherPersonagem(UsuarioLogado eu, @PathVariable long id,
+                                          @RequestBody PedidoDePersonagemNaMesa pedido) {
+        return campanhas.escolherPersonagem(id, eu.id(), pedido.personagemId());
+    }
+
+    @DeleteMapping("/{id}/membros/{membroId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remover(UsuarioLogado eu, @PathVariable long id, @PathVariable long membroId) {
+        campanhas.remover(id, eu.id(), membroId);
     }
 
     @DeleteMapping("/{id}")
