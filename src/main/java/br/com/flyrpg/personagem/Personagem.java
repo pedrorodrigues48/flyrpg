@@ -4,9 +4,13 @@ import br.com.flyrpg.regras.dnd5e.Armadura;
 import br.com.flyrpg.regras.dnd5e.Atributos;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.Classe;
+import br.com.flyrpg.regras.dnd5e.Condicao;
+import br.com.flyrpg.regras.dnd5e.Condicoes;
 import br.com.flyrpg.regras.dnd5e.DadosDaFicha;
+import br.com.flyrpg.regras.dnd5e.DadosDeVida;
 import br.com.flyrpg.regras.dnd5e.Pericia;
 import br.com.flyrpg.regras.dnd5e.PersonagemCriado;
+import br.com.flyrpg.regras.dnd5e.PontosDeVida;
 import br.com.flyrpg.regras.dnd5e.Raca;
 import br.com.flyrpg.regras.dnd5e.ResultadoDaSubida;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
@@ -96,6 +100,28 @@ public class Personagem {
     @Enumerated(EnumType.STRING)
     private Set<Pericia> pericias = new HashSet<>();
 
+    @Column(name = "pv_temporario")
+    private int pvTemporario;
+
+    @Column(name = "sucessos_contra_morte")
+    private int sucessosContraMorte;
+
+    @Column(name = "falhas_contra_morte")
+    private int falhasContraMorte;
+
+    private boolean morto;
+
+    @Column(name = "dados_de_vida_gastos")
+    private int dadosDeVidaGastos;
+
+    private int exaustao;
+
+    @ElementCollection
+    @CollectionTable(name = "condicao_ativa", joinColumns = @JoinColumn(name = "personagem_id"))
+    @Column(name = "condicao")
+    @Enumerated(EnumType.STRING)
+    private Set<Condicao> condicoes = new HashSet<>();
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
 
@@ -142,6 +168,37 @@ public class Personagem {
     public void vestir(String codigoDaArmadura, boolean escudo) {
         this.armaduraVestida = codigoDaArmadura;
         this.comEscudo = escudo;
+    }
+
+    public PontosDeVida getPontosDeVida() {
+        return new PontosDeVida(pvAtual, pvTemporario, sucessosContraMorte, falhasContraMorte, morto);
+    }
+
+    public void guardar(PontosDeVida pv) {
+        this.pvAtual = pv.atual();
+        this.pvTemporario = pv.temporarios();
+        this.sucessosContraMorte = pv.sucessos();
+        this.falhasContraMorte = pv.falhas();
+        this.morto = pv.morto();
+    }
+
+    /** Um dado de vida por nível, do tamanho do dado da classe. */
+    public DadosDeVida getDadosDeVida() {
+        return new DadosDeVida(getClasse().dadoDeVida(), nivel, dadosDeVidaGastos);
+    }
+
+    public void guardar(DadosDeVida dados) {
+        this.dadosDeVidaGastos = dados.gastos();
+    }
+
+    public Condicoes getCondicoes() {
+        return new Condicoes(condicoes, exaustao);
+    }
+
+    public void guardar(Condicoes novas) {
+        this.condicoes.clear();
+        this.condicoes.addAll(novas.marcadas());
+        this.exaustao = novas.exaustao();
     }
 
     public String getConcentrandoEm() {
@@ -220,10 +277,6 @@ public class Personagem {
 
     public int getPvAtual() {
         return pvAtual;
-    }
-
-    void setPvAtual(int pvAtual) {
-        this.pvAtual = pvAtual;
     }
 
     public Set<Pericia> getPericias() {

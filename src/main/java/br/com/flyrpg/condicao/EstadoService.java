@@ -1,0 +1,230 @@
+package br.com.flyrpg.condicao;
+
+import br.com.flyrpg.condicao.dto.DanoDto;
+import br.com.flyrpg.condicao.dto.DescansoCurtoDto;
+import br.com.flyrpg.condicao.dto.EstadoDto;
+import br.com.flyrpg.condicao.dto.TesteContraMorteDto;
+import br.com.flyrpg.dados.Modo;
+import br.com.flyrpg.dados.RolagemService;
+import br.com.flyrpg.dados.dto.RolagemDto;
+import br.com.flyrpg.magia.MagiaService;
+import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.regras.dnd5e.Atributo;
+import br.com.flyrpg.regras.dnd5e.Concentracao;
+import br.com.flyrpg.regras.dnd5e.Condicao;
+import br.com.flyrpg.regras.dnd5e.Condicoes;
+import br.com.flyrpg.regras.dnd5e.Descanso;
+import br.com.flyrpg.regras.dnd5e.Ficha;
+import br.com.flyrpg.regras.dnd5e.MagiasDoPersonagem;
+import br.com.flyrpg.regras.dnd5e.PontosDeVida;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.UnaryOperator;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * PV, condições e descansos. Cada ação passa pelas regras e depois junta as
+ * consequências: cair a 0 PV deixa inconsciente, o que derruba a concentração.
+ */
+@Service
+public class EstadoService {
+
+    private final PersonagemService personagens;
+    private final MagiaService magias;
+    private final RolagemService rolagens;
+    private final Descanso descanso;
+
+    public EstadoService(PersonagemService personagens, MagiaService magias, RolagemService rolagens,
+                         Descanso descanso) {
+        this.personagens = personagens;
+        this.magias = magias;
+        this.rolagens = rolagens;
+        this.descanso = descanso;
+    }
+
+    @Transactional(readOnly = true)
+    public EstadoDto ver(long personagemId, long usuarioId) {
+        return mostrar(personagens.doDono(personagemId, usuarioId));
+    }
+
+    @Transactional
+    public DanoDto sofrerDano(long personagemId, long usuarioId, int dano, boolean critico) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PontosDeVida depois = personagem.getPontosDeVida().sofrerDano(dano, pvMaximo(personagem), critico);
+        personagem.guardar(depois);
+        if (depois.caido() && !depois.morto()) {
+            personagem.guardar(personagem.getCondicoes().aplicar(Condicao.INCONSCIENTE));
+        }
+
+        RolagemDto salvaguarda = null;
+        String encerrada = null;
+        Optional<MagiasDoPersonagem> doPersonagem = magias.doPersonagem(personagem);
+        if (doPersonagem.isPresent() && doPersonagem.get().concentracao().isPresent()) {
+            MagiasDoPersonagem antes = doPersonagem.get();
+            MagiasDoPersonagem agora = depois.morto()
+                    ? antes.semConcentracao()
+                    : Concentracao.aposCondicoes(antes, personagem.getCondicoes());
+            if (agora.concentracao().isPresent() && dano > 0) {
+                // Regra: salvaguarda de CON com CD 10 ou metade do dano, o que for maior
+                salvaguarda = rolarSalvaguardaDeConcentracao(personagem, dano);
+                agora = Concentracao.aposDano(agora, dano, salvaguarda.total());
+            }
+            if (agora.concentracao().isEmpty()) {
+                encerrada = antes.concentrandoEm();
+            }
+            magias.guardar(personagem, agora);
+        }
+        return new DanoDto(mostrar(personagem), salvaguarda, encerrada);
+    }
+
+    @Transactional
+    public EstadoDto curar(long personagemId, long usuarioId, int cura) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PontosDeVida antes = personagem.getPontosDeVida();
+        PontosDeVida depois = antes.curar(cura, pvMaximo(personagem));
+        personagem.guardar(depois);
+        acordarSeVoltouDoZero(personagem, antes, depois);
+        return mostrar(personagem);
+    }
+
+    @Transactional
+    public EstadoDto ganharTemporarios(long personagemId, long usuarioId, int quantidade) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        personagem.guardar(personagem.getPontosDeVida().ganharTemporarios(quantidade));
+        return mostrar(personagem);
+    }
+
+    /** O servidor rola o d20 e guarda no histórico de rolagens. */
+    @Transactional
+    public TesteContraMorteDto testeContraMorte(long personagemId, long usuarioId) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PontosDeVida antes = personagem.getPontosDeVida();
+        // Confere antes de rolar: quem não está caído não gasta rolagem
+        antes.testeContraMorte(PontosDeVida.CD_CONTRA_MORTE);
+
+        RolagemDto d20 = rolagens.rolar(usuarioId, personagemId, "Teste contra a morte", "1d20", Modo.NORMAL);
+        PontosDeVida depois = antes.testeContraMorte(d20.total());
+        personagem.guardar(depois);
+        acordarSeVoltouDoZero(personagem, antes, depois);
+        return new TesteContraMorteDto(mostrar(personagem), d20);
+    }
+
+    @Transactional
+    public EstadoDto estabilizar(long personagemId, long usuarioId) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        personagem.guardar(personagem.getPontosDeVida().estabilizar());
+        return mostrar(personagem);
+    }
+
+    @Transactional
+    public EstadoDto aplicarCondicao(long personagemId, long usuarioId, Condicao condicao) {
+        return mudarCondicoes(personagemId, usuarioId, condicoes -> condicoes.aplicar(condicao));
+    }
+
+    @Transactional
+    public EstadoDto removerCondicao(long personagemId, long usuarioId, Condicao condicao) {
+        return mudarCondicoes(personagemId, usuarioId, condicoes -> condicoes.remover(condicao));
+    }
+
+    @Transactional
+    public EstadoDto mudarExaustao(long personagemId, long usuarioId, int nivel) {
+        return mudarCondicoes(personagemId, usuarioId, condicoes -> condicoes.comExaustao(nivel));
+    }
+
+    @Transactional
+    public DescansoCurtoDto descansoCurto(long personagemId, long usuarioId, int dadosAGastar) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        Ficha ficha = personagens.calcularFicha(personagem);
+        Descanso.ResultadoDoCurto resultado = descanso.curto(estadoDasRegras(personagem), ficha.pvMaximo(),
+                ficha.modificador(Atributo.CONSTITUICAO), dadosAGastar);
+        guardar(personagem, resultado.estado());
+        return new DescansoCurtoDto(mostrar(personagem), resultado.rolagens(), resultado.pvRecuperados());
+    }
+
+    @Transactional
+    public EstadoDto descansoLongo(long personagemId, long usuarioId) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        Ficha ficha = personagens.calcularFicha(personagem);
+        guardar(personagem, descanso.longo(estadoDasRegras(personagem), ficha.pvMaximo()));
+        return mostrar(personagem);
+    }
+
+    private EstadoDto mudarCondicoes(long personagemId, long usuarioId, UnaryOperator<Condicoes> mudanca) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        Condicoes condicoes = mudanca.apply(personagem.getCondicoes());
+        personagem.guardar(condicoes);
+
+        PontosDeVida pv = personagem.getPontosDeVida();
+        if (condicoes.morto()) {
+            // Exaustão 6: morte
+            pv = new PontosDeVida(0, 0, 0, 0, true);
+        } else if (pv.atual() > pvMaximo(personagem)) {
+            // Exaustão 4 corta o PV máximo pela metade: o atual não pode passar dele
+            pv = new PontosDeVida(pvMaximo(personagem), pv.temporarios(), pv.sucessos(), pv.falhas(), pv.morto());
+        }
+        personagem.guardar(pv);
+
+        // Incapacitado (ou morto) não mantém concentração
+        magias.doPersonagem(personagem).ifPresent(atuais -> magias.guardar(personagem,
+                condicoes.morto() ? atuais.semConcentracao() : Concentracao.aposCondicoes(atuais, condicoes)));
+        return mostrar(personagem);
+    }
+
+    private void acordarSeVoltouDoZero(Personagem personagem, PontosDeVida antes, PontosDeVida depois) {
+        if (antes.atual() == 0 && depois.atual() > 0) {
+            personagem.guardar(personagem.getCondicoes().remover(Condicao.INCONSCIENTE));
+        }
+    }
+
+    private RolagemDto rolarSalvaguardaDeConcentracao(Personagem personagem, int dano) {
+        Ficha ficha = personagens.calcularFicha(personagem);
+        int bonus = ficha.salvaguarda(Atributo.CONSTITUICAO);
+        String expressao = bonus == 0 ? "1d20" : "1d20" + (bonus > 0 ? "+" : "") + bonus;
+        Modo modo = personagem.getCondicoes().modoDeSalvaguarda(Atributo.CONSTITUICAO);
+        String descricao = "Salvaguarda de concentração (CD " + Concentracao.cdAoSofrer(dano) + ")";
+        return rolagens.rolar(personagem.getDonoId(), personagem.getId(), descricao, expressao, modo);
+    }
+
+    private Descanso.Estado estadoDasRegras(Personagem personagem) {
+        return new Descanso.Estado(personagem.getPontosDeVida(), personagem.getDadosDeVida(),
+                personagem.getCondicoes(), magias.doPersonagem(personagem).orElse(null));
+    }
+
+    private void guardar(Personagem personagem, Descanso.Estado estado) {
+        personagem.guardar(estado.pv());
+        personagem.guardar(estado.dadosDeVida());
+        personagem.guardar(estado.condicoes());
+        if (estado.magias() != null) {
+            magias.guardar(personagem, estado.magias());
+        }
+    }
+
+    /** O PV máximo de agora: o da ficha, cortado pela exaustão. */
+    private int pvMaximo(Personagem personagem) {
+        return personagem.getCondicoes().pvMaximoCom(personagens.calcularFicha(personagem).pvMaximo());
+    }
+
+    private EstadoDto mostrar(Personagem personagem) {
+        Ficha ficha = personagens.calcularFicha(personagem);
+        Condicoes condicoes = personagem.getCondicoes();
+        PontosDeVida pv = personagem.getPontosDeVida();
+        var dadosDeVida = personagem.getDadosDeVida();
+
+        List<EstadoDto.CondicaoDto> marcadas = Arrays.stream(Condicao.values())
+                .filter(condicoes.marcadas()::contains)
+                .map(condicao -> new EstadoDto.CondicaoDto(condicao, condicao.nome()))
+                .toList();
+        return new EstadoDto(
+                new EstadoDto.Pv(pv.atual(), condicoes.pvMaximoCom(ficha.pvMaximo()), pv.temporarios(),
+                        pv.caido(), pv.estavel(), pv.morto(), pv.sucessos(), pv.falhas()),
+                new EstadoDto.DadosDeVida(dadosDeVida.faces(), dadosDeVida.total(), dadosDeVida.disponiveis()),
+                marcadas, condicoes.exaustao(), condicoes.incapacitado(),
+                condicoes.deslocamentoCom(ficha.deslocamento()),
+                new EstadoDto.Modos(condicoes.modoDeAtaque(), condicoes.modoDeTeste(),
+                        condicoes.modoDosAtaquesContra(true), condicoes.modoDosAtaquesContra(false),
+                        condicoes.acertoDePertoViraCritico()));
+    }
+}

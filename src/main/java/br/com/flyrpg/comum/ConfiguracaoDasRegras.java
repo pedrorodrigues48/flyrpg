@@ -6,6 +6,7 @@ import br.com.flyrpg.dados.Rolador;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeFicha;
 import br.com.flyrpg.regras.dnd5e.Conjurador;
 import br.com.flyrpg.regras.dnd5e.CriadorDePersonagem;
+import br.com.flyrpg.regras.dnd5e.Descanso;
 import br.com.flyrpg.regras.dnd5e.SubidaDeNivel;
 import br.com.flyrpg.regras.dnd5e.srd.Magias;
 import org.springframework.context.annotation.Bean;
@@ -48,5 +49,10 @@ public class ConfiguracaoDasRegras {
     @Bean
     Conjurador conjurador() {
         return new Conjurador(Magias::porCodigo);
+    }
+
+    @Bean
+    Descanso descanso(FonteAleatoria fonte) {
+        return new Descanso(fonte);
     }
 }
