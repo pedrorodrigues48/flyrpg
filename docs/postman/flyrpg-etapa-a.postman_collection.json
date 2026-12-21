@@ -1,0 +1,960 @@
+{
+  "info": {
+    "name": "FlyRPG · Etapa A (jogador)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Rode as pastas na ordem. O login guarda o token sozinho, e criar um personagem guarda o id dele."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "personagemId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 · Conta",
+      "item": [
+        {
+          "name": "Cadastrar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/contas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pedro@flyrpg.dev\",\n  \"senha\": \"dado-de-vinte\",\n  \"nome\": \"Pedro\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Se o e-mail já existir, dá 409: pule pro login."
+          }
+        },
+        {
+          "name": "Entrar (guarda o token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/contas/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contas",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pedro@flyrpg.dev\",\n  \"senha\": \"dado-de-vinte\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Quem sou eu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contas/eu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contas",
+                "eu"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 · Compêndio (sem login)",
+      "item": [
+        {
+          "name": "Raças",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/compendio/racas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "compendio",
+                "racas"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Classes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/compendio/classes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "compendio",
+                "classes"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Itens (em kg)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/compendio/itens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "compendio",
+                "itens"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Magias de mago até o 1º círculo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/compendio/magias?classe=mago&circuloMaximo=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "compendio",
+                "magias"
+              ],
+              "query": [
+                {
+                  "key": "classe",
+                  "value": "mago"
+                },
+                {
+                  "key": "circuloMaximo",
+                  "value": "1"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 · Personagem",
+      "item": [
+        {
+          "name": "Criar o Thorin (guarda o id)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Thorin\",\n  \"raca\": \"anao-da-colina\",\n  \"classe\": \"guerreiro\",\n  \"antecedente\": \"acolito\",\n  \"metodo\": \"VALORES_PADRAO\",\n  \"atributos\": {\n    \"forca\": 15,\n    \"destreza\": 10,\n    \"constituicao\": 14,\n    \"inteligencia\": 8,\n    \"sabedoria\": 13,\n    \"carisma\": 12\n  },\n  \"periciasDaClasse\": [\n    \"ATLETISMO\",\n    \"PERCEPCAO\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('personagemId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Meus personagens",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ficha",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/ficha",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "ficha"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Subir de nível (média)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/subir-de-nivel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "subir-de-nivel"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodoDePv\": \"MEDIA\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Rolar 4d6 pros atributos",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/rolagens-de-atributos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "rolagens-de-atributos"
+              ]
+            },
+            "description": "Pra criar pelo método de rolagem: mande o id desta rolagem em rolagemDeAtributosId, com metodo ROLAGEM."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 · Inventário",
+      "item": [
+        {
+          "name": "Ganhar uma cota de malha",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/inventario/itens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "inventario",
+                "itens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"cota-de-malha\",\n  \"quantidade\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Vestir a cota de malha",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/inventario/equipamento",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "inventario",
+                "equipamento"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"armadura\": \"cota-de-malha\",\n  \"escudo\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Moedas: 10 PO",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/inventario/moedas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "inventario",
+                "moedas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pc\": 0,\n  \"pp\": 0,\n  \"pe\": 0,\n  \"po\": 10,\n  \"pl\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Comprar 2 cordas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/inventario/compras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "inventario",
+                "compras"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"corda-de-canhamo\",\n  \"quantidade\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Pagar 5 PP (com troco)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/inventario/pagamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "inventario",
+                "pagamentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantidade\": 5,\n  \"moeda\": \"PP\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Ver o inventário em lb",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/inventario?unidade=LB",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "inventario"
+              ],
+              "query": [
+                {
+                  "key": "unidade",
+                  "value": "LB"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 · Dados",
+      "item": [
+        {
+          "name": "Rolar 1d20+5 com vantagem",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rolagens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rolagens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expressao\": \"1d20+5\",\n  \"modo\": \"VANTAGEM\",\n  \"descricao\": \"Ataque com o machado\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Histórico",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rolagens?quantas=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rolagens"
+              ],
+              "query": [
+                {
+                  "key": "quantas",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 · PV, condições e descansos",
+      "item": [
+        {
+          "name": "Ver o estado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "estado"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sofrer 10 de dano",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/estado/dano",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "estado",
+                "dano"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 10\n}"
+            }
+          }
+        },
+        {
+          "name": "Descanso curto (1 dado de vida)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/descansos/curto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "descansos",
+                "curto"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dados\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Ficar envenenado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/estado/condicoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "estado",
+                "condicoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"condicao\": \"ENVENENADO\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Tirar o envenenado",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/estado/condicoes/ENVENENADO",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "estado",
+                "condicoes",
+                "ENVENENADO"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Descanso longo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/descansos/longo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "descansos",
+                "longo"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 · Diário",
+      "item": [
+        {
+          "name": "Escrever",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/diario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "diario"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Sessão 1\",\n  \"texto\": \"Chegamos em Pedravila.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Ler o diário",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/diario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "diario"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8 · Magias (com a Elara)",
+      "item": [
+        {
+          "name": "Criar a Elara (guarda o id)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Elara\",\n  \"raca\": \"alto-elfo\",\n  \"classe\": \"mago\",\n  \"antecedente\": \"acolito\",\n  \"metodo\": \"VALORES_PADRAO\",\n  \"atributos\": {\n    \"forca\": 8,\n    \"destreza\": 14,\n    \"constituicao\": 13,\n    \"inteligencia\": 15,\n    \"sabedoria\": 12,\n    \"carisma\": 10\n  },\n  \"periciasDaClasse\": [\n    \"ARCANISMO\",\n    \"INVESTIGACAO\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('personagemId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver as magias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/magias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "magias"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Preparar as magias",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/magias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "magias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"truques\": [\n    \"luz\",\n    \"raio-de-fogo\",\n    \"maos-magicas\"\n  ],\n  \"magias\": [\n    \"misseis-magicos\",\n    \"detectar-magia\",\n    \"sono\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Conjurar Mísseis Mágicos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/magias/conjuracoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "magias",
+                "conjuracoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"magia\": \"misseis-magicos\",\n  \"circulo\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Detectar Magia como ritual (concentração)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/magias/conjuracoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "magias",
+                "conjuracoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"magia\": \"detectar-magia\",\n  \"ritual\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Sofrer 3 de dano (rola a concentração)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/personagens/{{personagemId}}/estado/dano",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "personagens",
+                "{{personagemId}}",
+                "estado",
+                "dano"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 3\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

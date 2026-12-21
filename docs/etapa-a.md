@@ -33,7 +33,7 @@ Primeiro as regras do jogo (domínio puro, só JUnit). Depois a API em cima dela
 
 - [x] **Bloco 9 · Base da API**: Spring Boot, PostgreSQL no Docker, Flyway, login com JWT, Swagger
 - [x] **Bloco 10 · Endpoints do jogador**: rolagens com histórico, personagem (com a rolagem de atributos feita no servidor), ficha, subir de nível, inventário (com a armadura vestida mudando a CA), magias, PV, condições e descansos, diário e o compêndio público do SRD
-- [ ] **Bloco 11 · Como testar**: guia de Postman e navegador
+- [x] **Bloco 11 · Como testar**: [docs/como-testar.md](como-testar.md) (Swagger, Postman e `curl`) e a coleção [docs/postman/](postman/)
 
 ## Exercícios guardados pro estudo
 
