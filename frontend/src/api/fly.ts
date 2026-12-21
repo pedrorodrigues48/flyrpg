@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
-  Agenda, Gerador, Handout, Horario, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -184,6 +184,16 @@ export const agenda = {
   ver: (campanhaId: number) => chamar<Agenda>(`/campanhas/${campanhaId}/agenda`),
   marcar: (campanhaId: number, horarios: Horario[]) =>
     chamar<Agenda>(`/campanhas/${campanhaId}/agenda`, { metodo: 'PUT', corpo: { horarios } }),
+}
+
+export const mapa = {
+  ver: (campanhaId: number) => chamar<Mapa>(`/campanhas/${campanhaId}/mapa`),
+  colocar: (campanhaId: number, pedido: { personagemId?: number; nome?: string }) =>
+    chamar<Mapa>(`/campanhas/${campanhaId}/mapa/fichas`, { metodo: 'POST', corpo: pedido }),
+  mover: (campanhaId: number, fichaId: number, x: number, y: number) =>
+    chamar<Mapa>(`/campanhas/${campanhaId}/mapa/fichas/${fichaId}`, { metodo: 'PUT', corpo: { x, y } }),
+  tirar: (campanhaId: number, fichaId: number) =>
+    chamar<Mapa>(`/campanhas/${campanhaId}/mapa/fichas/${fichaId}`, { metodo: 'DELETE' }),
 }
 
 export const monstrosDaCampanha = {

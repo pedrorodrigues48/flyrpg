@@ -460,3 +460,21 @@ export type Agenda = {
   totalDeMembros: number
   melhores: Horario[]
 }
+
+/** Uma ficha no mapa: personagem de alguém ou marca do mestre. A casa (0,0) é o canto de cima à esquerda. */
+export type FichaNoMapa = {
+  id: number
+  nome: string
+  tipo: 'PERSONAGEM' | 'MARCA'
+  personagemId: number | null
+  dono: string | null
+  x: number
+  y: number
+  podeMover: boolean
+}
+export type Mapa = {
+  largura: number
+  altura: number
+  fichas: FichaNoMapa[]
+  foraDoMapa: { personagemId: number; nome: string; dono: string; meu: boolean }[]
+}
