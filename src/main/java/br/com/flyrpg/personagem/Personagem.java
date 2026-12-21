@@ -87,6 +87,9 @@ public class Personagem {
     @Column(name = "com_escudo")
     private boolean comEscudo;
 
+    @Column(name = "concentrando_em")
+    private String concentrandoEm;
+
     @ElementCollection
     @CollectionTable(name = "pericia_do_personagem", joinColumns = @JoinColumn(name = "personagem_id"))
     @Column(name = "pericia")
@@ -139,6 +142,15 @@ public class Personagem {
     public void vestir(String codigoDaArmadura, boolean escudo) {
         this.armaduraVestida = codigoDaArmadura;
         this.comEscudo = escudo;
+    }
+
+    public String getConcentrandoEm() {
+        return concentrandoEm;
+    }
+
+    /** Código da magia mantida, ou null. Quem decide quando a concentração cai são as regras. */
+    public void concentrarEm(String codigoDaMagia) {
+        this.concentrandoEm = codigoDaMagia;
     }
 
     public String getArmaduraVestida() {

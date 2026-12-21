@@ -1,0 +1,50 @@
+package br.com.flyrpg.magia;
+
+import br.com.flyrpg.comum.seguranca.UsuarioLogado;
+import br.com.flyrpg.magia.dto.ConjuracaoDto;
+import br.com.flyrpg.magia.dto.MagiasDto;
+import br.com.flyrpg.magia.dto.PedidoDeConjuracao;
+import br.com.flyrpg.magia.dto.PedidoDeMagias;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** As magias do personagem: CD, espaços, preparadas e concentração. */
+@RestController
+@RequestMapping("/api/personagens/{id}/magias")
+public class MagiaController {
+
+    private final MagiaService magias;
+
+    public MagiaController(MagiaService magias) {
+        this.magias = magias;
+    }
+
+    @GetMapping
+    public MagiasDto ver(UsuarioLogado eu, @PathVariable long id) {
+        return magias.ver(id, eu.id());
+    }
+
+    /** Troca a lista de truques e de magias preparadas (ou conhecidas). */
+    @PutMapping
+    public MagiasDto escolher(UsuarioLogado eu, @PathVariable long id, @RequestBody PedidoDeMagias pedido) {
+        return magias.escolher(id, eu.id(), pedido);
+    }
+
+    @PostMapping("/conjuracoes")
+    public ConjuracaoDto conjurar(UsuarioLogado eu, @PathVariable long id,
+                                  @Valid @RequestBody PedidoDeConjuracao pedido) {
+        return magias.conjurar(id, eu.id(), pedido);
+    }
+
+    @DeleteMapping("/concentracao")
+    public MagiasDto encerrarConcentracao(UsuarioLogado eu, @PathVariable long id) {
+        return magias.encerrarConcentracao(id, eu.id());
+    }
+}
