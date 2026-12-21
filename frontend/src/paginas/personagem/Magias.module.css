@@ -1,0 +1,121 @@
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.numeros > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--folha);
+  border: 2px solid var(--grafite);
+  border-radius: var(--raio);
+}
+
+.numeros dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--grafite-claro);
+}
+
+.numeros dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.numeros dd:global(.numero) {
+  font-size: 2.5rem;
+}
+
+.espacos {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.espacos li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.circulo {
+  width: 32px;
+  font: 800 1.25rem / 1 var(--fonte-titulo);
+}
+
+.casinhas {
+  display: flex;
+  gap: 4px;
+}
+
+/* Cada espaço é uma casinha; as gastas ficam riscadas a lápis */
+.casinha {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--tinta);
+  border-radius: 2px;
+  background: var(--tinta-fundo);
+}
+
+.casinha[data-gasta] {
+  border-color: var(--grafite-claro);
+  background: linear-gradient(135deg, transparent 45%, var(--grafite-claro) 45%, var(--grafite-claro) 55%, transparent 55%);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.magia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--quadriculado);
+}
+
+.nomeDaMagia {
+  font-weight: 600;
+}
+
+.seletor {
+  width: auto;
+  min-height: 34px;
+  padding: 2px 6px;
+}
+
+.escolha {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px 18px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.escolha legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.escolha label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.escolha label:has(input:disabled) {
+  color: var(--grafite-claro);
+}
