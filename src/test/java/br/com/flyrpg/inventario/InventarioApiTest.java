@@ -1,5 +1,6 @@
 package br.com.flyrpg.inventario;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -179,7 +180,9 @@ class InventarioApiTest extends ApiTest {
             trocar(inventario + "/moedas", pedro, """
                     { "pc": -1, "pp": 0, "pe": 0, "po": 0, "pl": 0 }
                     """)
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("JSON inválido"))
+                    .andExpect(jsonPath("$.motivo", containsString("não pode ser negativa")));
         }
     }
 

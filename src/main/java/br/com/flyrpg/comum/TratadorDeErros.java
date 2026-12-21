@@ -8,12 +8,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import tools.jackson.core.JacksonException;
 
 /**
  * Pega os erros que escapam dos controllers e devolve sempre o mesmo formato,
@@ -57,6 +59,21 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Confira os campos destacados");
         problema.setTitle("Dados inválidos");
         problema.setProperty("campos", campos);
+        return ResponseEntity.badRequest().body(problema);
+    }
+
+    /** 400 quando o JSON não dá pra ler: diz o motivo, em vez de só "Failed to read request". */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException erro, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "O JSON veio quebrado ou com um campo de tipo errado");
+        problema.setTitle("JSON inválido");
+        if (erro.getMostSpecificCause() instanceof JacksonException jackson) {
+            problema.setProperty("motivo", jackson.getOriginalMessage());
+        } else if (erro.getMostSpecificCause() instanceof IllegalArgumentException regra) {
+            problema.setProperty("motivo", regra.getMessage());
+        }
         return ResponseEntity.badRequest().body(problema);
     }
 }

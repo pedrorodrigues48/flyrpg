@@ -86,7 +86,9 @@ class ContaApiTest extends ApiTest {
         @Test
         void jsonQuebradoDevolve400() throws Exception {
             api.perform(post("/api/contas").contentType(MediaType.APPLICATION_JSON).content("{ isso não é json"))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("JSON inválido"))
+                    .andExpect(jsonPath("$.motivo").exists());
         }
     }
 
