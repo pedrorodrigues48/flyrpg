@@ -1,3 +1,9 @@
 spring:
   application:
     name: flyrpg
+  jpa:
+    # Quem cria as tabelas é o Flyway; o Hibernate só confere se as entidades batem com elas
+    hibernate:
+      ddl-auto: validate
+    # Fecha a conexão com o banco ao fim do service, não da requisição inteira
+    open-in-view: false

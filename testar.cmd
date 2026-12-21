@@ -5,6 +5,16 @@ cd /d "%~dp0"
 if not exist target mkdir target
 set "LOG=target\testes.log"
 
+rem Os testes da API sobem um PostgreSQL de verdade, entao o Docker precisa estar aberto.
+docker info >nul 2>&1
+if errorlevel 1 (
+    echo.
+    echo   PAROU  -  o Docker nao esta rodando.
+    echo   Abra o Docker Desktop, espere a baleia ficar verde e rode de novo.
+    echo.
+    exit /b 1
+)
+
 echo Rodando os testes...
 call "%~dp0mvnw.cmd" -B test > "%LOG%" 2>&1
 set "RESULTADO=%ERRORLEVEL%"
