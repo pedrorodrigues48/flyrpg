@@ -1,6 +1,9 @@
 spring:
   application:
     name: flyrpg
+  config:
+    # Segredos do seu PC ficam no .env (fora do git). Sem o arquivo, segue sem ele. Modelo: .env.example
+    import: optional:file:.env[.properties]
   jackson:
     deserialization:
       # Campo que não veio no JSON fica com o padrão do Java: false, 0.
@@ -15,7 +18,7 @@ spring:
 
 flyrpg:
   token:
-    # Chave que assina os tokens do login. Esta serve só pra desenvolver no PC:
-    # em produção ela vem da variável de ambiente FLYRPG_TOKEN_SEGREDO.
-    segredo: ${FLYRPG_TOKEN_SEGREDO:segredo-so-pra-desenvolver-no-pc-troque-em-producao}
+    # Chave que assina os tokens do login, vinda de FLYRPG_TOKEN_SEGREDO (ambiente ou .env).
+    # Vazia, a API sorteia uma a cada vez que sobe: nenhuma chave conhecida fica no código.
+    segredo: ${FLYRPG_TOKEN_SEGREDO:}
     validade: 8h

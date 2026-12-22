@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import br.com.flyrpg.mesa.SalaDaMesa.Aparecendo;
 import br.com.flyrpg.mesa.SalaDaMesa.Presente;
 import java.util.List;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 
 class SalaDaMesaTest {
@@ -52,5 +56,33 @@ class SalaDaMesaTest {
         sala.sair(1, "b");
         assertTrue(sala.presentes(1).isEmpty());
         sala.sair(1, "nunca-entrou"); // não quebra
+    }
+
+    /** Recarregar a página: um sai (o último) no mesmo instante em que outro entra. */
+    @Test
+    void quemEntraEnquantoOUltimoSaiContinuaNaSala() throws Exception {
+        ExecutorService duas = Executors.newFixedThreadPool(2);
+        try {
+            for (int i = 0; i < 20_000; i++) {
+                SalaDaMesa<String> nova = new SalaDaMesa<>();
+                nova.entrar(1, new Presente<>("velha", 10, "Ana", true));
+                CyclicBarrier juntos = new CyclicBarrier(2);
+                var sai = duas.submit(() -> {
+                    juntos.await();
+                    nova.sair(1, "velha");
+                    return null;
+                });
+                var entra = duas.submit(() -> {
+                    juntos.await();
+                    nova.entrar(1, new Presente<>("nova", 20, "Pedro", false));
+                    return null;
+                });
+                sai.get(5, TimeUnit.SECONDS);
+                entra.get(5, TimeUnit.SECONDS);
+                assertEquals(List.of("nova"), nova.destinatarios(1, false), "sumiu na rodada " + i);
+            }
+        } finally {
+            duas.shutdownNow();
+        }
     }
 }
