@@ -7,9 +7,11 @@ services:
     environment:
       POSTGRES_DB: flyrpg
       POSTGRES_USER: flyrpg
-      POSTGRES_PASSWORD: flyrpg
+      # Só para desenvolver. Para trocar, defina FLYRPG_DB_SENHA no .env antes de criar o banco.
+      POSTGRES_PASSWORD: ${FLYRPG_DB_SENHA:-flyrpg}
     ports:
-      - "5432:5432"
+      # Só o seu PC alcança o banco: outros aparelhos na mesma rede não
+      - "127.0.0.1:5432:5432"
     volumes:
       # Os dados ficam num volume do Docker: sobrevivem quando o contêiner para
       - dados-postgres:/var/lib/postgresql
