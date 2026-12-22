@@ -3,6 +3,7 @@ package br.com.flyrpg.mesa;
 import br.com.flyrpg.comum.EventoDaMesa;
 import java.io.IOException;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -28,6 +29,7 @@ public class MesaHandler extends TextWebSocketHandler {
     private static final int LIMITE_DE_BUFFER = 256 * 1024;
 
     private final SalaDaMesa<WebSocketSession> sala = new SalaDaMesa<>();
+    private final Map<Long, Object> travasDePresenca = new ConcurrentHashMap<>();
     private final ObjectMapper json;
 
     public MesaHandler(ObjectMapper json) {
@@ -60,8 +62,15 @@ public class MesaHandler extends TextWebSocketHandler {
         enviar(evento.campanhaId(), evento.soMestre(), mensagem(evento.tipo(), evento.dados()));
     }
 
+    /**
+     * Duas conexões podem chegar ao mesmo tempo, cada uma numa thread. Sem a trava, quem tirou a foto
+     * da sala primeiro pode enviá-la por último e apagar a lista mais nova na tela de todos.
+     * A trava é por campanha: uma mesa lenta não segura as outras.
+     */
     private void avisarPresenca(long campanhaId) {
-        enviar(campanhaId, false, mensagem("presenca", sala.presentes(campanhaId)));
+        synchronized (travasDePresenca.computeIfAbsent(campanhaId, id -> new Object())) {
+            enviar(campanhaId, false, mensagem("presenca", sala.presentes(campanhaId)));
+        }
     }
 
     private String mensagem(String tipo, Object dados) {

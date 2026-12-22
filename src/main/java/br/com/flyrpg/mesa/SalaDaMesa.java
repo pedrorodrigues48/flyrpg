@@ -24,18 +24,21 @@ public class SalaDaMesa<S> {
 
     private final Map<Long, List<Presente<S>>> salas = new ConcurrentHashMap<>();
 
+    // compute: criar a sala, pôr, tirar e descartar a sala vazia acontecem de uma vez só. Separados,
+    // quem entrasse no instante em que o último sai iria para uma lista já jogada fora.
     public void entrar(long campanhaId, Presente<S> presente) {
-        salas.computeIfAbsent(campanhaId, id -> new CopyOnWriteArrayList<>()).add(presente);
+        salas.compute(campanhaId, (id, sala) -> {
+            List<Presente<S>> atual = sala == null ? new CopyOnWriteArrayList<>() : sala;
+            atual.add(presente);
+            return atual;
+        });
     }
 
     public void sair(long campanhaId, S sessao) {
-        List<Presente<S>> sala = salas.get(campanhaId);
-        if (sala != null) {
+        salas.computeIfPresent(campanhaId, (id, sala) -> {
             sala.removeIf(p -> p.sessao().equals(sessao));
-            if (sala.isEmpty()) {
-                salas.remove(campanhaId);
-            }
-        }
+            return sala.isEmpty() ? null : sala;
+        });
     }
 
     /** Para quem mandar um evento: todos, ou só o mestre quando o evento é dele. */
