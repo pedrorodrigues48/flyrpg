@@ -80,6 +80,8 @@ Precisa do Java 21, do Docker e do Node.js 24 (o Maven vem junto, pelo wrapper).
 cd frontend && npm install && cd ..
 ```
 
+Segredos (opcional para desenvolver): copie `.env.example` para `.env`. Sem `FLYRPG_TOKEN_SEGREDO`, a API sorteia a chave dos logins a cada vez que sobe.
+
 Depois:
 
 ```bash
@@ -134,5 +136,7 @@ O código do FlyRPG está sob a licença MIT: veja [LICENSE](LICENSE).
 ## Licença do conteúdo de jogo
 
 This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Dele vem só a tabela de orçamento de XP dos encontros.
 
 Os nomes de regras, magias e itens foram traduzidos para o português a partir do SRD 5.1. Nenhum conteúdo dos livros pagos é usado.
