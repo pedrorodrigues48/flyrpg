@@ -25,6 +25,12 @@ class ConteudoApiTest extends ApiTest {
               "sabedoria": 8, "carisma": 5, "nd": "1/4", "acoes": "Língua. +3 para acertar." }
             """;
 
+    private static final String SAPO = """
+            { "nome": "Sapo do Pedro", "dados": { "tamanho": "Pequeno", "tipo": "Fera", "classeDeArmadura": 11, "pv": 5,
+              "deslocamento": 20, "atributos": { "forca": 8, "destreza": 12, "constituicao": 10, "inteligencia": 3,
+              "sabedoria": 8, "carisma": 5 }, "nd": "0" } }
+            """;
+
     private String ana;
     private String pedro;
     private long campanha;
@@ -172,6 +178,18 @@ class ConteudoApiTest extends ApiTest {
             buscar("/api/conteudos/" + id, pedro).andExpect(status().isNotFound());
             buscar("/api/conteudos?tipo=MONSTRO", pedro).andExpect(jsonPath("$[*].id", not(hasItem((int) id))));
             buscar("/api/conteudos/" + id, ana).andExpect(jsonPath("$.dados.xp").value(50));
+        }
+
+        @Test
+        void oBestiarioDizDeQuemEhCadaMonstro() throws Exception {
+            long doPedro = id(postar("/api/conteudos?tipo=MONSTRO", pedro, SAPO).andExpect(status().isCreated()));
+            liberar(doPedro, "APROVADO");
+            postar("/api/campanhas/" + campanha + "/monstros", ana, MONSTRO).andExpect(jsonPath("$.origem").value("MEU"));
+
+            buscar("/api/campanhas/" + campanha + "/monstros", ana)
+                    .andExpect(jsonPath("$[?(@.nome == 'Sapo do Pedro')].origem").value("CAMPANHA"))
+                    .andExpect(jsonPath("$[?(@.nome == 'Sapo de Brasa')].origem").value("MEU"));
+            trocar("/api/campanhas/" + campanha + "/monstros/" + doPedro, ana, MONSTRO).andExpect(status().isForbidden());
         }
 
         @Test

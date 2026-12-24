@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BestiarioService {
 
+    private static final long NINGUEM = 0;
+
     private final ConteudoService conteudos;
     private final CampanhaService campanhas;
 
@@ -34,7 +36,8 @@ public class BestiarioService {
     @Transactional(readOnly = true)
     public List<MonstroDto> listar(long campanhaId, long usuarioId) {
         campanhas.doMestre(campanhaId, usuarioId);
-        return conteudos.naMaoDoMestre(campanhaId, usuarioId, TipoDeConteudo.MONSTRO).stream().map(this::mostrar).toList();
+        return conteudos.naMaoDoMestre(campanhaId, usuarioId, TipoDeConteudo.MONSTRO).stream()
+                .map(c -> mostrar(c, usuarioId)).toList();
     }
 
     @Transactional
@@ -42,14 +45,14 @@ public class BestiarioService {
         campanhas.doMestre(campanhaId, usuarioId);
         Conteudo conteudo = conteudos.guardar(usuarioId, TipoDeConteudo.MONSTRO, pedido.paraConteudo());
         conteudos.liberarAprovado(conteudo, campanhaId);
-        return mostrar(conteudo);
+        return mostrar(conteudo, usuarioId);
     }
 
     @Transactional
     public MonstroDto editar(long campanhaId, long monstroId, long usuarioId, PedidoDeMonstro pedido) {
         campanhas.doMestre(campanhaId, usuarioId);
         daMesa(campanhaId, usuarioId, monstroId);
-        return mostrar(conteudos.reescrever(monstroId, usuarioId, pedido.paraConteudo()));
+        return mostrar(conteudos.reescrever(monstroId, usuarioId, pedido.paraConteudo()), usuarioId);
     }
 
     @Transactional
@@ -95,6 +98,10 @@ public class BestiarioService {
     }
 
     private MonstroDto mostrar(Conteudo conteudo) {
-        return MonstroDto.de(conteudo, conteudos.paraRegra(conteudo, Monstro.class));
+        return mostrar(conteudo, NINGUEM);
+    }
+
+    private MonstroDto mostrar(Conteudo conteudo, long quemVe) {
+        return MonstroDto.de(conteudo, conteudos.paraRegra(conteudo, Monstro.class), quemVe);
     }
 }
