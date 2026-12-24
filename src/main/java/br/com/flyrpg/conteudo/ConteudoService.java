@@ -1,5 +1,6 @@
 package br.com.flyrpg.conteudo;
 
+import br.com.flyrpg.comum.EventoDaMesa;
 import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.comum.ProibidoException;
 import br.com.flyrpg.conteudo.dto.ConteudoDto;
@@ -18,6 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,12 +31,14 @@ public class ConteudoService {
     private final LiberacaoRepository liberacoes;
     private final ConversorDeDados conversor;
     private final Map<TipoDeConteudo, FormatoDeConteudo> formatos;
+    private final ApplicationEventPublisher eventos;
 
     public ConteudoService(ConteudoRepository conteudos, LiberacaoRepository liberacoes, ConversorDeDados conversor,
-                           List<FormatoDeConteudo> formatos) {
+                           List<FormatoDeConteudo> formatos, ApplicationEventPublisher eventos) {
         this.conteudos = conteudos;
         this.liberacoes = liberacoes;
         this.conversor = conversor;
+        this.eventos = eventos;
         this.formatos = formatos.stream().collect(Collectors.toMap(FormatoDeConteudo::tipo, Function.identity()));
     }
 
@@ -84,13 +88,15 @@ public class ConteudoService {
         FormatoDeConteudo formato = formato(conteudo.getTipo());
         conferirMagias(formato.magiasCitadas(dados), formato.magiasCitadas(conteudo.getDados()), usuarioId);
         conteudo.reescrever(pedido.nome(), pedido.fonte(), dados, pedido.efeitos());
+        // O mestre de cada campanha onde ele está fica sabendo
+        liberacoes.findByConteudoId(id).forEach(l -> eventos.publishEvent(new EventoDaMesa(l.getCampanhaId(), "conteudo", true, null)));
         return conteudo;
     }
 
     /** O mestre pôs direto na campanha dele: já nasce aprovado. Quem chama confere que é o mestre. */
     @Transactional
     public void liberarAprovado(Conteudo conteudo, long campanhaId) {
-        liberacoes.save(new Liberacao(conteudo.getId(), campanhaId, Situacao.APROVADO));
+        liberacoes.save(new Liberacao(conteudo.getId(), campanhaId).aprovar(conteudo));
     }
 
     /** O que foi aprovado na campanha e o que é do próprio mestre. Quem chama confere que é o mestre. */

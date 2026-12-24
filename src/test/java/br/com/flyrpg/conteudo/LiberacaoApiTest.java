@@ -211,4 +211,42 @@ class LiberacaoApiTest extends ApiTest {
 
         buscar("/api/campanhas/" + campanha + "/conteudos", ana).andExpect(jsonPath("$", hasSize(0)));
     }
+
+    @Test
+    void oMestreVeOQueMudouDepoisDeAprovarEPodeManter() throws Exception {
+        long lanterna = criar(pedro, "ITEM", LANTERNA);
+        pedir(pedro, lanterna);
+        // Mudar antes de aprovar não é aviso: ele aprova o que está lendo
+        trocar("/api/conteudos/" + lanterna, pedro, LANTERNA.replace("1 }", "2 }")).andExpect(status().isOk());
+        trocar(daMesa(lanterna), ana, "{}").andExpect(jsonPath("$[0].mudancas", hasSize(0)));
+
+        trocar("/api/conteudos/" + lanterna, pedro, LANTERNA.replace("\"Lanterna\"", "\"Farol\"")
+                .replace("1 }", "2, \"descricao\": \"Cega.\" }")).andExpect(status().isOk());
+
+        String lista = "/api/campanhas/" + campanha + "/conteudos";
+        buscar(lista, ana).andExpect(jsonPath("$[0].situacao").value("APROVADO"))
+                .andExpect(jsonPath("$[0].mudancas", hasSize(2)))
+                .andExpect(jsonPath("$[0].mudancas[?(@.campo == 'Nome')].antes").value("Lanterna"))
+                .andExpect(jsonPath("$[0].mudancas[?(@.campo == 'Nome')].depois").value("Farol"))
+                .andExpect(jsonPath("$[0].mudancas[?(@.campo == 'Descrição')].depois").value("Cega."));
+        ve(bia, lanterna, true); // nada trava
+
+        trocar(daMesa(lanterna), ana, "{}").andExpect(jsonPath("$[0].mudancas", hasSize(0)));
+        buscar(lista, ana).andExpect(jsonPath("$[0].mudancas", hasSize(0)));
+    }
+
+    @Test
+    void desfazerAEdicaoTiraOAvisoEOQueEDoMestreNaoAvisa() throws Exception {
+        long lanterna = criar(pedro, "ITEM", LANTERNA);
+        pedir(pedro, lanterna);
+        trocar(daMesa(lanterna), ana, "{}").andExpect(status().isOk());
+        trocar("/api/conteudos/" + lanterna, pedro, LANTERNA.replace("1 }", "9 }")).andExpect(status().isOk());
+        trocar("/api/conteudos/" + lanterna, pedro, LANTERNA).andExpect(status().isOk());
+        long daAna = criar(ana, "ITEM", LANTERNA);
+        pedir(ana, daAna);
+        trocar("/api/conteudos/" + daAna, ana, LANTERNA.replace("1 }", "9 }")).andExpect(status().isOk());
+
+        buscar("/api/campanhas/" + campanha + "/conteudos", ana).andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].mudancas", hasSize(0))).andExpect(jsonPath("$[1].mudancas", hasSize(0)));
+    }
 }

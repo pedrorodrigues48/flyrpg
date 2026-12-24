@@ -4,6 +4,8 @@ import br.com.flyrpg.campanha.dto.EscudoDto;
 import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.conta.Usuario;
 import br.com.flyrpg.conta.UsuarioRepository;
+import br.com.flyrpg.conteudo.LiberacaoService;
+import br.com.flyrpg.conteudo.dto.SemAprovacaoDto;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.personagem.dto.FichaDto;
@@ -27,13 +29,15 @@ public class EscudoService {
     private final MembroRepository membros;
     private final UsuarioRepository usuarios;
     private final PersonagemService personagens;
+    private final LiberacaoService liberacoes;
 
     public EscudoService(CampanhaService campanhas, MembroRepository membros, UsuarioRepository usuarios,
-                         PersonagemService personagens) {
+                         PersonagemService personagens, LiberacaoService liberacoes) {
         this.campanhas = campanhas;
         this.membros = membros;
         this.usuarios = usuarios;
         this.personagens = personagens;
+        this.liberacoes = liberacoes;
     }
 
     @Transactional(readOnly = true)
@@ -46,8 +50,11 @@ public class EscudoService {
         Map<Long, String> nomes = usuarios.findAllById(comPersonagem.stream().map(Membro::getUsuarioId).distinct().toList())
                 .stream().collect(Collectors.toMap(Usuario::getId, Usuario::getNome));
 
+        Map<Long, List<SemAprovacaoDto>> semAprovacao = liberacoes.semAprovacao(campanhaId, usuarioId, List.copyOf(porId.keySet()));
+
         List<EscudoDto.Linha> grupo = comPersonagem.stream()
-                .map(m -> linha(m, porId.get(m.getPersonagemId()), nomes.get(m.getUsuarioId())))
+                .map(m -> linha(m, porId.get(m.getPersonagemId()), nomes.get(m.getUsuarioId()),
+                        semAprovacao.getOrDefault(m.getPersonagemId(), List.of())))
                 .filter(Objects::nonNull)
                 .toList();
         return new EscudoDto(grupo);
@@ -67,7 +74,7 @@ public class EscudoService {
         return personagens.fichaDe(personagem);
     }
 
-    private EscudoDto.Linha linha(Membro membro, Personagem p, String jogador) {
+    private EscudoDto.Linha linha(Membro membro, Personagem p, String jogador, List<SemAprovacaoDto> semAprovacao) {
         if (p == null) {
             return null;
         }
@@ -80,6 +87,6 @@ public class EscudoService {
         return new EscudoDto.Linha(membro.getId(), jogador, p.getId(), p.getNome(), p.nomeDasClasses(),
                 p.getClasse().codigo(), p.getNivel(), pv.atual(), maximo, pv.temporarios(), FaixaDePv.de(pv, maximo),
                 ficha.classeDeArmadura(), ficha.iniciativa(), ficha.deslocamento(), ficha.percepcaoPassiva(), cd,
-                CampanhaService.nomesDasCondicoes(p.getCondicoes()));
+                CampanhaService.nomesDasCondicoes(p.getCondicoes()), semAprovacao);
     }
 }

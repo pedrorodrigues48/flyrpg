@@ -58,5 +58,36 @@ public interface ConteudoRepository extends JpaRepository<Conteudo, Long> {
     @Query("select c from Conteudo c where c.id = :id and" + NA_MAO_DO_MESTRE)
     Optional<Conteudo> naMaoDoMestre(long campanha, long mestre, TipoDeConteudo tipo, long id);
 
+    /** Um conteúdo que um personagem usa. */
+    interface Uso {
+        Long getPersonagemId();
+
+        Long getConteudoId();
+
+        /** Se o dono já pediu e falta o mestre responder. */
+        boolean isPendente();
+    }
+
+    /** Tudo o que estes personagens usam, criado por alguém que não é o mestre e sem a aprovação dele. */
+    @Query(nativeQuery = true, value = """
+            with usado (personagem_id, tipo, codigo) as (
+                select id, 'RACA', raca from personagem
+                union select id, 'ANTECEDENTE', antecedente from personagem
+                union select id, 'SUBCLASSE', subclasse from personagem
+                union select personagem_id, 'SUBCLASSE', subclasse from classe_do_personagem
+                union select personagem_id, 'TALENTO', talento from talento_do_personagem
+                union select personagem_id, 'MAGIA', magia from magia_do_personagem
+                union select personagem_id, 'MAGIA', opcao from escolha_do_personagem
+                union select personagem_id, 'ITEM', parte from item_inventario, unnest(string_to_array(codigo, ':')) as parte
+            )
+            select u.personagem_id as "personagemId", c.id as "conteudoId", l.id is not null as "pendente"
+              from usado u join conteudo c on c.tipo = u.tipo and c.codigo = u.codigo
+              left join conteudo_na_campanha l on l.conteudo_id = c.id and l.campanha_id = :campanha
+             where u.personagem_id in (:personagens) and c.origem = 'USUARIO' and c.dono_id is distinct from :mestre
+               and (l.id is null or l.situacao = 'PENDENTE')
+             order by c.nome, c.id
+            """)
+    List<Uso> semAprovacao(long campanha, long mestre, Collection<Long> personagens);
+
     boolean existsByTipoAndCodigo(TipoDeConteudo tipo, String codigo);
 }
