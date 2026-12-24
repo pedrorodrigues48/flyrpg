@@ -74,7 +74,8 @@ export type OrigemDoConteudo = 'SRD' | 'MEU' | 'CAMPANHA'
 export type TipoDeEfeito =
   | 'ATRIBUTO' | 'CA' | 'ATAQUE' | 'DANO' | 'SALVAGUARDA' | 'PERICIA' | 'PV' | 'DESLOCAMENTO' | 'RESISTENCIA'
   | 'USOS_POR_DESCANSO' | 'MAGIA_CONCEDIDA' | 'ATRIBUTO_MINIMO' | 'CA_BASE' | 'ATAQUE_DE_MAGIA' | 'CD_DE_MAGIA' | 'INICIATIVA'
-  | 'PROFICIENCIA' | 'PV_POR_NIVEL'
+  | 'PROFICIENCIA' | 'PV_POR_NIVEL' | 'ATRIBUTO_ATE_24' | 'PROFICIENCIA_EM_PERICIA' | 'PROFICIENCIA_EM_SALVAGUARDA'
+  | 'MEIA_PROFICIENCIA' | 'SALVAGUARDAS_COM_ATRIBUTO' | 'CRITICO' | 'MODIFICADOR_NA_SEGUNDA_MAO'
 export type Efeito = { tipo: TipoDeEfeito; alvo: string | null; valor: number | null }
 export type PropriedadeDeArma =
   | 'ACUIDADE' | 'ALCANCE' | 'ARREMESSO' | 'DUAS_MAOS' | 'ESPECIAL' | 'LEVE' | 'MUNICAO' | 'PESADA' | 'RECARGA' | 'VERSATIL'
@@ -127,7 +128,27 @@ export type DadosDeItem = {
 }
 export type DadosDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'conteudoId' | 'proprio' | 'nome' | 'fonte'>
 /** O formato de "dados" de cada tipo que as telas já usam. */
-export type DadosPorTipo = { ITEM: DadosDeItem; MONSTRO: DadosDeMonstro; MAGIA: DadosDeMagia }
+export type QuandoDoExtra = 'ARMA' | 'CORPO_A_CORPO' | 'FURTIVO'
+/** Faixas: nível → quantos. -1 é sem limite. */
+export type UsosDaRegra = {
+  base: number; faixas: Record<string, number>; atributo: Atributo | null; vezesONivel: number
+  curtoDesde: number | null; descanso: 'CURTO' | 'LONGO'
+}
+/** Uma característica como as regras guardam. O formulário edita o simples e leva o resto junto. */
+export type RegraDeCaracteristica = {
+  codigo: string | null
+  nome: string
+  nivel: number
+  descricao: string
+  efeitos: { nivel: number; efeitos: Efeito[] }[]
+  usos: UsosDaRegra | null
+  ativavel?: boolean
+  danoExtra: { quando: QuandoDoExtra; tipo: TipoDeDano | null; dados: Record<string, string>; sempre: boolean } | null
+}
+export type DadosDeSubclasse = {
+  classe: string; descricao: string; caracteristicas: RegraDeCaracteristica[]; magias: Record<string, string[]>; soNaLista: boolean
+}
+export type DadosPorTipo = { ITEM: DadosDeItem; MONSTRO: DadosDeMonstro; MAGIA: DadosDeMagia; SUBCLASSE: DadosDeSubclasse }
 export type Conteudo<D> = {
   id: number
   tipo: TipoDeConteudo
@@ -175,7 +196,7 @@ export type Bonus = { valor: number; proficiente: boolean; especialista: boolean
 export type Ficha = {
   nivel: number
   bonusDeProficiencia: number
-  atributos: Record<Atributo, { valor: number; modificador: number }>
+  atributos: Record<Atributo, { valor: number; modificador: number; teste: number }>
   salvaguardas: Record<Atributo, Bonus>
   pericias: Record<Pericia, Bonus>
   percepcaoPassiva: number
@@ -241,9 +262,12 @@ export type Ataque = {
   especial: string | null
   avisos: string[]
   formas: FormaDeAtaque[]
+  criticoEm: number
+  /** Danos a mais que cabem nesta arma. Os que não são de sempre, a pessoa marca. */
+  extras: { chave: string; nome: string; dados: string; tipo: TipoDeDano | null; sempre: boolean; jeitos: JeitoDeAtacar[] }[]
 }
 export type Ataques = { porAcao: number; modo: Modo; incapacitado: boolean; ataques: Ataque[] }
-export type PedidoDeAtaque = { jeito: JeitoDeAtacar; modo: Modo; segundaMao?: boolean; longe?: boolean }
+export type PedidoDeAtaque = { jeito: JeitoDeAtacar; modo: Modo; segundaMao?: boolean; longe?: boolean; extras?: string[] }
 export type AtaqueRolado = {
   nome: string
   ataque: Rolagem
@@ -251,6 +275,9 @@ export type AtaqueRolado = {
   danoTotal: number | null
   tipoDeDano: TipoDeDano | null
   critico: boolean
+  extras: { nome: string; rolagem: Rolagem | null; total: number; tipo: TipoDeDano | null }[]
+  /** O dano da arma com os extras. */
+  soma: number | null
 }
 
 /** Uma linha do histórico compartilhado da campanha. */
@@ -342,6 +369,12 @@ export type Magias = {
   limiteDeMagias: number
   truques: MagiaConhecida[]
   magias: MagiaConhecida[]
+  /** Vêm das características e não contam no limite. */
+  sempre: MagiaConhecida[]
+  /** Códigos das que saem sem gastar espaço, pedindo círculo 0. */
+  semEspaco: string[]
+  /** Códigos que a subclasse põe na lista da classe. */
+  naLista: string[]
   espacos: { circulo: number; maximo: number; disponiveis: number }[]
   dePacto: boolean
   concentrandoEm: MagiaConhecida | null
@@ -363,6 +396,47 @@ export type Conjuracao = {
   circuloGasto: number
   concentracaoEncerrada: Referencia | null
   rolada: MagiaRolada | null
+}
+
+// Características
+export type ContadorDeUso = {
+  chave: string
+  nome: string
+  /** null: sem limite. */
+  total: number | null
+  restantes: number | null
+  pontos: boolean
+  descanso: 'CURTO' | 'LONGO'
+  ativavel: boolean
+  ativa: boolean
+}
+export type Caracteristica = {
+  chave: string
+  nome: string
+  nivel: number
+  descricao: string
+  daSubclasse: boolean
+  contadores: ContadorDeUso[]
+  escolha: {
+    tipo: 'OPCAO' | 'PERICIA' | 'ESPECIALIZACAO' | 'MAGIA'; quantas: number; faltam: number
+    escolhidas: { codigo: string; nome: string; descricao: string }[]
+  } | null
+}
+export type CaracteristicasDaClasse = {
+  classe: Referencia
+  nivel: number
+  nomeDaSubclasse: string
+  subclasseNoNivel: number
+  subclasse: { codigo: string; nome: string; descricao: string } | null
+  escolherSubclasse: boolean
+  caracteristicas: Caracteristica[]
+}
+export type Caracteristicas = { classes: CaracteristicasDaClasse[]; pendencias: string[]; foraDaConta: string[] }
+export type OpcoesDaCaracteristica = {
+  chave: string
+  nome: string
+  quantas: number
+  opcoes: { codigo: string; nome: string; descricao: string; circulo: number | null; escolhida: boolean; motivo: string | null }[]
 }
 
 // Estado (PV, condições, descansos)

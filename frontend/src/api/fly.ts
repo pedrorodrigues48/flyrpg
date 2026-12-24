@@ -1,6 +1,7 @@
 // Um atalho para cada endpoint da API do FlyRPG, agrupados como os pacotes do backend.
 import { chamar, chamarArquivo } from './cliente'
 import type {
+  Caracteristicas, OpcoesDaCaracteristica,
   Anotacao, Antecedente, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, MetodoDePv, Modo, Opcao,
   Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
@@ -74,6 +75,20 @@ export const inventario = {
     }),
   abrirPacote: (id: number, codigo: string) =>
     chamar<Inventario>(`${doPersonagem(id)}/inventario/itens/${encodeURIComponent(codigo)}/abrir`, { metodo: 'POST' }),
+}
+
+export const caracteristicas = {
+  ver: (id: number) => chamar<Caracteristicas>(`${doPersonagem(id)}/caracteristicas`),
+  escolherSubclasse: (id: number, subclasse: string) =>
+    chamar<Caracteristicas>(`${doPersonagem(id)}/subclasse`, { metodo: 'PUT', corpo: { subclasse } }),
+  opcoes: (id: number, chave: string) =>
+    chamar<OpcoesDaCaracteristica>(`${doPersonagem(id)}/caracteristicas/opcoes`, { consulta: { chave } }),
+  escolher: (id: number, chave: string, opcoes: string[]) =>
+    chamar<Caracteristicas>(`${doPersonagem(id)}/caracteristicas/escolhas`, { metodo: 'PUT', corpo: { chave, opcoes } }),
+  agir: (id: number, acao: 'usar' | 'devolver' | 'encerrar', chave: string, quantidade: number) =>
+    chamar<Caracteristicas>(`${doPersonagem(id)}/caracteristicas/${acao}`, { metodo: 'POST', corpo: { chave, quantidade } }),
+  /** Personagem antigo: o que a classe dá sozinha passa a mudar os números. */
+  aplicar: (id: number) => chamar<Caracteristicas>(`${doPersonagem(id)}/caracteristicas/aplicar`, { metodo: 'POST' }),
 }
 
 export const ataques = {

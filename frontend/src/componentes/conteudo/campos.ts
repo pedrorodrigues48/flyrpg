@@ -10,9 +10,10 @@ export type Campo = {
   chave: string
   rotulo: string
   /** "marcas" escolhe várias opções; "simNao" é uma seleção entre "true" e "false"; "efeitos" é o editor de efeitos;
-   * "habilidades" e "defesas" são listas, guardadas como JSON no valor; "grupo" é um sim ou não que cria o grupo inteiro;
+   * "habilidades", "defesas" e "caracteristicas" são listas, guardadas como JSON no valor; "magiasPorNivel" é um mapa em JSON; "grupo" é um sim ou não que cria o grupo inteiro;
    * "oculto" não aparece: só leva junto, ao duplicar ou editar, o que o formulário não pergunta. */
   tipo: 'texto' | 'numero' | 'selecao' | 'area' | 'marcas' | 'simNao' | 'efeitos' | 'habilidades' | 'defesas' | 'grupo' | 'oculto'
+    | 'caracteristicas' | 'magiasPorNivel'
   /** Vazio some do pedido. */
   opcional?: boolean
   /** Vazio leva junto o grupo inteiro: preço sem quantidade é item sem preço. */
@@ -162,6 +163,7 @@ export function rascunhoDe(campos: Campo[], existente: Existente, id: number | n
     // Um equipamento do SRD duplicado vira "item comum": a categoria dele não está entre as opções
     if (c.tipo === 'selecao' && !c.opcoes!.some((o) => o.valor === valor)) return [c.chave, c.padrao ?? '']
     if (c.tipo === 'oculto') return [c.chave, Array.isArray(valor) ? emLista(valor) : JSON.stringify(valor)]
+    if (c.tipo === 'magiasPorNivel') return [c.chave, Object.keys(valor).length ? JSON.stringify(valor) : '']
     if (ehLista(c.tipo)) return [c.chave, emLista(valor as unknown[])]
     return [c.chave, String(c.emPes ? paraMetros(Number(valor)) : valor)]
   })
@@ -172,7 +174,7 @@ export function rascunhoDe(campos: Campo[], existente: Existente, id: number | n
   }
 }
 
-const ehLista = (tipo: Campo['tipo']) => tipo === 'habilidades' || tipo === 'defesas'
+const ehLista = (tipo: Campo['tipo']) => tipo === 'habilidades' || tipo === 'defesas' || tipo === 'caracteristicas'
 /** Lista vazia é valor vazio, como nos outros campos. */
 export const emLista = (lista: unknown[]) => (lista.length === 0 ? '' : JSON.stringify(lista))
 export const daLista = <T,>(valor: string): T[] => (valor ? (JSON.parse(valor) as T[]) : [])
@@ -182,7 +184,7 @@ function converter({ tipo, emPes }: Campo, texto: string): unknown {
   if (tipo === 'numero') return Number(texto)
   if (tipo === 'marcas') return marcados(texto)
   if (tipo === 'simNao') return texto === 'true'
-  if (tipo === 'oculto') return JSON.parse(texto)
+  if (tipo === 'oculto' || tipo === 'magiasPorNivel') return JSON.parse(texto)
   if (ehLista(tipo)) return daLista(texto)
   return texto
 }

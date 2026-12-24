@@ -21,6 +21,8 @@ const DE_ARMAS: Opcao[] = [
   { valor: 'CORPO_A_CORPO', nome: 'Corpo a corpo' },
   { valor: 'A_DISTANCIA', nome: 'À distância' },
   { valor: 'ARCOS', nome: 'Arcos' },
+  { valor: 'CORPO_A_CORPO_COM_FORCA', nome: 'Corpo a corpo com Força' },
+  { valor: 'UMA_MAO', nome: 'Arma em uma mão só' },
 ]
 const soma = { min: -10, max: 10, padrao: 1 }
 const comArmas = (alvo: string) => (alvo ? ` (${alvo.toLowerCase()})` : '')
@@ -53,6 +55,23 @@ export const EFEITOS: Partial<Record<TipoDeEfeito, InfoDoEfeito>> = {
   PROFICIENCIA: { nome: 'Bônus de proficiência', valor: soma, escrever: (_, v) => `${sinal(v)} na proficiência` },
   CA_BASE: { nome: 'CA sem armadura (valor + DES)', valor: { min: 10, max: 20, padrao: 13 }, escrever: (_, v) => `CA ${v} + DES sem armadura` },
   ATAQUE_DE_MAGIA: { nome: 'Ataque com magia', valor: soma, escrever: (_, v) => `${sinal(v)} no ataque com magia` },
+  PROFICIENCIA_EM_PERICIA: { nome: 'Proficiência em perícia', alvos: DE_PERICIA, escrever: (a) => `proficiência em ${a}` },
+  PROFICIENCIA_EM_SALVAGUARDA: {
+    nome: 'Proficiência em salvaguarda', alvos: DE_ATRIBUTO, semAlvo: 'Todas',
+    escrever: (a) => `proficiência ${a ? `nas salvaguardas de ${a}` : 'em todas as salvaguardas'}`,
+  },
+  MEIA_PROFICIENCIA: {
+    nome: 'Metade da proficiência nos outros testes', alvos: DE_ATRIBUTO, semAlvo: 'Todos os atributos',
+    escrever: (a) => `metade da proficiência nos testes${a ? ` de ${a}` : ''} sem ela`,
+  },
+  SALVAGUARDAS_COM_ATRIBUTO: {
+    nome: 'Soma um modificador nas salvaguardas', alvos: DE_ATRIBUTO, escrever: (a) => `modificador de ${a} em todas as salvaguardas`,
+  },
+  CRITICO: { nome: 'Crítico a partir de', valor: { min: 15, max: 19, padrao: 19 }, escrever: (_, v) => `crítico com ${v} ou mais` },
+  MODIFICADOR_NA_SEGUNDA_MAO: { nome: 'Modificador no dano da segunda mão', escrever: () => 'modificador no dano da segunda mão' },
+  ATRIBUTO_ATE_24: {
+    nome: 'Soma em atributo (até 24)', valor: { ...soma, padrao: 2 }, alvos: DE_ATRIBUTO, escrever: (a, v) => `${sinal(v)} em ${a}, até 24`,
+  },
   CD_DE_MAGIA: { nome: 'CD das magias', valor: soma, escrever: (_, v) => `${sinal(v)} na CD das magias` },
 }
 

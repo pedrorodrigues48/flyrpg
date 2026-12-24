@@ -2,9 +2,11 @@ import { useState, type FormEvent } from 'react'
 import type { ErroDaApi } from '../../api/cliente'
 import type { PedidoDeConteudo } from '../../api/tipos'
 import { Erro } from '../Erro'
+import { EditorDeCaracteristicas } from './EditorDeCaracteristicas'
 import { EditorDeDefesas } from './EditorDeDefesas'
 import { EditorDeEfeitos } from './EditorDeEfeitos'
 import { EditorDeHabilidades } from './EditorDeHabilidades'
+import { EditorDeMagiasPorNivel } from './EditorDeMagiasPorNivel'
 import { marcados, pedidoDe, type Campo, type Rascunho } from './campos'
 import estilo from './FormularioDeConteudo.module.css'
 
@@ -102,6 +104,10 @@ function emLinhas(campos: Campo[]): Campo[][] {
 function Entrada({ campo: c, valor, foco, aoMudar }: { campo: Campo; valor: string; foco: boolean; aoMudar: (v: string) => void }) {
   if (c.tipo === 'habilidades') return <EditorDeHabilidades valor={valor} aoMudar={aoMudar} />
   if (c.tipo === 'defesas') return <EditorDeDefesas valor={valor} aoMudar={aoMudar} />
+  if (c.tipo === 'caracteristicas') return <EditorDeCaracteristicas valor={valor} aoMudar={aoMudar} />
+  if (c.tipo === 'magiasPorNivel') {
+    return <EditorDeMagiasPorNivel rotulo={c.rotulo} valor={valor} nivelInicial={c.min ?? 1} aoMudar={aoMudar} />
+  }
   if (c.tipo === 'marcas') {
     const atuais = marcados(valor)
     return (
