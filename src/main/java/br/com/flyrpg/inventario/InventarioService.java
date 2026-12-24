@@ -19,6 +19,7 @@ import br.com.flyrpg.regras.dnd5e.Equipamento.Peca;
 import br.com.flyrpg.regras.dnd5e.Ficha;
 import br.com.flyrpg.regras.dnd5e.Inventario;
 import br.com.flyrpg.regras.dnd5e.Item;
+import br.com.flyrpg.regras.dnd5e.ItemMagico;
 import br.com.flyrpg.regras.dnd5e.ItemNoInventario;
 import br.com.flyrpg.regras.dnd5e.Preco;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
@@ -46,14 +47,17 @@ public class InventarioService {
     private final ConteudoService conteudos;
     private final CatalogoDeItens catalogo;
     private final ItensDoPersonagem pecas;
+    private final CargasDosItens cargas;
 
     public InventarioService(PersonagemService personagens, ItemGuardadoRepository itens,
-                             ConteudoService conteudos, CatalogoDeItens catalogo, ItensDoPersonagem pecas) {
+                             ConteudoService conteudos, CatalogoDeItens catalogo, ItensDoPersonagem pecas,
+                             CargasDosItens cargas) {
         this.personagens = personagens;
         this.itens = itens;
         this.conteudos = conteudos;
         this.catalogo = catalogo;
         this.pecas = pecas;
+        this.cargas = cargas;
     }
 
     @Transactional(readOnly = true)
@@ -135,6 +139,13 @@ public class InventarioService {
         Personagem personagem = personagens.doDono(personagemId, usuarioId);
         return guardarUso(personagem, Equipamento.usar(pecas.pecas(personagemId), codigo, pedido.emUso(),
                 pedido.sintonizado(), classesDe(personagem), personagens.racaDe(personagem)));
+    }
+
+    @Transactional
+    public InventarioDto mudarCargas(long personagemId, long usuarioId, String codigo, int restantes) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        cargas.mudar(personagem, codigo, restantes);
+        return mostrar(personagem, carregar(personagem), UnidadeDePeso.KG, false);
     }
 
     private InventarioDto guardarUso(Personagem personagem, List<Peca> depois) {
@@ -256,8 +267,10 @@ public class InventarioService {
                                   boolean regraVariante) {
         Map<String, Peca> porCodigo = pecas.pecas(personagem.getId()).stream()
                 .collect(Collectors.toMap(p -> p.item().codigo(), p -> p));
+        Map<String, Integer> gastas = itens.findByPersonagemIdOrderByIdAsc(personagem.getId()).stream()
+                .collect(Collectors.toMap(ItemGuardado::getCodigo, ItemGuardado::getCargasGastas));
         List<InventarioDto.Linha> linhas = inventario.itens().stream()
-                .map(item -> linha(item, porCodigo.get(item.codigo()), unidade))
+                .map(item -> linha(item, porCodigo.get(item.codigo()), gastas.getOrDefault(item.codigo(), 0), unidade))
                 .toList();
         Equipamento.Vestido vestido = Equipamento.vestido(List.copyOf(porCodigo.values()));
         int sintonias = (int) porCodigo.values().stream().filter(Peca::sintonizada).count();
@@ -277,11 +290,21 @@ public class InventarioService {
                 new InventarioDto.Sintonias(sintonias, Equipamento.SINTONIAS_MAXIMAS));
     }
 
-    private static InventarioDto.Linha linha(ItemNoInventario item, Peca peca, UnidadeDePeso unidade) {
+    private static InventarioDto.Linha linha(ItemNoInventario item, Peca peca, int gastas, UnidadeDePeso unidade) {
         Item doCatalogo = peca.item();
         return new InventarioDto.Linha(item.codigo(), item.nome(), item.categoria(), item.quantidade(),
                 unidade.deLibras(item.pesoUnitarioEmLibras()), unidade.deLibras(item.pesoTotalEmLibras()),
                 peca.emUso(), peca.usavel(), peca.sintonizada(), doCatalogo.grupo(), doCatalogo.descricao(),
-                doCatalogo.magico(), peca.efeitos(), !doCatalogo.conteudo().isEmpty());
+                doCatalogo.magico(), peca.efeitos(), !doCatalogo.conteudo().isEmpty(),
+                cargas(doCatalogo, item.quantidade(), gastas));
+    }
+
+    private static InventarioDto.CargasDto cargas(Item item, int quantidade, int gastas) {
+        ItemMagico.Cargas cargas = item.magico() == null ? null : item.magico().cargas();
+        if (cargas == null) {
+            return null;
+        }
+        int total = cargas.total() * quantidade;
+        return new InventarioDto.CargasDto(Math.max(0, total - gastas), total, cargas.recarga());
     }
 }

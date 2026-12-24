@@ -2,10 +2,12 @@ package br.com.flyrpg.inventario;
 
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import br.com.flyrpg.inventario.dto.InventarioDto;
+import br.com.flyrpg.inventario.dto.PedidoDeCargas;
 import br.com.flyrpg.inventario.dto.PedidoDeEquipamento;
 import br.com.flyrpg.inventario.dto.PedidoDeItem;
 import br.com.flyrpg.inventario.dto.PedidoDeItemProprio;
 import br.com.flyrpg.inventario.dto.PedidoDeUso;
+import br.com.flyrpg.inventario.dto.PocaoBebidaDto;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.Preco;
 import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
@@ -28,9 +30,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class InventarioController {
 
     private final InventarioService inventarios;
+    private final PocaoService pocoes;
 
-    public InventarioController(InventarioService inventarios) {
+    public InventarioController(InventarioService inventarios, PocaoService pocoes) {
         this.inventarios = inventarios;
+        this.pocoes = pocoes;
     }
 
     /**
@@ -93,6 +97,19 @@ public class InventarioController {
     public InventarioDto usar(UsuarioLogado eu, @PathVariable long id, @PathVariable String codigo,
                               @RequestBody PedidoDeUso pedido) {
         return inventarios.usar(id, eu.id(), codigo, pedido);
+    }
+
+    /** Bebe uma poção que cura: rola, soma no PV e gasta uma. */
+    @PostMapping("/itens/{codigo}/beber")
+    public PocaoBebidaDto beber(UsuarioLogado eu, @PathVariable long id, @PathVariable String codigo) {
+        return pocoes.beber(id, eu.id(), codigo);
+    }
+
+    /** Gasta ou acerta as cargas de um item: { "restantes": 5 }. No descanso longo elas voltam sozinhas. */
+    @PutMapping("/itens/{codigo}/cargas")
+    public InventarioDto mudarCargas(UsuarioLogado eu, @PathVariable long id, @PathVariable String codigo,
+                                     @RequestBody PedidoDeCargas pedido) {
+        return inventarios.mudarCargas(id, eu.id(), codigo, pedido.restantes());
     }
 
     /** Tira de um pacote o que vem dentro. */

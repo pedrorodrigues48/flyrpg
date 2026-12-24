@@ -24,10 +24,16 @@ public record InventarioDto(List<Linha> itens, Bolsa bolsa, long valorEmPc, Unid
      * @param sintonizado se está sintonizado
      * @param magico      null quando o item é comum
      * @param pacote      se tem itens dentro, para tirar
+     * @param cargas      null quando o item não tem cargas
      */
     public record Linha(String codigo, String nome, CategoriaDeItem categoria, int quantidade,
                         double pesoUnitario, double pesoTotal, boolean vestido, boolean usavel, boolean sintonizado,
-                        GrupoDeItem grupo, String descricao, ItemMagico magico, List<Efeito> efeitos, boolean pacote) {
+                        GrupoDeItem grupo, String descricao, ItemMagico magico, List<Efeito> efeitos, boolean pacote,
+                        CargasDto cargas) {
+    }
+
+    /** @param recarga o que volta ao amanhecer: "1d6+1", "TODAS" ou null se não volta sozinho */
+    public record CargasDto(int restantes, int total, String recarga) {
     }
 
     public record Peso(double valor, String texto) {

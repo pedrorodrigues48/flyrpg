@@ -13,9 +13,11 @@ import java.util.stream.Collectors;
  * @param bases          as armas ou armaduras entre as quais se escolhe, ex.: qualquer espada
  * @param variantes      as versões de uma família (o Cinto de Força de Gigante tem seis): só elas entram no inventário
  * @param semPenalidades o mitral tira a FOR mínima e a desvantagem em Furtividade da armadura
+ * @param cargas         null se o item não tem cargas
+ * @param cura           o que rola para quem bebe a poção: "2d4+2"; null se ela não cura
  */
 public record ItemMagico(Tipo tipo, Raridade raridade, Sintonia sintonia, String base, List<String> bases,
-                         List<String> variantes, boolean semPenalidades) {
+                         List<String> variantes, boolean semPenalidades, Cargas cargas, String cura) {
 
     public enum Tipo { ARMA, ARMADURA, MUNICAO, MARAVILHOSO, POCAO, ANEL, BASTAO, PERGAMINHO, CAJADO, VARINHA }
 
@@ -46,7 +48,33 @@ public record ItemMagico(Tipo tipo, Raridade raridade, Sintonia sintonia, String
         }
     }
 
+    /**
+     * @param recarga quantas voltam ao amanhecer: "1d6+1"; TODAS; ou null se não voltam sozinhas
+     */
+    public record Cargas(int total, String recarga) {
+
+        public static final String TODAS = "TODAS";
+        private static final int MAXIMO = 100;
+
+        public Cargas {
+            if (total < 1 || total > MAXIMO) {
+                throw new IllegalArgumentException("Um item tem de 1 a " + MAXIMO + " cargas");
+            }
+            recarga = recarga == null || recarga.isBlank() ? null : recarga.strip();
+            if (recarga != null && !recarga.equals(TODAS)) {
+                Dano.conferir(recarga);
+            }
+        }
+    }
+
     public ItemMagico {
+        cura = cura == null || cura.isBlank() ? null : cura.strip();
+        if (cura != null) {
+            if (tipo != Tipo.POCAO) {
+                throw new IllegalArgumentException("Só uma poção cura quem bebe");
+            }
+            Dano.conferir(cura);
+        }
         bases = bases == null ? List.of() : List.copyOf(bases);
         variantes = variantes == null ? List.of() : List.copyOf(variantes);
         if (raridade == null) {
@@ -55,6 +83,6 @@ public record ItemMagico(Tipo tipo, Raridade raridade, Sintonia sintonia, String
     }
 
     ItemMagico feitoDe(String codigoDaBase) {
-        return new ItemMagico(tipo, raridade, sintonia, codigoDaBase, List.of(), List.of(), semPenalidades);
+        return new ItemMagico(tipo, raridade, sintonia, codigoDaBase, List.of(), List.of(), semPenalidades, cargas, cura);
     }
 }

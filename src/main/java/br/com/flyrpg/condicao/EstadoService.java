@@ -9,6 +9,7 @@ import br.com.flyrpg.condicao.dto.TesteContraMorteDto;
 import br.com.flyrpg.dados.Modo;
 import br.com.flyrpg.dados.RolagemService;
 import br.com.flyrpg.dados.dto.RolagemDto;
+import br.com.flyrpg.inventario.CargasDosItens;
 import br.com.flyrpg.magia.MagiaService;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
@@ -40,14 +41,16 @@ public class EstadoService {
     private final RolagemService rolagens;
     private final Descanso descanso;
     private final CaracteristicaService caracteristicas;
+    private final CargasDosItens cargas;
 
     public EstadoService(PersonagemService personagens, MagiaService magias, RolagemService rolagens,
-                         Descanso descanso, CaracteristicaService caracteristicas) {
+                         Descanso descanso, CaracteristicaService caracteristicas, CargasDosItens cargas) {
         this.personagens = personagens;
         this.magias = magias;
         this.rolagens = rolagens;
         this.descanso = descanso;
         this.caracteristicas = caracteristicas;
+        this.cargas = cargas;
     }
 
     @Transactional(readOnly = true)
@@ -173,6 +176,7 @@ public class EstadoService {
         Ficha ficha = personagens.calcularFicha(personagem);
         guardar(personagem, descanso.longo(estadoDasRegras(personagem), ficha.pvMaximo()));
         caracteristicas.descansar(personagem, DescansoQueDevolve.LONGO);
+        cargas.amanhecer(personagem); // Regra: os itens recarregam ao amanhecer
         return mostrar(personagem);
     }
 

@@ -180,6 +180,24 @@ function bases(item) {
     .map((a) => a.index)
 }
 
+/** A espada nasce com um número sorteado de cargas: começa no máximo, e o mestre acerta no botão. */
+const CARGAS_SORTEADAS = { 'luck-blade': 3, 'nine-lives-stealer': 9 }
+/** "one time the staff regains 1d8 + 2 charges" não conta: só o que volta todo dia ao amanhecer. */
+const RECARGA = /regains? (all|\d+d\d+(?: \+ \d+)?) expended charges daily at dawn/
+
+/** "This wand has 7 charges... regains 1d6 + 1 expended charges daily at dawn." */
+function cargas(index, texto) {
+  const [, total] = /(?:has|have|starts with|1 of its) (\d+) charges/.exec(texto) ?? []
+  const quantas = CARGAS_SORTEADAS[index] ?? Number(total ?? 0)
+  if (!quantas) {
+    if (/daily at dawn/.test(texto) && /charges/.test(texto)) throw new Error(`${index}: recarrega, mas não achei quantas cargas tem`)
+    return null
+  }
+  const [, volta] = RECARGA.exec(texto) ?? []
+  return { total: quantas, recarga: volta === 'all' ? 'TODAS' : volta?.replaceAll(' ', '') ?? null }
+}
+const cura = (texto) => /regain (\d+d\d+ \+ \d+) hit points when you drink/.exec(texto)?.[1].replaceAll(' ', '') ?? null
+
 const CATEGORIAS = { ammunition: 'MUNICAO', armor: 'ARMADURA', weapon: 'ARMA' }
 
 /** Preço e peso que o site já usava na poção de cura; a fonte não traz nenhum dos dois. */
@@ -224,6 +242,8 @@ function gerarMagicos(emPortugues, codigos) {
           bases: feitoEm.length > 1 ? feitoEm.map((b) => codigos[b]).sort() : [],
           variantes: item.variants.map((v) => emPortugues[v.index].codigo),
           semPenalidades: item.index === 'mithral-armor',
+          cargas: familia ? null : cargas(item.index, texto.join(' ')),
+          cura: familia ? null : cura(texto.join(' ')),
         },
       },
       efeitos: familia ? [] : EFEITOS[item.index] ?? [],

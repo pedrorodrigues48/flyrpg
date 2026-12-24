@@ -46,6 +46,10 @@ public class ItemGuardado {
     @Column(nullable = false)
     private boolean sintonizado;
 
+    /** De todas as unidades desta linha juntas. */
+    @Column(name = "cargas_gastas", nullable = false)
+    private int cargasGastas;
+
     protected ItemGuardado() {
     }
 
@@ -75,6 +79,19 @@ public class ItemGuardado {
     /** O que dá para saber só com a linha, quando o item não está mais no catálogo. */
     Item semCatalogo() {
         return Item.comum(codigo, nome, CategoriaDeItem.PROPRIO, pesoUnitarioEmLibras, null);
+    }
+
+    /** O total vem do catálogo, e quem criou o item pode ter diminuído: nunca passa dele. */
+    void gastarCargas(int gastas, int total) {
+        this.cargasGastas = Math.clamp(gastas, 0, total);
+    }
+
+    int getCargasGastas() {
+        return cargasGastas;
+    }
+
+    int getQuantidade() {
+        return quantidade;
     }
 
     boolean isEmUso() {
