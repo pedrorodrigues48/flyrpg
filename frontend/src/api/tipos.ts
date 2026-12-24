@@ -215,6 +215,9 @@ export type Personagem = {
   pericias: Pericia[]
   pvAtual: number
 }
+export type PersonagemPronto = { codigo: string; nome: string; raca: string; classe: string; resumo: string }
+/** Os avisos dizem o que não veio como estava e precisa ser escolhido de novo. */
+export type PersonagemImportado = { personagem: Personagem; conteudosNovos: string[]; avisos: string[] }
 export type PedidoDePersonagem = {
   nome: string
   raca: string

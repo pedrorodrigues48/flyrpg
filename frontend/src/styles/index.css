@@ -5,3 +5,16 @@
 @import './temas/dnd5e.css';
 @import './componentes.css';
 @import './legado.css';
+
+/* No papel, só a folha: sem o fundo escuro da mesa */
+@media print {
+  /* O tema escuro pintaria também as margens da página */
+  :root[data-theme] {
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background: none;
+  }
+}

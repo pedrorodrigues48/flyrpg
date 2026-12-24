@@ -17,6 +17,7 @@
   --ds-mesa-texto-fraco: #ab9f8c;
 
   /* A folha: pergaminho e tinta */
+  --ds-papel: #ffffff; /* a folha da impressora */
   --ds-folha: #eee5d1;
   --ds-folha-campo: #f7f1e3;
   --ds-folha-realce: #e3d6bc;

@@ -19,6 +19,7 @@
   --ds-mesa-texto-fraco: #a4a4a0;
 
   /* A folha: onde ficam os dados (papel liso) */
+  --ds-papel: #ffffff; /* a folha da impressora */
   --ds-folha: #ecebe8;
   --ds-folha-campo: #f7f6f4;
   --ds-folha-realce: #dddbd6;

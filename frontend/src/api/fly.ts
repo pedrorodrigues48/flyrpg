@@ -4,7 +4,7 @@ import type {
   Avanco, Caracteristicas, Nivel, OpcoesDaCaracteristica, PedidoDeSubida, Saberes,
   Anotacao, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, Modo, Opcao,
-  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, PedidoDeNevoa, TabelaAleatoria, Sorteado, Calendario, DataDoMundo, MesDoMundo, NotaDoCalendario, Bau, PedidoDoBau, PedidoDeSorteio, TesouroSorteado, Lojas, PedidoDeLoja, PedidoDePrateleira, GrupoDeItem, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, PedidoDeNevoa, TabelaAleatoria, Sorteado, Calendario, DataDoMundo, MesDoMundo, NotaDoCalendario, Bau, PedidoDoBau, PedidoDeSorteio, TesouroSorteado, Lojas, PedidoDeLoja, PedidoDePrateleira, GrupoDeItem, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, PersonagemImportado, PersonagemPronto, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   ArquivoDeConteudo, CampanhaDoConteudo, ConteudoDaCampanha, Importacao,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -62,6 +62,12 @@ export const personagens = {
   criar: (pedido: PedidoDePersonagem) => chamar<Personagem>('/personagens', { metodo: 'POST', corpo: pedido }),
   ficha: (id: number) => chamar<FichaCompleta>(`${doPersonagem(id)}/ficha`),
   apagar: (id: number) => chamar<void>(doPersonagem(id), { metodo: 'DELETE' }),
+  prontos: () => chamar<PersonagemPronto[]>('/compendio/personagens-prontos'),
+  criarPronto: (codigo: string, nome: string) =>
+    chamar<Personagem>(`/personagens/prontos/${codigo}`, { metodo: 'POST', corpo: { nome } }),
+  duplicar: (id: number, nome: string) => chamar<Personagem>(`${doPersonagem(id)}/copias`, { metodo: 'POST', corpo: { nome } }),
+  exportar: (id: number) => chamar<unknown>(`${doPersonagem(id)}/exportacao`),
+  importar: (arquivo: string) => chamar<PersonagemImportado>('/personagens/importacao', { metodo: 'POST', texto: arquivo }),
   rolarAtributos: () => chamar<RolagemDeAtributos>('/personagens/rolagens-de-atributos', { metodo: 'POST' }),
 }
 

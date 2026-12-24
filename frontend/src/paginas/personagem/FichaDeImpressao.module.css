@@ -1,0 +1,259 @@
+/* Na tela, a folha A4 sobre a mesa escura; no papel, só ela. */
+.tela {
+  display: grid;
+  gap: var(--ds-4);
+  justify-content: center;
+  justify-items: center;
+  padding: var(--ds-4);
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-2) var(--ds-4);
+  width: 100%;
+  max-width: 210mm;
+}
+
+.barra p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-pequeno);
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+  margin-right: auto;
+}
+
+.folha {
+  --ds-folha: var(--ds-papel);
+  --ds-textura-folha: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 210mm;
+  padding: 12mm;
+  font-size: 9.5pt;
+  line-height: 1.35;
+}
+
+.folha p,
+.folha ul,
+.folha dl,
+.folha dd {
+  margin: 0;
+}
+
+.folha ul {
+  padding: 0;
+  list-style: none;
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--ds-4);
+  padding-bottom: var(--ds-2);
+  border-bottom: 2px solid var(--ds-acento);
+}
+
+.cabecalho h1 {
+  margin: 0;
+  font: var(--ds-peso-titulo) 24pt / 1.1 var(--ds-fonte-titulo);
+}
+
+.vitais,
+.atributos {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--ds-2);
+  padding-top: var(--ds-3);
+}
+
+.atributos {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.vitais div,
+.atributos div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  padding: var(--ds-1);
+  border: 1px solid var(--ds-fio);
+  border-radius: var(--ds-raio);
+  text-align: center;
+}
+
+.vitais dt,
+.atributos dt {
+  color: var(--ds-tinta-fraca);
+  font-size: 7pt;
+  line-height: 1.15;
+}
+
+.vitais dd,
+.atributos dd {
+  min-height: 1.4em;
+  font-size: 13pt;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.atributos dd {
+  font-size: 17pt;
+}
+
+.atributos dd span {
+  margin-left: var(--ds-2);
+  color: var(--ds-tinta-fraca);
+  font-size: 10pt;
+  font-weight: 500;
+}
+
+.colunas {
+  display: grid;
+  grid-template-columns: 58mm minmax(0, 1fr);
+  gap: var(--ds-5);
+}
+
+.parte {
+  padding-top: var(--ds-3);
+}
+
+.parte h2 {
+  margin: 0 0 var(--ds-1);
+  border-bottom: 1px solid var(--ds-fio);
+  font: var(--ds-peso-titulo) 13pt / 1.2 var(--ds-fonte-titulo);
+  break-after: avoid;
+}
+
+.bonus li {
+  display: grid;
+  grid-template-columns: 1.2em minmax(0, 1fr) auto;
+  line-height: 1.5;
+}
+
+.bonus small,
+.nota {
+  color: var(--ds-tinta-fraca);
+  font-size: 7.5pt;
+}
+
+.corrida li {
+  display: inline;
+}
+
+.corrida li:not(:last-child)::after {
+  content: '; ';
+}
+
+.caixas {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 4px;
+  vertical-align: -1px;
+}
+
+.caixas span {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--ds-tinta);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th {
+  color: var(--ds-tinta-fraca);
+  font-size: 7.5pt;
+  font-weight: 500;
+  text-align: left;
+}
+
+.tabela td {
+  padding: 1px var(--ds-2) 1px 0;
+  border-top: 1px solid var(--ds-fio);
+  vertical-align: top;
+}
+
+.tabela tr {
+  break-inside: avoid;
+}
+
+/* Os textos em duas colunas, como em livro de regras */
+.textos {
+  columns: 2;
+  column-gap: var(--ds-5);
+  padding-top: var(--ds-2);
+  font-size: 8.5pt;
+}
+
+.textos h3,
+.textos h4 {
+  margin: var(--ds-2) 0 0;
+  font: var(--ds-peso-titulo) 11pt / 1.2 var(--ds-fonte-titulo);
+  break-after: avoid;
+}
+
+.rodape {
+  margin-top: var(--ds-4);
+  color: var(--ds-tinta-fraca);
+  font-size: 7pt;
+}
+
+@media screen and (max-width: 700px) {
+  .folha {
+    padding: var(--ds-4);
+  }
+
+  .vitais {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .atributos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .colunas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .tabela {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .textos {
+    columns: 1;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  .tela {
+    display: block;
+    padding: 0;
+  }
+
+  .barra {
+    display: none;
+  }
+
+  .folha {
+    max-width: none;
+    padding: 0;
+  }
+}

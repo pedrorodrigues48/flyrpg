@@ -72,3 +72,68 @@
 .pv :global(.numero) {
   font-size: 1.75rem;
 }
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.importado {
+  display: grid;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--painel);
+}
+
+.importado p,
+.importado ul {
+  margin: 0;
+}
+
+/* Os prontos: a linha inteira escolhe, e o nome aparece embaixo da escolhida */
+.pronto {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 18px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pronto:hover {
+  background: var(--acao-fundo);
+}
+
+.pronto[aria-expanded='true'] {
+  border-left-color: var(--ds-sup-acento);
+}
+
+.pronto small {
+  color: var(--texto-fraco);
+  font-size: 0.9375rem;
+}
+
+.quem {
+  font: 800 1.5rem / 1.1 var(--fonte-titulo);
+}
+
+.comecar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 4px 18px 16px 21px;
+}
+
+.comecar label {
+  flex: 1 1 14em;
+  max-width: 22em;
+}

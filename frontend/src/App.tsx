@@ -16,6 +16,7 @@ import { Ferramentas } from './paginas/Ferramentas'
 import { PaginaDeDados } from './paginas/PaginaDeDados'
 import { Acesso } from './paginas/acesso/Acesso'
 import { CriarPersonagem } from './paginas/criar/CriarPersonagem'
+import { EscolherPronto } from './paginas/criar/EscolherPronto'
 import { Personagens } from './paginas/Personagens'
 import { Caracteristicas } from './paginas/personagem/Caracteristicas'
 import { Diario } from './paginas/personagem/Diario'
@@ -23,6 +24,7 @@ import { Estado } from './paginas/personagem/Estado'
 import { Ficha } from './paginas/personagem/Ficha'
 import { Inventario } from './paginas/personagem/Inventario'
 import { Magias } from './paginas/personagem/Magias'
+import { FichaDeImpressao } from './paginas/personagem/FichaDeImpressao'
 import { PaginaDoPersonagem } from './paginas/personagem/PaginaDoPersonagem'
 import { RotaProtegida } from './sessao/RotaProtegida'
 
@@ -32,6 +34,7 @@ export function App() {
       <Route path="/entrar" element={<Acesso modo="entrar" />} />
       <Route path="/cadastrar" element={<Acesso modo="cadastrar" />} />
       <Route element={<RotaProtegida />}>
+        <Route path="/personagens/:id/imprimir" element={<FichaDeImpressao />} />
         <Route
           element={
             <ProvedorDaBandeja>
@@ -55,6 +58,7 @@ export function App() {
             <Route path="campanhas/:id/membros/:membroId" element={<FichaEmLeitura />} />
             <Route path="convite/:codigo" element={<PaginaDoConvite />} />
             <Route path="personagens/novo" element={<CriarPersonagem />} />
+            <Route path="personagens/prontos" element={<EscolherPronto />} />
             <Route path="personagens/:id" element={<PaginaDoPersonagem />}>
               <Route index element={<Ficha />} />
               <Route path="caracteristicas" element={<Caracteristicas />} />

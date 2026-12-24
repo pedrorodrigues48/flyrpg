@@ -7,6 +7,7 @@ import { IconeD20 } from '../../componentes/icones/Icones'
 import { useBandeja } from '../../dados/contexto'
 import { ATRIBUTOS, PERICIAS, infoDoAtributo, sinal } from '../../util/formato'
 import { useAcao } from '../../util/usarDados'
+import { ArquivoDaFicha } from './ArquivoDaFicha'
 import { Ataques } from './Ataques'
 import { useDoPersonagem } from './contexto'
 import { Saberes } from './Saberes'
@@ -115,6 +116,7 @@ export function Ficha() {
         </div>
       </div>
 
+      <ArquivoDaFicha id={id} nome={personagem.nome} />
       <ApagarPersonagem id={id} nome={personagem.nome} />
     </div>
   )
