@@ -132,3 +132,22 @@ O resto dos traços e ações (340 nomes) está em [`scripts/srd/traducao/monstr
 | silvered / adamantine weapon | arma de prata / de adamante | any alignment | qualquer alinhamento |
 
 Idiomas: Abissal, Anão, Aquan, Auran, Celestial, Comum, Dracônico, Druídico, Élfico, Fala Profunda (Deep Speech), Gigante, Gnômico, Goblin, Ignan, Infernal, Orc, Primordial, Silvestre (Sylvan), Subcomum (Undercommon), Terran.
+
+## Itens
+
+| Inglês | Português | Inglês | Português |
+|---|---|---|---|
+| wondrous item | item maravilhoso | attunement, attuned | sintonia, sintonizado |
+| common, uncommon, rare | comum, incomum, raro | very rare, legendary, artifact | muito raro, lendário, artefato |
+| rod, staff, wand | bastão, cajado, varinha | potion, scroll, ring | poção, pergaminho, anel |
+| charges, expend 1 charge | cargas, gastar 1 carga | daily at dawn | a cada amanhecer |
+| command word | palavra de comando | curse, cursed | maldição, amaldiçoado |
+| can't be used again until the next dawn | só pode ser usado de novo no próximo amanhecer | magic weapon | arma mágica |
+| at will | à vontade | GM | mestre |
+| spellcasting focus | foco de conjuração | improvised weapon | arma improvisada |
+| tool, artisan's tools | ferramenta, ferramentas de artesão | musical instrument, gaming set | instrumento musical, jogo |
+| barding | barda | equipment pack | pacote |
+
+- **Raridade "varia"** (varies): a família de um item, com uma versão para cada raridade. Entra no inventário a versão, não a família.
+- **Nomes que aparecem dentro de outros itens:** Bolsa sem Fundo (bag of holding), Mochila Prática (handy haversack), Buraco Portátil (portable hole), Trompa Explosiva (horn of blasting), Óleo Escorregadio (oil of slipperiness), Óleo Etéreo (oil of etherealness), Solvente Universal (universal solvent), Cola Soberana (sovereign glue), Esfera da Aniquilação (sphere of annihilation).
+- **Medidas a mais:** −50 °F = −45 °C; 1 onça líquida = 30 ml; 1 quartilho (pint) = meio litro; 1 pé cúbico = 0,028 m³.
