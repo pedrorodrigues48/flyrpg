@@ -27,9 +27,9 @@ E as telas no navegador (React + TypeScript), que usam tudo isso: entrar, criar 
 - **Campanhas**: criar, convidar por link, papéis de mestre e jogador, cartões dos personagens (só o mestre vê o PV exato)
 - **Escudo do Mestre**: PV, CA, percepção passiva, CD de magia e condições do grupo numa tela só, com a ficha de cada um em leitura
 - **Sessões**: agenda, resumo para a mesa e notas privadas do mestre
-- **Bestiário**: 21 monstros do SRD e monstros próprios por campanha (com variações), busca sem acento
+- **Bestiário**: os 334 monstros do SRD 5.1 em português, com ações, defesas e sentidos, e monstros próprios (do zero ou duplicando um do SRD), busca sem acento
 - **Construtor de encontros**: a dificuldade (fácil, baixa, moderada, alta) muda conforme o grupo
-- **Rastreador de iniciativa**: PV e condições dos monstros; o jogador só vê a faixa ("Ferido"), nunca o número
+- **Rastreador de iniciativa**: PV e condições dos monstros; o mestre rola as ações deles e aplica o dano com resistência, imunidade e vulnerabilidade; o jogador só vê a faixa ("Ferido"), nunca o número
 - **Wiki da campanha**: NPCs, lugares, facções e linha do tempo, com revelar/esconder e notas do mestre
 - **Tesouros**: o mestre entrega moedas e itens e o inventário dos jogadores já recebe
 - **Ferramentas rápidas**: geradores (nomes, tavernas, ganchos de aventura) e tabelas de consulta

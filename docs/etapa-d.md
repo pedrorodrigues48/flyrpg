@@ -16,7 +16,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 ### Parte 2 · Jogar de verdade (cada bloco já entrega o "Criar" do seu tipo)
 - [x] 3 · Ataques na ficha: dano e propriedades das armas, bônus calculado, 1 clique rola ataque e dano, crítico, vantagem ou desvantagem vinda das condições. Criar arma
 - [x] 4 · Todas as magias do SRD 5.1 (319) com descrição; conjurar já rola ataque, dano ou cura e mostra a CD. Criar magia
-- [ ] 5 · Todos os monstros do SRD 5.1 (334) com ações; o mestre rola pelo rastreador e aplica o dano no alvo, com resistência, imunidade e vulnerabilidade. Criar monstro
+- [x] 5 · Todos os monstros do SRD 5.1 (334) com ações; o mestre rola pelo rastreador e aplica o dano no alvo, com resistência, imunidade e vulnerabilidade. Criar monstro
 
 **Parada: fim do bloco 5**
 
@@ -129,6 +129,18 @@ O que uma conversa nova precisa saber.
 - Uma magia tem uma lista de rolagens; o formulário edita até duas, que é o máximo do SRD.
 - Quem já sabe uma magia continua com ela se for apagada ou se sair da campanha, mas não aprende de novo. Na escolha ela aparece como "Só na sua ficha".
 - `TextoRico` mostra os textos do compêndio (parágrafos, listas, tabelas e negrito) e serve também para os monstros.
+
+### Bloco 5
+- **334 monstros gerados** em `srd/monstros.json` (`scripts/srd/monstros.mjs`). As frases que se repetem são traduzidas por molde e as outras uma a uma, em `scripts/srd/traducao/monstros`. O catálogo `srd/Monstros.java` não existe mais; os códigos antigos continuam.
+- **Os danos vêm do texto da fonte**, que diz mais que os campos dela: cada um é SEMPRE, SALVAGUARDA, ALTERNATIVA (duas mãos) ou EXTRA (só em certos casos).
+- **Erros da própria fonte**, listados nos testes: o XP de 6 monstros foge da tabela (o FlyRPG usa sempre o do ND) e os dados de vida do Fanático do Culto não batem com a Constituição dele (mantido como no SRD).
+- **`combatente.conteudo_id` (V24)** liga o combatente à ficha. Combates começados antes não têm ficha para abrir; o resto funciona.
+- **O dano é aplicado em `GolpeService`**: a conta fica em `DanoNoAlvo` (metade, resistência, vulnerabilidade). O sistema conhece as defesas dos monstros e a condição petrificado; o que ele não sabe (fúria, magia) o mestre marca em "Tipo do golpe e ajustes". Serve também para o dano dos jogadores.
+- **A rolagem do mestre nasce secreta**; ele escolhe mostrar para a mesa. O jogador não recebe ficha, ação nem números do monstro.
+- **Monstro criado no compêndio aparece no bestiário** das campanhas em que a pessoa é mestre. Também dá para criar na busca de Encontros.
+- No formulário, "habilidades" e "defesas" são listas (`EditorDeHabilidades`, `EditorDeDefesas`). `FichaDoMonstro` é a mesma nas três telas.
+- A ficha do jogador busca o PV a cada 5 segundos, porque agora o mestre mexe nele.
+- A API comprime as respostas: a lista de monstros é grande e a internet pode ser lenta.
 
 ## Problemas em aberto
 
