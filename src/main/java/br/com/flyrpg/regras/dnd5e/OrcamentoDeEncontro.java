@@ -35,11 +35,11 @@ public final class OrcamentoDeEncontro {
     private static final List<Orcamento> POR_NIVEL = List.of(
             new Orcamento(50, 75, 100), new Orcamento(100, 150, 200), new Orcamento(150, 225, 400),
             new Orcamento(250, 375, 500), new Orcamento(500, 750, 1_100), new Orcamento(600, 1_000, 1_400),
-            new Orcamento(750, 1_100, 1_700), new Orcamento(1_000, 1_400, 2_100), new Orcamento(1_300, 1_700, 2_600),
-            new Orcamento(1_600, 2_000, 3_100), new Orcamento(1_900, 2_300, 4_100), new Orcamento(2_200, 2_900, 4_900),
-            new Orcamento(2_600, 3_700, 5_400), new Orcamento(2_900, 4_200, 6_200), new Orcamento(3_300, 4_700, 7_800),
-            new Orcamento(3_800, 5_400, 9_800), new Orcamento(4_500, 6_600, 11_700), new Orcamento(5_000, 7_500, 14_000),
-            new Orcamento(5_500, 8_000, 15_700), new Orcamento(6_400, 9_200, 18_000));
+            new Orcamento(750, 1_300, 1_700), new Orcamento(1_000, 1_700, 2_100), new Orcamento(1_300, 2_000, 2_600),
+            new Orcamento(1_600, 2_300, 3_100), new Orcamento(1_900, 2_900, 4_100), new Orcamento(2_200, 3_700, 4_700),
+            new Orcamento(2_600, 4_200, 5_400), new Orcamento(2_900, 4_900, 6_200), new Orcamento(3_300, 5_400, 7_800),
+            new Orcamento(3_800, 6_100, 9_800), new Orcamento(4_500, 7_200, 11_700), new Orcamento(5_000, 8_700, 14_200),
+            new Orcamento(5_500, 10_700, 17_200), new Orcamento(6_400, 13_200, 22_000));
 
     private OrcamentoDeEncontro() {
     }

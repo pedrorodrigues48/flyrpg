@@ -49,4 +49,4 @@ Este arquivo é a **fonte da verdade do progresso**. Para continuar depois de um
 
 ## Decisões em aberto
 
-- **B9, dificuldade do encontro:** o SRD 5.1 não traz a tabela de orçamento de XP por nível (ela é do Livro do Mestre). O SRD 5.2, também CC-BY 4.0, traz uma (baixa, moderada, alta). Proposta: usar a do SRD 5.2 e citar a atribuição. Pedro confirmou ("pode seguir"): usada a tabela do SRD 5.2, valores digitados de memória (conferir com o SRD 5.2 oficial se quiser).
+- **B9, dificuldade do encontro:** o SRD 5.1 não traz a tabela de orçamento de XP por nível (ela é do Livro do Mestre). O SRD 5.2, também CC-BY 4.0, traz uma (baixa, moderada, alta). Proposta: usar a do SRD 5.2 e citar a atribuição. Pedro confirmou ("pode seguir"): usada a tabela do SRD 5.2.

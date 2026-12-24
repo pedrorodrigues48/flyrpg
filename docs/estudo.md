@@ -93,7 +93,6 @@ Pasta: `src/main/java/br/com/flyrpg/regras/dnd5e/`. Nada aqui conhece banco, HTT
   - Prever: três goblins contra um grupo de dois personagens de nível 1: qual a dificuldade? Quem age primeiro com iniciativas 15, 12 e 12?
   - Pergunta: como o rastreador esconde o PV dos monstros do jogador mas mostra a faixa ("Ferido")? (veja `FaixaDePv`)
   - Quebrar: troque o desempate da iniciativa. Que teste de `Turnos` acusa?
-  - Lembrete honesto: a tabela de orçamento de XP foi digitada de memória a partir do SRD 5.2. Se for usar de verdade, confira com o documento oficial.
 
 ## Parte 4 · A mesa ao vivo
 

@@ -4,10 +4,40 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import br.com.flyrpg.regras.dnd5e.OrcamentoDeEncontro.Dificuldade;
+import br.com.flyrpg.regras.dnd5e.OrcamentoDeEncontro.Orcamento;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class OrcamentoDeEncontroTest {
+
+    /** A tabela "XP Budget per Character" do SRD 5.2, linha por linha. */
+    @ParameterizedTest(name = "nível {0}: {1} / {2} / {3}")
+    @CsvSource({
+            " 1,   50,    75,   100",
+            " 2,  100,   150,   200",
+            " 3,  150,   225,   400",
+            " 4,  250,   375,   500",
+            " 5,  500,   750,  1100",
+            " 6,  600,  1000,  1400",
+            " 7,  750,  1300,  1700",
+            " 8, 1000,  1700,  2100",
+            " 9, 1300,  2000,  2600",
+            "10, 1600,  2300,  3100",
+            "11, 1900,  2900,  4100",
+            "12, 2200,  3700,  4700",
+            "13, 2600,  4200,  5400",
+            "14, 2900,  4900,  6200",
+            "15, 3300,  5400,  7800",
+            "16, 3800,  6100,  9800",
+            "17, 4500,  7200, 11700",
+            "18, 5000,  8700, 14200",
+            "19, 5500, 10700, 17200",
+            "20, 6400, 13200, 22000"})
+    void cadaNivelTemOOrcamentoDaTabela(int nivel, int baixa, int moderada, int alta) {
+        assertEquals(new Orcamento(baixa, moderada, alta), OrcamentoDeEncontro.doNivel(nivel));
+    }
 
     @Test
     void oOrcamentoDoGrupoSomaOsPersonagens() {
