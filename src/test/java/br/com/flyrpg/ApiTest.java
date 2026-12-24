@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({BancoDeTeste.class, DadosViciados.Configuracao.class})
+@Import({BancoDeTeste.class, DadosViciados.Configuracao.class, SenhasRapidas.class})
 public abstract class ApiTest {
 
     protected static final String SENHA = "dado-de-vinte";

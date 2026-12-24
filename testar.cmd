@@ -22,7 +22,18 @@ if not exist "%~dp0frontend\node_modules" (
     echo.
     exit /b 1
 )
-echo Conferindo as telas...
+
+rem A API e as telas rodam ao mesmo tempo. A API vai em segundo plano e, quando
+rem termina, grava o resultado (0 = passou) no arquivo FIM_API.
+rem "clean" recompila tudo: assim o resultado nunca depende de classes que o
+rem VS Code compilou sozinho (sem a opcao -parameters que o Spring precisa).
+set "FIM_API=%TEMP%\flyrpg-api.fim"
+if exist "%FIM_API%" del "%FIM_API%"
+echo Rodando os testes da API e das telas...
+start "" /b cmd /v:on /c "call .\mvnw.cmd -B clean test > "%LOG%" 2>&1 & (echo !errorlevel!)>"%FIM_API%""
+
+rem Poucos processos para as telas, para sobrar memoria para a API.
+set "VITEST_MAX_WORKERS=4"
 set "LOG_TELAS=%TEMP%\flyrpg-telas.log"
 pushd "%~dp0frontend"
 call npm run conferir > "%LOG_TELAS%" 2>&1
@@ -36,6 +47,17 @@ rem O resumo de falha tem "|" ("1 failed | 17 passed"), que o cmd leria como pip
 if defined RESUMO_TELAS set "RESUMO_TELAS=%RESUMO_TELAS:|=,%"
 rem Aqui vai com goto, nao com bloco ( ): o resumo "Tests 18 passed (18)" tem
 rem parenteses, e dentro de um bloco o ")" dele fecharia o bloco antes da hora.
+
+:esperar_api
+if not exist "%FIM_API%" (
+    ping -n 2 127.0.0.1 >nul
+    goto esperar_api
+)
+set "RESULTADO="
+set /p RESULTADO=<"%FIM_API%"
+rem O arquivo pode existir um instante antes de ter o numero dentro.
+if not defined RESULTADO goto esperar_api
+
 if "%RESULTADO_TELAS%"=="0" goto telas_ok
 echo.
 echo   QUEBROU nas telas
@@ -46,14 +68,7 @@ echo.
 if defined RESUMO_TELAS echo   %RESUMO_TELAS%
 echo   Log completo: %LOG_TELAS%
 echo.
-exit /b 1
 :telas_ok
-
-echo Rodando os testes...
-rem "clean" recompila tudo: assim o resultado nunca depende de classes que o
-rem VS Code compilou sozinho (sem a opcao -parameters que o Spring precisa).
-call "%~dp0mvnw.cmd" -B clean test > "%LOG%" 2>&1
-set "RESULTADO=%ERRORLEVEL%"
 
 rem A ultima linha "Tests run:" do log e o total de todos os testes.
 set "RESUMO="
@@ -61,16 +76,18 @@ for /f "delims=" %%L in ('findstr /L /C:"Tests run:" "%LOG%"') do set "RESUMO=%%
 if defined RESUMO set "RESUMO=%RESUMO:[INFO] =%"
 if defined RESUMO set "RESUMO=%RESUMO:[ERROR] =%"
 
-if "%RESULTADO%"=="0" (
-    echo.
-    echo   OK  -  %RESUMO%
-    echo   OK  -  Telas: %TESTES_TELAS% testes, TypeScript e ESLint sem erros
-    echo.
-    exit /b 0
-)
+if not "%RESULTADO%"=="0" goto api_quebrou
+echo.
+echo   OK  -  API: %RESUMO%
+if not "%RESULTADO_TELAS%"=="0" exit /b 1
+echo   OK  -  Telas: %TESTES_TELAS% testes, TypeScript e ESLint sem erros
+echo.
+exit /b 0
+
+:api_quebrou
 
 echo.
-echo   QUEBROU
+echo   QUEBROU na API
 echo.
 rem Testes que falharam:
 findstr /B /L /C:"[ERROR]   " "%LOG%"
