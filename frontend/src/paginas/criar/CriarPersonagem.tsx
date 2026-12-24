@@ -1,12 +1,17 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { compendio, personagens } from '../../api/fly'
 import type {
-  Antecedente, Atributo, Atributos, Classe, MetodoDeAtributos, Pericia, Raca, RolagemDeAtributos,
+  Atributo, Atributos, Classe, Conteudo, DadosDeAntecedente, DadosDeRaca, MetodoDeAtributos, Opcao, Pericia, RolagemDeAtributos,
 } from '../../api/tipos'
+import { DetalheDaRaca, DetalheDoAntecedente } from '../../componentes/conteudo/DetalheDaOrigem'
+import { ListaComCriar } from '../../componentes/conteudo/ListaComCriar'
+import {
+  camposDaRaca, camposDoAntecedente, entradaDeAntecedente, entradaDeRaca, nomesDasPericias,
+} from '../../componentes/conteudo/origens'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
-import { ATRIBUTOS, infoDoAtributo, metros, PERICIAS, sinal } from '../../util/formato'
+import { ATRIBUTOS, infoDoAtributo, PERICIAS } from '../../util/formato'
 import { PONTOS_DA_COMPRA, pontosGastos, VALORES_PADRAO } from '../../util/regras'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import { useTema } from '../../tema/tema'
@@ -17,27 +22,11 @@ const PASSOS = ['Raça', 'Classe', 'Antecedente', 'Atributos', 'Perícias', 'Nom
 const TAMANHO_MAXIMO_DO_NOME = 60
 const COMPRA_INICIAL: Atributos = { forca: 8, destreza: 8, constituicao: 8, inteligencia: 8, sabedoria: 8, carisma: 8 }
 
-type Compendio = { racas: Raca[]; classes: Classe[]; antecedentes: Antecedente[] }
+type Compendio = { classes: Classe[]; idiomas: Opcao[]; ferramentas: Opcao[] }
 
 async function carregarCompendio(): Promise<Compendio> {
-  const [racas, classes, antecedentes] = await Promise.all([
-    compendio.racas(),
-    compendio.classes(),
-    compendio.antecedentes(),
-  ])
-  return { racas, classes, antecedentes }
-}
-
-function bonusDaRaca(raca: Raca): string {
-  const partes = Object.entries(raca.bonusDeAtributo).map(
-    ([atributo, valor]) => `${sinal(valor)} ${infoDoAtributo(atributo as Atributo).nome}`,
-  )
-  if (raca.atributosAEscolher) partes.push(`+1 em ${raca.atributosAEscolher} à escolha`)
-  return partes.join(', ')
-}
-
-function nomesDasPericias(pericias: Pericia[]): string {
-  return pericias.map((p) => PERICIAS[p].nome).join(', ')
+  const [classes, idiomas, ferramentas] = await Promise.all([compendio.classes(), compendio.idiomas(), compendio.ferramentas()])
+  return { classes, idiomas, ferramentas }
 }
 
 /** Criação de personagem em seis passos; a API confere tudo de novo ao criar. */
@@ -50,9 +39,9 @@ export function CriarPersonagem() {
   const rolagemDeAtributos = useAcao()
 
   const [passo, setPasso] = useState(0)
-  const [codigoDaRaca, setCodigoDaRaca] = useState('')
+  const [conteudoDaRaca, setConteudoDaRaca] = useState<Conteudo<DadosDeRaca> | null>(null)
   const [codigoDaClasse, setCodigoDaClasse] = useState('')
-  const [codigoDoAntecedente, setCodigoDoAntecedente] = useState('')
+  const [conteudoDoAntecedente, setConteudoDoAntecedente] = useState<Conteudo<DadosDeAntecedente> | null>(null)
   const [metodo, setMetodo] = useState<MetodoDeAtributos>('VALORES_PADRAO')
   const [distribuicao, setDistribuicao] = useState<Distribuicao>({})
   const [compra, setCompra] = useState<Atributos>(COMPRA_INICIAL)
@@ -66,10 +55,11 @@ export function CriarPersonagem() {
     return dados.erro ? <Erro erro={dados.erro} /> : <Carregando />
   }
 
-  const { racas, classes, antecedentes } = dados.dados
-  const raca = racas.find((r) => r.codigo === codigoDaRaca)
+  const { classes, idiomas, ferramentas } = dados.dados
+  const raca = conteudoDaRaca ? { ...conteudoDaRaca.dados, codigo: conteudoDaRaca.codigo, nome: conteudoDaRaca.nome } : undefined
   const classe = classes.find((c) => c.codigo === codigoDaClasse)
-  const antecedente = antecedentes.find((a) => a.codigo === codigoDoAntecedente) ?? antecedentes[0]
+  const antecedente = conteudoDoAntecedente
+    ? { ...conteudoDoAntecedente.dados, codigo: conteudoDoAntecedente.codigo, nome: conteudoDoAntecedente.nome } : undefined
 
   // Os valores a distribuir mudam com o método.
   const valores = metodo === 'ROLAGEM' ? (rolagem?.valores ?? []) : VALORES_PADRAO
@@ -85,6 +75,9 @@ export function CriarPersonagem() {
 
   const periciasProntas = new Set<Pericia>([...(raca?.pericias ?? []), ...(antecedente?.pericias ?? [])])
   const escolhidas = new Set<Pericia>([...periciasDaClasse, ...periciasDaRaca])
+  // Quem já sabe quase tudo da lista da classe escolhe qualquer perícia no lugar; a API confere
+  const livres = classe?.opcoesDePericia.filter((p) => !periciasProntas.has(p)).length ?? 0
+  const opcoesDaClasse = classe && livres >= classe.periciasAEscolher ? classe.opcoesDePericia : (Object.keys(PERICIAS) as Pericia[])
 
   const faltando: string[][] = [
     raca ? [] : ['Escolha uma raça.'],
@@ -111,10 +104,18 @@ export function CriarPersonagem() {
   const passoPronto = (indice: number) => faltando[indice]!.length === 0
   const podeIrPara = (indice: number) => faltando.slice(0, indice).every((f) => f.length === 0)
 
-  function escolherRaca(codigo: string) {
-    setCodigoDaRaca(codigo)
+  /** As perícias que passam a vir prontas mudam o que sobra para escolher. */
+  function escolherRaca(escolhida: Conteudo<DadosDeRaca>) {
+    setConteudoDaRaca(escolhida)
     setAtributosDaRaca([])
     setPericiasDaRaca([])
+    setPericiasDaClasse([])
+  }
+
+  function escolherAntecedente(escolhido: Conteudo<DadosDeAntecedente>) {
+    setConteudoDoAntecedente(escolhido)
+    setPericiasDaRaca([])
+    setPericiasDaClasse([])
   }
 
   function escolherClasse(codigo: string) {
@@ -186,22 +187,17 @@ export function CriarPersonagem() {
         <h2 id="titulo-do-passo">{PASSOS[passo]}</h2>
 
         {passo === 0 && (
-          <fieldset className={estilo.opcoes}>
-            <legend className="so-leitor">Raça</legend>
-            {racas.map((r) => (
-              <label key={r.codigo} className={estilo.opcao} data-escolhida={r.codigo === codigoDaRaca || undefined}>
-                <input type="radio" name="raca" checked={r.codigo === codigoDaRaca} onChange={() => escolherRaca(r.codigo)} />
-                <span className={estilo.nomeDaOpcao}>{r.nome}</span>
-                <span>{bonusDaRaca(r)}</span>
-                <span className="discreto">
-                  Deslocamento {metros(r.deslocamento)}
-                  {r.pericias.length > 0 && `. Já sabe ${nomesDasPericias(r.pericias)}`}
-                  {r.periciasAEscolher > 0 && `. Escolhe ${r.periciasAEscolher} perícias`}
-                  {r.pvExtraPorNivel > 0 && `. +${r.pvExtraPorNivel} PV por nível`}
-                </span>
-              </label>
-            ))}
-          </fieldset>
+          <Escolha nome={raca?.nome}>
+            <ListaComCriar
+              tipo="RACA"
+              singular="raça"
+              campos={camposDaRaca(idiomas, ferramentas)}
+              entrada={entradaDeRaca}
+              detalhe={(r) => <DetalheDaRaca raca={r} />}
+              acao={(r) => <Escolher nome={r.nome} escolhida={r.codigo === raca?.codigo} escolher={() => escolherRaca(r)} />}
+              aoSalvar={(r, nova) => (nova || r.codigo === raca?.codigo) && escolherRaca(r)}
+            />
+          </Escolha>
         )}
 
         {passo === 1 && (
@@ -222,24 +218,17 @@ export function CriarPersonagem() {
         )}
 
         {passo === 2 && (
-          <fieldset className={estilo.opcoes}>
-            <legend className="so-leitor">Antecedente</legend>
-            {antecedentes.map((a) => (
-              <label key={a.codigo} className={estilo.opcao} data-escolhida={a.codigo === antecedente?.codigo || undefined}>
-                <input
-                  type="radio"
-                  name="antecedente"
-                  checked={a.codigo === antecedente?.codigo}
-                  onChange={() => setCodigoDoAntecedente(a.codigo)}
-                />
-                <span className={estilo.nomeDaOpcao}>{a.nome}</span>
-                <span className="discreto">Perícias: {nomesDasPericias(a.pericias)}</span>
-              </label>
-            ))}
-            {antecedentes.length === 1 && (
-              <p className="discreto">O SRD 5.1, o conteúdo livre de D&amp;D, traz só este antecedente.</p>
-            )}
-          </fieldset>
+          <Escolha nome={antecedente?.nome}>
+            <ListaComCriar
+              tipo="ANTECEDENTE"
+              singular="antecedente"
+              campos={camposDoAntecedente(idiomas, ferramentas)}
+              entrada={entradaDeAntecedente}
+              detalhe={(a) => <DetalheDoAntecedente antecedente={a} />}
+              acao={(a) => <Escolher nome={a.nome} escolhida={a.codigo === antecedente?.codigo} escolher={() => escolherAntecedente(a)} />}
+              aoSalvar={(a, novo) => (novo || a.codigo === antecedente?.codigo) && escolherAntecedente(a)}
+            />
+          </Escolha>
         )}
 
         {passo === 3 && (
@@ -271,7 +260,7 @@ export function CriarPersonagem() {
             )}
             <GrupoDePericias
               titulo={`Da classe: escolha ${classe.periciasAEscolher}`}
-              opcoes={classe.opcoesDePericia}
+              opcoes={opcoesDaClasse}
               marcadas={periciasDaClasse}
               limite={classe.periciasAEscolher}
               bloqueadas={(p) => periciasProntas.has(p) || (escolhidas.has(p) && !periciasDaClasse.includes(p))}
@@ -336,6 +325,26 @@ export function CriarPersonagem() {
         </div>
       </section>
     </div>
+  )
+}
+
+/** O que já foi escolhido fica à vista enquanto a pessoa lê as outras opções. */
+function Escolha({ nome, children }: { nome?: string; children: ReactNode }) {
+  return (
+    <div className={estilo.passo}>
+      <p role="status">
+        Escolha: <strong>{nome ?? 'nenhuma ainda'}</strong>
+      </p>
+      {children}
+    </div>
+  )
+}
+
+function Escolher({ nome, escolhida, escolher }: { nome: string; escolhida: boolean; escolher: () => void }) {
+  return (
+    <button type="button" className="ds-botao ds-botao--pequeno" disabled={escolhida} onClick={escolher}>
+      {escolhida ? 'Escolhida' : `Escolher ${nome}`}
+    </button>
   )
 }
 

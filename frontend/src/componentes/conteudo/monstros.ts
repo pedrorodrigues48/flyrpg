@@ -1,11 +1,12 @@
 // Como os monstros aparecem nas telas e o que o formulário deles pergunta. As contas vêm da API.
 import type {
-  Atributos, DadosDeMonstro, Defesa, Habilidade, Monstro, PedidoDeConteudo, PedidoDeMonstro, QuandoDefende, QuandoDoDano,
+  Atributos, Conteudo, DadosDeMonstro, Defesa, Habilidade, Monstro, PedidoDeConteudo, PedidoDeMonstro, QuandoDefende, QuandoDoDano,
   SalvaguardaDaHabilidade, TipoDeDefesa,
 } from '../../api/tipos'
 import { ATRIBUTOS, CONDICOES, danoEscrito, infoDoAtributo, metros, PERICIAS, sinal, TIPOS_DE_DANO } from '../../util/formato'
 import { NDS } from '../../util/monstros'
 import { distancia, opcoesDe, type Campo } from './campos'
+import type { Entrada } from './ListaDeConteudo'
 
 export const ONDE: Record<Habilidade['onde'], string> = { TRACO: 'Traço', ACAO: 'Ação', REACAO: 'Reação', LENDARIA: 'Ação lendária' }
 
@@ -28,6 +29,12 @@ export const QUANDO_DO_DANO: Record<QuandoDoDano, string> = {
 }
 
 export const resumoDoMonstro = (m: DadosDeMonstro) => `${m.tipo} · ${m.tamanho}`
+
+export function entradaDeMonstro(m: Conteudo<DadosDeMonstro>): Entrada<Conteudo<DadosDeMonstro>> {
+  return {
+    chave: m.codigo, nome: m.nome, origem: m.origem, fonte: m.fonte, resumo: resumoDoMonstro(m.dados), destaque: `ND ${m.dados.nd}`, valor: m,
+  }
+}
 
 export const daParaRolar = (h: Habilidade) => h.ataque !== null || h.danos.length > 0
 

@@ -12,7 +12,7 @@ export function UsosNaFicha() {
   const { ocupado, erro, mudar, agir } = useMudarCaracteristicas()
   const dados = caracteristicas.dados
   if (!dados) return <Erro erro={caracteristicas.erro ?? null} />
-  const contadores = [...dados.classes.flatMap((c) => c.caracteristicas), ...dados.talentos].flatMap((c) => c.contadores)
+  const contadores = [...dados.classes.flatMap((c) => c.caracteristicas), ...dados.daOrigem, ...dados.talentos].flatMap((c) => c.contadores)
   return (
     <>
       {dados.pendencias.length > 0 && (

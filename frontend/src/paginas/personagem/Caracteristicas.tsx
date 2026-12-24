@@ -23,23 +23,25 @@ export function Caracteristicas() {
       {dados.classes.map((c) => (
         <DaClasse key={c.classe.codigo} de={c} />
       ))}
-      {dados.talentos.length > 0 && <Talentos talentos={dados.talentos} />}
+      <SemClasse titulo="Raça e antecedente" lista={dados.daOrigem} />
+      <SemClasse titulo="Talentos" lista={dados.talentos} />
     </div>
   )
 }
 
-function Talentos({ talentos }: { talentos: Caracteristica[] }) {
+const DE_ONDE: Record<string, string> = { raca: 'raça', antecedente: 'antecedente', talento: 'talento' }
+
+function SemClasse({ titulo, lista }: { titulo: string; lista: Caracteristica[] }) {
   const { ocupado, erro, agir } = useMudarCaracteristicas()
+  if (lista.length === 0) return null
   return (
-    <section className={`ds-folha ${estilo.folha}`} aria-labelledby="titulo-talentos">
-      <h2 id="titulo-talentos" className="ds-titulo">
-        Talentos
-      </h2>
+    <section className={`ds-folha ${estilo.folha}`} aria-label={titulo}>
+      <h2 className="ds-titulo">{titulo}</h2>
       <Erro erro={erro} />
       <ul className={estilo.lista}>
-        {talentos.map((t) => (
+        {lista.map((t) => (
           <li key={t.chave}>
-            <Uma caracteristica={t} rotulo="talento" ocupado={ocupado} agir={agir} />
+            <Uma caracteristica={t} rotulo={DE_ONDE[t.chave.split('/')[0]!]} ocupado={ocupado} agir={agir} />
           </li>
         ))}
       </ul>

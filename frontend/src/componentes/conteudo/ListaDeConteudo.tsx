@@ -35,13 +35,14 @@ type Props<T> = {
   marcacao?: { marcada: (chave: string) => boolean; podeMarcar: (valor: T) => boolean; alternar: (valor: T) => void }
   /** Os grupos do filtro "Tipo": código e nome. Só aparecem os que têm alguma coisa. */
   grupos?: Record<string, string>
+  nomeDosGrupos?: string
   porVez?: number
   campoDeBusca?: Ref<HTMLInputElement>
 }
 
 /** A lista de todo conteúdo do FlyRPG: SRD e próprio juntos, com busca, filtro e "Criar" no mesmo lugar. */
 export function ListaDeConteudo<T>({
-  singular, entradas, busca, aoBuscar, exemplo, aberta, aoAbrir, detalhe, aoCriar, marcacao, grupos, porVez = 40, campoDeBusca,
+  singular, entradas, busca, aoBuscar, exemplo, aberta, aoAbrir, detalhe, aoCriar, marcacao, grupos, nomeDosGrupos = 'Tipo', porVez = 40, campoDeBusca,
 }: Props<T>) {
   const [origem, setOrigem] = useState<OrigemDoConteudo | 'TODAS'>('TODAS')
   const [grupo, setGrupo] = useState('')
@@ -76,7 +77,7 @@ export function ListaDeConteudo<T>({
         </label>
         {grupos && (
           <label className="ds-campo">
-            <span>Tipo</span>
+            <span>{nomeDosGrupos}</span>
             <select
               value={grupo}
               onChange={(e) => {

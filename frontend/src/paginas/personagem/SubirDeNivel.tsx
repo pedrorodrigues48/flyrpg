@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react'
 import { nivel as api } from '../../api/fly'
 import type { Atributo, Ficha, MetodoDePv, Nivel, OpcaoDeNivel, Referencia, SubidaDeNivel } from '../../api/tipos'
+import { DetalheDoTalento } from '../../componentes/conteudo/DetalheDoTalento'
 import { ListaComCriar } from '../../componentes/conteudo/ListaComCriar'
 import { CAMPOS_DO_TALENTO, entradaDeTalento } from '../../componentes/conteudo/talentos'
-import { efeitosEscritos } from '../../componentes/conteudo/efeitos'
 import { Erro } from '../../componentes/Erro'
-import { TextoRico } from '../../componentes/TextoRico'
 import { ATRIBUTOS, infoDoAtributo, sinal } from '../../util/formato'
 import { useAcao } from '../../util/usarDados'
 import secoes from './Secoes.module.css'
@@ -259,12 +258,7 @@ function EscolherTalento({ escolhido, escolher }: { escolhido: Referencia | null
         campos={CAMPOS_DO_TALENTO}
         entrada={entradaDeTalento}
         aoSalvar={(t) => escolher(t)}
-        detalhe={(t) => (
-          <>
-            <TextoRico texto={t.dados.descricao} />
-            {t.efeitos.length > 0 && <p>Na ficha: {efeitosEscritos(t.efeitos)}.</p>}
-          </>
-        )}
+        detalhe={(t) => <DetalheDoTalento talento={t} />}
         acao={(t) => (
           <button type="button" className="ds-botao ds-botao--pequeno" disabled={t.codigo === escolhido?.codigo} onClick={() => escolher(t)}>
             {t.codigo === escolhido?.codigo ? 'Escolhido' : `Escolher ${t.nome}`}

@@ -25,6 +25,7 @@ type Props<T extends Tipo> = {
   so?: (item: Item<T>) => boolean
   exemplo?: string
   grupos?: Record<string, string>
+  nomeDosGrupos?: string
   busca?: string
   aoBuscar?: (busca: string) => void
   campoDeBusca?: Ref<HTMLInputElement>
@@ -74,6 +75,7 @@ export function ListaComCriar<T extends Tipo>(props: Props<T>) {
         campoDeBusca={props.campoDeBusca}
         exemplo={props.exemplo}
         grupos={props.grupos}
+        nomeDosGrupos={props.nomeDosGrupos}
         aberta={conteudo.aberta}
         aoAbrir={conteudo.abrir}
         aoCriar={conteudo.criar}

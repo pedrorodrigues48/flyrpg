@@ -46,6 +46,13 @@ export type Raca = {
   pericias: Pericia[]
   periciasAEscolher: number
   pvExtraPorNivel: number
+  semPenalidadeDeArmaduraPesada: boolean
+  /** Códigos das armas em que ela dá treino. */
+  armas: string[]
+  criticoExtra: boolean
+  descricao: string
+  usos: UsosDaRegra | null
+  ativavel: boolean
 }
 export type Classe = {
   codigo: string
@@ -55,7 +62,7 @@ export type Classe = {
   periciasAEscolher: number
   opcoesDePericia: Pericia[]
 }
-export type Antecedente = { codigo: string; nome: string; pericias: Pericia[] }
+export type Antecedente = { codigo: string; nome: string; pericias: Pericia[]; descricao: string; usos: UsosDaRegra | null; ativavel: boolean }
 export type Preco = { quantidade: number; moeda: Moeda }
 export type Armadura = {
   codigo: string
@@ -154,7 +161,13 @@ export type DadosDeTalento = {
   /** "FOR 13, conjurar uma magia", ou vazio. */
   preRequisitos: string
 }
-export type DadosPorTipo = { ITEM: DadosDeItem; MONSTRO: DadosDeMonstro; MAGIA: DadosDeMagia; SUBCLASSE: DadosDeSubclasse; TALENTO: DadosDeTalento }
+/** "ensina" são os idiomas e as ferramentas, já escritos. */
+export type DadosDeRaca = Omit<Raca, 'codigo' | 'nome'> & { ensina: string }
+export type DadosDeAntecedente = Omit<Antecedente, 'codigo' | 'nome'> & { ensina: string }
+export type DadosPorTipo = {
+  ITEM: DadosDeItem; MONSTRO: DadosDeMonstro; MAGIA: DadosDeMagia; SUBCLASSE: DadosDeSubclasse; TALENTO: DadosDeTalento
+  RACA: DadosDeRaca; ANTECEDENTE: DadosDeAntecedente
+}
 export type Conteudo<D> = {
   id: number
   tipo: TipoDeConteudo
@@ -489,7 +502,14 @@ export type CaracteristicasDaClasse = {
   escolherSubclasse: boolean
   caracteristicas: Caracteristica[]
 }
-export type Caracteristicas = { classes: CaracteristicasDaClasse[]; talentos: Caracteristica[]; pendencias: string[]; foraDaConta: string[] }
+export type Caracteristicas = {
+  classes: CaracteristicasDaClasse[]
+  talentos: Caracteristica[]
+  /** O que a raça e o antecedente criados por alguém fazem. */
+  daOrigem: Caracteristica[]
+  pendencias: string[]
+  foraDaConta: string[]
+}
 export type OpcoesDaCaracteristica = {
   chave: string
   nome: string
