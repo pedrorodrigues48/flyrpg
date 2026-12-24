@@ -103,6 +103,11 @@
   list-style: none;
 }
 
+.condicoes button {
+  background: none;
+  cursor: pointer;
+}
+
 .vida {
   display: grid;
   gap: var(--ds-1);

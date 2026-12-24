@@ -42,7 +42,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 - [x] O mestre dá XP ou inspiração ao grupo pela campanha
 
 ### Parte 4 · Mesa e mestre
-- [ ] 11 · Combate: jogador rola a própria iniciativa, condições com duração em rodadas, aviso de concentração, registro do combate e desfazer
+- [x] 11 · Combate: jogador rola a própria iniciativa, condições com duração em rodadas, aviso de concentração, registro do combate e desfazer
 - [ ] 12 · Mapa: imagem de fundo, tamanho da grade, fichas de monstros, névoa que o mestre revela, régua e marcar um ponto para todos
 - [ ] 13 · Loja da campanha, baú do grupo e gerador de tesouro
 - [ ] 14 · Preparação: tabelas aleatórias próprias, calendário do mundo e resumo "na última sessão..."
@@ -235,6 +235,14 @@ O que uma conversa nova precisa saber.
 - **Recompensar o grupo** fica em Tesouros. O XP é para cada um; quem avança por marcos fica sem, e o mestre é avisado. Inspiração não acumula.
 - Os testes da API rodam em dois processos ao mesmo tempo, para o `./testar.cmd` levar pouco mais de um minuto.
 - V28 e V29 ensaiadas na cópia `ensaio_v27_b`, que foi da V22 à V29 com os 43 personagens.
+
+### Bloco 11
+- **O jogador rola a própria iniciativa** no topo da campanha, uma vez, com as condições dele na conta. O "Rolar iniciativa" do mestre só rola para quem falta.
+- **Condição com prazo (V30):** o mestre põe em monstro ou personagem; a do personagem vai para a ficha. **Decidi por você:** a conta desce no fim do turno de quem tem a condição, que é o caso mais comum. Quando a magia conta pelo turno de quem lançou, o mestre ajusta.
+- **Concentração:** aparece na ordem de iniciativa. A do personagem o servidor já testava sozinho. A do monstro o mestre escreve, e o dano avisa a CD; o jogador nunca recebe.
+- **Registro:** cada ação vira uma linha com dois textos, o do mestre (com números) e o da mesa. Fica até o próximo combate começar.
+- **Desfazer** volta uma ação por vez, até o começo do combate, a partir de um retrato guardado na linha (`HistoricoDoCombate`). **Decidi por você:** se o jogador mexeu na ficha depois, desfazer não passa por cima e avisa o mestre.
+- Quem o mestre tira do combate fica marcado como `fora`, em vez de apagado, para o desfazer poder trazer de volta.
 
 ## Problemas em aberto
 
