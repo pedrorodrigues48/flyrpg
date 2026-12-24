@@ -49,6 +49,12 @@ public class SalaDaMesa<S> {
                 .toList();
     }
 
+    /** Todas as conexões de uma pessoa, em qualquer mesa. */
+    public List<S> conexoesDe(long usuarioId) {
+        return salas.values().stream().flatMap(List::stream)
+                .filter(p -> p.usuarioId() == usuarioId).map(Presente::sessao).toList();
+    }
+
     /** Cada pessoa uma vez só, mesmo com duas abas abertas; o mestre primeiro. */
     public List<Aparecendo> presentes(long campanhaId) {
         Map<Long, Aparecendo> porUsuario = new LinkedHashMap<>();

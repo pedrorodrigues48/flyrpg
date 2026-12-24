@@ -17,6 +17,12 @@ spring:
     open-in-view: false
 
 server:
+  # Atrás de um proxy (o Vite no PC, um dia o da hospedagem), o endereço de quem chama vem num cabeçalho.
+  # Só vale se quem mandou foi um proxy de confiança: o resto poderia inventar o endereço.
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: ${FLYRPG_PROXIES:127\.0\.0\.1|0:0:0:0:0:0:0:1|::1}
   compression:
     # O bestiário inteiro tem centenas de KB; comprimido, menos de 100
     enabled: true

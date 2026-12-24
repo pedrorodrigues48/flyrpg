@@ -13,7 +13,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
@@ -63,12 +66,17 @@ public class ConfiguracaoDeSeguranca {
     }
 
     @Bean
-    JwtDecoder decodificadorDeToken(SecretKey chave) {
+    JwtDecoder decodificadorDeToken(SecretKey chave, OAuth2TokenValidator<Jwt> aindaVale) {
         NimbusJwtDecoder decodificador = NimbusJwtDecoder.withSecretKey(chave)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
-        // Além da assinatura e do prazo, confere se fomos nós que emitimos
-        decodificador.setJwtValidator(JwtValidators.createDefaultWithIssuer(EMISSOR));
+        // Além da assinatura: o prazo, se fomos nós que emitimos e, por último, se o login ainda vale (ConferenciaDoLogin).
+        // Cada conferência só roda se a anterior passou
+        OAuth2TokenValidator<Jwt> prazoEEmissor = JwtValidators.createDefaultWithIssuer(EMISSOR);
+        decodificador.setJwtValidator(token -> {
+            OAuth2TokenValidatorResult resultado = prazoEEmissor.validate(token);
+            return resultado.hasErrors() ? resultado : aindaVale.validate(token);
+        });
         return decodificador;
     }
 

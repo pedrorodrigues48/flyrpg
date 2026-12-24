@@ -29,6 +29,10 @@ public class Usuario {
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
 
+    /** Sobe a cada troca de senha. Um token com o número antigo não vale mais. */
+    @Column(name = "versao_do_login", nullable = false)
+    private int versaoDoLogin;
+
     /** O JPA precisa de um construtor vazio pra montar o objeto a partir da linha. */
     protected Usuario() {
     }
@@ -38,6 +42,12 @@ public class Usuario {
         this.senhaHash = senhaHash;
         this.nome = nome;
         this.criadoEm = Instant.now();
+    }
+
+    /** Os logins feitos com a senha antiga caem todos. */
+    public void trocarSenha(String novoHash) {
+        this.senhaHash = novoHash;
+        this.versaoDoLogin++;
     }
 
     public Long getId() {
@@ -50,6 +60,10 @@ public class Usuario {
 
     public String getSenhaHash() {
         return senhaHash;
+    }
+
+    public int getVersaoDoLogin() {
+        return versaoDoLogin;
     }
 
     public String getNome() {

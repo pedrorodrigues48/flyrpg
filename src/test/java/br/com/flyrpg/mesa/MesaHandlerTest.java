@@ -5,8 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import br.com.flyrpg.conta.LoginsDerrubados;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -108,5 +111,21 @@ class MesaHandlerTest {
 
         assertTrue(!ana.ultima().contains("Pedro"), "Pedro saiu mas continua na lista: " + ana.ultima());
         assertTrue(ana.ultima().contains("Caio"), ana.ultima());
+    }
+
+    @Test
+    void trocarASenhaFechaSoAsConexoesDaPessoa() throws Exception {
+        Conexao dePedro = conexao("Pedro", 1, false);
+        Conexao outraDePedro = conexao("Pedro", 1, false);
+        Conexao deBia = conexao("Bia", 2, false);
+        for (Conexao c : List.of(dePedro, outraDePedro, deBia)) {
+            mesa.afterConnectionEstablished(c.sessao());
+        }
+
+        mesa.aoDerrubarLogins(new LoginsDerrubados(1));
+
+        verify(dePedro.sessao()).close(CloseStatus.POLICY_VIOLATION);
+        verify(outraDePedro.sessao()).close(CloseStatus.POLICY_VIOLATION);
+        verify(deBia.sessao(), never()).close(any());
     }
 }
