@@ -2,9 +2,11 @@ package br.com.flyrpg;
 
 import br.com.flyrpg.conteudo.ArquivoDoSrd;
 import br.com.flyrpg.conteudo.ConversorDeDados;
+import br.com.flyrpg.regras.dnd5e.Magia;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import tools.jackson.databind.JsonNode;
@@ -31,6 +33,17 @@ public final class SrdDeTeste {
 
     public static List<ArquivoDoSrd.Entrada> catalogo(String nome) {
         return ArquivoDoSrd.ler(JSON, nome);
+    }
+
+    /** Para montar um Conjurador sem banco: new Conjurador(SrdDeTeste::magia). */
+    public static Optional<Magia> magia(String codigo) {
+        return Optional.ofNullable(Magias.TODAS.get(codigo));
+    }
+
+    /** Só lê o arquivo quando algum teste pede uma magia. */
+    private static final class Magias {
+        static final Map<String, Magia> TODAS = catalogo("magias").stream()
+                .collect(Collectors.toMap(ArquivoDoSrd.Entrada::codigo, e -> regra(e, Magia.class)));
     }
 
     /** Uma entrada do catálogo já na classe das regras: regra("armas", "espada-longa", Item.class). */

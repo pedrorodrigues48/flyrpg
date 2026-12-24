@@ -86,6 +86,30 @@ public record ExpressaoDeDados(List<GrupoDeDados> grupos, int bonus) {
         return new ExpressaoDeDados(novos, bonus);
     }
 
+    /** "1d4+1" três vezes vira "3d4+3". */
+    public ExpressaoDeDados vezes(int quantas) {
+        return new ExpressaoDeDados(grupos.stream()
+                .map(g -> new GrupoDeDados(g.sinal(), g.quantidade() * quantas, g.faces())).toList(), bonus * quantas);
+    }
+
+    /** Junta duas expressões; os dados iguais ficam no mesmo grupo: "3d6+1" mais "2d6" vira "5d6+1". */
+    public ExpressaoDeDados mais(ExpressaoDeDados outra) {
+        List<GrupoDeDados> novos = new ArrayList<>(grupos);
+        for (GrupoDeDados extra : outra.grupos) {
+            int igual = 0;
+            while (igual < novos.size() && (novos.get(igual).faces() != extra.faces()
+                    || novos.get(igual).sinal() != extra.sinal())) {
+                igual++;
+            }
+            if (igual == novos.size()) {
+                novos.add(extra);
+            } else {
+                novos.set(igual, new GrupoDeDados(extra.sinal(), novos.get(igual).quantidade() + extra.quantidade(), extra.faces()));
+            }
+        }
+        return new ExpressaoDeDados(novos, bonus + outra.bonus);
+    }
+
     /** O resultado médio: cada dado vale (faces + 1) ÷ 2. */
     public double media() {
         return bonus + grupos.stream().mapToDouble(g -> g.sinal() * g.quantidade() * (g.faces() + 1) / 2.0).sum();

@@ -1,5 +1,6 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import br.com.flyrpg.SrdDeTeste;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import br.com.flyrpg.dados.FonteFixa;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import br.com.flyrpg.regras.dnd5e.srd.Conjuracoes;
-import br.com.flyrpg.regras.dnd5e.srd.Magias;
 
 class DescansoTest {
 
@@ -80,7 +80,7 @@ class DescansoTest {
 
         @Test
         void bruxoRecuperaOsEspacosDePacto() {
-            MagiasDoPersonagem bruxo = new Conjurador(Magias::porCodigo)
+            MagiasDoPersonagem bruxo = new Conjurador(SrdDeTeste::magia)
                     .escolher(Conjuracoes.BRUXO, 4, new Atributos(10, 10, 10, 10, 10, 16), Set.of(), Set.of());
             bruxo = bruxo.comEspacos(bruxo.espacos().gastar(2).gastar(2));
             Descanso.Estado estado = new Descanso.Estado(machucado().pv(), machucado().dadosDeVida(), null, bruxo);
@@ -134,7 +134,7 @@ class DescansoTest {
 
         @Test
         void magoRecuperaTodosOsEspacos() {
-            MagiasDoPersonagem mago = new Conjurador(Magias::porCodigo)
+            MagiasDoPersonagem mago = new Conjurador(SrdDeTeste::magia)
                     .escolher(Conjuracoes.MAGO, 3, new Atributos(10, 10, 10, 16, 10, 10), Set.of(), Set.of());
             mago = mago.comEspacos(mago.espacos().gastar(1).gastar(2));
             Descanso.Estado estado = new Descanso.Estado(machucado().pv(), machucado().dadosDeVida(), null, mago);

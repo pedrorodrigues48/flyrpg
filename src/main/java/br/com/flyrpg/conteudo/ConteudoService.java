@@ -7,8 +7,10 @@ import br.com.flyrpg.conteudo.dto.PedidoDeConteudo;
 import br.com.flyrpg.regras.dnd5e.CodigoProprio;
 import br.com.flyrpg.regras.dnd5e.Efeito;
 import br.com.flyrpg.regras.dnd5e.Item;
+import br.com.flyrpg.regras.dnd5e.Magia;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -121,6 +123,32 @@ public class ConteudoService {
     @Transactional(readOnly = true)
     public Optional<Item> item(String codigo, long usuarioId) {
         return conteudos.visivelPorCodigo(TipoDeConteudo.ITEM, codigo, usuarioId).map(c -> paraRegra(c, Item.class));
+    }
+
+    /**
+     * As magias destes códigos: as que a pessoa pode ver e as que o personagem já sabe,
+     * que continuam valendo mesmo apagadas ou fora da campanha.
+     *
+     * @param jaSabe códigos que vieram do banco, nunca de um pedido
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Magia> magias(Collection<String> pedidas, Collection<String> jaSabe, long usuarioId) {
+        Map<String, Magia> achadas = new HashMap<>(magiasEmUso(jaSabe));
+        List<String> novas = pedidas.stream().filter(codigo -> !jaSabe.contains(codigo)).toList();
+        if (!novas.isEmpty()) {
+            achadas.putAll(porCodigo(conteudos.visiveisPorCodigo(TipoDeConteudo.MAGIA, novas, usuarioId)));
+        }
+        return achadas;
+    }
+
+    /** As magias que o personagem já tem, pelo código. */
+    @Transactional(readOnly = true)
+    public Map<String, Magia> magiasEmUso(Collection<String> jaSabe) {
+        return porCodigo(emUso(TipoDeConteudo.MAGIA, jaSabe));
+    }
+
+    private Map<String, Magia> porCodigo(List<Conteudo> magias) {
+        return magias.stream().collect(Collectors.toMap(Conteudo::getCodigo, c -> paraRegra(c, Magia.class)));
     }
 
     public <T> T paraRegra(Conteudo conteudo, Class<T> classe) {

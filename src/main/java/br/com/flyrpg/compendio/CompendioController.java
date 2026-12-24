@@ -16,7 +16,6 @@ import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
 import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
-import br.com.flyrpg.regras.dnd5e.srd.Magias;
 import br.com.flyrpg.regras.dnd5e.srd.Racas;
 import java.util.Arrays;
 import java.util.List;
@@ -94,7 +93,8 @@ public class CompendioController {
     @GetMapping("/magias")
     public List<Magia> magias(@RequestParam(required = false) String classe,
                               @RequestParam(defaultValue = "9") int circuloMaximo) {
-        return Magias.todas().stream()
+        return conteudos.doSrd(TipoDeConteudo.MAGIA).stream()
+                .map(conteudo -> conteudos.paraRegra(conteudo, Magia.class))
                 .filter(magia -> classe == null || magia.daClasse(classe))
                 .filter(magia -> magia.circulo() <= circuloMaximo)
                 .toList();

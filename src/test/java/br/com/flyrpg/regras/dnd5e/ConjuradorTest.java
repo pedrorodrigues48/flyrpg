@@ -1,5 +1,6 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import br.com.flyrpg.SrdDeTeste;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -14,11 +15,10 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import br.com.flyrpg.regras.dnd5e.srd.Conjuracoes;
-import br.com.flyrpg.regras.dnd5e.srd.Magias;
 
 class ConjuradorTest {
 
-    private final Conjurador conjurador = new Conjurador(Magias::porCodigo);
+    private final Conjurador conjurador = new Conjurador(SrdDeTeste::magia);
 
     /** Elara, maga. INT 16 (+3): no nível 1 sabe 3 truques e prepara 4 magias. */
     private final Atributos elara = new Atributos(8, 14, 13, 16, 12, 10);

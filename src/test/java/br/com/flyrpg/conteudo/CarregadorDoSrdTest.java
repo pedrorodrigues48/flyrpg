@@ -8,7 +8,6 @@ import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
 import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import br.com.flyrpg.regras.dnd5e.srd.Equipamentos;
-import br.com.flyrpg.regras.dnd5e.srd.Magias;
 import br.com.flyrpg.regras.dnd5e.srd.Monstros;
 import br.com.flyrpg.regras.dnd5e.srd.Racas;
 import java.util.List;
@@ -32,7 +31,7 @@ class CarregadorDoSrdTest extends ApiTest {
         assertThat(quantos(TipoDeConteudo.RACA)).isEqualTo(Racas.todas().size());
         assertThat(quantos(TipoDeConteudo.CLASSE)).isEqualTo(Classes.todas().size());
         assertThat(quantos(TipoDeConteudo.ANTECEDENTE)).isEqualTo(Antecedentes.todos().size());
-        assertThat(quantos(TipoDeConteudo.MAGIA)).isEqualTo(Magias.todas().size());
+        assertThat(quantos(TipoDeConteudo.MAGIA)).isEqualTo(SrdDeTeste.catalogo("magias").size());
         assertThat(quantos(TipoDeConteudo.MONSTRO)).isEqualTo(Monstros.todos().size());
         assertThat(quantos(TipoDeConteudo.ITEM)).isEqualTo(Equipamentos.todos().size()
                 + Armaduras.todas().size() + SrdDeTeste.catalogo("armas").size());

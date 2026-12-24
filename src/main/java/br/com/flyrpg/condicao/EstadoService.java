@@ -8,7 +8,6 @@ import br.com.flyrpg.dados.Modo;
 import br.com.flyrpg.dados.RolagemService;
 import br.com.flyrpg.dados.dto.RolagemDto;
 import br.com.flyrpg.magia.MagiaService;
-import br.com.flyrpg.magia.dto.MagiasDto;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.regras.dnd5e.Atributo;
@@ -78,7 +77,7 @@ public class EstadoService {
             }
             magias.guardar(personagem, agora);
         }
-        return new DanoDto(mostrar(personagem), salvaguarda, MagiasDto.MagiaDto.doCodigo(encerrada));
+        return new DanoDto(mostrar(personagem), salvaguarda, magias.referencia(encerrada));
     }
 
     @Transactional

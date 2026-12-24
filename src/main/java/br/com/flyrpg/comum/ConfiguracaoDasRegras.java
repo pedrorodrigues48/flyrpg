@@ -5,11 +5,9 @@ import br.com.flyrpg.dados.FonteAleatoriaPadrao;
 import br.com.flyrpg.dados.Rolador;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeAtaques;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeFicha;
-import br.com.flyrpg.regras.dnd5e.Conjurador;
 import br.com.flyrpg.regras.dnd5e.CriadorDePersonagem;
 import br.com.flyrpg.regras.dnd5e.Descanso;
 import br.com.flyrpg.regras.dnd5e.SubidaDeNivel;
-import br.com.flyrpg.regras.dnd5e.srd.Magias;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -49,12 +47,6 @@ public class ConfiguracaoDasRegras {
     @Bean
     SubidaDeNivel subidaDeNivel(FonteAleatoria fonte) {
         return new SubidaDeNivel(fonte);
-    }
-
-    /** O Conjurador procura as magias no catálogo do SRD (na Etapa D, também no homebrew). */
-    @Bean
-    Conjurador conjurador() {
-        return new Conjurador(Magias::porCodigo);
     }
 
     @Bean

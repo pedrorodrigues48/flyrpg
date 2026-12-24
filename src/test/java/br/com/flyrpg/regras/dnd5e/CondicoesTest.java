@@ -1,5 +1,6 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import br.com.flyrpg.SrdDeTeste;
 import static br.com.flyrpg.dados.Modo.DESVANTAGEM;
 import static br.com.flyrpg.dados.Modo.NORMAL;
 import static br.com.flyrpg.dados.Modo.VANTAGEM;
@@ -25,7 +26,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import br.com.flyrpg.regras.dnd5e.srd.Conjuracoes;
-import br.com.flyrpg.regras.dnd5e.srd.Magias;
 
 class CondicoesTest {
 
@@ -184,7 +184,7 @@ class CondicoesTest {
 
         private MagiasDoPersonagem abencoando() {
             Atributos sabia = new Atributos(10, 10, 14, 10, 16, 10);
-            return new Conjurador(Magias::porCodigo)
+            return new Conjurador(SrdDeTeste::magia)
                     .escolher(Conjuracoes.CLERIGO, 1, sabia, Set.of(), Set.of("bencao"))
                     .comConcentracaoEm("bencao");
         }

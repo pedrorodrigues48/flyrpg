@@ -1,8 +1,10 @@
 package br.com.flyrpg.magia.dto;
 
 import br.com.flyrpg.regras.dnd5e.Atributo;
+import br.com.flyrpg.regras.dnd5e.EscolaDeMagia;
 import br.com.flyrpg.regras.dnd5e.Magia;
-import br.com.flyrpg.regras.dnd5e.srd.Magias;
+import br.com.flyrpg.regras.dnd5e.RolagemDaMagia;
+import br.com.flyrpg.regras.dnd5e.TipoDeDano;
 import java.util.List;
 
 /**
@@ -17,16 +19,24 @@ public record MagiasDto(String classe, Atributo atributo, int cd, int bonusDeAta
                         List<MagiaDto> truques, List<MagiaDto> magias,
                         List<EspacoDto> espacos, boolean dePacto, MagiaDto concentrandoEm) {
 
-    public record MagiaDto(String codigo, String nome, int circulo, boolean concentracao, boolean ritual) {
+    /** @param formas o que a magia rola em cada círculo que este personagem alcança, já com as contas dele */
+    public record MagiaDto(String codigo, String nome, int circulo, EscolaDeMagia escola, boolean concentracao,
+                           boolean ritual, String tempo, String alcance, String duracao, String componentes,
+                           String material, String descricao, String emCirculosMaiores, Magia.Ataque ataque,
+                           Magia.Salvaguarda salvaguarda, Magia.Area area, boolean rolaDepois, List<FormaDto> formas) {
 
-        public static MagiaDto de(Magia magia) {
-            return new MagiaDto(magia.codigo(), magia.nome(), magia.circulo(), magia.concentracao(), magia.ritual());
+        public static MagiaDto de(Magia m, List<FormaDto> formas) {
+            return new MagiaDto(m.codigo(), m.nome(), m.circulo(), m.escola(), m.concentracao(), m.ritual(), m.tempo(),
+                    m.alcance(), m.duracao(), m.componentes(), m.material(), m.descricao(), m.emCirculosMaiores(),
+                    m.ataque(), m.salvaguarda(), m.area(), m.rolaDepois(), formas);
         }
+    }
 
-        /** A magia do SRD com este código, ou null quando não há código (ou ele não existe). */
-        public static MagiaDto doCodigo(String codigo) {
-            return codigo == null ? null : Magias.porCodigo(codigo).map(MagiaDto::de).orElse(null);
-        }
+    /** @param vezes quantos ataques, cada um com o próprio dano */
+    public record FormaDto(int circulo, int vezes, List<PrevistaDto> rolagens) {
+    }
+
+    public record PrevistaDto(RolagemDaMagia.OQue oQue, String dados, TipoDeDano tipo) {
     }
 
     public record EspacoDto(int circulo, int maximo, int disponiveis) {
