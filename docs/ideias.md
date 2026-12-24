@@ -19,6 +19,12 @@ O que apareceu no caminho e ficou para depois. Nada daqui é compromisso.
 - **Magias Assinatura e Domínio de Magia** (mago 18 e 20) com contador próprio.
 - **Forma Selvagem** abrindo a ficha da fera no lugar da do druida.
 
+## Raças e antecedentes (bloco 9)
+
+- **Texto dos traços das raças do SRD** (Visão no Escuro, Sorte do Halfling...): os dados existem no 5e-database, mas ainda não foram traduzidos para a ficha.
+- **Treino com armas e magias da raça** no formulário: hoje só vêm ao copiar uma raça do SRD; o resto vai no texto.
+- **Equipamento inicial** da classe e do antecedente.
+
 ## Nível e talentos (bloco 8)
 
 - **O mestre dar XP ou inspiração ao grupo** pela tela da campanha: hoje cada jogador anota na própria ficha.
