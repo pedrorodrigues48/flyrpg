@@ -4,7 +4,7 @@ import type { Bonus, Pericia } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { temaDoSistema, useTema } from '../../tema/tema'
-import { ATRIBUTOS, PERICIAS, sinal } from '../../util/formato'
+import { ATRIBUTOS, classesENivel, PERICIAS, sinal } from '../../util/formato'
 import { useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
 import estilo from './FichaEmLeitura.module.css'
@@ -30,7 +30,7 @@ export function FichaEmLeitura() {
         <div>
           <h1>{personagem.nome}</h1>
           <p className="ds-rotulo">
-            {personagem.raca.nome}, {personagem.classe.nome.toLowerCase()} {personagem.nivel} · {personagem.antecedente.nome}
+            {personagem.raca.nome}, {classesENivel(personagem)} · {personagem.antecedente.nome}
           </p>
         </div>
         <span className="ds-etiqueta">Só leitura</span>

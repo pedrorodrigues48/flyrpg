@@ -142,3 +142,9 @@
     min-height: 44px;
   }
 }
+
+.classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-2);
+}

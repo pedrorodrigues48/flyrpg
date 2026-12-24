@@ -28,7 +28,7 @@ export function CartaoNaMesa({ campanhaId, membro, children }: Props) {
         <div className={estilo.quem}>
           <strong>{personagem?.nome ?? membro.nome}</strong>
           <span className="ds-rotulo">
-            {personagem ? `${personagem.raca}, ${personagem.classe.toLowerCase()} ${personagem.nivel}` : 'Ainda sem personagem'}
+            {personagem ? `${personagem.raca}, ${personagem.classe.toLowerCase()}, nível ${personagem.nivel}` : 'Ainda sem personagem'}
           </span>
           {personagem && (
             <span className="ds-rotulo">

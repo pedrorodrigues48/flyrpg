@@ -1,9 +1,9 @@
 // Um atalho para cada endpoint da API do FlyRPG, agrupados como os pacotes do backend.
 import { chamar, chamarArquivo } from './cliente'
 import type {
-  Caracteristicas, OpcoesDaCaracteristica,
-  Anotacao, Antecedente, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
-  Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, MetodoDePv, Modo, Opcao,
+  Avanco, Caracteristicas, Nivel, OpcoesDaCaracteristica, PedidoDeSubida, Saberes,
+  Anotacao, Antecedente, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
+  Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, Modo, Opcao,
   Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -50,8 +50,22 @@ export const personagens = {
   ficha: (id: number) => chamar<FichaCompleta>(`${doPersonagem(id)}/ficha`),
   apagar: (id: number) => chamar<void>(doPersonagem(id), { metodo: 'DELETE' }),
   rolarAtributos: () => chamar<RolagemDeAtributos>('/personagens/rolagens-de-atributos', { metodo: 'POST' }),
-  subirDeNivel: (id: number, metodoDePv: MetodoDePv, aumento?: Partial<Record<Atributo, number>>) =>
-    chamar<SubidaDeNivel>(`${doPersonagem(id)}/subir-de-nivel`, { metodo: 'POST', corpo: { metodoDePv, aumento } }),
+}
+
+export const nivel = {
+  ver: (id: number) => chamar<Nivel>(`${doPersonagem(id)}/nivel`),
+  subir: (id: number, pedido: PedidoDeSubida) =>
+    chamar<SubidaDeNivel>(`${doPersonagem(id)}/subir-de-nivel`, { metodo: 'POST', corpo: pedido }),
+  desfazer: (id: number) => chamar<Nivel>(`${doPersonagem(id)}/desfazer-nivel`, { metodo: 'POST' }),
+  mudarAvanco: (id: number, avanco: Avanco) => chamar<Nivel>(`${doPersonagem(id)}/avanco`, { metodo: 'PUT', corpo: { avanco } }),
+  ganharXp: (id: number, quantidade: number) =>
+    chamar<Nivel>(`${doPersonagem(id)}/xp`, { metodo: 'POST', corpo: { quantidade } }),
+}
+
+export const saberes = {
+  ver: (id: number) => chamar<Saberes>(`${doPersonagem(id)}/saberes`),
+  escolher: (id: number, idiomas: string[], ferramentas: string[]) =>
+    chamar<Saberes>(`${doPersonagem(id)}/saberes`, { metodo: 'PUT', corpo: { idiomas, ferramentas } }),
 }
 
 export const inventario = {
@@ -98,15 +112,17 @@ export const ataques = {
 }
 
 export const magias = {
-  ver: (id: number) => chamar<Magias>(`${doPersonagem(id)}/magias`),
-  escolher: (id: number, truques: string[], escolhidas: string[]) =>
-    chamar<Magias>(`${doPersonagem(id)}/magias`, { metodo: 'PUT', corpo: { truques, magias: escolhidas } }),
-  conjurar: (id: number, magia: string, circulo: number, ritual: boolean, modo: Modo) =>
-    chamar<Conjuracao>(`${doPersonagem(id)}/magias/conjuracoes`, { metodo: 'POST', corpo: { magia, circulo, ritual, modo } }),
+  /** @param classe para quem tem mais de uma que conjura; sem ela, a primeira */
+  ver: (id: number, classe?: string) => chamar<Magias>(`${doPersonagem(id)}/magias`, { consulta: { classe } }),
+  escolher: (id: number, classe: string, truques: string[], escolhidas: string[]) =>
+    chamar<Magias>(`${doPersonagem(id)}/magias`, { metodo: 'PUT', consulta: { classe }, corpo: { truques, magias: escolhidas } }),
+  conjurar: (id: number, pedido: { magia: string; circulo: number; ritual: boolean; modo: Modo; classe: string; dePacto: boolean }) =>
+    chamar<Conjuracao>(`${doPersonagem(id)}/magias/conjuracoes`, { metodo: 'POST', corpo: pedido }),
   /** Rola de novo uma magia que já está ativa, sem gastar espaço. */
-  rolar: (id: number, magia: string, circulo: number, modo: Modo) =>
-    chamar<MagiaRolada>(`${doPersonagem(id)}/magias/${encodeURIComponent(magia)}/rolagens`, { metodo: 'POST', corpo: { circulo, modo } }),
-  encerrarConcentracao: (id: number) => chamar<Magias>(`${doPersonagem(id)}/magias/concentracao`, { metodo: 'DELETE' }),
+  rolar: (id: number, magia: string, circulo: number, modo: Modo, classe: string) =>
+    chamar<MagiaRolada>(`${doPersonagem(id)}/magias/${encodeURIComponent(magia)}/rolagens`, { metodo: 'POST', corpo: { circulo, modo, classe } }),
+  encerrarConcentracao: (id: number, classe: string) =>
+    chamar<Magias>(`${doPersonagem(id)}/magias/concentracao`, { metodo: 'DELETE', consulta: { classe } }),
 }
 
 export const estado = {
@@ -127,8 +143,11 @@ export const estado = {
     chamar<Estado>(`${doPersonagem(id)}/estado/condicoes/${condicao}`, { metodo: 'DELETE' }),
   exaustao: (id: number, nivel: number) =>
     chamar<Estado>(`${doPersonagem(id)}/estado/exaustao`, { metodo: 'PUT', corpo: { nivel } }),
-  descansoCurto: (id: number, dados: number) =>
-    chamar<DescansoCurto>(`${doPersonagem(id)}/descansos/curto`, { metodo: 'POST', corpo: { dados } }),
+  /** @param porTamanho quantos dados de cada tamanho: { 10: 1, 6: 2 } */
+  descansoCurto: (id: number, porTamanho: Record<number, number>) =>
+    chamar<DescansoCurto>(`${doPersonagem(id)}/descansos/curto`, { metodo: 'POST', corpo: { porTamanho } }),
+  inspiracao: (id: number, tem: boolean) =>
+    chamar<Estado>(`${doPersonagem(id)}/estado/inspiracao`, { metodo: 'PUT', corpo: { tem } }),
   descansoLongo: (id: number) => chamar<Estado>(`${doPersonagem(id)}/descansos/longo`, { metodo: 'POST' }),
 }
 

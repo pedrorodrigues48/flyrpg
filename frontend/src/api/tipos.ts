@@ -148,7 +148,13 @@ export type RegraDeCaracteristica = {
 export type DadosDeSubclasse = {
   classe: string; descricao: string; caracteristicas: RegraDeCaracteristica[]; magias: Record<string, string[]>; soNaLista: boolean
 }
-export type DadosPorTipo = { ITEM: DadosDeItem; MONSTRO: DadosDeMonstro; MAGIA: DadosDeMagia; SUBCLASSE: DadosDeSubclasse }
+export type DadosDeTalento = {
+  descricao: string; minimos: Partial<Record<Atributo, number>>; conjura: boolean
+  usos: UsosDaRegra | null; ativavel: boolean
+  /** "FOR 13, conjurar uma magia", ou vazio. */
+  preRequisitos: string
+}
+export type DadosPorTipo = { ITEM: DadosDeItem; MONSTRO: DadosDeMonstro; MAGIA: DadosDeMagia; SUBCLASSE: DadosDeSubclasse; TALENTO: DadosDeTalento }
 export type Conteudo<D> = {
   id: number
   tipo: TipoDeConteudo
@@ -171,6 +177,9 @@ export type Personagem = {
   nome: string
   raca: Referencia
   classe: Referencia
+  /** "Guerreiro" ou "Guerreiro 3 / Mago 2". */
+  nomeDasClasses: string
+  classes: { codigo: string; nome: string; nivel: number }[]
   antecedente: Referencia
   nivel: number
   atributos: Atributos
@@ -219,6 +228,50 @@ export type SubidaDeNivel = {
   bonusDeProficiencia: number
   proficienciaSubiu: boolean
   ganhos: string[]
+}
+
+export type Avanco = 'MARCOS' | 'XP'
+export type OpcaoDeNivel = {
+  codigo: string
+  nome: string
+  dadoDeVida: number
+  nivelNaClasse: number
+  nova: boolean
+  daAumentoDeAtributo: boolean
+  ganhos: string[]
+  periciasAEscolher: number
+  opcoesDePericia: Referencia[]
+  /** Por que não pode entrar nesta classe; vazio se pode. */
+  motivos: string[]
+}
+export type Nivel = {
+  nivel: number
+  avanco: Avanco
+  xp: number
+  xpDoProximo: number | null
+  podeSubir: boolean
+  podeDesfazer: boolean
+  opcoes: OpcaoDeNivel[]
+}
+export type PedidoDeSubida = {
+  metodoDePv: MetodoDePv
+  classe: string
+  aumento?: Partial<Record<Atributo, number>>
+  talento?: string
+  pericias?: string[]
+}
+
+// Idiomas e ferramentas
+/** de: de onde veio ("Anão da Colina"); null no que a pessoa escolheu. */
+export type Saber = { codigo: string; nome: string; de: string | null }
+export type OpcaoDeSaber = { codigo: string; nome: string; grupo: string | null; sugerida: boolean }
+export type Saberes = {
+  idiomas: Saber[]
+  idiomasFaltando: number
+  opcoesDeIdioma: OpcaoDeSaber[]
+  ferramentas: (Saber & { especialista: boolean; testes: Record<Atributo, number> })[]
+  ferramentasFaltando: number
+  opcoesDeFerramenta: OpcaoDeSaber[]
 }
 
 // Dados
@@ -360,6 +413,8 @@ export type FormaDeMagia = {
 }
 export type MagiaConhecida = TextoDeMagia & { codigo: string; nome: string; formas: FormaDeMagia[] }
 export type Magias = {
+  /** As classes dele que conjuram; esta lista é a de uma delas. */
+  classes: Referencia[]
   classe: string
   atributo: Atributo
   cd: number
@@ -377,6 +432,9 @@ export type Magias = {
   naLista: string[]
   espacos: { circulo: number; maximo: number; disponiveis: number }[]
   dePacto: boolean
+  /** Os espaços de pacto de quem também tem os comuns. */
+  pacto: { circulo: number; maximo: number; disponiveis: number } | null
+  circuloMaximo: number
   concentrandoEm: MagiaConhecida | null
 }
 export type MagiaRolada = {
@@ -431,7 +489,7 @@ export type CaracteristicasDaClasse = {
   escolherSubclasse: boolean
   caracteristicas: Caracteristica[]
 }
-export type Caracteristicas = { classes: CaracteristicasDaClasse[]; pendencias: string[]; foraDaConta: string[] }
+export type Caracteristicas = { classes: CaracteristicasDaClasse[]; talentos: Caracteristica[]; pendencias: string[]; foraDaConta: string[] }
 export type OpcoesDaCaracteristica = {
   chave: string
   nome: string
@@ -451,7 +509,8 @@ export type Estado = {
     sucessosContraMorte: number
     falhasContraMorte: number
   }
-  dadosDeVida: { faces: number; total: number; disponiveis: number }
+  /** Um por tamanho de dado: quem tem mais de uma classe pode ter dois. */
+  dadosDeVida: { faces: number; total: number; disponiveis: number }[]
   condicoes: { codigo: Condicao; nome: string }[]
   exaustao: number
   incapacitado: boolean
@@ -463,6 +522,7 @@ export type Estado = {
     ataquesContraDeLonge: Modo
     acertoDePertoViraCritico: boolean
   }
+  inspiracao: boolean
 }
 export type ResultadoDoDano = {
   estado: Estado

@@ -156,3 +156,10 @@
   opacity: 0.4;
   cursor: default;
 }
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-2);
+  margin-top: var(--ds-3);
+}

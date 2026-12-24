@@ -31,11 +31,14 @@ export function Estado() {
   const [valor, setValor] = useState('')
   const [critico, setCritico] = useState(false)
   const [novaCondicao, setNovaCondicao] = useState<Condicao | ''>('')
-  const [dadosNoDescanso, setDadosNoDescanso] = useState(1)
+  const [gastar, setGastar] = useState<Record<number, number>>({})
   const [recado, setRecado] = useState<string | null>(null)
 
   if (!estado) return <Carregando />
-  const { pv } = estado
+  const { pv, dadosDeVida } = estado
+  const disponiveis = dadosDeVida.reduce((soma, d) => soma + d.disponiveis, 0)
+  // Com um tamanho só, já vem marcado gastar um
+  const quantosDe = (d: { faces: number; disponiveis: number }) => gastar[d.faces] ?? (dadosDeVida.length === 1 ? Math.min(1, d.disponiveis) : 0)
   const numero = Number(valor)
   const valorValido = valor !== '' && Number.isInteger(numero) && numero >= 0
 
@@ -76,7 +79,7 @@ export function Estado() {
 
   async function descansoCurto() {
     setRecado(null)
-    const resultado = await acao.executar(() => api.descansoCurto(id, dadosNoDescanso))
+    const resultado = await acao.executar(() => api.descansoCurto(id, Object.fromEntries(dadosDeVida.map((d) => [d.faces, quantosDe(d)]))))
     if (!resultado) return
     trocarEstado(resultado.estado)
     recarregarMagias()
@@ -261,20 +264,24 @@ export function Estado() {
           <div className={secoes.secao}>
             <h3>Curto (1 hora)</h3>
             <p>
-              {plural(estado.dadosDeVida.disponiveis, 'dado de vida disponível', 'dados de vida disponíveis')} de{' '}
-              {estado.dadosDeVida.total} (d{estado.dadosDeVida.faces}). Cada um cura o que rolar mais a Constituição. Os espaços de pacto do bruxo também voltam.
+              {plural(disponiveis, 'dado de vida disponível', 'dados de vida disponíveis')} de{' '}
+              {dadosDeVida.reduce((soma, d) => soma + d.total, 0)}. Cada um cura o que rolar mais a Constituição. Os espaços de pacto do bruxo também voltam.
             </p>
             <div className={secoes.linhaDeFormulario}>
-              <label className={`campo ${secoes.estreito}`}>
-                <span>Gastar</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={estado.dadosDeVida.disponiveis}
-                  value={dadosNoDescanso}
-                  onChange={(e) => setDadosNoDescanso(Math.max(0, Number(e.target.value)))}
-                />
-              </label>
+              {dadosDeVida.map((d) => (
+                <label key={d.faces} className={`campo ${secoes.estreito}`}>
+                  <span>
+                    Gastar d{d.faces} (tem {d.disponiveis})
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={d.disponiveis}
+                    value={quantosDe(d)}
+                    onChange={(e) => setGastar({ ...gastar, [d.faces]: Math.max(0, Number(e.target.value)) })}
+                  />
+                </label>
+              ))}
               <button type="button" className="botao botao-contorno" disabled={acao.ocupado || pv.morto} onClick={() => void descansoCurto()}>
                 Fazer descanso curto
               </button>

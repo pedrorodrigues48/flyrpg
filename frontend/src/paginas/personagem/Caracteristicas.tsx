@@ -23,7 +23,27 @@ export function Caracteristicas() {
       {dados.classes.map((c) => (
         <DaClasse key={c.classe.codigo} de={c} />
       ))}
+      {dados.talentos.length > 0 && <Talentos talentos={dados.talentos} />}
     </div>
+  )
+}
+
+function Talentos({ talentos }: { talentos: Caracteristica[] }) {
+  const { ocupado, erro, agir } = useMudarCaracteristicas()
+  return (
+    <section className={`ds-folha ${estilo.folha}`} aria-labelledby="titulo-talentos">
+      <h2 id="titulo-talentos" className="ds-titulo">
+        Talentos
+      </h2>
+      <Erro erro={erro} />
+      <ul className={estilo.lista}>
+        {talentos.map((t) => (
+          <li key={t.chave}>
+            <Uma caracteristica={t} rotulo="talento" ocupado={ocupado} agir={agir} />
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -86,9 +106,9 @@ function DaClasse({ de }: { de: CaracteristicasDaClasse }) {
   )
 }
 
-type PropsDeUma = { caracteristica: Caracteristica; ocupado: boolean; agir: Parameters<typeof Contador>[0]['agir'] }
+type PropsDeUma = { caracteristica: Caracteristica; rotulo?: string; ocupado: boolean; agir: Parameters<typeof Contador>[0]['agir'] }
 
-function Uma({ caracteristica: c, ocupado, agir }: PropsDeUma) {
+function Uma({ caracteristica: c, rotulo, ocupado, agir }: PropsDeUma) {
   const [escolhendo, setEscolhendo] = useState(false)
   const { escolha } = c
   return (
@@ -97,7 +117,7 @@ function Uma({ caracteristica: c, ocupado, agir }: PropsDeUma) {
         <summary>
           <span className={estilo.nome}>{c.nome}</span>{' '}
           <span className="ds-rotulo">
-            {c.nivel}º nível{c.daSubclasse && ' · subclasse'}
+            {rotulo ?? `${c.nivel}º nível${c.daSubclasse ? ' · subclasse' : ''}`}
           </span>
         </summary>
         <TextoRico texto={c.descricao} />

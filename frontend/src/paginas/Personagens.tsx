@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { personagens } from '../api/fly'
 import { Carregando } from '../componentes/Carregando'
 import { Erro } from '../componentes/Erro'
+import { classesENivel } from '../util/formato'
 import { useCarregar } from '../util/usarDados'
 import estilo from './Personagens.module.css'
 
@@ -37,7 +38,7 @@ export function Personagens() {
               <Link to={`/personagens/${p.id}`} className={estilo.linha}>
                 <span className={estilo.nome}>{p.nome}</span>
                 <span className={estilo.descricao}>
-                  {p.raca.nome}, {p.classe.nome.toLowerCase()} de nível {p.nivel}
+                  {p.raca.nome}, {classesENivel(p)}
                 </span>
                 <span className={estilo.pv} data-zerado={p.pvAtual === 0 || undefined}>
                   <span className="numero">{p.pvAtual}</span> PV

@@ -25,6 +25,7 @@ const NUVEM: MagiaConhecida = {
   formas: [{ circulo: 1, vezes: 1, rolagens: [{ oQue: 'DANO', dados: '1d4', tipo: null }] }],
 }
 const FICHA: MagiasDoPersonagem = {
+  classes: [{ codigo: 'mago', nome: 'Mago' }], pacto: null, circuloMaximo: 2,
   classe: 'mago', atributo: 'INTELIGENCIA', cd: 13, bonusDeAtaque: 5, prepara: true, limiteDeTruques: 3, limiteDeMagias: 6,
   truques: [], magias: [MAOS, NUVEM], sempre: [], semEspaco: [], naLista: [],
   espacos: [{ circulo: 1, maximo: 4, disponiveis: 1 }, { circulo: 2, maximo: 2, disponiveis: 2 }],
@@ -50,11 +51,13 @@ function abrir(...rotas: Parameters<typeof apiFalsa>) {
   return abrirCom(FICHA, ...rotas)
 }
 
+const verMagiasDe = vi.fn()
+
 function abrirCom(ficha: MagiasDoPersonagem, ...rotas: Parameters<typeof apiFalsa>) {
   const chamadas = apiFalsa(...rotas, quando('GET', '/rolagens', { corpo: [] }))
   function Pagina() {
     const [dados, trocarMagias] = useState(ficha)
-    return <Outlet context={{ id: 5, magias: { dados }, trocarMagias, recarregarCaracteristicas: () => {} }} />
+    return <Outlet context={{ id: 5, magias: { dados }, trocarMagias, verMagiasDe, recarregarCaracteristicas: () => {} }} />
   }
   render(
     <ProvedorDaBandeja>
@@ -95,7 +98,7 @@ describe('magias na ficha', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Conjurar Mãos Flamejantes' }))
     expect(await screen.findByText(/5 se passar/)).toHaveTextContent('Dano 11 fogo (5 se passar)')
     expect(screen.getByText(/O alvo rola Destreza contra CD/)).toHaveTextContent('13')
-    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ magia: 'maos-flamejantes', circulo: 2, ritual: false, modo: 'NORMAL' })
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ magia: 'maos-flamejantes', circulo: 2, ritual: false, modo: 'NORMAL', classe: 'mago', dePacto: false })
   })
 
   it('só a magia que dura rola de novo, sem conjurar', async () => {
@@ -104,7 +107,25 @@ describe('magias na ficha', () => {
     await userEvent.click(screen.getByRole('button', { name: /Rolar Nuvem de Giz de novo/ }))
 
     expect(await screen.findByText(/5 se passar/)).toBeInTheDocument()
-    expect(chamadas.filter((c) => c.metodo === 'POST').map((c) => c.corpo)).toEqual([{ circulo: 1, modo: 'NORMAL' }])
+    expect(chamadas.filter((c) => c.metodo === 'POST').map((c) => c.corpo)).toEqual([{ circulo: 1, modo: 'NORMAL', classe: 'mago' }])
+  })
+
+  it('bruxo com outra classe escolhe o tipo de espaço', async () => {
+    const chamadas = abrirCom(
+      { ...FICHA, pacto: { circulo: 2, maximo: 2, disponiveis: 1 } },
+      quando('POST', '/magias/conjuracoes', { corpo: { magias: FICHA, circuloGasto: 2, concentracaoEncerrada: null, rolada: null } }),
+    )
+    await userEvent.selectOptions(screen.getByLabelText('Círculo para Mãos Flamejantes'), '2º de pacto')
+    await userEvent.click(screen.getByRole('button', { name: 'Conjurar Mãos Flamejantes' }))
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toMatchObject({ circulo: 2, dePacto: true, classe: 'mago' })
+    expect(await screen.findByText(/com um espaço de pacto de 2º círculo/)).toBeInTheDocument()
+  })
+
+  it('troca de classe pelos botões do topo', async () => {
+    abrirCom({ ...FICHA, classes: [{ codigo: 'mago', nome: 'Mago' }, { codigo: 'bruxo', nome: 'Bruxo' }] })
+    expect(screen.getByRole('button', { name: 'Mago' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(screen.getByRole('button', { name: 'Bruxo' }))
+    expect(verMagiasDe).toHaveBeenCalledWith('bruxo')
   })
 
   it('abre a descrição na própria linha', async () => {

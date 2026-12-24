@@ -33,7 +33,7 @@ export function EscolherMagias(props: { id: number; atual: Magias; aoTerminar: (
   const [recado, setRecado] = useState<string | null>(null)
   const [truques, setTruques] = useState(() => new Set(atual.truques.map((m) => m.codigo)))
   const [escolhidas, setEscolhidas] = useState(() => new Set(atual.magias.map((m) => m.codigo)))
-  const circuloMaisAlto = Math.max(0, ...atual.espacos.map((e) => e.circulo))
+  const circuloMaisAlto = atual.circuloMaximo
 
   // As que uma característica já dá não ocupam lugar: não há o que escolher
   const deSempre = new Set(atual.sempre.map((m) => m.codigo))
@@ -73,7 +73,7 @@ export function EscolherMagias(props: { id: number; atual: Magias; aoTerminar: (
   }
 
   async function salvar() {
-    const novas = await acao.executar(() => api.escolher(props.id, [...truques], [...escolhidas]))
+    const novas = await acao.executar(() => api.escolher(props.id, atual.classe, [...truques], [...escolhidas]))
     if (novas) props.aoTerminar(novas)
   }
 

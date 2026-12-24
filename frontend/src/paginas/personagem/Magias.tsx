@@ -13,7 +13,7 @@ import estilo from './Magias.module.css'
 import secoes from './Secoes.module.css'
 
 export function Magias() {
-  const { id, magias, trocarMagias, recarregarCaracteristicas } = useDoPersonagem()
+  const { id, magias, trocarMagias, verMagiasDe, recarregarCaracteristicas } = useDoPersonagem()
   const [editando, setEditando] = useState(false)
 
   if (!magias.dados) {
@@ -28,6 +28,7 @@ export function Magias() {
 
   return editando ? (
     <EscolherMagias
+      key={magias.dados.classe}
       id={id}
       atual={magias.dados}
       aoTerminar={(novas) => {
@@ -36,7 +37,14 @@ export function Magias() {
       }}
     />
   ) : (
-    <Grimorio id={id} magias={magias.dados} trocar={trocarMagias} editar={() => setEditando(true)} gastou={recarregarCaracteristicas} />
+    <Grimorio
+      id={id}
+      magias={magias.dados}
+      trocar={trocarMagias}
+      verDe={verMagiasDe}
+      editar={() => setEditando(true)}
+      gastou={recarregarCaracteristicas}
+    />
   )
 }
 
@@ -44,6 +52,7 @@ function Grimorio(props: {
   id: number
   magias: MagiasDoPersonagem
   trocar: (m: MagiasDoPersonagem) => void
+  verDe: (classe: string) => void
   editar: () => void
   /** Sem espaço, a conjuração pode ter gasto o uso de uma característica. */
   gastou: () => void
@@ -58,16 +67,18 @@ function Grimorio(props: {
   const todas = [...magias.truques, ...magias.sempre, ...magias.magias.filter((m) => !deSempre.has(m.codigo))]
   const lista = magias.prepara ? 'preparadas' : 'conhecidas'
 
-  async function conjurar(magia: MagiaConhecida, circulo: number, ritual: boolean) {
+  async function conjurar(magia: MagiaConhecida, circulo: number, ritual: boolean, dePacto = false) {
     setRecado(null)
-    const resultado = await acao.executar(() => api.conjurar(id, magia.codigo, circulo, ritual, bandeja.modo))
+    const resultado = await acao.executar(() =>
+      api.conjurar(id, { magia: magia.codigo, circulo, ritual, modo: bandeja.modo, classe: magias.classe, dePacto }),
+    )
     if (!resultado) return
     trocar(resultado.magias)
     if (circulo === 0 && magia.circulo > 0) props.gastou()
     mostrar(resultado.rolada)
     const partes = [
       resultado.circuloGasto > 0
-        ? `Conjurou ${magia.nome} com um espaço de ${resultado.circuloGasto}º círculo.`
+        ? `Conjurou ${magia.nome} com um espaço ${dePacto ? 'de pacto ' : ''}de ${resultado.circuloGasto}º círculo.`
         : `Conjurou ${magia.nome} sem gastar espaço.`,
     ]
     const encerrada = resultado.concentracaoEncerrada
@@ -78,7 +89,7 @@ function Grimorio(props: {
 
   async function rolar(magia: MagiaConhecida, circulo: number) {
     setRecado(null)
-    const resultado = await acao.executar(() => api.rolar(id, magia.codigo, circulo, bandeja.modo))
+    const resultado = await acao.executar(() => api.rolar(id, magia.codigo, circulo, bandeja.modo, magias.classe))
     if (resultado) mostrar(resultado)
   }
 
@@ -93,7 +104,7 @@ function Grimorio(props: {
 
   async function encerrar() {
     setRecado(null)
-    const novas = await acao.executar(() => api.encerrarConcentracao(id))
+    const novas = await acao.executar(() => api.encerrarConcentracao(id, magias.classe))
     if (novas) {
       trocar(novas)
       setRecado('Concentração encerrada.')
@@ -102,6 +113,21 @@ function Grimorio(props: {
 
   return (
     <div className={secoes.secao}>
+      {magias.classes.length > 1 && (
+        <div role="group" aria-label="Magias de qual classe" className={estilo.classes}>
+          {magias.classes.map((c) => (
+            <button
+              key={c.codigo}
+              type="button"
+              className={`ds-botao ds-botao--pequeno ${c.codigo === magias.classe ? '' : 'ds-botao--contorno'}`}
+              aria-pressed={c.codigo === magias.classe}
+              onClick={() => props.verDe(c.codigo)}
+            >
+              {c.nome}
+            </button>
+          ))}
+        </div>
+      )}
       <dl className={estilo.numeros}>
         <div>
           <dt>Atributo</dt>
@@ -121,6 +147,7 @@ function Grimorio(props: {
           {magias.dePacto
             ? 'Seus espaços são de pacto: voltam no descanso curto e no longo.'
             : 'Os espaços de magia, no topo, voltam no descanso longo.'}
+          {magias.pacto && ' Os de pacto voltam também no curto.'}
         </p>
       )}
 

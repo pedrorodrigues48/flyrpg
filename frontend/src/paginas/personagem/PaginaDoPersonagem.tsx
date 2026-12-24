@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { NavLink, Outlet, useParams } from 'react-router'
 import { caracteristicas as apiDasCaracteristicas, estado as apiDoEstado, magias as apiDeMagias, personagens } from '../../api/fly'
 import { Carregando } from '../../componentes/Carregando'
@@ -29,7 +30,8 @@ export function PaginaDoPersonagem() {
   useDestinoDaRolagem(id)
   const ficha = useCarregar(() => personagens.ficha(id), `ficha-${id}`)
   const estado = useCarregar(() => apiDoEstado.ver(id), `estado-${id}`)
-  const magias = useCarregar(() => apiDeMagias.ver(id), `magias-${id}`)
+  const [classeDasMagias, verMagiasDe] = useState<string>()
+  const magias = useCarregar(() => apiDeMagias.ver(id, classeDasMagias), `magias-${id}-${classeDasMagias}`)
   // Cair encerra a Fúria, e quem aplica o dano pode ser o mestre: quando o estado muda, a lista vem de novo
   const caracteristicas = useCarregar(() => apiDasCaracteristicas.ver(id), `caracteristicas-${id}-${estado.dados?.pv.caido ?? false}`)
   useBuscaDeReserva(estado.recarregar, SEGUNDOS_ENTRE_BUSCAS)
@@ -56,6 +58,7 @@ export function PaginaDoPersonagem() {
     recarregarMagias: magias.recarregar,
     trocarEstado: estado.trocar,
     trocarMagias: magias.trocar,
+    verMagiasDe,
   }
 
   return (
@@ -67,7 +70,9 @@ export function PaginaDoPersonagem() {
         magias={magias.dados}
         trocarEstado={estado.trocar}
         recarregarMagias={magias.recarregar}
-        aoSubirDeNivel={() => {
+        aoMudarDeNivel={() => {
+          // Desfazer pode ter tirado a classe que estava aberta
+          verMagiasDe(undefined)
           ficha.recarregar()
           estado.recarregar()
           magias.recarregar()

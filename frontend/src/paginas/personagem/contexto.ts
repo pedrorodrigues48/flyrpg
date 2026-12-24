@@ -17,6 +17,8 @@ export type DoPersonagem = {
   recarregarEstado: () => void
   recarregarMagias: () => void
   trocarEstado: (estado: Estado) => void
+  /** Mostra a lista de outra classe que conjura. */
+  verMagiasDe: (classe: string) => void
   trocarMagias: (magias: Magias) => void
 }
 

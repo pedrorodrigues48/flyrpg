@@ -9,7 +9,7 @@ type Props = {
   magia: MagiaConhecida
   daFicha: Magias
   ocupado: boolean
-  conjurar: (magia: MagiaConhecida, circulo: number, ritual: boolean) => Promise<void>
+  conjurar: (magia: MagiaConhecida, circulo: number, ritual: boolean, dePacto?: boolean) => Promise<void>
   rolar: (magia: MagiaConhecida, circulo: number) => Promise<void>
   /** O último resultado, se foi desta magia. */
   rolada: MagiaRolada | null
@@ -18,16 +18,22 @@ type Props = {
 /** Uma magia da ficha: o que rola em cada círculo, conjurar, rolar de novo e o texto inteiro ao abrir. */
 export function LinhaDeMagia({ magia, daFicha, ocupado, conjurar, rolar, rolada }: Props) {
   const [aberta, setAberta] = useState(false)
-  const [escolhido, setEscolhido] = useState<number | null>(null)
+  const [escolhido, setEscolhido] = useState<string | null>(null)
   const truque = magia.circulo === 0
   const deSempre = daFicha.sempre.some((m) => m.codigo === magia.codigo)
   const deGraca = !truque && daFicha.semEspaco.includes(magia.codigo)
   // Só vem da característica (Arcano Místico): não dá para gastar espaço nela
   const soDeGraca = deGraca && deSempre
-  const espacos = truque || soDeGraca ? [] : daFicha.espacos.filter((e) => e.circulo >= magia.circulo)
+  // Quem é bruxo e tem outra classe que conjura escolhe entre os dois tipos de espaço
+  const todos = [
+    ...daFicha.espacos.map((e) => ({ ...e, dePacto: false })),
+    ...(daFicha.pacto ? [{ ...daFicha.pacto, dePacto: true }] : []),
+  ].map((e) => ({ ...e, chave: `${e.circulo}${e.dePacto ? 'p' : ''}` }))
+  const espacos = truque || soDeGraca ? [] : todos.filter((e) => e.circulo >= magia.circulo)
   // Sem escolha, o menor espaço que ainda tem. Depois de conjurar fica no círculo usado, para rolar de novo nele.
-  const circulo = escolhido ?? espacos.find((e) => e.disponiveis > 0)?.circulo ?? espacos[0]?.circulo ?? magia.circulo
-  const semEspaco = !truque && !espacos.some((e) => e.circulo === circulo && e.disponiveis > 0)
+  const espaco = espacos.find((e) => e.chave === escolhido) ?? espacos.find((e) => e.disponiveis > 0) ?? espacos[0]
+  const circulo = espaco?.circulo ?? magia.circulo
+  const semEspaco = !truque && !espaco?.disponiveis
   const forma = magia.formas.find((f) => f.circulo === circulo) ?? magia.formas[0]
   const dura = magia.rolaDepois || (magia.duracao !== null && magia.duracao !== 'Instantânea')
 
@@ -48,10 +54,10 @@ export function LinhaDeMagia({ magia, daFicha, ocupado, conjurar, rolar, rolada 
       </button>
       <span className={estilo.acoes}>
         {espacos.length > 1 && (
-          <select aria-label={`Círculo para ${magia.nome}`} value={circulo} onChange={(e) => setEscolhido(Number(e.target.value))}>
+          <select aria-label={`Círculo para ${magia.nome}`} value={espaco?.chave} onChange={(e) => setEscolhido(e.target.value)}>
             {espacos.map((e) => (
-              <option key={e.circulo} value={e.circulo}>
-                {e.circulo}º{e.disponiveis === 0 ? ' (sem espaço)' : ''}
+              <option key={e.chave} value={e.chave}>
+                {e.circulo}º{e.dePacto ? ' de pacto' : ''}{e.disponiveis === 0 ? ' (sem espaço)' : ''}
               </option>
             ))}
           </select>
@@ -75,8 +81,8 @@ export function LinhaDeMagia({ magia, daFicha, ocupado, conjurar, rolar, rolada 
             disabled={ocupado || semEspaco}
             title={semEspaco ? 'Sem espaço disponível' : undefined}
             onClick={() => {
-              if (!truque) setEscolhido(circulo)
-              void conjurar(magia, circulo, false)
+              if (espaco) setEscolhido(espaco.chave)
+              void conjurar(magia, circulo, false, espaco?.dePacto)
             }}
           >
             Conjurar

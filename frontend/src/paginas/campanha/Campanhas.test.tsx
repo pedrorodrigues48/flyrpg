@@ -65,7 +65,7 @@ describe('campanhas', () => {
         corpo: { campanhaId: 3, nome: 'A Mina Perdida', mestre: 'Ana', sistema: 'DND_5E', jaParticipo: false },
       }),
       quando('GET', '/personagens', {
-        corpo: [{ id: 7, nome: 'Thorin', classe: { codigo: 'guerreiro', nome: 'Guerreiro' }, nivel: 1 }],
+        corpo: [{ id: 7, nome: 'Thorin', classe: { codigo: 'guerreiro', nome: 'Guerreiro' }, nomeDasClasses: 'Guerreiro', classes: [{ codigo: 'guerreiro', nome: 'Guerreiro', nivel: 1 }], nivel: 1 }],
       }),
       quando('POST', '/convites/ABCD2345', { corpo: { ...MINA, meuPapel: 'JOGADOR', codigoDeConvite: null } }),
       quando('GET', '/campanhas/3', { corpo: { ...MINA, meuPapel: 'JOGADOR', codigoDeConvite: null } }),

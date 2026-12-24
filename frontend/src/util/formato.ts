@@ -151,3 +151,8 @@ export function horario(iso: string): string {
 export function plural(quantidade: number, singular: string, varias: string): string {
   return `${quantidade} ${quantidade === 1 ? singular : varias}`
 }
+
+/** "guerreiro de nível 3", ou "guerreiro 3 / mago 2, nível 5". */
+export function classesENivel(p: { nomeDasClasses: string; classes: unknown[]; nivel: number }): string {
+  return `${p.nomeDasClasses.toLowerCase()}${p.classes.length > 1 ? ',' : ' de'} nível ${p.nivel}`
+}

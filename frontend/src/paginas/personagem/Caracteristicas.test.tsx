@@ -23,6 +23,7 @@ const DADOS: Dados = {
       },
     ],
   }],
+  talentos: [],
   pendencias: ['Escolha o Caminho Primitivo'],
   foraDaConta: [],
 }

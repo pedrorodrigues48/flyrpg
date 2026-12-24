@@ -19,7 +19,8 @@ const ELARA: EstadoDoPersonagem = {
     sucessosContraMorte: 0,
     falhasContraMorte: 0,
   },
-  dadosDeVida: { faces: 6, total: 1, disponiveis: 1 },
+  dadosDeVida: [{ faces: 6, total: 1, disponiveis: 1 }],
+  inspiracao: false,
   condicoes: [],
   exaustao: 0,
   incapacitado: false,
@@ -61,6 +62,7 @@ function abrir(espioes: Partial<DoPersonagem> = {}) {
     recarregarMagias: () => {},
     trocarEstado: () => {},
     trocarMagias: () => {},
+    verMagiasDe: () => {},
     ...espioes,
   }
   return render(

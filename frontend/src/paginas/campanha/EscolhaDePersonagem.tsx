@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { personagens } from '../../api/fly'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
+import { classesENivel } from '../../util/formato'
 import { useCarregar } from '../../util/usarDados'
 
 type Props = { escolhido: number | null; escolher: (personagemId: number | null) => void; ocupado?: boolean }
@@ -25,7 +26,7 @@ export function EscolhaDePersonagem({ escolhido, escolher, ocupado }: Props) {
         <option value="">Escolher depois</option>
         {meus.dados.map((p) => (
           <option key={p.id} value={p.id}>
-            {p.nome} ({p.classe.nome.toLowerCase()} {p.nivel})
+            {p.nome} ({classesENivel(p)})
           </option>
         ))}
       </select>

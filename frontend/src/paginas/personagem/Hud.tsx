@@ -1,14 +1,16 @@
 import { useState } from 'react'
+import { estado as apiDoEstado } from '../../api/fly'
 import type { Estado, FichaCompleta, Magias } from '../../api/tipos'
 import { FormaDeEscudo, IconeD20 } from '../../componentes/icones/Icones'
 import { resistenciasEscritas } from '../../componentes/conteudo/efeitos'
 import { useBandeja } from '../../dados/contexto'
-import { metros, sinal } from '../../util/formato'
+import { classesENivel, metros, sinal } from '../../util/formato'
+import { useAcao } from '../../util/usarDados'
 import { ControleDePv } from './ControleDePv'
 import estilo from './Hud.module.css'
 import { Retrato } from './Retrato'
 import { AvisoDeSalvamento } from './Salvamento'
-import { SubirDeNivel } from './SubirDeNivel'
+import { NivelDoPersonagem } from './NivelDoPersonagem'
 
 type Props = {
   ficha: FichaCompleta
@@ -16,8 +18,8 @@ type Props = {
   magias: Magias | undefined
   trocarEstado: (novo: Estado) => void
   recarregarMagias: () => void
-  /** Depois de subir de nível: a ficha, o estado e as magias mudam. */
-  aoSubirDeNivel: () => void
+  /** Depois de subir ou desfazer um nível: a ficha, o estado e as magias mudam. */
+  aoMudarDeNivel: () => void
 }
 
 /**
@@ -25,13 +27,23 @@ type Props = {
  * Embaixo, uma faixa que gruda no topo da tela: PV (com os botões), CA, iniciativa,
  * deslocamento e condições ficam sempre à vista e a um clique.
  */
-export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarMagias, aoSubirDeNivel }: Props) {
+export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarMagias, aoMudarDeNivel }: Props) {
   const { personagem, ficha, proximoNivel } = completa
   const bandeja = useBandeja()
+  const acao = useAcao()
   const [aviso, setAviso] = useState<string | null>(null)
   const pv = estado?.pv
   const espacos = magias?.espacos ?? []
   const caido = Boolean(pv?.caido && !pv.morto)
+
+  /** Gastar a inspiração já deixa a bandeja em vantagem para a próxima rolagem. */
+  async function mudarInspiracao(tem: boolean) {
+    const novo = await acao.executar(() => apiDoEstado.inspiracao(personagem.id, tem))
+    if (!novo) return
+    trocarEstado(novo)
+    if (!tem) bandeja.trocarModo('VANTAGEM')
+    setAviso(tem ? 'Inspiração marcada.' : 'Inspiração usada: a bandeja está com vantagem.')
+  }
 
   return (
     <>
@@ -41,28 +53,11 @@ export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarM
           <div>
             <h1 className={estilo.nome}>{personagem.nome}</h1>
             <p className={estilo.quem}>
-              {personagem.raca.nome}, {personagem.classe.nome.toLowerCase()} de nível {personagem.nivel}, antecedente{' '}
+              {personagem.raca.nome}, {classesENivel(personagem)}, antecedente{' '}
               {personagem.antecedente.nome.toLowerCase()}
             </p>
             {/* Subir de nível fica junto do nome: é sobre quem o personagem é, não sobre a rodada */}
-            <div className={estilo.nivel}>
-              {proximoNivel ? (
-                <>
-                  <SubirDeNivel
-                    id={personagem.id}
-                    proximoNivel={proximoNivel}
-                    atributos={ficha.atributos}
-                    aoSubir={aoSubirDeNivel}
-                  />
-                  <p className={estilo.ganhos}>
-                    No nível {proximoNivel.nivel}:{' '}
-                    {proximoNivel.ganhos.length ? proximoNivel.ganhos.join(', ') : 'mais pontos de vida'}.
-                  </p>
-                </>
-              ) : (
-                <p className={estilo.ganhos}>Nível máximo. Não há mais para onde subir.</p>
-              )}
-            </div>
+            <NivelDoPersonagem personagem={personagem} atributos={ficha.atributos} proximoNivel={proximoNivel} aoMudar={aoMudarDeNivel} />
           </div>
         </div>
 
@@ -75,10 +70,30 @@ export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarM
             <div>
               <dt>Dados de vida</dt>
               <dd className={estilo.contadores}>
-                <span className="ds-numero">
-                  {estado.dadosDeVida.disponiveis}d{estado.dadosDeVida.faces}
-                </span>
-                <Marcas total={estado.dadosDeVida.total} cheias={estado.dadosDeVida.disponiveis} rotulo="disponíveis" />
+                {estado.dadosDeVida.map((d) => (
+                  <span key={d.faces} className={estilo.circulo}>
+                    <span className="ds-numero">
+                      {d.disponiveis}d{d.faces}
+                    </span>
+                    <Marcas total={d.total} cheias={d.disponiveis} rotulo="disponíveis" />
+                  </span>
+                ))}
+              </dd>
+            </div>
+          )}
+          {estado && (
+            <div>
+              <dt>Inspiração</dt>
+              <dd>
+                <button
+                  type="button"
+                  className={`ds-botao ds-botao--pequeno ${estado.inspiracao ? '' : 'ds-botao--contorno'}`}
+                  title={estado.inspiracao ? 'A próxima rolagem de d20 fica com vantagem' : 'O mestre deu inspiração para você'}
+                  disabled={acao.ocupado}
+                  onClick={() => void mudarInspiracao(!estado.inspiracao)}
+                >
+                  {estado.inspiracao ? 'Usar: vantagem' : 'Ganhei'}
+                </button>
               </dd>
             </div>
           )}
@@ -93,16 +108,9 @@ export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarM
               <dt>Espaços de magia{magias?.dePacto ? ' (pacto)' : ''}</dt>
               <dd className={estilo.contadores}>
                 {espacos.map((e) => (
-                  <span key={e.circulo} className={estilo.circulo}>
-                    <span className="ds-numero">{e.circulo}º</span>
-                    <span className="so-leitor">
-                      {e.disponiveis} de {e.maximo} disponíveis
-                    </span>
-                    {Array.from({ length: e.maximo }, (_, i) => (
-                      <span key={i} className={estilo.gema} data-gasta={i >= e.disponiveis || undefined} aria-hidden="true" />
-                    ))}
-                  </span>
+                  <Espacos key={e.circulo} de={e} nome={`${e.circulo}º`} />
                 ))}
+                {magias?.pacto && <Espacos de={magias.pacto} nome={`${magias.pacto.circulo}º pacto`} />}
               </dd>
             </div>
           )}
@@ -190,6 +198,20 @@ export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarM
         </div>
       </div>
     </>
+  )
+}
+
+function Espacos({ de, nome }: { de: { maximo: number; disponiveis: number }; nome: string }) {
+  return (
+    <span className={estilo.circulo}>
+      <span className="ds-numero">{nome}</span>
+      <span className="so-leitor">
+        {de.disponiveis} de {de.maximo} disponíveis
+      </span>
+      {Array.from({ length: de.maximo }, (_, i) => (
+        <span key={i} className={estilo.gema} data-gasta={i >= de.disponiveis || undefined} aria-hidden="true" />
+      ))}
+    </span>
   )
 }
 

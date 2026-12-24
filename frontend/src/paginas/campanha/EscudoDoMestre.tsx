@@ -71,7 +71,7 @@ function Linha({ campanhaId, linha: l }: { campanhaId: number; linha: LinhaDoEsc
           {l.nome}
         </Link>
         <span className="ds-rotulo">
-          {l.classe} {l.nivel} · {l.jogador}
+          {l.classe}, nível {l.nivel} · {l.jogador}
         </span>
       </th>
       <td data-faixa={l.faixa} className={estilo.pv}>
