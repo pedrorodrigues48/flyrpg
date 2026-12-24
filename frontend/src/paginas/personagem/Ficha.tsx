@@ -9,6 +9,7 @@ import { ATRIBUTOS, PERICIAS, infoDoAtributo, sinal } from '../../util/formato'
 import { useAcao } from '../../util/usarDados'
 import { Ataques } from './Ataques'
 import { useDoPersonagem } from './contexto'
+import { Saberes } from './Saberes'
 import { UsosNaFicha } from './UsosNaFicha'
 import estilo from './Ficha.module.css'
 import secoes from './Secoes.module.css'
@@ -110,6 +111,7 @@ export function Ficha() {
 
         <div className={estilo.ataques}>
           <Ataques />
+          <Saberes />
         </div>
       </div>
 
