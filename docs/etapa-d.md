@@ -54,7 +54,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 - [x] Provar com duas transações de verdade se uma ação grava por cima da outra. Se sim, corrigir em tudo o que muda o personagem, sem travamento mútuo e sem o jogador perder a ação dele
 
 ### Parte 5 · Acabamento
-- [ ] 16 · Conta: trocar senha, limite de tentativas de login, baixar meus dados e apagar conta
+- [x] 16 · Conta: trocar senha, limite de tentativas de login, baixar meus dados e apagar conta
 - [ ] 17 · Instalar no celular como app (PWA), com a ficha abrindo sem internet só para leitura
 - [ ] 18 · Item 4 "Qualidade" da Evolução do design (instruções locais do projeto): fazer o que faltar
 - [ ] 19 · Testes de ponta a ponta dos fluxos principais (usar o Edge já instalado, sem baixar navegador) e revisão de segurança e de desempenho
@@ -296,6 +296,16 @@ O que uma conversa nova precisa saber.
 - **O combate também é segurado**, então duas ações do mestre juntas não se apagam.
 - **Vigia nos testes** (`GuardaDoPersonagem`): se algum código mudar um personagem que leu sem segurar, o teste da API falha e diz como arrumar.
 - **O que continua:** quem digita o total de moedas na ficha grava o total que digitou, mesmo que o mestre tenha dado moedas um instante antes. É troca de valor, não soma.
+
+### Bloco 16
+- **Quarto backup desta fase** (24/12/2026): `flyrpg-antes-do-bloco-16-2026-12-24.dump`, na pasta dos outros. A V34 foi ensaiada na cópia `ensaio_v26`, da V22 à V34: os 43 personagens iguais e as 301 leituras de ficha respondendo.
+- **Derrubar logins (V34):** a conta tem um número, `versao_do_login`, que também vai no token. Trocar a senha sobe o número, e os tokens antigos param de valer (`ConferenciaDoLogin`). Custa uma consulta rápida por requisição. A mesa ao vivo fecha as conexões antigas. **Na primeira vez que o Pedro abrir a API nova, precisa entrar de novo.**
+- **Limite de tentativas** (`LimiteDeTentativas`): 5 erros, espera de 5 minutos, contando por e-mail **e** endereço. Quem erra de propósito a senha de alguém só tranca a si mesmo. Vale também para a senha atual ao trocar a senha e ao apagar a conta. Fica na memória.
+- **Sobra conhecida:** duas pessoas na mesma internet têm o mesmo endereço, então uma consegue fazer a outra esperar 5 minutos ali. Quem já entrou não é afetado. Quem usa muitos endereços continua podendo tentar: isso se segura na hospedagem.
+- **Baixar meus dados:** um JSON com uma lista por tabela (`MeusDadosService`). Um teste acusa tabela nova que ficar de fora sem motivo. Imagens de mapa e de handout não vão; os retratos vão.
+- **Apagar a conta: decidi por você** que quem mestra campanha com outras pessoas precisa apagar cada uma antes, na página dela. A tela lista quais são. O mais completo seria passar a mesa para outro mestre: ficou em `docs/ideias.md`.
+- **Conteúdo de quem saiu:** o que outra pessoa usa continua na ficha dela, sem o nome de quem criou. O que ninguém usa é apagado de verdade.
+- **Ambiente à parte:** `./ponta-a-ponta.cmd --abrir` sobe banco, API e telas só para teste (portas 5433, 8090 e 5183). Usa o Edge, com o Playwright (5 MB baixados).
 
 ## Problemas em aberto
 

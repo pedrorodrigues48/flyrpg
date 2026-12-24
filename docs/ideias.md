@@ -23,3 +23,7 @@ O que apareceu no caminho e ficou para depois. Nada daqui é compromisso.
 ## Nível e talentos (bloco 8)
 
 - **Talento da raça ou de recompensa**, fora do aumento de atributo. Hoje dá para pôr os efeitos num item ou numa característica própria.
+
+## Conta (bloco 16)
+
+- **Passar a campanha para outro mestre.** Hoje, para apagar a conta, quem mestra para outras pessoas precisa apagar a campanha antes.
