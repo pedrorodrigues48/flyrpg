@@ -36,8 +36,8 @@ afterEach(() => vi.unstubAllGlobals())
 describe('iniciativa ao vivo', () => {
   it('o combate aparece para o jogador assim que o mestre começa, sem esperar a busca de tempos em tempos', async () => {
     let atual = SEM_COMBATE
-    apiFalsa((url, init) =>
-      (init.method ?? 'GET') === 'GET' && url.includes('/campanhas/3/combate') ? { corpo: atual } : undefined,
+    const chamadas = apiFalsa((url, init) =>
+      (init.method ?? 'GET') === 'GET' && url.endsWith('/campanhas/3/combate') ? { corpo: atual } : undefined,
     quando('GET', '/combate/registro', { corpo: [] }), quando('GET', '/compendio/condicoes', { corpo: [] }))
     render(
       <ProvedorDaMesa campanhaId={3}>
@@ -51,6 +51,11 @@ describe('iniciativa ao vivo', () => {
     atual = COMBATE
     act(() => SocketFalso.ultimo?.onmessage?.({ data: JSON.stringify({ tipo: 'combate', dados: {} }) }))
 
+    // O registro chega depois do combate e entra na mesma tela
+    await vi.waitFor(() => expect(chamadas.some((c) => c.url.endsWith('/combate/registro'))).toBe(true))
+    await act(async () => {
+      await new Promise((pronto) => setTimeout(pronto, 20))
+    })
     expect(await screen.findByText('Iniciativa · rodada 1')).toBeInTheDocument()
   })
 })
