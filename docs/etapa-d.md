@@ -3,7 +3,7 @@
 Este arquivo é a **fonte da verdade do progresso**. Para continuar numa conversa nova, diga: **"segue o docs/etapa-d.md"**.
 Antes de mexer em qualquer coisa, leia também `docs/arquitetura.md` e a seção [Decisões](#decisões) daqui.
 
-Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` e sem push até o Pedro testar.**
+Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testar.** Push da branch liberado ao fim de cada bloco.
 
 ## Blocos
 
@@ -92,6 +92,11 @@ O que uma conversa nova precisa saber.
   docker compose exec -T postgres createdb -U flyrpg flyrpg
   docker compose exec -T postgres pg_restore -U flyrpg -d flyrpg < /d/Projetos/backups-flyrpg/flyrpg-antes-da-etapa-d-2026-12-23.dump
   ```
+
+### Ajustes do Pedro (24/12/2026)
+- **Teste pendente:** os blocos 1 e 2 ainda não foram testados pelo Pedro. O roteiro da próxima parada (fim do bloco 5) inclui o que ficou pendente deles. **Não apagar o backup do banco.**
+- **Push:** a `feat/etapa-d` vai para o GitHub ao fim de cada bloco, para ter cópia e ver o GitHub Actions rodar. Se ele falhar, corrigir. Continua sem merge na `main`.
+- **Blocos 4, 5 e 6: o catálogo do SRD não vai dentro das classes Java** (são mais de 1.000 entradas). Dados e traduções ficam em arquivos JSON em `src/main/resources`, gerados pelo script, e o `CarregadorDoSrd` lê de lá. Os códigos que já existem são mantidos, para não quebrar personagens antigos.
 
 ### Bloco 1
 - O `testar.cmd` roda a API e as telas ao mesmo tempo. Nos testes a senha usa BCrypt de custo 4 (`SenhasRapidas`); um teste separado confere o custo 10 de verdade.
