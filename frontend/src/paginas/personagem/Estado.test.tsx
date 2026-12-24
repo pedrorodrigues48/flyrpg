@@ -47,7 +47,7 @@ const SALVAGUARDA: Rolagem = {
   criadoEm: '2026-12-21T04:00:00Z',
 }
 
-function abrir() {
+function abrir(espioes: Partial<DoPersonagem> = {}) {
   const contexto: DoPersonagem = {
     id: 1,
     ficha: {} as FichaCompleta,
@@ -61,6 +61,7 @@ function abrir() {
     recarregarMagias: () => {},
     trocarEstado: () => {},
     trocarMagias: () => {},
+    ...espioes,
   }
   return render(
     <MemoryRouter>
@@ -100,5 +101,22 @@ describe('PV e condições', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Salvaguarda de concentração (CD 10): tirou 3. Perdeu a concentração em Detectar Magia.',
     )
+  })
+
+  it('o descanso curto busca de novo os espaços de pacto e os usos das características', async () => {
+    const recarregarMagias = vi.fn()
+    const recarregarCaracteristicas = vi.fn()
+    apiFalsa(
+      quando('GET', '/api/rolagens', { corpo: [] }),
+      quando('GET', '/api/compendio/condicoes', { corpo: [] }),
+      quando('POST', '/descansos/curto', { corpo: { estado: ELARA, rolagens: [], pvRecuperados: 0 } }),
+    )
+    abrir({ recarregarMagias, recarregarCaracteristicas })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fazer descanso curto' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Descanso curto feito')
+    expect(recarregarMagias).toHaveBeenCalled()
+    expect(recarregarCaracteristicas).toHaveBeenCalled()
   })
 })

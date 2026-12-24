@@ -79,6 +79,8 @@ export function Estado() {
     const resultado = await acao.executar(() => api.descansoCurto(id, dadosNoDescanso))
     if (!resultado) return
     trocarEstado(resultado.estado)
+    recarregarMagias()
+    recarregarCaracteristicas()
     setRecado(
       resultado.rolagens.length
         ? `Descanso curto: rolou ${resultado.rolagens.join(', ')} e recuperou ${resultado.pvRecuperados} PV.`
@@ -240,7 +242,6 @@ export function Estado() {
                 ).then(() => {
                   recarregarFicha()
                   recarregarMagias()
-                  recarregarCaracteristicas()
                 })
               }
             >
