@@ -15,11 +15,16 @@ public record Imagem(String tipo, byte[] bytes) {
     public static final int TAMANHO_MAXIMO = 512 * 1024;
 
     public static Imagem de(byte[] bytes) {
+        return de(bytes, TAMANHO_MAXIMO);
+    }
+
+    public static Imagem de(byte[] bytes, int tamanhoMaximo) {
         if (bytes == null || bytes.length == 0) {
             throw new ImagemInvalidaException("Envie uma imagem");
         }
-        if (bytes.length > TAMANHO_MAXIMO) {
-            throw new ImagemInvalidaException("A imagem passa de 512 KB. Use uma menor");
+        if (bytes.length > tamanhoMaximo) {
+            throw new ImagemInvalidaException("A imagem passa de " + (tamanhoMaximo < 1024 * 1024
+                    ? tamanhoMaximo / 1024 + " KB" : tamanhoMaximo / (1024 * 1024) + " MB") + ". Use uma menor");
         }
         return new Imagem(tipoPelosBytes(bytes), bytes);
     }

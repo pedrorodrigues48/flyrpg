@@ -95,4 +95,14 @@ public record Monstro(String codigo, String nome, String tamanho, String tipo, S
     public int xp() {
         return NivelDeDesafio.xp(nd);
     }
+
+    /** Regra: quantas casas de 1,5 m de lado uma criatura ocupa no mapa. */
+    public static int casasDe(String tamanhoDaCriatura) {
+        return switch (tamanhoDaCriatura) {
+            case "Grande" -> 2;
+            case "Enorme" -> 3;
+            case "Imenso" -> 4;
+            default -> 1;
+        };
+    }
 }

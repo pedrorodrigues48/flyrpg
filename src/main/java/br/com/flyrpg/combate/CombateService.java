@@ -27,6 +27,7 @@ import br.com.flyrpg.regras.dnd5e.Dano;
 import br.com.flyrpg.regras.dnd5e.DuracaoDasCondicoes;
 import br.com.flyrpg.regras.dnd5e.FaixaDePv;
 import br.com.flyrpg.regras.dnd5e.Modificadores;
+import br.com.flyrpg.regras.dnd5e.Monstro;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Turnos.Participante;
 import br.com.flyrpg.regras.dnd5e.Turnos;
@@ -244,6 +245,21 @@ public class CombateService {
                     .map(c -> c.getNome() + " " + c.getIniciativa()).collect(Collectors.joining(", ")));
         });
         return avisar(combate, eu);
+    }
+
+    /** Alguém do combate, como o mapa precisa. "casas" e "faixa" só valem para os monstros. */
+    public record NoMapa(long combatenteId, Long personagemId, String nome, int casas, FaixaDePv faixa, boolean daVez) {
+    }
+
+    /** Quem está no combate, para desenhar no mapa. Quem chama confere que a pessoa é da mesa. */
+    @Transactional(readOnly = true)
+    public List<NoMapa> paraOMapa(long campanhaId) {
+        return combates.findByCampanhaId(campanhaId).map(combate -> noCombate(combate).stream()
+                .map(c -> new NoMapa(c.getId(), c.getPersonagemId(), c.getNome(),
+                        c.getConteudoId() == null ? 1 : Monstro.casasDe(bestiario.monstroEmUso(c.getConteudoId()).tamanho()),
+                        c.ehMonstro() ? FaixaDePv.deMonstro(c.getPvAtual(), c.getPvMaximo()) : null,
+                        c.getId().equals(combate.getTurnoAtualId())))
+                .toList()).orElse(List.of());
     }
 
     /** O jogador rola a do próprio personagem. A rolagem aparece para a mesa. */
