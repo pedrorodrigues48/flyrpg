@@ -4,7 +4,7 @@ import type { Bonus, Pericia } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { temaDoSistema, useTema } from '../../tema/tema'
-import { ATRIBUTOS, classesENivel, PERICIAS, sinal } from '../../util/formato'
+import { ATRIBUTOS, classesENivel, metros, PERICIAS, sinal } from '../../util/formato'
 import { useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
 import estilo from './FichaEmLeitura.module.css'
@@ -43,7 +43,7 @@ export function FichaEmLeitura() {
         <dl className={estilo.destaques}>
           <Destaque nome="CA" valor={ficha.classeDeArmadura} />
           <Destaque nome="Iniciativa" valor={sinal(ficha.iniciativa)} />
-          <Destaque nome="Deslocamento" valor={`${ficha.deslocamento} m`} />
+          <Destaque nome="Deslocamento" valor={metros(ficha.deslocamento)} />
           <Destaque nome="PV máx." valor={ficha.pvMaximo} />
           <Destaque nome="Proficiência" valor={sinal(ficha.bonusDeProficiencia)} />
           <Destaque nome="Percepção passiva" valor={ficha.percepcaoPassiva} />
