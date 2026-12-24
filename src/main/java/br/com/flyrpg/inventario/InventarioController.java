@@ -5,6 +5,7 @@ import br.com.flyrpg.inventario.dto.InventarioDto;
 import br.com.flyrpg.inventario.dto.PedidoDeEquipamento;
 import br.com.flyrpg.inventario.dto.PedidoDeItem;
 import br.com.flyrpg.inventario.dto.PedidoDeItemProprio;
+import br.com.flyrpg.inventario.dto.PedidoDeUso;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.Preco;
 import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
@@ -85,6 +86,19 @@ public class InventarioController {
                                                value = "{ \"quantidade\": 5, \"moeda\": \"PP\" }")))
                                @RequestBody Preco preco) {
         return inventarios.pagar(id, eu.id(), preco);
+    }
+
+    /** Veste, empunha ou guarda um item, e faz ou encerra a sintonia. A ficha muda na hora. */
+    @PutMapping("/itens/{codigo}/uso")
+    public InventarioDto usar(UsuarioLogado eu, @PathVariable long id, @PathVariable String codigo,
+                              @RequestBody PedidoDeUso pedido) {
+        return inventarios.usar(id, eu.id(), codigo, pedido);
+    }
+
+    /** Tira de um pacote o que vem dentro. */
+    @PostMapping("/itens/{codigo}/abrir")
+    public InventarioDto abrir(UsuarioLogado eu, @PathVariable long id, @PathVariable String codigo) {
+        return inventarios.abrirPacote(id, eu.id(), codigo);
     }
 
     /** Veste uma armadura e/ou o escudo do inventário. A CA da ficha muda na hora. */

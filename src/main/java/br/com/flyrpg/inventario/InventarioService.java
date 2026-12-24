@@ -8,24 +8,27 @@ import br.com.flyrpg.inventario.dto.InventarioDto;
 import br.com.flyrpg.inventario.dto.PedidoDeEquipamento;
 import br.com.flyrpg.inventario.dto.PedidoDeItem;
 import br.com.flyrpg.inventario.dto.PedidoDeItemProprio;
+import br.com.flyrpg.inventario.dto.PedidoDeUso;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
-import br.com.flyrpg.regras.dnd5e.Armadura;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.Moeda;
 import br.com.flyrpg.regras.dnd5e.Carga;
+import br.com.flyrpg.regras.dnd5e.Equipamento;
+import br.com.flyrpg.regras.dnd5e.Equipamento.Peca;
+import br.com.flyrpg.regras.dnd5e.Ficha;
 import br.com.flyrpg.regras.dnd5e.Inventario;
 import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.ItemNoInventario;
 import br.com.flyrpg.regras.dnd5e.Preco;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
-import br.com.flyrpg.regras.dnd5e.TipoDeArmadura;
 import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
-import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,15 +39,21 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class InventarioService {
 
+    private static final String ESCUDO = "escudo";
+
     private final PersonagemService personagens;
     private final ItemGuardadoRepository itens;
     private final ConteudoService conteudos;
+    private final CatalogoDeItens catalogo;
+    private final ItensDoPersonagem pecas;
 
     public InventarioService(PersonagemService personagens, ItemGuardadoRepository itens,
-                             ConteudoService conteudos) {
+                             ConteudoService conteudos, CatalogoDeItens catalogo, ItensDoPersonagem pecas) {
         this.personagens = personagens;
         this.itens = itens;
         this.conteudos = conteudos;
+        this.catalogo = catalogo;
+        this.pecas = pecas;
     }
 
     @Transactional(readOnly = true)
@@ -73,7 +82,7 @@ public class InventarioService {
 
     @Transactional
     public InventarioDto comprar(long personagemId, long usuarioId, PedidoDeItem pedido) {
-        Item item = conteudos.item(pedido.codigo(), usuarioId).filter(aVenda -> aVenda.preco() != null)
+        Item item = catalogo.paraGanhar(pedido.codigo(), usuarioId).filter(aVenda -> aVenda.preco() != null)
                 .orElseThrow(() -> new RegraVioladaException(List.of(
                         "Esse item não está à venda no catálogo: " + pedido.codigo())));
         return mudar(personagemId, usuarioId, inventario -> inventario.comprar(item, pedido.quantidade()));
@@ -99,18 +108,68 @@ public class InventarioService {
     @Transactional
     public InventarioDto vestir(long personagemId, long usuarioId, PedidoDeEquipamento pedido) {
         Personagem personagem = personagens.doDono(personagemId, usuarioId);
-        Inventario inventario = carregar(personagem);
         if (pedido.armadura() != null) {
-            Armadura armadura = Armaduras.porCodigo(pedido.armadura())
-                    .filter(encontrada -> encontrada.tipo() != TipoDeArmadura.ESCUDO)
-                    .orElseThrow(() -> new RegraVioladaException(List.of("Não é uma armadura: " + pedido.armadura())));
-            exigirNoInventario(inventario, armadura);
+            Item armadura = conteudos.item(pedido.armadura(), usuarioId).orElse(null);
+            if (armadura != null && (armadura.armadura() == null || armadura.ehEscudo())) {
+                throw new RegraVioladaException(List.of("Não é uma armadura: " + pedido.armadura()));
+            }
+            exigirNoInventario(personagem, pedido.armadura(), armadura == null ? pedido.armadura() : armadura.nome());
         }
         if (pedido.escudo()) {
-            exigirNoInventario(inventario, Armaduras.ESCUDO_SIMPLES);
+            exigirNoInventario(personagem, ESCUDO, "Escudo");
         }
-        personagem.vestir(pedido.armadura(), pedido.escudo());
-        return mostrar(personagem, inventario, UnidadeDePeso.KG, false);
+        List<Peca> todas = pecas.pecas(personagemId);
+        for (Peca peca : todas) {
+            if (peca.item().armadura() != null) {
+                String codigo = peca.item().codigo();
+                boolean veste = peca.item().ehEscudo() ? pedido.escudo() && codigo.equals(ESCUDO)
+                        : codigo.equals(pedido.armadura());
+                todas = Equipamento.usar(todas, codigo, veste, peca.sintonizada(), classesDe(personagem), personagem.getRaca());
+            }
+        }
+        return guardarUso(personagem, todas);
+    }
+
+    @Transactional
+    public InventarioDto usar(long personagemId, long usuarioId, String codigo, PedidoDeUso pedido) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        return guardarUso(personagem, Equipamento.usar(pecas.pecas(personagemId), codigo, pedido.emUso(),
+                pedido.sintonizado(), classesDe(personagem), personagem.getRaca()));
+    }
+
+    private InventarioDto guardarUso(Personagem personagem, List<Peca> depois) {
+        Map<String, Peca> porCodigo = depois.stream().collect(Collectors.toMap(p -> p.item().codigo(), p -> p));
+        for (ItemGuardado guardado : itens.findByPersonagemIdOrderByIdAsc(personagem.getId())) {
+            Peca peca = porCodigo.get(guardado.getCodigo());
+            guardado.usar(peca.emUso(), peca.sintonizada());
+        }
+        limitarPv(personagem);
+        return mostrar(personagem, carregar(personagem), UnidadeDePeso.KG, false);
+    }
+
+    private static Set<String> classesDe(Personagem personagem) {
+        return Set.of(personagem.getClasse().codigo());
+    }
+
+    private void limitarPv(Personagem personagem) {
+        personagem.limitarPv(personagem.getCondicoes().pvMaximoCom(personagens.calcularFicha(personagem).pvMaximo()));
+    }
+
+    /** Troca um pacote pelas coisas que vêm dentro. */
+    @Transactional
+    public InventarioDto abrirPacote(long personagemId, long usuarioId, String codigo) {
+        personagens.doDono(personagemId, usuarioId);
+        CatalogoDeItens.Achado pacote = catalogo.emUso(List.of(codigo)).get(codigo);
+        if (pacote == null || pacote.item().conteudo().isEmpty()) {
+            throw new RegraVioladaException(List.of("Esse item não tem nada dentro para tirar"));
+        }
+        return mudar(personagemId, usuarioId, inventario -> {
+            Inventario depois = inventario.remover(codigo, 1);
+            for (Item.Contido contido : pacote.item().conteudo()) {
+                depois = depois.adicionar(doCatalogo(contido.codigo(), contido.quantidade(), usuarioId));
+            }
+            return depois;
+        });
     }
 
     /**
@@ -174,46 +233,55 @@ public class InventarioService {
         }
         itens.deleteAll(noBanco.values()); // os que sobraram saíram do inventário
         personagem.guardarNaBolsa(novo.bolsa());
-
-        // Quem largou a armadura (ou o escudo) deixa de estar vestindo
-        boolean aindaTemArmadura = personagem.getArmaduraVestida() != null
-                && novo.item(personagem.getArmaduraVestida()).isPresent();
-        boolean aindaTemEscudo = personagem.isComEscudo() && novo.item(Armaduras.ESCUDO_SIMPLES.codigo()).isPresent();
-        personagem.vestir(aindaTemArmadura ? personagem.getArmaduraVestida() : null, aindaTemEscudo);
+        // Quem largou o amuleto que estava usando perde o que ele dava
+        if (noBanco.values().stream().anyMatch(ItemGuardado::isEmUso)) {
+            itens.flush();
+            limitarPv(personagem);
+        }
     }
 
     private ItemNoInventario doCatalogo(String codigo, int quantidade, long usuarioId) {
-        return conteudos.item(codigo, usuarioId)
+        return catalogo.paraGanhar(codigo, usuarioId)
                 .map(item -> ItemNoInventario.de(item, quantidade))
                 .orElseThrow(() -> new RegraVioladaException(List.of("Item não existe no catálogo: " + codigo)));
     }
 
-    private static void exigirNoInventario(Inventario inventario, Armadura armadura) {
-        if (inventario.item(armadura.codigo()).isEmpty()) {
-            throw new RegraVioladaException(List.of(armadura.nome() + " não está no inventário"));
+    private void exigirNoInventario(Personagem personagem, String codigo, String nome) {
+        if (carregar(personagem).item(codigo).isEmpty()) {
+            throw new RegraVioladaException(List.of(nome + " não está no inventário"));
         }
     }
 
     private InventarioDto mostrar(Personagem personagem, Inventario inventario, UnidadeDePeso unidade,
                                   boolean regraVariante) {
+        Map<String, Peca> porCodigo = pecas.pecas(personagem.getId()).stream()
+                .collect(Collectors.toMap(p -> p.item().codigo(), p -> p));
         List<InventarioDto.Linha> linhas = inventario.itens().stream()
-                .map(item -> new InventarioDto.Linha(item.codigo(), item.nome(), item.categoria(), item.quantidade(),
-                        unidade.deLibras(item.pesoUnitarioEmLibras()), unidade.deLibras(item.pesoTotalEmLibras()),
-                        item.codigo().equals(personagem.getArmaduraVestida())
-                                || (personagem.isComEscudo() && item.codigo().equals(Armaduras.ESCUDO_SIMPLES.codigo()))))
+                .map(item -> linha(item, porCodigo.get(item.codigo()), unidade))
                 .toList();
+        Equipamento.Vestido vestido = Equipamento.vestido(List.copyOf(porCodigo.values()));
+        int sintonias = (int) porCodigo.values().stream().filter(Peca::sintonizada).count();
 
-        int forca = personagem.getAtributos().forca();
+        Ficha ficha = personagens.calcularFicha(personagem);
+        int forca = ficha.valores().forca();
         Carga carga = inventario.carga(forca, personagem.getRaca().tamanho(), regraVariante);
-        int deslocamentoDaFicha = personagens.calcularFicha(personagem).deslocamento();
         InventarioDto.CargaDto cargaDto = new InventarioDto.CargaDto(carga.estado(),
                 unidade.deLibras(carga.capacidadeEmLibras()), unidade.deLibras(carga.limiteDeEmpurrar()),
-                unidade.deLibras(carga.cabeAinda()), carga.deslocamentoCom(deslocamentoDaFicha),
+                unidade.deLibras(carga.cabeAinda()), carga.deslocamentoCom(ficha.deslocamento()),
                 carga.desvantagem(), regraVariante);
 
         double pesoEmLibras = inventario.pesoEmLibras();
         return new InventarioDto(linhas, inventario.bolsa(), inventario.bolsa().valorEmPc(), unidade,
                 new InventarioDto.Peso(unidade.deLibras(pesoEmLibras), unidade.formatar(pesoEmLibras)),
-                cargaDto, personagem.getArmaduraVestida(), personagem.isComEscudo());
+                cargaDto, vestido.armadura() == null ? null : vestido.armadura().codigo(), vestido.escudo(),
+                new InventarioDto.Sintonias(sintonias, Equipamento.SINTONIAS_MAXIMAS));
+    }
+
+    private static InventarioDto.Linha linha(ItemNoInventario item, Peca peca, UnidadeDePeso unidade) {
+        Item doCatalogo = peca.item();
+        return new InventarioDto.Linha(item.codigo(), item.nome(), item.categoria(), item.quantidade(),
+                unidade.deLibras(item.pesoUnitarioEmLibras()), unidade.deLibras(item.pesoTotalEmLibras()),
+                peca.emUso(), peca.usavel(), peca.sintonizada(), doCatalogo.grupo(), doCatalogo.descricao(),
+                doCatalogo.magico(), peca.efeitos(), !doCatalogo.conteudo().isEmpty());
     }
 }

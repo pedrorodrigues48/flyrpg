@@ -60,6 +60,6 @@ class HabilidadeTest {
                 "deslocamento", 30, "nd", "1/8", "acoes", "Mordida. +4 para acertar.",
                 "atributos", Map.of("forca", 10, "destreza", 10, "constituicao", 10, "inteligencia", 10, "sabedoria", 10, "carisma", 10)));
         dados.putAll(aMais);
-        return SrdDeTeste.regra(new br.com.flyrpg.conteudo.ArquivoDoSrd.Entrada("x", "X", null, dados), Monstro.class);
+        return SrdDeTeste.regra(new br.com.flyrpg.conteudo.ArquivoDoSrd.Entrada("x", "X", null, dados, java.util.List.of()), Monstro.class);
     }
 }

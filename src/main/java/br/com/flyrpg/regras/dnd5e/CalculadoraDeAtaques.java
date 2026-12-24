@@ -11,6 +11,7 @@ import static br.com.flyrpg.regras.dnd5e.PropriedadeDeArma.VERSATIL;
 import br.com.flyrpg.dados.ExpressaoDeDados;
 import br.com.flyrpg.regras.dnd5e.Ataque.Forma;
 import br.com.flyrpg.regras.dnd5e.Ataque.Jeito;
+import br.com.flyrpg.regras.dnd5e.Efeito.GrupoDeArmas;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -24,15 +25,21 @@ public final class CalculadoraDeAtaques {
 
     private static final String MONGE = "monge";
     private static final String BARBARO = "barbaro";
+    private static final Set<String> ARCOS = Set.of("arco-curto", "arco-longo");
     private static final Set<String> COM_ATAQUE_EXTRA = Set.of(BARBARO, "guerreiro", MONGE, "paladino", "patrulheiro");
 
     /**
      * Uma arma do inventário.
      *
+     * @param base          o código da arma comum de que ela é feita: é ele que a proficiência confere
      * @param bonusDeAtaque o que os efeitos da própria arma somam ao ataque
      * @param bonusDeDano   e ao dano
      */
-    public record ArmaCarregada(String codigo, String nome, Arma arma, int bonusDeAtaque, int bonusDeDano) {
+    public record ArmaCarregada(String codigo, String nome, String base, Arma arma, int bonusDeAtaque, int bonusDeDano) {
+
+        public ArmaCarregada(String codigo, String nome, Arma arma, int bonusDeAtaque, int bonusDeDano) {
+            this(codigo, nome, codigo, arma, bonusDeAtaque, bonusDeDano);
+        }
     }
 
     public List<Ataque> calcular(DadosDaFicha dados, TreinoComArmas treino, List<ArmaCarregada> armas) {
@@ -53,7 +60,7 @@ public final class CalculadoraDeAtaques {
 
     private Ataque comArma(DadosDaFicha dados, TreinoComArmas treino, ArmaCarregada carregada) {
         Arma arma = carregada.arma();
-        boolean proficiente = treino.cobre(carregada.codigo(), arma);
+        boolean proficiente = treino.cobre(carregada.base(), arma);
         boolean deMonge = lutaComoMonge(dados) && armaDeMonge(carregada);
         List<Forma> formas = new ArrayList<>();
         if (arma.aDistancia()) {
@@ -88,8 +95,9 @@ public final class CalculadoraDeAtaques {
     private Forma forma(DadosDaFicha dados, ArmaCarregada carregada, Jeito jeito, boolean proficiente, boolean deMonge) {
         Arma arma = carregada.arma();
         Atributo atributo = atributoDoAtaque(dados, arma, deMonge);
-        int modificador = dados.atributos().modificador(atributo);
-        int bonus = modificador + (proficiente ? Proficiencia.bonusPorNivel(dados.nivel()) : 0) + carregada.bonusDeAtaque();
+        int modificador = dados.atributosComEfeitos().modificador(atributo);
+        int bonus = modificador + (proficiente ? dados.bonusDeProficiencia() : 0)
+                + carregada.bonusDeAtaque() + dosEfeitos(dados, TipoDeEfeito.ATAQUE, carregada, jeito);
         boolean longe = jeito == Jeito.ARREMESSO || jeito == Jeito.DISPARO;
         int alcance = longe ? arma.alcance() : arma.tem(ALCANCE) ? 2 * DE_PERTO : DE_PERTO;
         Integer alcanceLongo = longe ? arma.alcanceLongo() : null;
@@ -102,26 +110,42 @@ public final class CalculadoraDeAtaques {
             dado = oMaior(dado, dadoDeMonge(dados.nivel()));
         }
         int extrasNoCritico = arma.aDistancia() ? 0 : dadosExtrasNoCritico(dados);
+        int bonusDeDano = carregada.bonusDeDano() + dosEfeitos(dados, TipoDeEfeito.DANO, carregada, jeito);
         String naSegundaMao = null;
         String criticoNaSegundaMao = null;
         if (podeNaSegundaMao(arma) && jeito != Jeito.DUAS_MAOS) {
             // Regra: o ataque bônus não soma o modificador ao dano, a não ser que seja negativo
-            int bonusDoDano = Math.min(0, modificador) + carregada.bonusDeDano();
+            int bonusDoDano = Math.min(0, modificador) + bonusDeDano;
             naSegundaMao = Dano.somar(dado, bonusDoDano);
             criticoNaSegundaMao = critico(dado, extrasNoCritico, bonusDoDano);
         }
-        int bonusDoDano = modificador + carregada.bonusDeDano();
+        int bonusDoDano = modificador + bonusDeDano;
         return new Forma(jeito, atributo, bonus, Dano.somar(dado, bonusDoDano), critico(dado, extrasNoCritico, bonusDoDano),
                 naSegundaMao, criticoNaSegundaMao, arma.tipoDeDano(), alcance, alcanceLongo);
+    }
+
+    /** O que os outros itens em uso somam aos ataques com esta arma. */
+    private static int dosEfeitos(DadosDaFicha dados, TipoDeEfeito tipo, ArmaCarregada carregada, Jeito jeito) {
+        return dados.efeitos().stream().filter(e -> e.tipo() == tipo && (e.alvo() == null
+                        || valeNo(GrupoDeArmas.valueOf(e.alvo()), carregada, jeito)))
+                .mapToInt(Efeito::valor).sum();
+    }
+
+    private static boolean valeNo(GrupoDeArmas grupo, ArmaCarregada carregada, Jeito jeito) {
+        return switch (grupo) {
+            case CORPO_A_CORPO -> jeito == Jeito.CORPO_A_CORPO || jeito == Jeito.DUAS_MAOS;
+            case A_DISTANCIA -> carregada.arma().aDistancia();
+            case ARCOS -> ARCOS.contains(carregada.base());
+        };
     }
 
     /** Regra: 1 + FOR de concussão, com proficiência para todos. O Monge usa o dado das artes marciais. */
     private Ataque desarmado(DadosDaFicha dados) {
         boolean monge = lutaComoMonge(dados);
         Atributo atributo = monge ? oMelhor(dados, Atributo.FORCA, Atributo.DESTREZA) : Atributo.FORCA;
-        int modificador = dados.atributos().modificador(atributo);
+        int modificador = dados.atributosComEfeitos().modificador(atributo);
         String dado = monge ? dadoDeMonge(dados.nivel()) : "1";
-        Forma golpe = new Forma(Jeito.CORPO_A_CORPO, atributo, modificador + Proficiencia.bonusPorNivel(dados.nivel()),
+        Forma golpe = new Forma(Jeito.CORPO_A_CORPO, atributo, modificador + dados.bonusDeProficiencia(),
                 Dano.somar(dado, modificador), critico(dado, dadosExtrasNoCritico(dados), modificador), null, null,
                 TipoDeDano.CONCUSSAO, DE_PERTO, null);
         return new Ataque(DESARMADO, "Golpe desarmado", true, false, false, List.of(), null, List.of(), List.of(golpe));
@@ -135,7 +159,7 @@ public final class CalculadoraDeAtaques {
     }
 
     private static Atributo oMelhor(DadosDaFicha dados, Atributo um, Atributo outro) {
-        return dados.atributos().modificador(outro) > dados.atributos().modificador(um) ? outro : um;
+        return dados.atributosComEfeitos().modificador(outro) > dados.atributosComEfeitos().modificador(um) ? outro : um;
     }
 
     private static String critico(String dado, int dadosExtras, int bonus) {
@@ -163,7 +187,7 @@ public final class CalculadoraDeAtaques {
     /** Regra: espadas curtas e armas simples corpo a corpo que não sejam pesadas nem de duas mãos. */
     private static boolean armaDeMonge(ArmaCarregada carregada) {
         Arma arma = carregada.arma();
-        return carregada.codigo().equals("espada-curta")
+        return carregada.base().equals("espada-curta")
                 || (arma.categoria() == CategoriaDeArma.SIMPLES && !arma.aDistancia() && !arma.tem(PESADA) && !arma.tem(DUAS_MAOS));
     }
 

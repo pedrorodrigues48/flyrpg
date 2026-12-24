@@ -100,6 +100,9 @@ export const ARMA_DIFERENTE = {
   'sun-blade': (a) => ({ ...a, propriedades: [...a.propriedades, 'ACUIDADE'].sort(), tipoDeDano: 'RADIANTE' }),
 }
 
+/** Quem usa bem a espada curta ou a longa usa bem a Lâmina do Sol; toda classe que tem a longa tem também a curta. */
+export const BASE_DA_PROFICIENCIA = { 'sun-blade': 'espada-curta' }
+
 /** "any sword", "any axe": o SRD não tem uma lista; são as armas com esse nome na fonte. */
 const ESPADAS = ['greatsword', 'longsword', 'rapier', 'scimitar', 'shortsword']
 const MACHADOS = ['battleaxe', 'greataxe', 'handaxe']

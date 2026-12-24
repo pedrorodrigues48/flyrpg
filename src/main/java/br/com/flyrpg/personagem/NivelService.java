@@ -23,7 +23,7 @@ public class NivelService {
     @Transactional
     public SubidaDeNivelDto subir(long personagemId, long usuarioId, PedidoDeSubidaDeNivel pedido) {
         Personagem personagem = personagens.doDono(personagemId, usuarioId);
-        ResultadoDaSubida subida = subidaDeNivel.subir(personagem.dadosDaFicha(), pedido.paraRegras());
+        ResultadoDaSubida subida = subidaDeNivel.subir(personagens.dadosDaFicha(personagem), pedido.paraRegras());
         personagem.aplicar(subida);
         return SubidaDeNivelDto.de(PersonagemDto.de(personagem), subida);
     }

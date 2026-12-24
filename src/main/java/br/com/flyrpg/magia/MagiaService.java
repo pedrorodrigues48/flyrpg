@@ -19,6 +19,7 @@ import br.com.flyrpg.regras.dnd5e.Conjuracao;
 import br.com.flyrpg.regras.dnd5e.Conjurador;
 import br.com.flyrpg.regras.dnd5e.Dano;
 import br.com.flyrpg.regras.dnd5e.Espacos;
+import br.com.flyrpg.regras.dnd5e.Ficha;
 import br.com.flyrpg.regras.dnd5e.Magia;
 import br.com.flyrpg.regras.dnd5e.MagiasDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
@@ -75,7 +76,7 @@ public class MagiaService {
         List<String> pedidas = Stream.concat(pedido.truques().stream(), pedido.magias().stream()).toList();
         Map<String, Magia> catalogo = conteudos.magias(pedidas, codigos(atual), usuarioId);
         MagiasDoPersonagem escolhidas = conjurador(catalogo).escolher(conjuracao, personagem.getNivel(),
-                personagem.getAtributos(), pedido.truques(), pedido.magias());
+                personagens.calcularFicha(personagem).valores(), pedido.truques(), pedido.magias());
         // Trocar a lista não devolve espaços gastos nem derruba a concentração
         MagiasDoPersonagem depois = escolhidas.comEspacos(atual.espacos());
         if (atual.concentrandoEm() != null) {
@@ -127,35 +128,35 @@ public class MagiaService {
 
     private MagiaRoladaDto rolar(Personagem personagem, long usuarioId, Conjuracao conjuracao, Magia magia, int circulo,
                                  Modo modo) {
-        int nivel = personagem.getNivel();
-        int passos = magia.passos(circulo, nivel);
+        Ficha ficha = personagens.calcularFicha(personagem);
+        int passos = magia.passos(circulo, personagem.getNivel());
         int vezes = magia.vezes(passos);
         List<MagiaRoladaDto.GolpeDto> golpes = new ArrayList<>();
         for (int i = 1; i <= vezes; i++) {
             String nome = vezes == 1 ? magia.nome() : magia.nome() + " (" + i + " de " + vezes + ")";
-            golpes.add(golpe(personagem, usuarioId, conjuracao, magia, nome, passos, modo));
+            golpes.add(golpe(personagem, ficha, usuarioId, conjuracao, magia, nome, passos, modo));
         }
         return new MagiaRoladaDto(magia.codigo(), magia.nome(),
-                magia.salvaguarda() == null ? null : conjuracao.cd(nivel, personagem.getAtributos()), magia.salvaguarda(),
+                magia.salvaguarda() == null ? null : conjuracao.cd(ficha), magia.salvaguarda(),
                 golpes);
     }
 
     /** Como na arma: 20 natural dobra os dados do dano, 1 natural erra e não tem dano. */
-    private MagiaRoladaDto.GolpeDto golpe(Personagem personagem, long usuarioId, Conjuracao conjuracao, Magia magia,
-                                          String nome, int passos, Modo pedido) {
+    private MagiaRoladaDto.GolpeDto golpe(Personagem personagem, Ficha ficha, long usuarioId, Conjuracao conjuracao,
+                                          Magia magia, String nome, int passos, Modo pedido) {
         RolagemDto ataque = null;
         if (magia.ataque() != null) {
             Condicoes condicoes = personagem.getCondicoes();
             Modo modo = Condicoes.combinar(condicoes.vantagemNoAtaque() || pedido == Modo.VANTAGEM,
                     condicoes.desvantagemNoAtaque() || pedido == Modo.DESVANTAGEM);
-            int bonus = conjuracao.bonusDeAtaque(personagem.getNivel(), personagem.getAtributos());
+            int bonus = conjuracao.bonusDeAtaque(ficha);
             ataque = rolagens.rolar(usuarioId, personagem.getId(), "Ataque: " + nome, Dano.somar("1d20", bonus), modo);
             if (ataque.umNatural()) {
                 return new MagiaRoladaDto.GolpeDto(ataque, false, List.of());
             }
         }
         boolean critico = ataque != null && ataque.vinteNatural();
-        int modificador = personagem.getAtributos().modificador(conjuracao.atributo());
+        int modificador = ficha.modificador(conjuracao.atributo());
         List<MagiaRoladaDto.ValorDto> valores = new ArrayList<>();
         for (RolagemDaMagia rolagem : magia.rolagens()) {
             boolean dano = rolagem.oQue() == RolagemDaMagia.OQue.DANO;
@@ -293,7 +294,7 @@ public class MagiaService {
     private MagiasDto mostrar(Personagem personagem, Conjuracao conjuracao, MagiasDoPersonagem magias,
                               Map<String, Magia> catalogo) {
         int nivel = personagem.getNivel();
-        var atributos = personagem.getAtributos();
+        Ficha ficha = personagens.calcularFicha(personagem);
 
         List<MagiasDto.EspacoDto> espacos = new ArrayList<>();
         for (int circulo = 1; circulo <= TabelaDeEspacos.CIRCULO_MAXIMO; circulo++) {
@@ -303,10 +304,10 @@ public class MagiaService {
             }
         }
         Function<Magia, MagiasDto.MagiaDto> paraDto = magia -> MagiasDto.MagiaDto.de(magia,
-                formas(magia, magias.espacos(), nivel, atributos.modificador(conjuracao.atributo())));
+                formas(magia, magias.espacos(), nivel, ficha.modificador(conjuracao.atributo())));
         return new MagiasDto(conjuracao.codigoDaClasse(), conjuracao.atributo(),
-                conjuracao.cd(nivel, atributos), conjuracao.bonusDeAtaque(nivel, atributos), conjuracao.prepara(),
-                conjuracao.truquesNo(nivel), conjuracao.limiteDeMagias(nivel, atributos),
+                conjuracao.cd(ficha), conjuracao.bonusDeAtaque(ficha), conjuracao.prepara(),
+                conjuracao.truquesNo(nivel), conjuracao.limiteDeMagias(nivel, ficha.valores()),
                 emOrdem(magias.truques(), catalogo, paraDto), emOrdem(magias.magias(), catalogo, paraDto),
                 espacos, magias.espacos().dePacto(),
                 magias.concentracao().map(catalogo::get).map(paraDto).orElse(null));

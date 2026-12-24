@@ -4,24 +4,19 @@ import br.com.flyrpg.ataque.dto.AtaqueRoladoDto;
 import br.com.flyrpg.ataque.dto.AtaquesDto;
 import br.com.flyrpg.ataque.dto.PedidoDeAtaque;
 import br.com.flyrpg.comum.NaoEncontradoException;
-import br.com.flyrpg.conteudo.Conteudo;
-import br.com.flyrpg.conteudo.ConteudoService;
-import br.com.flyrpg.conteudo.TipoDeConteudo;
 import br.com.flyrpg.dados.Modo;
 import br.com.flyrpg.dados.RolagemService;
 import br.com.flyrpg.dados.dto.RolagemDto;
-import br.com.flyrpg.inventario.InventarioService;
+import br.com.flyrpg.inventario.ItensDoPersonagem;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.regras.dnd5e.Ataque;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeAtaques;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeAtaques.ArmaCarregada;
-import br.com.flyrpg.regras.dnd5e.CategoriaDeItem;
 import br.com.flyrpg.regras.dnd5e.Condicoes;
 import br.com.flyrpg.regras.dnd5e.Dano;
-import br.com.flyrpg.regras.dnd5e.Efeito;
+import br.com.flyrpg.regras.dnd5e.Equipamento.Peca;
 import br.com.flyrpg.regras.dnd5e.Item;
-import br.com.flyrpg.regras.dnd5e.ItemNoInventario;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.TipoDeEfeito;
 import br.com.flyrpg.regras.dnd5e.srd.Treinos;
@@ -35,16 +30,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class AtaqueService {
 
     private final PersonagemService personagens;
-    private final InventarioService inventarios;
-    private final ConteudoService conteudos;
+    private final ItensDoPersonagem itens;
     private final RolagemService rolagens;
     private final CalculadoraDeAtaques calculadora;
 
-    public AtaqueService(PersonagemService personagens, InventarioService inventarios, ConteudoService conteudos,
-                         RolagemService rolagens, CalculadoraDeAtaques calculadora) {
+    public AtaqueService(PersonagemService personagens, ItensDoPersonagem itens, RolagemService rolagens,
+                         CalculadoraDeAtaques calculadora) {
         this.personagens = personagens;
-        this.inventarios = inventarios;
-        this.conteudos = conteudos;
+        this.itens = itens;
         this.rolagens = rolagens;
         this.calculadora = calculadora;
     }
@@ -56,7 +49,7 @@ public class AtaqueService {
         List<AtaquesDto.AtaqueDto> ataques = calcular(personagem).stream()
                 .map(a -> AtaquesDto.AtaqueDto.de(a, modo(condicoes, a, Modo.NORMAL, false)))
                 .toList();
-        return new AtaquesDto(calculadora.ataquesPorAcao(personagem.dadosDaFicha()), condicoes.modoDeAtaque(),
+        return new AtaquesDto(calculadora.ataquesPorAcao(personagens.dadosDaFicha(personagem)), condicoes.modoDeAtaque(),
                 condicoes.incapacitado(), ataques);
     }
 
@@ -98,26 +91,20 @@ public class AtaqueService {
     }
 
     private List<Ataque> calcular(Personagem personagem) {
-        List<String> codigos = inventarios.doPersonagem(personagem).itens().stream()
-                .filter(i -> i.categoria() == CategoriaDeItem.ARMA).map(ItemNoInventario::codigo).toList();
-        // Uma arma apagada por quem criou continua valendo para quem já tem
-        List<ArmaCarregada> armas = conteudos.emUso(TipoDeConteudo.ITEM, codigos).stream()
-                .map(this::carregada)
-                .filter(a -> a.arma() != null)
+        List<ArmaCarregada> armas = itens.pecas(personagem.getId()).stream()
+                .filter(p -> p.item().arma() != null)
+                .map(AtaqueService::carregada)
                 .sorted(Comparator.comparing(ArmaCarregada::nome))
                 .toList();
-        return calculadora.calcular(personagem.dadosDaFicha(),
+        return calculadora.calcular(personagens.dadosDaFicha(personagem),
                 Treinos.de(personagem.getClasse(), personagem.getRaca()), armas);
     }
 
-    private ArmaCarregada carregada(Conteudo conteudo) {
-        Item item = conteudos.paraRegra(conteudo, Item.class);
-        return new ArmaCarregada(item.codigo(), item.nome(), item.arma(),
-                soma(conteudo.getEfeitos(), TipoDeEfeito.ATAQUE), soma(conteudo.getEfeitos(), TipoDeEfeito.DANO));
-    }
-
-    private static int soma(List<Efeito> efeitos, TipoDeEfeito tipo) {
-        return efeitos.stream().filter(e -> e.tipo() == tipo).mapToInt(Efeito::valor).sum();
+    private static ArmaCarregada carregada(Peca peca) {
+        Item item = peca.item();
+        String base = item.magico() == null || item.magico().base() == null ? item.codigo() : item.magico().base();
+        return new ArmaCarregada(item.codigo(), item.nome(), base, item.arma(),
+                peca.bonusDaArma(TipoDeEfeito.ATAQUE), peca.bonusDaArma(TipoDeEfeito.DANO));
     }
 
     /** Junta tudo o que dá vantagem ou desvantagem; um de cada já se anulam. */

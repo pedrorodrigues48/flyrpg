@@ -14,7 +14,6 @@ import br.com.flyrpg.regras.dnd5e.Preco;
 import br.com.flyrpg.regras.dnd5e.Raca;
 import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
-import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import br.com.flyrpg.regras.dnd5e.srd.Racas;
 import java.util.Arrays;
@@ -38,7 +37,7 @@ public class CompendioController {
         this.conteudos = conteudos;
     }
 
-    /** Um item do catálogo, com o peso na unidade pedida. Armaduras ainda não têm preço. */
+    /** Um item do catálogo, com o peso na unidade pedida. Os itens mágicos não têm preço. */
     public record ItemDoCompendio(String codigo, String nome, CategoriaDeItem categoria, double peso,
                                   UnidadeDePeso unidade, Preco preco) {
     }
@@ -73,10 +72,14 @@ public class CompendioController {
 
     @GetMapping("/armaduras")
     public List<Armadura> armaduras() {
-        return Armaduras.todas();
+        return conteudos.doSrd(TipoDeConteudo.ITEM).stream()
+                .map(conteudo -> conteudos.paraRegra(conteudo, Item.class))
+                .filter(item -> item.armadura() != null && item.magico() == null)
+                .map(Item::comoArmadura)
+                .toList();
     }
 
-    /** Equipamentos, armas, munição e armaduras. */
+    /** Equipamentos, armas, munição, armaduras e itens mágicos. */
     @GetMapping("/itens")
     public List<ItemDoCompendio> itens(@RequestParam(defaultValue = "KG") UnidadeDePeso unidade) {
         return conteudos.doSrd(TipoDeConteudo.ITEM).stream()

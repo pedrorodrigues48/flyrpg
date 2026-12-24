@@ -1,18 +1,14 @@
 package br.com.flyrpg.conteudo;
 
-import br.com.flyrpg.regras.dnd5e.Armadura;
-import br.com.flyrpg.regras.dnd5e.CategoriaDeItem;
+import br.com.flyrpg.regras.dnd5e.Efeito;
 import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.Magia;
 import br.com.flyrpg.regras.dnd5e.Monstro;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
-import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
-import br.com.flyrpg.regras.dnd5e.srd.Equipamentos;
 import br.com.flyrpg.regras.dnd5e.srd.Racas;
 import jakarta.annotation.PostConstruct;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,7 +17,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Copia o catálogo do SRD para a tabela conteudo, toda vez que a API sobe. Raças, classes e antecedentes
- * moram no código; o que é grande (armas, magias, monstros) vem dos arquivos de resources/srd.
+ * moram no código; o que é grande (itens, magias, monstros) vem dos arquivos de resources/srd.
  * Só grava o que é novo ou mudou. Não encosta no que as pessoas criaram.
  */
 @Component
@@ -29,7 +25,8 @@ public class CarregadorDoSrd {
 
     public static final String FONTE = "SRD 5.1";
 
-    private record Linha(TipoDeConteudo tipo, String codigo, String nome, Map<String, Object> dados) {
+    private record Linha(TipoDeConteudo tipo, String codigo, String nome, Map<String, Object> dados,
+                         List<Efeito> efeitos) {
     }
 
     private final JdbcTemplate banco;
@@ -45,15 +42,18 @@ public class CarregadorDoSrd {
     @PostConstruct
     public void carregar() {
         List<Object[]> valores = linhas().stream()
-                .map(l -> new Object[] {l.tipo().name(), l.codigo(), l.nome(), FONTE, json.writeValueAsString(l.dados())})
+                .map(l -> new Object[] {l.tipo().name(), l.codigo(), l.nome(), FONTE, json.writeValueAsString(l.dados()),
+                        json.writeValueAsString(l.efeitos())})
                 .toList();
         banco.batchUpdate("""
-                insert into conteudo (tipo, codigo, nome, origem, fonte, dados) values (?, ?, ?, 'SRD', ?, ?::jsonb)
+                insert into conteudo (tipo, codigo, nome, origem, fonte, dados, efeitos)
+                values (?, ?, ?, 'SRD', ?, ?::jsonb, ?::jsonb)
                 on conflict (sistema, tipo, codigo) do update
-                   set nome = excluded.nome, fonte = excluded.fonte, dados = excluded.dados, atualizado_em = now()
+                   set nome = excluded.nome, fonte = excluded.fonte, dados = excluded.dados,
+                       efeitos = excluded.efeitos, atualizado_em = now()
                  where conteudo.origem = 'SRD'
-                   and (conteudo.nome, conteudo.fonte, conteudo.dados)
-                       is distinct from (excluded.nome, excluded.fonte, excluded.dados)
+                   and (conteudo.nome, conteudo.fonte, conteudo.dados, conteudo.efeitos)
+                       is distinct from (excluded.nome, excluded.fonte, excluded.dados, excluded.efeitos)
                 """, valores);
     }
 
@@ -64,9 +64,9 @@ public class CarregadorDoSrd {
         Antecedentes.todos().forEach(a -> linhas.add(linha(TipoDeConteudo.ANTECEDENTE, a.codigo(), a.nome(), a)));
         doArquivo(TipoDeConteudo.MAGIA, "magias", Magia.class).forEach(linhas::add);
         doArquivo(TipoDeConteudo.MONSTRO, "monstros", Monstro.class).forEach(linhas::add);
-        Equipamentos.todos().forEach(i -> linhas.add(linha(TipoDeConteudo.ITEM, i.codigo(), i.nome(), i)));
         doArquivo(TipoDeConteudo.ITEM, "armas", Item.class).forEach(linhas::add);
-        Armaduras.todas().forEach(a -> linhas.add(new Linha(TipoDeConteudo.ITEM, a.codigo(), a.nome(), dadosDa(a))));
+        doArquivo(TipoDeConteudo.ITEM, "equipamentos", Item.class).forEach(linhas::add);
+        doArquivo(TipoDeConteudo.ITEM, "itens-magicos", Item.class).forEach(linhas::add);
         return linhas;
     }
 
@@ -74,30 +74,23 @@ public class CarregadorDoSrd {
     private <T> List<Linha> doArquivo(TipoDeConteudo tipo, String arquivo, Class<T> classe) {
         return ArquivoDoSrd.ler(json, arquivo).stream()
                 .map(e -> linha(tipo, e.codigo(), e.nome(),
-                        conversor.paraRegra(e.codigo(), e.nome(), e.dados(), classe)))
+                        conversor.paraRegra(e.codigo(), e.nome(), e.dados(), classe), e.efeitos()))
                 .toList();
     }
 
     private Linha linha(TipoDeConteudo tipo, String codigo, String nome, Object regra) {
+        return linha(tipo, codigo, nome, regra, List.of());
+    }
+
+    private Linha linha(TipoDeConteudo tipo, String codigo, String nome, Object regra, List<Efeito> efeitos) {
         Map<String, Object> dados = conversor.paraDados(regra);
         dados.replaceAll((campo, valor) -> emOrdem(valor));
-        return new Linha(tipo, codigo, nome, dados);
+        return new Linha(tipo, codigo, nome, dados, efeitos);
     }
 
     /** Os conjuntos (perícias, classes...) saem do Java em ordem sorteada; em ordem, só grava quando mudou mesmo. */
     private static Object emOrdem(Object valor) {
         return valor instanceof List<?> lista && lista.stream().allMatch(String.class::isInstance)
                 ? lista.stream().sorted().toList() : valor;
-    }
-
-    /** A armadura é um item como os outros, com os números dela à parte. */
-    private Map<String, Object> dadosDa(Armadura armadura) {
-        Map<String, Object> daArmadura = conversor.paraDados(armadura);
-        Map<String, Object> dados = new LinkedHashMap<>();
-        dados.put("categoria", CategoriaDeItem.ARMADURA.name());
-        dados.put("pesoEmLibras", daArmadura.remove("peso"));
-        dados.put("preco", null);
-        dados.put("armadura", daArmadura);
-        return dados;
     }
 }

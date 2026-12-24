@@ -18,6 +18,9 @@ public record Efeito(TipoDeEfeito tipo, String alvo, Integer valor) {
     private static final int DESLOCAMENTO_MAXIMO = 120;
     private static final int USOS_MAXIMOS = 20;
 
+    /** O alvo da CA que só vale sem armadura e sem escudo. */
+    public static final String SEM_ARMADURA = "SEM_ARMADURA";
+
     public Efeito {
         alvo = alvo == null || alvo.isBlank() ? null : alvo.strip();
     }
@@ -28,11 +31,20 @@ public record Efeito(TipoDeEfeito tipo, String alvo, Integer valor) {
             return List.of("Escolha o tipo do efeito");
         }
         return switch (tipo) {
-            case CA, ATAQUE, DANO -> juntar(semAlvo(), soma(BONUS_MAXIMO));
+            case CA -> juntar(alvo == null || alvo.equals(SEM_ARMADURA) ? null : "Na CA, o único alvo é " + SEM_ARMADURA,
+                    soma(BONUS_MAXIMO));
+            case ATAQUE, DANO -> juntar(alvo == null ? null : alvoEm(GrupoDeArmas.class, "um grupo de armas"),
+                    soma(BONUS_MAXIMO));
+            case ATAQUE_DE_MAGIA, CD_DE_MAGIA, INICIATIVA, PROFICIENCIA, PV_POR_NIVEL -> juntar(semAlvo(), soma(BONUS_MAXIMO));
+            case CA_BASE -> juntar(semAlvo(), valor == null || valor < 10 || valor > 20
+                    ? "A CA sem armadura vai de 10 a 20" : null);
+            case ATRIBUTO_MINIMO -> juntar(alvoEm(Atributo.class, "um atributo"),
+                    valor == null || valor < 1 || valor > Modificadores.VALOR_MAXIMO
+                            ? "O valor do atributo vai de 1 a " + Modificadores.VALOR_MAXIMO : null);
             case PV -> juntar(semAlvo(), soma(PV_MAXIMO));
             case DESLOCAMENTO -> juntar(semAlvo(), soma(DESLOCAMENTO_MAXIMO));
             case ATRIBUTO -> juntar(alvoEm(Atributo.class, "um atributo"), soma(BONUS_MAXIMO));
-            case PERICIA -> juntar(alvoEm(Pericia.class, "uma perícia"), soma(BONUS_MAXIMO));
+            case PERICIA -> juntar(alvo == null ? null : alvoEm(Pericia.class, "uma perícia"), soma(BONUS_MAXIMO));
             case SALVAGUARDA -> juntar(alvo == null ? null : alvoEm(Atributo.class, "um atributo"), soma(BONUS_MAXIMO));
             case RESISTENCIA -> juntar(alvoEm(TipoDeDano.class, "um tipo de dano"), semValor());
             case MAGIA_CONCEDIDA -> juntar(alvo == null ? "Escolha a magia concedida" : null, semValor());
@@ -41,6 +53,9 @@ public record Efeito(TipoDeEfeito tipo, String alvo, Integer valor) {
                             ? "Os usos por descanso vão de 1 a " + USOS_MAXIMOS : null);
         };
     }
+
+    /** Em quais armas um bônus de ataque ou de dano vale. */
+    public enum GrupoDeArmas { CORPO_A_CORPO, A_DISTANCIA, ARCOS }
 
     /** Qual descanso devolve os usos. */
     public enum DescansoQueDevolve { CURTO, LONGO }

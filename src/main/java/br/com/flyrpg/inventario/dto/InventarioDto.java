@@ -2,23 +2,38 @@ package br.com.flyrpg.inventario.dto;
 
 import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.CategoriaDeItem;
+import br.com.flyrpg.regras.dnd5e.Efeito;
 import br.com.flyrpg.regras.dnd5e.EstadoDeCarga;
+import br.com.flyrpg.regras.dnd5e.GrupoDeItem;
+import br.com.flyrpg.regras.dnd5e.ItemMagico;
 import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
 import java.util.List;
 
 /**
  * O inventário como a API mostra. Os pesos já vêm na unidade pedida (kg ou lb).
  *
- * @param peso o peso total, contando as moedas (50 moedas pesam 1 lb)
+ * @param peso            o peso total, contando as moedas (50 moedas pesam 1 lb)
+ * @param armaduraVestida o código da armadura de corpo em uso, ou null
  */
 public record InventarioDto(List<Linha> itens, Bolsa bolsa, long valorEmPc, UnidadeDePeso unidade,
-                            Peso peso, CargaDto carga, String armaduraVestida, boolean escudo) {
+                            Peso peso, CargaDto carga, String armaduraVestida, boolean escudo, Sintonias sintonias) {
 
+    /**
+     * @param vestido     se está em uso: vestido, empunhado ou carregado do jeito que ele pede
+     * @param usavel      se pôr em uso muda alguma coisa (uma corda, não)
+     * @param sintonizado se está sintonizado
+     * @param magico      null quando o item é comum
+     * @param pacote      se tem itens dentro, para tirar
+     */
     public record Linha(String codigo, String nome, CategoriaDeItem categoria, int quantidade,
-                        double pesoUnitario, double pesoTotal, boolean vestido) {
+                        double pesoUnitario, double pesoTotal, boolean vestido, boolean usavel, boolean sintonizado,
+                        GrupoDeItem grupo, String descricao, ItemMagico magico, List<Efeito> efeitos, boolean pacote) {
     }
 
     public record Peso(double valor, String texto) {
+    }
+
+    public record Sintonias(int usadas, int maximo) {
     }
 
     /**

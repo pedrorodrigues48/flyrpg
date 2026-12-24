@@ -30,14 +30,17 @@ public class PersonagemService {
     private final CriadorDePersonagem criador;
     private final CalculadoraDeFicha calculadora;
     private final FonteAleatoria fonte;
+    private final FonteDoEquipamento equipamentos;
 
     public PersonagemService(PersonagemRepository personagens, RolagemDeAtributosRepository rolagensDeAtributos,
-                             CriadorDePersonagem criador, CalculadoraDeFicha calculadora, FonteAleatoria fonte) {
+                             CriadorDePersonagem criador, CalculadoraDeFicha calculadora, FonteAleatoria fonte,
+                             FonteDoEquipamento equipamentos) {
         this.personagens = personagens;
         this.rolagensDeAtributos = rolagensDeAtributos;
         this.criador = criador;
         this.calculadora = calculadora;
         this.fonte = fonte;
+        this.equipamentos = equipamentos;
     }
 
     @Transactional
@@ -106,7 +109,12 @@ public class PersonagemService {
     }
 
     public Ficha calcularFicha(Personagem personagem) {
-        return calculadora.calcular(personagem.dadosDaFicha());
+        return calculadora.calcular(dadosDaFicha(personagem));
+    }
+
+    /** As escolhas do personagem com o que ele está usando: a entrada de todas as contas. */
+    public DadosDaFicha dadosDaFicha(Personagem personagem) {
+        return personagem.dadosDaFicha(equipamentos.vestidoPor(personagem.getId()));
     }
 
     private RolagemDeAtributosSalva rolagemParaUsar(long usuarioId, Long rolagemId) {

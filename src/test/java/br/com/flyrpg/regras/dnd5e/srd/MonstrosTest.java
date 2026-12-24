@@ -335,6 +335,6 @@ class MonstrosTest {
         assertFalse(NivelDeDesafio.valido("1/3"));
         assertThrows(IllegalArgumentException.class, () -> NivelDeDesafio.xp("31"));
         assertThrows(RegraVioladaException.class, () -> SrdDeTeste.regra(
-                new ArquivoDoSrd.Entrada("x", "X", null, Map.of("nd", "99")), Monstro.class));
+                new ArquivoDoSrd.Entrada("x", "X", null, Map.of("nd", "99"), List.of()), Monstro.class));
     }
 }

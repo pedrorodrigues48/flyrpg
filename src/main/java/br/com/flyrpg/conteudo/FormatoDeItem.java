@@ -35,9 +35,12 @@ public class FormatoDeItem implements FormatoDeConteudo {
         if (completo.get("pesoEmLibras") == null && completo.get("pesoEmQuilos") instanceof Number quilos) {
             completo.put("pesoEmLibras", UnidadeDePeso.KG.paraLibras(quilos.doubleValue()));
         }
-        // Quem traz os dados de arma é arma; o resto é item comum
-        boolean ehArma = completo.get("arma") != null;
-        completo.put("categoria", (ehArma ? CategoriaDeItem.ARMA : CategoriaDeItem.PROPRIO).name());
+        if (completo.get("arma") != null && completo.get("armadura") != null) {
+            throw new RegraVioladaException(List.of("O item é uma arma ou uma armadura, não os dois"));
+        }
+        // Quem traz os dados de arma é arma, quem traz os de armadura é armadura; o resto é item comum
+        completo.put("categoria", (completo.get("arma") != null ? CategoriaDeItem.ARMA
+                : completo.get("armadura") != null ? CategoriaDeItem.ARMADURA : CategoriaDeItem.PROPRIO).name());
         return conversor.paraDados(conversor.paraRegra("item", nome, completo, Item.class));
     }
 

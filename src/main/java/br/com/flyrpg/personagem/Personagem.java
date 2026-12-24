@@ -1,7 +1,6 @@
 package br.com.flyrpg.personagem;
 
 import br.com.flyrpg.regras.Sistema;
-import br.com.flyrpg.regras.dnd5e.Armadura;
 import br.com.flyrpg.regras.dnd5e.Atributos;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.Classe;
@@ -9,13 +8,13 @@ import br.com.flyrpg.regras.dnd5e.Condicao;
 import br.com.flyrpg.regras.dnd5e.Condicoes;
 import br.com.flyrpg.regras.dnd5e.DadosDaFicha;
 import br.com.flyrpg.regras.dnd5e.DadosDeVida;
+import br.com.flyrpg.regras.dnd5e.Equipamento;
 import br.com.flyrpg.regras.dnd5e.Pericia;
 import br.com.flyrpg.regras.dnd5e.PersonagemCriado;
 import br.com.flyrpg.regras.dnd5e.PontosDeVida;
 import br.com.flyrpg.regras.dnd5e.Raca;
 import br.com.flyrpg.regras.dnd5e.ResultadoDaSubida;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
-import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
 import br.com.flyrpg.regras.dnd5e.Antecedente;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import br.com.flyrpg.regras.dnd5e.srd.Racas;
@@ -87,12 +86,6 @@ public class Personagem {
     private int po;
     private int pl;
 
-    @Column(name = "armadura_vestida")
-    private String armaduraVestida;
-
-    @Column(name = "com_escudo")
-    private boolean comEscudo;
-
     @Column(name = "concentrando_em")
     private String concentrandoEm;
 
@@ -145,12 +138,11 @@ public class Personagem {
         this.criadoEm = Instant.now();
     }
 
-    /** O que as regras precisam pra calcular a ficha, com a armadura que está vestindo. */
-    public DadosDaFicha dadosDaFicha() {
+    /** O que as regras precisam pra calcular a ficha, com o que ele está usando. */
+    DadosDaFicha dadosDaFicha(Equipamento.Vestido vestido) {
         Classe daClasse = getClasse();
-        Armadura armadura = armaduraVestida == null ? null : Armaduras.porCodigo(armaduraVestida).orElseThrow();
         return new DadosDaFicha(getRaca(), daClasse, nivel, getAtributos(), pericias, Set.of(),
-                daClasse.salvaguardas(), pvBase, armadura, comEscudo);
+                daClasse.salvaguardas(), pvBase, null, false).vestindo(vestido);
     }
 
     public Bolsa getBolsa() {
@@ -164,12 +156,6 @@ public class Personagem {
         this.pe = bolsa.pe();
         this.po = bolsa.po();
         this.pl = bolsa.pl();
-    }
-
-    /** Quem confere se a armadura está no inventário é o módulo de inventário. */
-    public void vestir(String codigoDaArmadura, boolean escudo) {
-        this.armaduraVestida = codigoDaArmadura;
-        this.comEscudo = escudo;
     }
 
     public PontosDeVida getPontosDeVida() {
@@ -212,12 +198,9 @@ public class Personagem {
         this.concentrandoEm = codigoDaMagia;
     }
 
-    public String getArmaduraVestida() {
-        return armaduraVestida;
-    }
-
-    public boolean isComEscudo() {
-        return comEscudo;
+    /** Tirar o amuleto que aumentava o PV máximo não deixa o PV atual acima dele. */
+    public void limitarPv(int pvMaximo) {
+        this.pvAtual = Math.min(pvAtual, pvMaximo);
     }
 
     /** Guarda o novo nível. O PV atual sobe junto com o máximo: quem sobe de nível ganha os PV na hora. */

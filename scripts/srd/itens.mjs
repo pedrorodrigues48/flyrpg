@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { conferir, fonte, gravar, magiasEmPortugues, preco, slug, traducao } from './comum.mjs'
-import { ARMA_DIFERENTE, ARMAS_DO_TEXTO, EFEITOS, PESOS, TAMBEM_E_ARMA } from './itens-do-texto.mjs'
+import { ARMA_DIFERENTE, ARMAS_DO_TEXTO, BASE_DA_PROFICIENCIA, EFEITOS, PESOS, TAMBEM_E_ARMA } from './itens-do-texto.mjs'
 import { dadosDaArma } from './armas.mjs'
 import { nomesDeMonstros } from './monstros.mjs'
 
@@ -245,6 +245,7 @@ function gerarMagicos(emPortugues, codigos) {
           tipo: TIPOS[item.equipment_category.index],
           raridade: RARIDADES[item.rarity.name],
           sintonia: sintonia(item.index, cabecalho),
+          base: BASE_DA_PROFICIENCIA[item.index] ?? (feitoEm.length === 1 ? codigos[feitoEm[0]] : null),
           bases: feitoEm.length > 1 ? feitoEm.map((b) => codigos[b]).sort() : [],
           variantes: item.variants.map((v) => emPortugues[v.index].codigo),
           semPenalidades: item.index === 'mithral-armor',

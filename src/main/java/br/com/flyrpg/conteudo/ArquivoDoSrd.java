@@ -1,5 +1,6 @@
 package br.com.flyrpg.conteudo;
 
+import br.com.flyrpg.regras.dnd5e.Efeito;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -18,8 +19,14 @@ public final class ArquivoDoSrd {
 
     /**
      * @param original o nome na fonte em inglês ("index"), para os testes conferirem um com o outro
+     * @param efeitos  o que muda na ficha; vazio em quase tudo
      */
-    public record Entrada(String codigo, String nome, String original, Map<String, Object> dados) {
+    public record Entrada(String codigo, String nome, String original, Map<String, Object> dados,
+                          List<Efeito> efeitos) {
+
+        public Entrada {
+            efeitos = efeitos == null ? List.of() : List.copyOf(efeitos);
+        }
     }
 
     private ArquivoDoSrd() {

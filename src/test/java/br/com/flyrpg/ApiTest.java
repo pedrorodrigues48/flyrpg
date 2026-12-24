@@ -53,8 +53,8 @@ public abstract class ApiTest {
             banco.execute("truncate " + String.join(", ", tabelas) + " restart identity cascade");
         }
         banco.execute("""
-                insert into conteudo (tipo, codigo, nome, origem, fonte, dados)
-                select tipo, codigo, nome, origem, fonte, dados from copia.srd order by id
+                insert into conteudo (tipo, codigo, nome, origem, fonte, dados, efeitos)
+                select tipo, codigo, nome, origem, fonte, dados, efeitos from copia.srd order by id
                 """);
     }
 
