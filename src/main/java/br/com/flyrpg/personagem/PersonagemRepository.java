@@ -1,9 +1,21 @@
 package br.com.flyrpg.personagem;
 
+import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 public interface PersonagemRepository extends JpaRepository<Personagem, Long> {
 
     List<Personagem> findByDonoIdOrderByNomeAsc(long donoId);
+
+    /**
+     * Segura os personagens até o fim da transação: quem quiser mudar o mesmo espera e lê o que ficou.
+     * Sempre na ordem do id, para duas pessoas não ficarem uma esperando a outra.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Personagem p where p.id in :ids order by p.id")
+    List<Personagem> paraMudar(Collection<Long> ids);
 }

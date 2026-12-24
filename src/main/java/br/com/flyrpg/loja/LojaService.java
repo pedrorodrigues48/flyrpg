@@ -152,7 +152,7 @@ public class LojaService {
 
     @Transactional
     public LojasDto comprar(long campanhaId, long lojaId, long usuarioId, PedidoDeCompra pedido) {
-        Personagem personagem = campanhas.meuPersonagemObrigatorio(campanhaId, usuarioId);
+        Personagem personagem = campanhas.meuPersonagemParaMudar(campanhaId, usuarioId);
         Loja loja = aberta(campanhaId, lojaId);
         ItemDaLoja prateleira = prateleiras.findByLojaIdAndCodigo(lojaId, pedido.codigo())
                 .orElseThrow(() -> new RegraVioladaException(List.of("A loja não vende mais isso")));
@@ -173,7 +173,7 @@ public class LojaService {
     /** O item vendido sai do jogo: não entra na prateleira. */
     @Transactional
     public LojasDto vender(long campanhaId, long lojaId, long usuarioId, PedidoDeCompra pedido) {
-        Personagem personagem = campanhas.meuPersonagemObrigatorio(campanhaId, usuarioId);
+        Personagem personagem = campanhas.meuPersonagemParaMudar(campanhaId, usuarioId);
         Loja loja = aberta(campanhaId, lojaId);
         Achado achado = catalogo.emUso(List.of(pedido.codigo())).get(pedido.codigo());
         Bolsa unidade = achado == null ? Bolsa.VAZIA : Revenda.paga(achado.item(), loja.getCompraPor());

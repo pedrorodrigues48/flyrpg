@@ -109,7 +109,7 @@ public class CombateService {
     @Transactional
     public CombateDto adicionarMonstros(long campanhaId, long usuarioId, PedidoDeMonstroNoCombate pedido) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
-        Combate combate = doCampanha(campanhaId);
+        Combate combate = paraMudar(campanhaId);
         MonstroDto monstro = bestiario.monstro(campanhaId, usuarioId, pedido.codigo(), pedido.monstroId());
         historico.fazer(combate, () -> {
             adicionarMonstros(combate, Collections.nCopies(pedido.quantidade(), monstro));
@@ -121,7 +121,7 @@ public class CombateService {
     @Transactional
     public CombateDto mudar(long campanhaId, long combatenteId, long usuarioId, PedidoDeCombatente pedido) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
-        Combate combate = doCampanha(campanhaId);
+        Combate combate = paraMudar(campanhaId);
         Combatente c = combatente(combate, combatenteId);
         Condicoes condicoes = pedido.condicoes() == null || !c.ehMonstro() ? null
                 : new Condicoes(pedido.condicoes().stream().map(CombateService::condicao).collect(Collectors.toSet()), 0);
@@ -191,7 +191,7 @@ public class CombateService {
     private CombateDto comCondicao(long campanhaId, long combatenteId, long usuarioId, String codigo,
                                    BiFunction<Combatente, Condicao, Linha> acao) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
-        Combate combate = doCampanha(campanhaId);
+        Combate combate = paraMudar(campanhaId);
         Combatente c = combatente(combate, combatenteId);
         Condicao condicao = condicao(codigo);
         historico.fazer(combate, () -> acao.apply(c, condicao));
@@ -219,7 +219,7 @@ public class CombateService {
     @Transactional
     public CombateDto tirar(long campanhaId, long combatenteId, long usuarioId) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
-        Combate combate = doCampanha(campanhaId);
+        Combate combate = paraMudar(campanhaId);
         Combatente c = combatente(combate, combatenteId);
         historico.fazer(combate, () -> {
             boolean estavaNaVez = c.getId().equals(combate.getTurnoAtualId());
@@ -239,7 +239,7 @@ public class CombateService {
     @Transactional
     public CombateDto rolarIniciativa(long campanhaId, long usuarioId) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
-        Combate combate = doCampanha(campanhaId);
+        Combate combate = paraMudar(campanhaId);
         historico.fazer(combate, () -> {
             List<Combatente> semIniciativa = noCombate(combate).stream().filter(c -> c.getIniciativa() == null).toList();
             semIniciativa.forEach(c -> c.definirIniciativa(fonte.rolar(20) + c.getModificador()));
@@ -268,8 +268,8 @@ public class CombateService {
     @Transactional
     public CombateDto rolarMinhaIniciativa(long campanhaId, long usuarioId, Modo modo) {
         Membro eu = campanhas.membroDe(campanhaId, usuarioId);
-        Combate combate = doCampanha(campanhaId);
-        Map<Long, Personagem> meus = personagens.porIds(noCombate(combate).stream().map(Combatente::getPersonagemId)
+        Combate combate = paraMudar(campanhaId);
+        Map<Long, Personagem> meus = personagens.paraMudar(noCombate(combate).stream().map(Combatente::getPersonagemId)
                         .filter(Objects::nonNull).toList()).stream().filter(p -> p.ehDe(usuarioId))
                 .collect(Collectors.toMap(Personagem::getId, Function.identity()));
         Combatente c = noCombate(combate).stream().filter(x -> x.getPersonagemId() != null && meus.containsKey(x.getPersonagemId()))
@@ -299,7 +299,7 @@ public class CombateService {
     @Transactional
     public DesfeitoDto desfazer(long campanhaId, long usuarioId) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
-        Combate combate = doCampanha(campanhaId);
+        Combate combate = paraMudar(campanhaId);
         HistoricoDoCombate.Desfeito desfeito = historico.desfazer(combate);
         combatentes.flush();
         return new DesfeitoDto(avisar(combate, eu), desfeito.texto(), desfeito.avisos());
@@ -308,7 +308,7 @@ public class CombateService {
     @Transactional
     public CombateDto proximoTurno(long campanhaId, long usuarioId) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
-        Combate combate = doCampanha(campanhaId);
+        Combate combate = paraMudar(campanhaId);
         historico.fazer(combate, () -> Linha.paraTodos(passar(combate)));
         return avisar(combate, eu);
     }
@@ -316,7 +316,7 @@ public class CombateService {
     @Transactional
     public void encerrar(long campanhaId, long usuarioId) {
         campanhas.doMestre(campanhaId, usuarioId);
-        Combate combate = doCampanha(campanhaId);
+        Combate combate = paraMudar(campanhaId);
         historico.anotar(combate, Linha.paraTodos("O combate acabou"));
         combates.delete(combate);
         combates.flush();
@@ -393,9 +393,17 @@ public class CombateService {
         return campanhas.personagensDaMesa(campanhaId);
     }
 
+    /** Para ler. Quem muda alguma coisa no combate usa {@link #paraMudar}. */
     Combate doCampanha(long campanhaId) {
-        return combates.findByCampanhaId(campanhaId)
-                .orElseThrow(() -> new NaoEncontradoException("Não há combate em andamento nesta campanha"));
+        return combates.findByCampanhaId(campanhaId).orElseThrow(CombateService::semCombate);
+    }
+
+    Combate paraMudar(long campanhaId) {
+        return combates.paraMudar(campanhaId).orElseThrow(CombateService::semCombate);
+    }
+
+    private static NaoEncontradoException semCombate() {
+        return new NaoEncontradoException("Não há combate em andamento nesta campanha");
     }
 
     Combatente combatente(Combate combate, long id) {

@@ -137,7 +137,7 @@ class HistoricoDoCombate {
     }
 
     private List<Personagem> personagensDe(Combate combate) {
-        return personagens.porIds(todos(combate).stream().map(Combatente::getPersonagemId).filter(Objects::nonNull).toList());
+        return personagens.paraMudar(todos(combate).stream().map(Combatente::getPersonagemId).filter(Objects::nonNull).toList());
     }
 
     private static DoCombatente retratar(Combatente c) {

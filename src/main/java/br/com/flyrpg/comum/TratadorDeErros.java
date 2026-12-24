@@ -3,6 +3,7 @@ package br.com.flyrpg.comum;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -37,6 +38,18 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, erro.getMessage());
         problema.setTitle("Regra do jogo");
         problema.setProperty("erros", erro.erros());
+        return problema;
+    }
+
+    /**
+     * 409: o banco desistiu de uma de duas ações que se esperavam em círculo. Nada foi gravado, então
+     * dá para repetir. Não deve acontecer, porque todo mundo segura as coisas na mesma ordem.
+     */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    ProblemDetail aoMesmoTempo(PessimisticLockingFailureException erro) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Outra pessoa mudou a mesma coisa neste instante. Nada foi gravado: tente de novo");
+        problema.setTitle("Ao mesmo tempo");
         return problema;
     }
 

@@ -22,6 +22,7 @@ import java.util.Collection;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** Criar, listar, ver a ficha e apagar. Só o dono mexe no personagem. */
 @Service
@@ -113,10 +114,13 @@ public class PersonagemService {
     /**
      * Busca o personagem e confere se é de quem pediu: 404 se não existe, 403 se é de outro.
      * Os outros módulos (inventário, magias...) usam este método antes de mexer em qualquer coisa.
+     * Numa transação que só lê, ninguém espera. Numa que muda, o personagem fica preso até ela acabar.
      */
     @Transactional(readOnly = true)
     public Personagem doDono(long personagemId, long usuarioId) {
-        Personagem personagem = personagens.findById(personagemId)
+        boolean soLeitura = TransactionSynchronizationManager.isCurrentTransactionReadOnly();
+        Personagem personagem = (soLeitura ? personagens.findById(personagemId)
+                : personagens.paraMudar(List.of(personagemId)).stream().findFirst())
                 .orElseThrow(() -> new NaoEncontradoException("Personagem não encontrado"));
         if (!personagem.ehDe(usuarioId)) {
             throw new ProibidoException("Esse personagem não é seu");
@@ -124,10 +128,19 @@ public class PersonagemService {
         return personagem;
     }
 
-    /** Para a campanha mostrar quem está na mesa: ela já conferiu quem pode ver. */
+    /** Só para mostrar. Quem chama já conferiu quem pode ver. Para mudar, use {@link #paraMudar}. */
     @Transactional(readOnly = true)
     public List<Personagem> porIds(Collection<Long> ids) {
         return personagens.findAllById(ids);
+    }
+
+    /**
+     * Para o que muda personagens pela campanha: o dano do mestre, a loja, o baú, o tesouro.
+     * Peça todos de uma vez e antes de ler qualquer coisa deles. Quem chama já conferiu quem pode.
+     */
+    @Transactional
+    public List<Personagem> paraMudar(Collection<Long> ids) {
+        return ids.isEmpty() ? List.of() : personagens.paraMudar(ids);
     }
 
     public PersonagemDto mostrar(Personagem personagem) {

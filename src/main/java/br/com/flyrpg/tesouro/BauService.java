@@ -72,7 +72,7 @@ public class BauService {
 
     @Transactional
     public BauDto guardar(long campanhaId, long usuarioId, PedidoDoBau pedido) {
-        Personagem personagem = campanhas.meuPersonagemObrigatorio(campanhaId, usuarioId);
+        Personagem personagem = campanhas.meuPersonagemParaMudar(campanhaId, usuarioId);
         Bau bau = abrir(campanhaId, pedido);
         List<String> partes = new ArrayList<>();
         for (PedidoDeItem p : pedido.itens()) {
@@ -88,7 +88,7 @@ public class BauService {
 
     @Transactional
     public BauDto pegar(long campanhaId, long usuarioId, PedidoDoBau pedido) {
-        Personagem personagem = campanhas.meuPersonagemObrigatorio(campanhaId, usuarioId);
+        Personagem personagem = campanhas.meuPersonagemParaMudar(campanhaId, usuarioId);
         Bau bau = abrir(campanhaId, pedido);
         List<String> partes = new ArrayList<>();
         for (PedidoDeItem p : pedido.itens()) {
@@ -120,7 +120,7 @@ public class BauService {
     @Transactional
     public BauDto dividir(long campanhaId, long usuarioId) {
         campanhas.doMestre(campanhaId, usuarioId);
-        List<Personagem> grupo = campanhas.personagensDaMesa(campanhaId);
+        List<Personagem> grupo = campanhas.personagensDaMesaParaMudar(campanhaId);
         if (grupo.isEmpty()) {
             throw new RegraVioladaException(List.of("Nenhum jogador escolheu personagem ainda"));
         }

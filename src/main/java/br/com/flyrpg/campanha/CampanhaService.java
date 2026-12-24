@@ -207,6 +207,13 @@ public class CampanhaService {
         return personagens.porIds(ids);
     }
 
+    /** Os mesmos, presos até o fim da transação, para mudar. */
+    @Transactional
+    public List<Personagem> personagensDaMesaParaMudar(long campanhaId) {
+        return personagens.paraMudar(membros.findByCampanhaIdOrderByIdAsc(campanhaId).stream()
+                .map(Membro::getPersonagemId).filter(Objects::nonNull).toList());
+    }
+
     /** O personagem que esta pessoa pôs na mesa; vazio para o mestre e para quem ainda não escolheu. */
     @Transactional(readOnly = true)
     public Optional<Personagem> meuPersonagem(long campanhaId, long usuarioId) {
@@ -214,11 +221,12 @@ public class CampanhaService {
         return id == null ? Optional.empty() : personagens.porIds(List.of(id)).stream().findFirst();
     }
 
-    /** Para o que só faz sentido com um personagem: comprar, pegar do baú. */
-    @Transactional(readOnly = true)
-    public Personagem meuPersonagemObrigatorio(long campanhaId, long usuarioId) {
-        return meuPersonagem(campanhaId, usuarioId).orElseThrow(() -> new RegraVioladaException(
-                List.of("Escolha primeiro o seu personagem nesta campanha")));
+    /** Para o que muda o personagem pela campanha: comprar, vender, guardar e pegar do baú. */
+    @Transactional
+    public Personagem meuPersonagemParaMudar(long campanhaId, long usuarioId) {
+        Long id = membroDe(campanhaId, usuarioId).getPersonagemId();
+        return personagens.paraMudar(id == null ? List.of() : List.of(id)).stream().findFirst()
+                .orElseThrow(() -> new RegraVioladaException(List.of("Escolha primeiro o seu personagem nesta campanha")));
     }
 
     /** Os níveis dos personagens que estão na mesa, para medir a dificuldade dos encontros. */

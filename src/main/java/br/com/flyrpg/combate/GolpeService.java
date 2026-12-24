@@ -103,7 +103,7 @@ public class GolpeService {
     @Transactional
     public DanoAplicadoDto aplicar(long campanhaId, long usuarioId, PedidoDeDano pedido) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
-        Combate combate = combates.doCampanha(campanhaId);
+        Combate combate = combates.paraMudar(campanhaId);
         if (pedido.alvos().stream().map(PedidoDeDano.Alvo::combatenteId).distinct().count() < pedido.alvos().size()) {
             throw new RegraVioladaException(List.of("O mesmo alvo veio duas vezes"));
         }
