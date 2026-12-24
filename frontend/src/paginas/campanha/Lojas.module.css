@@ -34,8 +34,7 @@
 }
 
 .abrir {
-  min-height: 44px;
-  line-height: 44px;
+  padding: var(--ds-3) 0;
   font-weight: 600;
   cursor: pointer;
 }
