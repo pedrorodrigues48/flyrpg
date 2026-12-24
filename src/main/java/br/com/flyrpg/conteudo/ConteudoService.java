@@ -181,7 +181,7 @@ public class ConteudoService {
         return conteudos.visivel(id, usuarioId).orElseThrow(() -> new NaoEncontradoException("Conteúdo não encontrado"));
     }
 
-    private Conteudo doDono(long id, long usuarioId) {
+    Conteudo doDono(long id, long usuarioId) {
         Conteudo conteudo = visivel(id, usuarioId);
         if (!conteudo.ehDe(usuarioId)) {
             throw new ProibidoException("Só quem criou pode mudar. Duplique para fazer a sua versão");
@@ -189,7 +189,7 @@ public class ConteudoService {
         return conteudo;
     }
 
-    private FormatoDeConteudo formato(TipoDeConteudo tipo) {
+    FormatoDeConteudo formato(TipoDeConteudo tipo) {
         FormatoDeConteudo formato = formatos.get(tipo);
         if (formato == null) {
             throw new RegraVioladaException(List.of("Ainda não dá para criar conteúdo do tipo " + tipo));
@@ -224,7 +224,7 @@ public class ConteudoService {
                 ? codigo + "-" + UUID.randomUUID().toString().substring(0, 8) : codigo;
     }
 
-    private ConteudoDto mostrar(Conteudo c, long usuarioId) {
+    ConteudoDto mostrar(Conteudo c, long usuarioId) {
         FormatoDeConteudo formato = formatos.get(c.getTipo());
         ConteudoDto.DeOnde deOnde = c.getOrigem() == Origem.SRD ? ConteudoDto.DeOnde.SRD
                 : c.ehDe(usuarioId) ? ConteudoDto.DeOnde.MEU : ConteudoDto.DeOnde.CAMPANHA;

@@ -8,6 +8,7 @@ import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.comum.ProibidoException;
 import br.com.flyrpg.conta.Usuario;
 import br.com.flyrpg.conta.UsuarioRepository;
+import br.com.flyrpg.conteudo.LiberacaoRepository;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.regras.dnd5e.Condicao;
@@ -41,11 +42,13 @@ public class CampanhaService {
     private final UsuarioRepository usuarios;
     private final PersonagemService personagens;
     private final RetratoService retratos;
+    private final LiberacaoRepository liberacoes;
 
     public CampanhaService(CampanhaRepository campanhas, MembroRepository membros, UsuarioRepository usuarios,
-                           PersonagemService personagens, RetratoService retratos) {
+                           PersonagemService personagens, RetratoService retratos, LiberacaoRepository liberacoes) {
         this.personagens = personagens;
         this.retratos = retratos;
+        this.liberacoes = liberacoes;
         this.campanhas = campanhas;
         this.membros = membros;
         this.usuarios = usuarios;
@@ -143,7 +146,10 @@ public class CampanhaService {
         return mostrar(campanha, eu);
     }
 
-    /** O mestre tira um jogador; o jogador tira a si mesmo. O mestre não sai: apaga a campanha. */
+    /**
+     * O mestre tira um jogador; o jogador tira a si mesmo. O mestre não sai: apaga a campanha.
+     * O que a pessoa liberou para a mesa sai junto com ela.
+     */
     @Transactional
     public void remover(long campanhaId, long usuarioId, long membroId) {
         Membro eu = membroDe(campanhaId, usuarioId);
@@ -154,6 +160,7 @@ public class CampanhaService {
         if (alvo.ehMestre()) {
             throw new RegraVioladaException(List.of("O mestre não sai da campanha: se quiser encerrar, apague a campanha"));
         }
+        liberacoes.tirarOsDe(campanhaId, alvo.getUsuarioId());
         membros.delete(alvo);
     }
 

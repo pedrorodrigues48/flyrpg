@@ -1,6 +1,7 @@
 package br.com.flyrpg.conteudo;
 
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
+import br.com.flyrpg.conteudo.dto.CampanhaDoConteudoDto;
 import br.com.flyrpg.conteudo.dto.ConteudoDto;
 import br.com.flyrpg.conteudo.dto.PedidoDeConteudo;
 import jakarta.validation.Valid;
@@ -23,9 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ConteudoController {
 
     private final ConteudoService conteudos;
+    private final LiberacaoService liberacoes;
 
-    public ConteudoController(ConteudoService conteudos) {
+    public ConteudoController(ConteudoService conteudos, LiberacaoService liberacoes) {
         this.conteudos = conteudos;
+        this.liberacoes = liberacoes;
     }
 
     @GetMapping
@@ -54,5 +57,24 @@ public class ConteudoController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void apagar(UsuarioLogado eu, @PathVariable long id) {
         conteudos.apagar(id, eu.id());
+    }
+
+    // ---------- Liberar para uma campanha ----------
+
+    /** As minhas campanhas, com a situação deste conteúdo em cada uma. Só o dono. */
+    @GetMapping("/{id}/campanhas")
+    public List<CampanhaDoConteudoDto> campanhas(UsuarioLogado eu, @PathVariable long id) {
+        return liberacoes.campanhasDe(id, eu.id());
+    }
+
+    /** Pede para liberar; o mestre aprova. Na campanha em que eu sou o mestre, já libera. */
+    @PutMapping("/{id}/campanhas/{campanhaId}")
+    public List<CampanhaDoConteudoDto> pedir(UsuarioLogado eu, @PathVariable long id, @PathVariable long campanhaId) {
+        return liberacoes.pedir(id, campanhaId, eu.id());
+    }
+
+    @DeleteMapping("/{id}/campanhas/{campanhaId}")
+    public List<CampanhaDoConteudoDto> retirar(UsuarioLogado eu, @PathVariable long id, @PathVariable long campanhaId) {
+        return liberacoes.retirar(id, campanhaId, eu.id());
     }
 }

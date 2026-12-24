@@ -41,4 +41,12 @@ public class Liberacao {
         this.situacao = situacao;
         this.criadoEm = Instant.now();
     }
+
+    void aprovar() {
+        this.situacao = Situacao.APROVADO;
+    }
+
+    public long getConteudoId() { return conteudoId; }
+    public long getCampanhaId() { return campanhaId; }
+    public Situacao getSituacao() { return situacao; }
 }

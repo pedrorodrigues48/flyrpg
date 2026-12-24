@@ -99,6 +99,7 @@ public class Conteudo {
     }
 
     public Long getId() { return id; }
+    public Long getDonoId() { return donoId; }
     public TipoDeConteudo getTipo() { return tipo; }
     public String getCodigo() { return codigo; }
     public String getNome() { return nome; }
