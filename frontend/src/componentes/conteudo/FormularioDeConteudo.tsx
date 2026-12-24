@@ -28,7 +28,7 @@ const FONTE: Campo = {
 export function FormularioDeConteudo({ singular, campos, inicial, aoSalvar, cancelar, ocupado, erro }: Props) {
   const [rascunho, setRascunho] = useState(inicial)
   const [maisAberto, setMaisAberto] = useState(false)
-  const visiveis = campos.filter((c) => !c.quando || c.quando(rascunho.valores))
+  const visiveis = campos.filter((c) => c.tipo !== 'oculto' && (!c.quando || c.quando(rascunho.valores)))
   const escondidos = [...visiveis.filter((c) => c.mais), FONTE]
 
   function enviar(evento: FormEvent) {
@@ -127,7 +127,7 @@ function Entrada({ campo: c, valor, foco, aoMudar }: { campo: Campo; valor: stri
         {c.rotulo}
         {c.dica?.(valor)}
       </span>
-      {(c.tipo === 'selecao' || c.tipo === 'simNao') && (
+      {(c.tipo === 'selecao' || c.tipo === 'simNao' || c.tipo === 'grupo') && (
         <select value={valor} onChange={(e) => aoMudar(e.target.value)}>
           {c.opcoes!.map((o) => (
             <option key={o.valor} value={o.valor}>

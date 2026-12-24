@@ -18,11 +18,24 @@ const CONCHA: Conteudo<DadosDeItem> = {
 const VAZIO = {
   itens: [], bolsa: { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 }, valorEmPc: 0, unidade: 'KG', peso: { valor: 0, texto: '0 kg' },
   carga: { estado: 'LIVRE', capacidade: 100, limiteDeEmpurrar: 200, cabeAinda: 100, deslocamento: 30, desvantagem: false, regraVariante: false },
-  armaduraVestida: null, escudo: false,
+  armaduraVestida: null, escudo: false, sintonias: { usadas: 0, maximo: 3 },
+}
+const ANEL = {
+  codigo: 'anel-da-protecao', nome: 'Anel da Proteção', categoria: 'EQUIPAMENTO', quantidade: 1, pesoUnitario: 0, pesoTotal: 0,
+  vestido: false, usavel: true, sintonizado: false, grupo: 'MAGICO', descricao: 'Você tem +1 de bônus na CA.', pacote: false,
+  magico: { tipo: 'ANEL', raridade: 'RARO', sintonia: { quem: null, classes: [], raca: null }, bases: [], variantes: [] },
+  efeitos: [{ tipo: 'CA', alvo: null, valor: 1 }, { tipo: 'SALVAGUARDA', alvo: null, valor: 1 }],
+}
+const ARMA_1: Conteudo<DadosDeItem> = {
+  id: 2, tipo: 'ITEM', codigo: 'arma-1', nome: 'Arma +1', origem: 'SRD', fonte: 'SRD 5.1', efeitos: [],
+  dados: {
+    categoria: 'EQUIPAMENTO', grupo: 'MAGICO', pesoEmLibras: 0, pesoEmQuilos: 0, preco: null,
+    magico: { tipo: 'ARMA', raridade: 'INCOMUM', sintonia: null, bases: ['tocha', 'espada'], variantes: [] },
+  },
 }
 
-function abrir() {
-  const guardados = [TOCHA]
+function abrir(inventario: object = VAZIO) {
+  const guardados = [TOCHA, ARMA_1]
   const chamadas = apiFalsa(
     (url, init) => {
       if (init.method !== 'POST' || !url.includes('/conteudos?tipo=ITEM')) return undefined
@@ -30,15 +43,15 @@ function abrir() {
       return { status: 201, corpo: CONCHA }
     },
     (url, init) => ((init.method ?? 'GET') === 'GET' && url.includes('/conteudos?tipo=ITEM') ? { corpo: guardados } : undefined),
-    quando('GET', '/compendio/armaduras', { corpo: [] }),
+    quando('PUT', '/uso', { corpo: inventario }),
     quando('POST', '/personagens/5/inventario/itens', { corpo: VAZIO }),
-    quando('GET', '/personagens/5/inventario', { corpo: VAZIO }),
+    quando('GET', '/personagens/5/inventario', { corpo: inventario }),
   )
   render(
     <ProvedorDoSalvamento>
       <MemoryRouter>
         <Routes>
-          <Route element={<Outlet context={{ id: 5, recarregarFicha: () => {} }} />}>
+          <Route element={<Outlet context={{ id: 5, recarregarFicha: () => {}, recarregarEstado: () => {}, recarregarMagias: () => {} }} />}>
             <Route path="/" element={<Inventario />} />
           </Route>
         </Routes>
@@ -74,5 +87,26 @@ describe('inventário', () => {
     expect(screen.getByRole('button', { name: 'Ganhar' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar' })).toBeInTheDocument()
     expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toMatchObject({ nome: 'Concha Azul', dados: { pesoEmQuilos: 1 } })
+  })
+
+  it('sintoniza e mostra o que o item faz', async () => {
+    const chamadas = abrir({ ...VAZIO, itens: [ANEL] })
+    await userEvent.click(await screen.findByRole('button', { name: /^Anel da Proteção/ }))
+    expect(screen.getByText('+1 na CA e +1 nas salvaguardas')).toBeInTheDocument()
+    expect(screen.getByText('Sintonia: 0 de 3')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sintonizar Anel da Proteção' }))
+    expect(chamadas.find((c) => c.metodo === 'PUT')?.corpo).toEqual({ emUso: false, sintonizado: true })
+  })
+
+  it('a arma mágica pergunta de que arma ela é', async () => {
+    const chamadas = abrir()
+    await userEvent.type(await screen.findByLabelText('Buscar'), 'arma')
+    await userEvent.click(screen.getByRole('button', { name: /Arma \+1/ }))
+    await userEvent.selectOptions(screen.getByLabelText('Feito de'), 'tocha')
+    await userEvent.click(screen.getByRole('button', { name: 'Ganhar' }))
+
+    await screen.findByText('Ganhou 1 Arma +1.')
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ codigo: 'arma-1:tocha', quantidade: 1 })
   })
 })

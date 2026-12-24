@@ -1,8 +1,9 @@
 import type { Efeito, TipoDeEfeito } from '../../api/tipos'
+import { EFEITOS, efeitoNovo } from './efeitos'
 import estilo from './FormularioDeConteudo.module.css'
 
-/** Por enquanto, os efeitos que só têm um número. */
-const NOMES: Partial<Record<TipoDeEfeito, string>> = { ATAQUE: 'Bônus de ataque', DANO: 'Bônus de dano' }
+const METROS_POR_PE = 0.3
+const naTela = (valor: number | null, emPes?: boolean) => (valor ? Number((valor * (emPes ? METROS_POR_PE : 1)).toFixed(1)) : '')
 
 type Props = { tipos: TipoDeEfeito[]; efeitos: Efeito[]; aoMudar: (efeitos: Efeito[]) => void }
 
@@ -12,41 +13,59 @@ export function EditorDeEfeitos({ tipos, efeitos, aoMudar }: Props) {
 
   return (
     <div role="group" aria-label="Efeitos">
-      {efeitos.map((efeito, i) =>
+      {efeitos.map((efeito, i) => {
         // Um efeito que este formulário não edita continua guardado, sem aparecer
-        tipos.includes(efeito.tipo) ? (
+        if (!tipos.includes(efeito.tipo)) return null
+        const { alvos, semAlvo, valor } = EFEITOS[efeito.tipo]!
+        return (
           <div key={i} className={estilo.efeito}>
             <label className="ds-campo">
               <span>Efeito</span>
-              <select value={efeito.tipo} onChange={(e) => trocar(i, { tipo: e.target.value as TipoDeEfeito })}>
+              <select value={efeito.tipo} onChange={(e) => trocar(i, efeitoNovo(e.target.value as TipoDeEfeito))}>
                 {tipos.map((t) => (
                   <option key={t} value={t}>
-                    {NOMES[t]}
+                    {EFEITOS[t]!.nome}
                   </option>
                 ))}
               </select>
             </label>
-            <label className="ds-campo">
-              <span>Valor</span>
-              <input
-                type="number"
-                min={-10}
-                max={10}
-                required
-                value={efeito.valor || ''}
-                onChange={(e) => trocar(i, { valor: Number(e.target.value) })}
-              />
-            </label>
+            {alvos && (
+              <label className="ds-campo">
+                <span>Em quê</span>
+                <select value={efeito.alvo ?? ''} onChange={(e) => trocar(i, { alvo: e.target.value || null })}>
+                  {semAlvo && <option value="">{semAlvo}</option>}
+                  {alvos.map((a) => (
+                    <option key={a.valor} value={a.valor}>
+                      {a.nome}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {valor && (
+              <label className="ds-campo">
+                <span>Valor</span>
+                <input
+                  type="number"
+                  min={valor.min}
+                  max={valor.max}
+                  step={valor.emPes ? 'any' : 1}
+                  required
+                  value={naTela(efeito.valor, valor.emPes)}
+                  onChange={(e) => trocar(i, { valor: Math.round(Number(e.target.value) / (valor.emPes ? METROS_POR_PE : 1)) })}
+                />
+              </label>
+            )}
             <button type="button" className="ds-botao ds-botao--contorno" onClick={() => aoMudar(efeitos.filter((_, j) => j !== i))}>
               Tirar
             </button>
           </div>
-        ) : null,
-      )}
+        )
+      })}
       <button
         type="button"
         className="ds-botao ds-botao--contorno ds-botao--pequeno"
-        onClick={() => aoMudar([...efeitos, { tipo: tipos[0]!, alvo: null, valor: 1 }])}
+        onClick={() => aoMudar([...efeitos, efeitoNovo(tipos[0]!)])}
       >
         Somar um efeito
       </button>

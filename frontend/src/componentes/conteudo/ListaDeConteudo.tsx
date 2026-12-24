@@ -13,6 +13,8 @@ export type Entrada<T> = {
   resumo: string
   /** À direita, em destaque: o ND do monstro, o preço do item... */
   destaque?: string
+  /** Para o filtro "Tipo", quando a lista tem grupos. */
+  grupo?: string
   valor: T
 }
 
@@ -31,15 +33,18 @@ type Props<T> = {
   aoCriar?: (nome: string) => void
   /** Se vier, cada linha ganha uma caixa de marcar: é assim que se escolhe várias de uma vez. */
   marcacao?: { marcada: (chave: string) => boolean; podeMarcar: (valor: T) => boolean; alternar: (valor: T) => void }
+  /** Os grupos do filtro "Tipo": código e nome. Só aparecem os que têm alguma coisa. */
+  grupos?: Record<string, string>
   porVez?: number
   campoDeBusca?: Ref<HTMLInputElement>
 }
 
 /** A lista de todo conteúdo do FlyRPG: SRD e próprio juntos, com busca, filtro e "Criar" no mesmo lugar. */
 export function ListaDeConteudo<T>({
-  singular, entradas, busca, aoBuscar, exemplo, aberta, aoAbrir, detalhe, aoCriar, marcacao, porVez = 40, campoDeBusca,
+  singular, entradas, busca, aoBuscar, exemplo, aberta, aoAbrir, detalhe, aoCriar, marcacao, grupos, porVez = 40, campoDeBusca,
 }: Props<T>) {
   const [origem, setOrigem] = useState<OrigemDoConteudo | 'TODAS'>('TODAS')
+  const [grupo, setGrupo] = useState('')
   const [paginas, setPaginas] = useState(1)
 
   const digitado = busca.trim()
@@ -48,7 +53,7 @@ export function ListaDeConteudo<T>({
   // Se o último item daquela origem sumiu, o filtro sumiu junto
   const filtro = filtros.length > 1 && filtros.some((f) => f.origem === origem) ? origem : 'TODAS'
   const achadas = entradas.filter(
-    (e) => (filtro === 'TODAS' || e.origem === filtro) && (!termo || normalizar(`${e.nome} ${e.resumo}`).includes(termo)),
+    (e) => (filtro === 'TODAS' || e.origem === filtro) && (!grupo || e.grupo === grupo) && (!termo || normalizar(`${e.nome} ${e.resumo}`).includes(termo)),
   )
   const visiveis = achadas.slice(0, porVez * paginas)
 
@@ -69,6 +74,27 @@ export function ListaDeConteudo<T>({
             spellCheck={false}
           />
         </label>
+        {grupos && (
+          <label className="ds-campo">
+            <span>Tipo</span>
+            <select
+              value={grupo}
+              onChange={(e) => {
+                setGrupo(e.target.value)
+                setPaginas(1)
+              }}
+            >
+              <option value="">Todos</option>
+              {Object.entries(grupos)
+                .filter(([codigo]) => entradas.some((e) => e.grupo === codigo))
+                .map(([codigo, nome]) => (
+                  <option key={codigo} value={codigo}>
+                    {nome}
+                  </option>
+                ))}
+            </select>
+          </label>
+        )}
         {filtros.length > 1 && (
           <label className="ds-campo">
             <span>De onde</span>

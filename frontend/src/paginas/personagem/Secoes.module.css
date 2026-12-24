@@ -79,3 +79,61 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+.itens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itens > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--linha-fraca);
+}
+
+.item {
+  display: grid;
+  min-height: 44px;
+  align-content: center;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover .nomeDoItem {
+  text-decoration: underline;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: 2px;
+}
+
+.nomeDoItem {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.detalheDoItem {
+  grid-column: 1 / -1;
+  padding: 4px 0 10px;
+}
+
+/* No celular, os botões descem para baixo do nome */
+@media (max-width: 560px) {
+  .itens > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .itens .acoes {
+    justify-content: flex-start;
+  }
+}

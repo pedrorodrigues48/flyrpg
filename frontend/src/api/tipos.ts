@@ -73,7 +73,8 @@ export type TipoDeConteudo = 'RACA' | 'CLASSE' | 'SUBCLASSE' | 'ANTECEDENTE' | '
 export type OrigemDoConteudo = 'SRD' | 'MEU' | 'CAMPANHA'
 export type TipoDeEfeito =
   | 'ATRIBUTO' | 'CA' | 'ATAQUE' | 'DANO' | 'SALVAGUARDA' | 'PERICIA' | 'PV' | 'DESLOCAMENTO' | 'RESISTENCIA'
-  | 'USOS_POR_DESCANSO' | 'MAGIA_CONCEDIDA'
+  | 'USOS_POR_DESCANSO' | 'MAGIA_CONCEDIDA' | 'ATRIBUTO_MINIMO' | 'CA_BASE' | 'ATAQUE_DE_MAGIA' | 'CD_DE_MAGIA' | 'INICIATIVA'
+  | 'PROFICIENCIA' | 'PV_POR_NIVEL'
 export type Efeito = { tipo: TipoDeEfeito; alvo: string | null; valor: number | null }
 export type PropriedadeDeArma =
   | 'ACUIDADE' | 'ALCANCE' | 'ARREMESSO' | 'DUAS_MAOS' | 'ESPECIAL' | 'LEVE' | 'MUNICAO' | 'PESADA' | 'RECARGA' | 'VERSATIL'
@@ -92,12 +93,37 @@ export type Arma = {
   alcanceLongo: number | null
   especial: string | null
 }
+export type GrupoDeItem =
+  | 'ARMA' | 'ARMADURA' | 'MUNICAO' | 'AVENTURA' | 'PACOTE' | 'FERRAMENTA' | 'FOCO' | 'INSTRUMENTO' | 'JOGO' | 'MONTARIA'
+  | 'VEICULO' | 'EMBARCACAO' | 'MAGICO'
+export type TipoDeArmadura = 'LEVE' | 'MEDIA' | 'PESADA' | 'ESCUDO'
+export type ArmaduraDoItem = { tipo: TipoDeArmadura; caBase: number; forcaMinima: number; desvantagemEmFurtividade: boolean }
+export type Raridade = 'COMUM' | 'INCOMUM' | 'RARO' | 'MUITO_RARO' | 'LENDARIO' | 'ARTEFATO' | 'VARIA'
+export type TipoMagico =
+  | 'ARMA' | 'ARMADURA' | 'MUNICAO' | 'MARAVILHOSO' | 'POCAO' | 'ANEL' | 'BASTAO' | 'PERGAMINHO' | 'CAJADO' | 'VARINHA'
+export type Sintonia = { quem: string | null; classes: string[]; raca: string | null }
+export type ItemMagico = {
+  tipo: TipoMagico | null
+  raridade: Raridade
+  sintonia: Sintonia | null
+  /** Os códigos das armas ou armaduras entre as quais se escolhe: a "Arma +1" pode ser qualquer uma. */
+  bases: string[]
+  /** As versões de uma família de itens. Só as versões entram no inventário. */
+  variantes: string[]
+}
 export type DadosDeItem = {
   categoria: CategoriaDeItem
   pesoEmLibras: number
   pesoEmQuilos: number
   preco: Preco | null
   arma?: Arma | null
+  grupo?: GrupoDeItem | null
+  descricao?: string | null
+  armadura?: ArmaduraDoItem | null
+  conteudo?: { codigo: string; quantidade: number }[]
+  /** O deslocamento vem em pés, por rodada; os barcos usam milhas por hora. */
+  transporte?: { deslocamentoEmPes: number | null; milhasPorHora: number | null; cargaEmLibras: number | null } | null
+  magico?: ItemMagico | null
 }
 export type DadosDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'conteudoId' | 'proprio' | 'nome' | 'fonte'>
 /** O formato de "dados" de cada tipo que as telas já usam. */
@@ -158,6 +184,7 @@ export type Ficha = {
   pvMaximo: number
   deslocamento: number
   desvantagemEmFurtividade: boolean
+  resistencias: TipoDeDano[]
 }
 export type ProximoNivel = { nivel: number; daAumentoDeAtributo: boolean; ganhos: string[] }
 export type FichaCompleta = { personagem: Personagem; ficha: Ficha; proximoNivel: ProximoNivel | null }
@@ -238,7 +265,17 @@ export type LinhaDoInventario = {
   quantidade: number
   pesoUnitario: number
   pesoTotal: number
+  /** Vestido, empunhado ou carregado do jeito que ele pede. */
   vestido: boolean
+  /** Pôr em uso muda alguma coisa na ficha. */
+  usavel: boolean
+  sintonizado: boolean
+  grupo: GrupoDeItem | null
+  descricao: string | null
+  magico: ItemMagico | null
+  efeitos: Efeito[]
+  /** Tem itens dentro, para tirar. */
+  pacote: boolean
 }
 export type Inventario = {
   itens: LinhaDoInventario[]
@@ -257,6 +294,7 @@ export type Inventario = {
   }
   armaduraVestida: string | null
   escudo: boolean
+  sintonias: { usadas: number; maximo: number }
 }
 
 // Magias

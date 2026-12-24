@@ -1,5 +1,8 @@
 // O que cada tipo de conteúdo pergunta no formulário. A API confere tudo; aqui é só o que aparece.
 import type { Efeito, PedidoDeConteudo, PropriedadeDeArma, TipoDeEfeito, UnidadeDePeso } from '../../api/tipos'
+import { TODOS_OS_EFEITOS } from './efeitos'
+import { RARIDADES, TIPOS_DE_ARMADURA, TIPOS_MAGICOS } from './itens'
+import { QUEM_CONJURA } from './quemConjura'
 import { MOEDAS, PROPRIEDADES, TIPOS_DE_DANO } from '../../util/formato'
 
 export type Campo = {
@@ -7,8 +10,9 @@ export type Campo = {
   chave: string
   rotulo: string
   /** "marcas" escolhe várias opções; "simNao" é uma seleção entre "true" e "false"; "efeitos" é o editor de efeitos;
-   * "habilidades" e "defesas" são listas, guardadas como JSON no valor. */
-  tipo: 'texto' | 'numero' | 'selecao' | 'area' | 'marcas' | 'simNao' | 'efeitos' | 'habilidades' | 'defesas'
+   * "habilidades" e "defesas" são listas, guardadas como JSON no valor; "grupo" é um sim ou não que cria o grupo inteiro;
+   * "oculto" não aparece: só leva junto, ao duplicar ou editar, o que o formulário não pergunta. */
+  tipo: 'texto' | 'numero' | 'selecao' | 'area' | 'marcas' | 'simNao' | 'efeitos' | 'habilidades' | 'defesas' | 'grupo' | 'oculto'
   /** Vazio some do pedido. */
   opcional?: boolean
   /** Vazio leva junto o grupo inteiro: preço sem quantidade é item sem preço. */
@@ -81,22 +85,62 @@ const SO_DA_ARMA: Campo[] = [
   { ...distancia('arma.alcance', 'Alcance', 5000), padrao: '6', linha: 'alcance', quando: vaiLonge },
   { ...distancia('arma.alcanceLongo', 'Alcance longo', 5000), opcional: true, padrao: '18', linha: 'alcance', quando: vaiLonge },
   { chave: 'arma.especial', rotulo: 'Regra especial (opcional)', tipo: 'area', opcional: true, maximoDeLetras: 2000, mais: true },
-  { chave: 'efeitos', rotulo: 'Efeitos', tipo: 'efeitos', efeitos: ['ATAQUE', 'DANO'], mais: true },
 ]
 const CAMPOS_DA_ARMA = SO_DA_ARMA.map((c): Campo => ({ ...c, quando: (v) => ehArma(v) && (c.quando?.(v) ?? true) }))
+
+const ehArmadura = (v: Valores) => v.categoria === 'ARMADURA'
+const temCorpo = (v: Valores) => ehArmadura(v) && v['armadura.tipo'] !== 'ESCUDO'
+const ehMagico = (v: Valores) => !!v['magico.raridade']
+const nemUmNemOutro = (v: Valores) => ehMagico(v) && !ehArma(v) && !ehArmadura(v)
+const oculto = (chave: string, quando?: Campo['quando']): Campo => ({ chave, rotulo: '', tipo: 'oculto', opcional: true, quando })
+
+const CAMPOS_DA_ARMADURA: Campo[] = [
+  { chave: 'armadura.tipo', rotulo: 'Tipo', tipo: 'selecao', padrao: 'LEVE', linha: 'armadura', opcoes: opcoesDe(TIPOS_DE_ARMADURA), quando: ehArmadura },
+  { chave: 'armadura.caBase', rotulo: 'CA', tipo: 'numero', padrao: '12', min: 10, max: 20, linha: 'armadura', quando: temCorpo },
+  { chave: 'armadura.forcaMinima', rotulo: 'FOR mínima', tipo: 'numero', padrao: '0', min: 0, max: 30, linha: 'armadura', quando: temCorpo, mais: true },
+  {
+    chave: 'armadura.desvantagemEmFurtividade', rotulo: 'Furtividade', tipo: 'simNao', padrao: 'false', linha: 'armadura', quando: temCorpo, mais: true,
+    opcoes: [{ valor: 'false', nome: 'Normal' }, { valor: 'true', nome: 'Com desvantagem' }],
+  },
+]
+
+const CAMPOS_MAGICOS: Campo[] = [
+  {
+    chave: 'magico.raridade', rotulo: 'Raridade', tipo: 'selecao', opcional: true, levaOGrupo: true, mais: true, linha: 'magico',
+    opcoes: [{ valor: '', nome: 'Não é mágico' }, ...opcoesDe(RARIDADES).filter((o) => o.valor !== 'VARIA')],
+  },
+  { chave: 'magico.tipo', rotulo: 'Tipo mágico', tipo: 'selecao', padrao: 'MARAVILHOSO', mais: true, linha: 'magico', opcoes: opcoesDe(TIPOS_MAGICOS), quando: ehMagico },
+  {
+    chave: 'magico.sintonia', rotulo: 'Sintonia', tipo: 'grupo', padrao: 'false', mais: true, linha: 'magico', quando: ehMagico,
+    opcoes: [{ valor: 'false', nome: 'Não pede' }, { valor: 'true', nome: 'Pede' }],
+  },
+  {
+    chave: 'magico.sintonia.classes', rotulo: 'Só para estas classes (opcional)', tipo: 'marcas', opcional: true, mais: true,
+    opcoes: opcoesDe(QUEM_CONJURA), quando: (v) => ehMagico(v) && v['magico.sintonia'] === 'true',
+  },
+  oculto('magico.sintonia.raca', (v) => ehMagico(v) && v['magico.sintonia'] === 'true'),
+  oculto('magico.bases', nemUmNemOutro),
+  oculto('magico.semPenalidades', ehMagico),
+  oculto('conteudo'),
+  oculto('transporte'),
+]
 
 export function camposDoItem(unidade: UnidadeDePeso): Campo[] {
   return [
     {
       chave: 'categoria', rotulo: 'O que é', tipo: 'selecao', padrao: 'PROPRIO',
-      opcoes: [{ valor: 'PROPRIO', nome: 'Item comum' }, { valor: 'ARMA', nome: 'Arma' }],
+      opcoes: [{ valor: 'PROPRIO', nome: 'Item comum' }, { valor: 'ARMA', nome: 'Arma' }, { valor: 'ARMADURA', nome: 'Armadura ou escudo' }],
     },
     ...CAMPOS_DA_ARMA,
+    ...CAMPOS_DA_ARMADURA,
     unidade === 'KG'
       ? { chave: 'pesoEmQuilos', rotulo: 'Peso (kg)', tipo: 'numero', min: 0, passo: 0.01, padrao: '0', linha: 'a' }
       : { chave: 'pesoEmLibras', rotulo: 'Peso (lb)', tipo: 'numero', min: 0, passo: 0.01, padrao: '0', linha: 'a' },
     { chave: 'preco.quantidade', rotulo: 'Preço (opcional)', tipo: 'numero', min: 0, max: 1000000, opcional: true, levaOGrupo: true, linha: 'a' },
     { chave: 'preco.moeda', rotulo: 'Moeda', tipo: 'selecao', padrao: 'PO', linha: 'a', opcoes: MOEDAS.map((m) => ({ valor: m.codigo, nome: m.nome })) },
+    { chave: 'descricao', rotulo: 'Descrição (opcional)', tipo: 'area', opcional: true, maximoDeLetras: 10000 },
+    ...CAMPOS_MAGICOS,
+    { chave: 'efeitos', rotulo: 'Efeitos', tipo: 'efeitos', efeitos: TODOS_OS_EFEITOS, mais: true },
   ]
 }
 
@@ -113,9 +157,11 @@ export function rascunhoNovo(campos: Campo[], nome: string): Rascunho {
 export function rascunhoDe(campos: Campo[], existente: Existente, id: number | null, nome = existente.nome): Rascunho {
   const valores = campos.map((c) => {
     const valor = ler(existente.dados, c.chave)
+    if (c.tipo === 'grupo') return [c.chave, String(valor != null)]
     if (valor === null || valor === undefined) return [c.chave, c.opcional ? '' : (c.padrao ?? '')]
     // Um equipamento do SRD duplicado vira "item comum": a categoria dele não está entre as opções
     if (c.tipo === 'selecao' && !c.opcoes!.some((o) => o.valor === valor)) return [c.chave, c.padrao ?? '']
+    if (c.tipo === 'oculto') return [c.chave, Array.isArray(valor) ? emLista(valor) : JSON.stringify(valor)]
     if (ehLista(c.tipo)) return [c.chave, emLista(valor as unknown[])]
     return [c.chave, String(c.emPes ? paraMetros(Number(valor)) : valor)]
   })
@@ -136,6 +182,7 @@ function converter({ tipo, emPes }: Campo, texto: string): unknown {
   if (tipo === 'numero') return Number(texto)
   if (tipo === 'marcas') return marcados(texto)
   if (tipo === 'simNao') return texto === 'true'
+  if (tipo === 'oculto') return JSON.parse(texto)
   if (ehLista(tipo)) return daLista(texto)
   return texto
 }
@@ -156,6 +203,10 @@ export function pedidoDe(campos: Campo[], { valores, efeitos }: Rascunho): Pedid
   for (const campo of campos) {
     if (campo.tipo === 'efeitos' || (campo.quando && !campo.quando(valores))) continue
     const texto = valores[campo.chave] ?? ''
+    if (campo.tipo === 'grupo') {
+      if (texto === 'true') guardar(dados, campo.chave.split('.'), {})
+      continue
+    }
     if (campo.opcional && texto.trim() === '') {
       if (campo.levaOGrupo) gruposVazios.add(campo.chave.split('.')[0]!)
       continue

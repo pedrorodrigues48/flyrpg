@@ -1,6 +1,7 @@
 import type { TextoDeMagia } from '../../api/tipos'
 import { TextoRico } from '../TextoRico'
-import { areaEscrita, circuloEscrito, ESCOLAS, QUEM_CONJURA, salvaguardaEscrita } from './magias'
+import { areaEscrita, circuloEscrito, ESCOLAS, salvaguardaEscrita } from './magias'
+import { QUEM_CONJURA } from './quemConjura'
 import estilo from './DetalheDaMagia.module.css'
 
 /** A magia inteira para ler: os fatos em cima e a descrição embaixo. */

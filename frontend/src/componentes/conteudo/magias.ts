@@ -1,6 +1,7 @@
 // Como as magias aparecem nas telas. Os números já vêm prontos da API.
 import type { Conteudo, DadosDeMagia, EscolaDeMagia, OQueRola, Salvaguarda, TextoDeMagia, TipoDeDano } from '../../api/tipos'
 import { ATRIBUTOS, danoEscrito, infoDoAtributo, metros, TIPOS_DE_DANO } from '../../util/formato'
+import { QUEM_CONJURA } from './quemConjura'
 import { distancia, opcoesDe, type Campo, type Valores } from './campos'
 import type { Entrada } from './ListaDeConteudo'
 
@@ -15,16 +16,7 @@ export const ESCOLAS: Record<EscolaDeMagia, string> = {
   TRANSMUTACAO: 'Transmutação',
 }
 
-export const QUEM_CONJURA: Record<string, string> = {
-  bardo: 'Bardo',
-  bruxo: 'Bruxo',
-  clerigo: 'Clérigo',
-  druida: 'Druida',
-  feiticeiro: 'Feiticeiro',
-  mago: 'Mago',
-  paladino: 'Paladino',
-  patrulheiro: 'Patrulheiro',
-}
+export { QUEM_CONJURA }
 
 const FORMAS = { ESFERA: 'esfera', CUBO: 'cubo', CONE: 'cone', LINHA: 'linha', CILINDRO: 'cilindro' }
 

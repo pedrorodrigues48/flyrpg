@@ -95,7 +95,7 @@
 
 .efeito {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 90px auto;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   align-items: end;
   gap: var(--ds-2);
   margin-bottom: var(--ds-2);

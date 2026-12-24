@@ -89,7 +89,7 @@ describe('ataques na ficha', () => {
     await userEvent.type(formulario.getByLabelText('Nome'), 'Gancho')
     expect(formulario.queryByLabelText(/^Alcance \(/)).not.toBeInTheDocument()
     await userEvent.click(formulario.getByLabelText('Arremesso'))
-    expect(formulario.getByLabelText(/^Alcance \(/)).toHaveValue(20)
+    expect(formulario.getByLabelText(/^Alcance \(/)).toHaveValue(6)
     await userEvent.click(formulario.getByText('Mais opções'))
     await userEvent.click(formulario.getByRole('button', { name: 'Somar um efeito' }))
     await userEvent.click(formulario.getByRole('button', { name: 'Salvar arma' }))

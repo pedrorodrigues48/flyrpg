@@ -4,7 +4,8 @@ import { camposDoItem } from './conteudo/campos'
 import { FichaDoMonstro } from './conteudo/FichaDoMonstro'
 import { FormularioDeConteudo } from './conteudo/FormularioDeConteudo'
 import { DetalheDaMagia } from './conteudo/DetalheDaMagia'
-import { entradaDeItem, resumoDaArma } from './conteudo/itens'
+import { DetalheDoItem } from './conteudo/DetalheDoItem'
+import { entradaDeItem, GRUPOS } from './conteudo/itens'
 import { ListaDeConteudo } from './conteudo/ListaDeConteudo'
 import { camposDaMagia, entradaDeMagia } from './conteudo/magias'
 import { CAMPOS_DO_MONSTRO, resumoDoMonstro } from './conteudo/monstros'
@@ -171,6 +172,7 @@ function Itens({ busca, aoBuscar, campo }: DaAba) {
   }
   if (itens.lista.erro) return <Erro erro={itens.lista.erro} />
   if (!itens.lista.dados) return <p className="discreto">Carregando...</p>
+  const nomes = new Map(itens.lista.dados.map((i) => [i.codigo, i.nome]))
   return (
     <>
       <Erro erro={itens.erro} />
@@ -181,13 +183,13 @@ function Itens({ busca, aoBuscar, campo }: DaAba) {
         aoBuscar={aoBuscar}
         campoDeBusca={campo}
         exemplo="corda, tocha, espada..."
+        grupos={GRUPOS}
         aberta={itens.aberta}
         aoAbrir={itens.abrir}
         aoCriar={itens.criar}
         detalhe={(item) => (
           <>
-            {item.dados.arma && <p>{resumoDaArma(item.dados.arma)}</p>}
-            {!item.dados.preco && <p>Sem preço no catálogo.</p>}
+            <DetalheDoItem item={item.dados} efeitos={item.efeitos} nomes={nomes} />
             {item.origem !== 'SRD' && item.fonte && <p>Fonte: {item.fonte}</p>}
             <div className={estilo.acoes}>
               <AcoesDoConteudo

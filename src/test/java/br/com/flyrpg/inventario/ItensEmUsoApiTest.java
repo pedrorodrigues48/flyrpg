@@ -151,6 +151,18 @@ class ItensEmUsoApiTest extends ApiTest {
     }
 
     @Test
+    void oEscudoCriadoSomaDoisEOExtraVemDoEfeito() throws Exception {
+        postar("/api/conteudos?tipo=ITEM", pedro, """
+                { "nome": "Tampa de Barril", "dados": { "pesoEmLibras": 6, "armadura": { "tipo": "ESCUDO" } },
+                  "efeitos": [ { "tipo": "CA", "valor": 1 } ] }
+                """).andExpect(status().isCreated());
+        ganhar("proprio-tampa-de-barril");
+        usar("proprio-tampa-de-barril", true, false).andExpect(jsonPath("$.escudo").value(true));
+
+        buscar(ficha, pedro).andExpect(jsonPath("$.ficha.classeDeArmadura").value(13));
+    }
+
+    @Test
     void aArmaduraCriadaVesteComoAsOutras() throws Exception {
         postar("/api/conteudos?tipo=ITEM", pedro, """
                 { "nome": "Couro de Bulette", "dados": { "pesoEmLibras": 40,

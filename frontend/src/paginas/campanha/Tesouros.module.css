@@ -49,3 +49,10 @@
   gap: var(--ds-3);
   padding: var(--ds-1) 0;
 }
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-3);
+}

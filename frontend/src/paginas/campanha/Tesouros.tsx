@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { campanhas, conteudos, tesouros } from '../../api/fly'
+import type { Conteudo, DadosDeItem } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
+import { EscolherBase } from '../../componentes/conteudo/EscolherBase'
+import { ehFamilia } from '../../componentes/conteudo/itens'
 import { Erro } from '../../componentes/Erro'
 import { temaDoSistema, useTema } from '../../tema/tema'
 import { MOEDAS, quando as formatarQuando } from '../../util/formato'
@@ -29,6 +32,9 @@ export function Tesouros() {
   const [quemLevaOsItens, setQuemLevaOsItens] = useState<number | ''>('')
   const [itens, setItens] = useState<{ codigo: string; nome: string; quantidade: number }[]>([])
   const [busca, setBusca] = useState('')
+  /** Um item mágico que ainda precisa da arma ou armadura de que é feito. */
+  const [semBase, setSemBase] = useState<Conteudo<DadosDeItem> | null>(null)
+  const [base, setBase] = useState('')
 
   const erro = campanha.erro ?? registro.erro ?? catalogo.erro
   if (erro) return <Erro erro={erro} />
@@ -37,11 +43,31 @@ export function Tesouros() {
   const jogadores = campanha.dados.membros.filter((m) => m.papel === 'JOGADOR' && m.personagem)
 
   const termo = normalizar(busca.trim())
-  const candidatos = (catalogo.dados ?? []).filter((i) => termo && normalizar(i.nome).includes(termo)).slice(0, 6)
+  const candidatos = (catalogo.dados ?? []).filter((i) => termo && !ehFamilia(i.dados) && normalizar(i.nome).includes(termo)).slice(0, 6)
 
   function alternar(membroId: number) {
     setQuemRecebe((atual) => (atual.includes(membroId) ? atual.filter((id) => id !== membroId) : [...atual, membroId]))
   }
+
+  function somar(codigo: string, nome: string) {
+    setItens((atual) =>
+      atual.some((x) => x.codigo === codigo)
+        ? atual.map((x) => (x.codigo === codigo ? { ...x, quantidade: x.quantidade + 1 } : x))
+        : [...atual, { codigo, nome, quantidade: 1 }],
+    )
+    setBusca('')
+    setSemBase(null)
+  }
+
+  function escolher(item: Conteudo<DadosDeItem>) {
+    const bases = item.dados.magico?.bases ?? []
+    if (bases.length === 0) return somar(item.codigo, item.nome)
+    setSemBase(item)
+    setBase(bases[0]!)
+    setBusca('')
+  }
+
+  const nomes = new Map((catalogo.dados ?? []).map((i) => [i.codigo, i.nome]))
 
   async function entregar(evento: FormEvent) {
     evento.preventDefault()
@@ -141,20 +167,26 @@ export function Tesouros() {
                     <li key={i.codigo}>
                       <button
                         type="button"
-                        onClick={() => {
-                          setItens((atual) =>
-                            atual.some((x) => x.codigo === i.codigo)
-                              ? atual.map((x) => (x.codigo === i.codigo ? { ...x, quantidade: x.quantidade + 1 } : x))
-                              : [...atual, { codigo: i.codigo, nome: i.nome, quantidade: 1 }],
-                          )
-                          setBusca('')
-                        }}
+                        onClick={() => escolher(i)}
                       >
                         {i.nome}
                       </button>
                     </li>
                   ))}
                 </ul>
+              )}
+              {semBase && (
+                <div className={estilo.base}>
+                  <strong>{semBase.nome}</strong>
+                  <EscolherBase bases={semBase.dados.magico!.bases} nomes={nomes} valor={base} aoMudar={setBase} />
+                  <button
+                    type="button"
+                    className="ds-botao ds-botao--contorno"
+                    onClick={() => somar(`${semBase.codigo}:${base}`, `${semBase.nome} (${nomes.get(base)?.toLowerCase()})`)}
+                  >
+                    Pôr na lista
+                  </button>
+                </div>
               )}
               {itens.length > 0 && (
                 <>

@@ -1,7 +1,7 @@
 // Um atalho para cada endpoint da API do FlyRPG, agrupados como os pacotes do backend.
 import { chamar, chamarArquivo } from './cliente'
 import type {
-  Anotacao, Antecedente, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
+  Anotacao, Antecedente, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, MetodoDePv, Modo, Opcao,
   Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
@@ -28,7 +28,6 @@ export const compendio = {
   antecedentes: () => chamar<Antecedente[]>('/compendio/antecedentes'),
   pericias: () => chamar<Opcao[]>('/compendio/pericias'),
   condicoes: () => chamar<Opcao[]>('/compendio/condicoes'),
-  armaduras: () => chamar<Armadura[]>('/compendio/armaduras'),
 }
 
 /** O compêndio de quem está logado: SRD, o que é meu e o das minhas campanhas, tudo junto. */
@@ -69,8 +68,12 @@ export const inventario = {
     chamar<Inventario>(`${doPersonagem(id)}/inventario/moedas`, { metodo: 'PUT', corpo: bolsa }),
   pagar: (id: number, preco: Preco) =>
     chamar<Inventario>(`${doPersonagem(id)}/inventario/pagamentos`, { metodo: 'POST', corpo: preco }),
-  vestir: (id: number, armadura: string | null, escudo: boolean) =>
-    chamar<Inventario>(`${doPersonagem(id)}/inventario/equipamento`, { metodo: 'PUT', corpo: { armadura, escudo } }),
+  usar: (id: number, codigo: string, emUso: boolean, sintonizado: boolean) =>
+    chamar<Inventario>(`${doPersonagem(id)}/inventario/itens/${encodeURIComponent(codigo)}/uso`, {
+      metodo: 'PUT', corpo: { emUso, sintonizado },
+    }),
+  abrirPacote: (id: number, codigo: string) =>
+    chamar<Inventario>(`${doPersonagem(id)}/inventario/itens/${encodeURIComponent(codigo)}/abrir`, { metodo: 'POST' }),
 }
 
 export const ataques = {

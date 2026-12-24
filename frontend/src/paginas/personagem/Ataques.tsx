@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ataques as api, conteudos, inventario } from '../../api/fly'
-import type { Ataque, AtaqueRolado, FormaDeAtaque, JeitoDeAtacar, PedidoDeAtaque, PedidoDeConteudo } from '../../api/tipos'
+import type { Ataque, AtaqueRolado, FormaDeAtaque, JeitoDeAtacar, PedidoDeAtaque, PedidoDeConteudo, TipoDeEfeito } from '../../api/tipos'
 import { camposDoItem, rascunhoNovo, type Rascunho } from '../../componentes/conteudo/campos'
 import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
 import { Erro } from '../../componentes/Erro'
@@ -168,7 +168,10 @@ function Resultado({ de: r }: { de: AtaqueRolado }) {
   )
 }
 
-const CAMPOS = camposDoItem('KG').filter((c) => c.chave !== 'categoria')
+/** Numa arma, o mais comum é o bônus de ataque e o de dano: vêm primeiro. */
+const CAMPOS = camposDoItem('KG')
+  .filter((c) => c.chave !== 'categoria')
+  .map((c) => (c.tipo === 'efeitos' ? { ...c, efeitos: [...new Set<TipoDeEfeito>(['ATAQUE', 'DANO', ...c.efeitos!])] } : c))
 
 function armaNova(): Rascunho {
   const rascunho = rascunhoNovo(CAMPOS, '')

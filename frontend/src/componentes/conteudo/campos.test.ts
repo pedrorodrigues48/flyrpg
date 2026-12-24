@@ -19,6 +19,27 @@ describe('campos do conteúdo', () => {
     expect(pedidoDe(ITEM, rascunho).dados).toEqual({ categoria: 'PROPRIO', pesoEmQuilos: 0, preco: { quantidade: 3, moeda: 'PO' } })
   })
 
+  it('duplicar um item mágico não perde nada do que ele faz', () => {
+    const magico = { tipo: 'ARMA', raridade: 'INCOMUM', sintonia: { quem: 'por um mago', classes: ['mago'], raca: null }, bases: ['adaga'], variantes: [] }
+    const efeitos = [{ tipo: 'CA' as const, alvo: null, valor: 1 }]
+    const original = { nome: 'Arma', fonte: '', dados: { categoria: 'EQUIPAMENTO', pesoEmQuilos: 0, descricao: 'Brilha.', magico }, efeitos }
+    const copia = pedidoDe(ITEM, rascunhoDe(ITEM, original, null))
+
+    expect(copia.dados).toEqual({
+      categoria: 'PROPRIO', pesoEmQuilos: 0, descricao: 'Brilha.',
+      magico: { tipo: 'ARMA', raridade: 'INCOMUM', sintonia: { classes: ['mago'] }, bases: ['adaga'] },
+    })
+    expect(copia.efeitos).toEqual(efeitos)
+  })
+
+  it('uma armadura pede a CA; um escudo, não', () => {
+    const rascunho = rascunhoNovo(ITEM, 'Casco')
+    rascunho.valores.categoria = 'ARMADURA'
+    expect(pedidoDe(ITEM, rascunho).dados.armadura).toEqual({ tipo: 'LEVE', caBase: 12, forcaMinima: 0, desvantagemEmFurtividade: false })
+    rascunho.valores['armadura.tipo'] = 'ESCUDO'
+    expect(pedidoDe(ITEM, rascunho).dados.armadura).toEqual({ tipo: 'ESCUDO' })
+  })
+
   it('em libras, o peso vai em libras', () => {
     const campos = camposDoItem('LB')
     expect(pedidoDe(campos, rascunhoNovo(campos, 'Pedra')).dados).toEqual({ categoria: 'PROPRIO', pesoEmLibras: 0 })

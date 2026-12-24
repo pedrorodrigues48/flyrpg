@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Estado, FichaCompleta, Magias } from '../../api/tipos'
 import { FormaDeEscudo, IconeD20 } from '../../componentes/icones/Icones'
+import { resistenciasEscritas } from '../../componentes/conteudo/efeitos'
 import { useBandeja } from '../../dados/contexto'
 import { metros, sinal } from '../../util/formato'
 import { ControleDePv } from './ControleDePv'
@@ -79,6 +80,12 @@ export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarM
                 </span>
                 <Marcas total={estado.dadosDeVida.total} cheias={estado.dadosDeVida.disponiveis} rotulo="disponíveis" />
               </dd>
+            </div>
+          )}
+          {ficha.resistencias?.length > 0 && (
+            <div>
+              <dt>Resistências</dt>
+              <dd>{resistenciasEscritas(ficha.resistencias)}</dd>
             </div>
           )}
           {espacos.length > 0 && (

@@ -1,7 +1,9 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * O que um item tem de mágico.
@@ -31,6 +33,10 @@ public record ItemMagico(Tipo tipo, Raridade raridade, Sintonia sintonia, String
 
         public Sintonia {
             classes = classes == null ? List.of() : List.copyOf(classes);
+            if (quem == null && !classes.isEmpty()) {
+                quem = "por " + classes.stream().map(c -> Classes.porCodigo(c).map(Classe::nome).orElse(c).toLowerCase())
+                        .collect(Collectors.joining(" ou "));
+            }
         }
 
         /** O alinhamento e a hora do dia não estão na ficha: esses o jogador confere. */
