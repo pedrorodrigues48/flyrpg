@@ -492,6 +492,7 @@ erDiagram
 ```
 
 - **`conteudo` é uma tabela só pra tudo do compêndio.** Uma magia e um monstro têm campos bem diferentes, então o que é específico vai em `dados` (JSON).
+- Na Etapa D ela nasceu com mais colunas que o desenho acima (dono, fonte, `efeitos`, `apagado_em`) e com a tabela `conteudo_na_campanha`, que diz onde foi liberado. Detalhes em `docs/etapa-d.md`.
 - Vantagem: a mesma tabela serve o SRD, o homebrew e outros sistemas.
 - Custo: o banco não confere o JSON. **Quem confere é o domínio** (com teste).
 - O mapa (Etapa C, "depois") ganha tabela quando chegar a vez dele.

@@ -37,7 +37,7 @@ Com o `./rodar.cmd` no ar, no navegador em **http://localhost:5173**:
 3. **Ficha:** confira CA 10, PV 14 e Percepção passiva 14. Clique em **Atletismo**: o resultado aparece na bandeja de dados, à direita (no celular, no pé da tela).
 4. **Vantagem:** na bandeja, marque "Vantagem" e clique em **Força**. Ela rola dois d20 e risca o menor.
 5. **PV e condições:** sofra 20 de dano. O Thorin cai (0 PV) e aparecem os testes contra a morte. Cure 5, adicione "Envenenado", faça um descanso curto.
-6. **Inventário:** em "Item do SRD", escolha Cota de Malha e clique em **Ganhar**. Em "Armadura", vista a Cota de Malha: a CA no topo vira 16.
+6. **Inventário:** em "Adicionar itens", busque "cota", abra a Cota de Malha e clique em **Ganhar**. Em "Armadura", vista a Cota de Malha: a CA no topo vira 16. Para criar um item seu, digite um nome que não existe (Concha Azul) e clique em **Criar "Concha Azul"**: ele fica na lista com a etiqueta **Meu**.
 7. **Subir de nível:** na aba Ficha, "Subir para o nível 2". No nível 4 ele pede o aumento de atributo.
 8. **Magias:** o Guerreiro não conjura. Crie uma maga (Alto Elfo, Mago) e, na aba Magias, clique em "Mudar a lista": escolha 3 truques e as magias preparadas. Conjure Mísseis Mágicos (gasta um espaço) e Detectar Magia "Como ritual" (não gasta).
 9. **Diário:** escreva uma anotação da sessão e salve.
@@ -53,13 +53,13 @@ Você precisa de duas contas para ver os dois lados. Use duas janelas do navegad
 3. **Escudo do Mestre:** na janela da Ana, a página da campanha mostra no topo uma tabela com PV, CA, iniciativa, percepção passiva, CD de magia e condições de cada personagem. Clique no nome do Thorin: abre a ficha dele **só para leitura**. Na janela do Pedro essa tabela não existe.
 4. **Rolagens da mesa:** na janela do Pedro, role um d20 na ficha. A rolagem aparece na hora em "Rolagens da mesa" na janela da Ana (a mesa ao vivo avisa; se ela cair, a tela busca a cada 5 s). Na janela da Ana, marque **Rolagem secreta** e role: o Pedro não vê. O dado gira por 1 segundo; 20 natural brilha dourado e 1 natural treme em vermelho.
 5. **Sessões:** na janela da Ana, "Nova sessão": título, data, resumo e **notas privadas**. Na janela do Pedro, a sessão aparece só com o resumo.
-6. **Bestiário:** botão **Bestiário** da campanha. Busque "carnical" (sem acento): acha o Carniçal. Abra o Goblin, clique em **Criar variação**, mude o nome para "Goblin Chefe", CA 17, PV 21 e salve.
+6. **Bestiário:** botão **Bestiário** da campanha. Busque "carnical" (sem acento): acha o Carniçal. Abra o Goblin, clique em **Criar variação**, mude o nome para "Goblin Chefe", CA 17, PV 21 e salve. Monstro do zero: **Criar monstro**.
 7. **Encontros:** botão **Encontros**. Busque "goblin", adicione 3 e veja a dificuldade para o grupo mudar conforme você muda a quantidade. Dê um nome e salve.
 8. **Iniciativa:** de volta à campanha, no Escudo do Mestre: escolha o encontro, deixe marcado "Incluir os personagens da mesa" e **Começar combate**. Use **Rolar iniciativa** e **Próximo turno**. Mude o PV de um goblin com −5/−1/+1/+5 e ponha uma condição. Na janela do Pedro (atualiza na hora pela mesa ao vivo) ele vê a ordem e a faixa do monstro ("Ferido"), nunca o PV exato.
 9. **Wiki:** botão **Wiki**. Crie um NPC com segredos e deixe sem revelar: o Pedro não o vê. Clique em **Revelar**: ele aparece, sem os segredos. Na aba **Linha do tempo**, eventos aparecem na ordem da "posição".
 10. **Tesouros:** botão **Tesouros**. Marque o Thorin, 50 de ouro, busque "corda" e adicione. **Entregar**. Na ficha do Pedro, o inventário já tem as moedas e a corda.
 11. **Ferramentas:** no menu do topo, **Ferramentas**: sorteie nomes, tavernas e ganchos, e consulte as tabelas de CD, cobertura, viagem, tamanho e queda.
-12. **Compêndio:** o botão **Compêndio** no topo abre um painel à direita, em qualquer tela (inclusive na ficha). Digite "bola" na aba Magias. **Esc** fecha.
+12. **Compêndio:** o botão **Compêndio** no topo abre um painel à direita, em qualquer tela (inclusive na ficha). Digite "bola" na aba Magias. Na aba Itens dá para criar, duplicar, editar e apagar os seus. **Esc** fecha.
 
 ## 3c. Usar a Etapa C (mesa ao vivo), nas telas
 

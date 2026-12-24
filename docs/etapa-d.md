@@ -9,7 +9,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` e sem push até o 
 
 ### Parte 1 · Base
 - [x] 1 · GitHub Actions rodando os testes da API e das telas a cada push
-- [ ] 2 · Tabela `conteudo` (SRD e conteúdo do usuário: dono, origem, fonte, permissões e efeitos). Migrar o catálogo atual e também os itens próprios e os monstros próprios que já existem, sem quebrar personagens e campanhas, com teste da migração. Componentes únicos de lista e de formulário para todos os tipos
+- [x] 2 · Tabela `conteudo` (SRD e conteúdo do usuário: dono, origem, fonte, permissões e efeitos). Migrar o catálogo atual e também os itens próprios e os monstros próprios que já existem, sem quebrar personagens e campanhas, com teste da migração. Componentes únicos de lista e de formulário para todos os tipos
 
 **Parada: fim do bloco 2**
 
@@ -93,6 +93,22 @@ O que uma conversa nova precisa saber.
   docker compose exec -T postgres pg_restore -U flyrpg -d flyrpg < /d/Projetos/backups-flyrpg/flyrpg-antes-da-etapa-d-2026-12-23.dump
   ```
 
+### Bloco 1
+- O `testar.cmd` roda a API e as telas ao mesmo tempo. Nos testes a senha usa BCrypt de custo 4 (`SenhasRapidas`); um teste separado confere o custo 10 de verdade.
+
+### Bloco 2
+- **Uma tabela só, `conteudo`**: SRD (sem dono) e conteúdo do usuário (com dono). O que é do tipo fica em `dados` (JSONB), os efeitos em `efeitos` e as campanhas onde foi liberado em `conteudo_na_campanha`.
+- **A fonte do SRD é o código** (`regras/dnd5e/srd`). O `CarregadorDoSrd` copia para a tabela toda vez que a API sobe e só grava o que mudou.
+- **Quem vê:** SRD, o dono, ou quem está na campanha onde foi aprovado. O resto recebe 404. Monstro de campanha só o mestre vê.
+- **Apagar esconde, não remove** (`apagado_em`): some das listas, mas quem já usa continua com ele.
+- Código do que o usuário cria: `proprio-<nome>`, com um número se repetir.
+- **Tipo novo no "Criar":** na API, um `FormatoDeConteudo` (diz como ler e conferir os `dados`); tipo sem formato responde 422. Na tela, uma lista de campos em `componentes/conteudo/campos.ts`. A lista e o formulário são os mesmos para todos.
+- Os efeitos já são conferidos e guardados. O campo deles no formulário e a conta na ficha entram com os blocos que os usam.
+- Os monstros são criados no bestiário da campanha; no painel do compêndio são só consulta até o bloco 5. Magias continuam em `/compendio/magias` até o bloco 4. A tela de liberar para a campanha é do bloco 10.
+- Nos testes, o `ApiTest` limpa o banco e devolve o SRD de uma cópia (`copia.srd`), em vez de carregar tudo de novo.
+- A migração V23 foi ensaiada numa cópia do banco local antes de valer.
+
 ## Problemas em aberto
 
-Nenhum por enquanto.
+- O GitHub Actions (bloco 1) só dá para confirmar depois do primeiro push.
+- No computador, o texto do botão d100 passa um pouco da borda na bandeja de dados. Já era assim antes da Etapa D; fica para o bloco 18.
