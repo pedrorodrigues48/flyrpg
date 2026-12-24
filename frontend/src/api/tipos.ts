@@ -184,7 +184,10 @@ export type SituacaoNaCampanha = 'PENDENTE' | 'APROVADO'
 export type CampanhaDoConteudo = { campanhaId: number; campanha: string; souMestre: boolean; situacao: SituacaoNaCampanha | null }
 /** Qualquer conteúdo: o tipo diz o formato dos dados. */
 export type QualquerConteudo = { [T in keyof DadosPorTipo]: Conteudo<DadosPorTipo[T]> & { tipo: T } }[keyof DadosPorTipo]
-export type ConteudoDaCampanha = { conteudo: QualquerConteudo; dono: string; situacao: SituacaoNaCampanha }
+/** Um campo que mudou. "antes" vazio: não existia; "depois" vazio: foi tirado. */
+export type Mudanca = { campo: string; antes: string; depois: string }
+/** "mudancas": o que o dono editou depois de o mestre aprovar. */
+export type ConteudoDaCampanha = { conteudo: QualquerConteudo; dono: string; situacao: SituacaoNaCampanha; mudancas: Mudanca[] }
 export type ArquivoDeConteudo = { formato: string; versao: number; conteudos: { nome: string }[] }
 export type Importacao = { criados: { id: number; nome: string }[]; jaTinha: string[] }
 export type PedidoDeConteudo = { nome: string; fonte: string; dados: Record<string, unknown>; efeitos: Efeito[] }
@@ -616,6 +619,8 @@ export type LinhaDoEscudo = {
   /** null se a classe não conjura. */
   cdDeMagia: number | null
   condicoes: string[]
+  /** O que ele usa, criado por alguém, e o mestre não aprovou. É só um aviso. */
+  semAprovacao: { tipo: QualquerConteudo['tipo']; nome: string; pendente: boolean }[]
 }
 export type Escudo = { grupo: LinhaDoEscudo[] }
 /** Uma sessão da campanha. As notas do mestre só chegam para o mestre (para os outros vêm null). */

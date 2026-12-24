@@ -6,7 +6,7 @@ import { apiFalsa, quando } from '../../testes/apiFalsa'
 import { ConteudoDaMesa } from './ConteudoDaMesa'
 
 const talento = (id: number, nome: string, situacao: string, dono: string, origem: string) => ({
-  situacao, dono,
+  situacao, dono, mudancas: [] as { campo: string; antes: string; depois: string }[],
   conteudo: {
     id, tipo: 'TALENTO', codigo: `t${id}`, nome, origem, fonte: '', efeitos: [],
     dados: { descricao: `Texto de ${nome}.`, minimos: {}, conjura: false, usos: null, ativavel: false, danoExtra: null, preRequisitos: '' },
@@ -47,6 +47,24 @@ describe('conteúdo da campanha', () => {
     expect(within(naMesa).getByText('Talento · seu')).toBeInTheDocument()
     expect(within(pedidos).getByText(/Nenhum pedido/)).toBeInTheDocument()
     expect(chamadas.filter((c) => c.metodo === 'PUT')).toHaveLength(1)
+  })
+
+  it('mostra o que mudou depois da aprovação, e manter tira o aviso', async () => {
+    const editado = { ...PEDIDO, situacao: 'APROVADO', mudancas: [{ campo: 'Efeitos › CA › Valor', antes: '1', depois: '5' }] }
+    apiFalsa(
+      CAMPANHA, quando('GET', '/campanhas/3/conteudos', { corpo: [editado, MEU] }),
+      quando('PUT', '/campanhas/3/conteudos/8', { corpo: [{ ...editado, mudancas: [] }, MEU] }),
+    )
+    abrir()
+
+    const editados = await screen.findByRole('region', { name: 'Editado depois da aprovação' })
+    expect(within(editados).getByText('Efeitos › CA › Valor')).toBeInTheDocument()
+    expect(within(editados).getByText('1').tagName).toBe('DEL')
+    expect(within(editados).getByText('5').tagName).toBe('INS')
+    await userEvent.click(within(editados).getByRole('button', { name: 'Manter Vigia' }))
+
+    expect(await within(screen.getByRole('region', { name: 'Na mesa' })).findByText('Vigia')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Editado depois da aprovação' })).not.toBeInTheDocument()
   })
 
   it('recusar tira da lista, e tirar da mesa pergunta antes', async () => {

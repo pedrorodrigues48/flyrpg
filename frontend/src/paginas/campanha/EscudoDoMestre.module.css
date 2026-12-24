@@ -39,6 +39,12 @@
   white-space: normal;
 }
 
+.semAprovacao {
+  max-width: 36ch;
+  font-size: var(--ds-tam-pequeno);
+  white-space: normal;
+}
+
 .nome {
   font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
   color: inherit;

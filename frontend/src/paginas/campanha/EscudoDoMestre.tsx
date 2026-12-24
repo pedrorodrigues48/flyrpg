@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { campanhas } from '../../api/fly'
 import type { LinhaDoEscudo } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
+import { NOME_DO_TIPO } from '../../componentes/conteudo/tipos'
 import { Erro } from '../../componentes/Erro'
 import { useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
@@ -73,6 +74,12 @@ function Linha({ campanhaId, linha: l }: { campanhaId: number; linha: LinhaDoEsc
         <span className="ds-rotulo">
           {l.classe}, nível {l.nivel} · {l.jogador}
         </span>
+        {l.semAprovacao.length > 0 && (
+          <span className={estilo.semAprovacao}>
+            Não aprovado:{' '}
+            {l.semAprovacao.map((c) => `${c.nome} (${NOME_DO_TIPO[c.tipo].toLowerCase()}${c.pendente ? ', pediu' : ''})`).join(', ')}
+          </span>
+        )}
       </th>
       <td data-faixa={l.faixa} className={estilo.pv}>
         <span className="ds-numero">{l.pvAtual}</span> / {l.pvMaximo}

@@ -5,3 +5,25 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.mudancas {
+  display: grid;
+  flex: 1 1 100%;
+  gap: var(--ds-2);
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mudancas dd {
+  margin: 0;
+}
+
+.mudancas del {
+  color: var(--ds-sup-fraco);
+}
+
+.mudancas ins {
+  font-weight: 600;
+  text-decoration: none;
+}

@@ -123,14 +123,16 @@ describe('campanhas', () => {
     expect(deElara).not.toHaveTextContent('/')
   })
 
-  it('o link do conteúdo diz ao mestre quantos pedidos esperam por ele', async () => {
+  it('o link do conteúdo diz ao mestre quantos pedidos esperam por ele e quantos foram editados', async () => {
+    const pedido = { situacao: 'PENDENTE', mudancas: [] }
+    const editado = { situacao: 'APROVADO', mudancas: [{ campo: 'Nome', antes: 'A', depois: 'B' }] }
     apiFalsa(
       quando('GET', '/campanhas/3', { corpo: MINA }),
-      quando('GET', '/campanhas/3/conteudos', { corpo: [{ situacao: 'PENDENTE' }, { situacao: 'PENDENTE' }, { situacao: 'APROVADO' }] }),
+      quando('GET', '/campanhas/3/conteudos', { corpo: [pedido, pedido, { situacao: 'APROVADO', mudancas: [] }, editado] }),
     )
     abrir('/campanhas/3')
 
-    expect(await screen.findByRole('link', { name: 'Conteúdo (2 pedidos)' })).toHaveAttribute('href', '/campanhas/3/conteudo')
+    expect(await screen.findByRole('link', { name: 'Conteúdo (2 pedidos, 1 editado)' })).toHaveAttribute('href', '/campanhas/3/conteudo')
   })
 
   it('o mestre rola em segredo na mesa', async () => {
