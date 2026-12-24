@@ -133,7 +133,7 @@ export type DadosDeItem = {
   transporte?: { deslocamentoEmPes: number | null; milhasPorHora: number | null; cargaEmLibras: number | null } | null
   magico?: ItemMagico | null
 }
-export type DadosDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'conteudoId' | 'proprio' | 'nome' | 'fonte'>
+export type DadosDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'conteudoId' | 'proprio' | 'origem' | 'nome' | 'fonte'>
 /** O formato de "dados" de cada tipo que as telas já usam. */
 export type QuandoDoExtra = 'ARMA' | 'CORPO_A_CORPO' | 'FURTIVO'
 /** Faixas: nível → quantos. -1 é sem limite. */
@@ -646,6 +646,7 @@ export type Monstro = {
   /** O id na tabela de conteúdo, que todos têm. */
   conteudoId?: number
   proprio: boolean
+  origem: OrigemDoConteudo
   nome: string
   tamanho: string
   tipo: string
@@ -683,7 +684,7 @@ export type Monstro = {
   fonte: string
 }
 /** Os mesmos campos da ficha, com os atributos soltos. */
-export type PedidoDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'conteudoId' | 'proprio' | 'xp' | 'atributos'> & Atributos
+export type PedidoDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'conteudoId' | 'proprio' | 'origem' | 'xp' | 'atributos'> & Atributos
 export type Dificuldade = 'FACIL' | 'BAIXA' | 'MODERADA' | 'ALTA'
 export type Avaliacao = {
   xpTotal: number

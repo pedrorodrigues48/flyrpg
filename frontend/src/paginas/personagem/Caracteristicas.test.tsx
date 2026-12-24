@@ -115,6 +115,20 @@ describe('aba de características', () => {
     expect(enviado(chamadas, '/escolhas')).toEqual({ chave: 'barbaro/estilo', opcoes: ['duelo'] })
   })
 
+  it('mostra o que a raça faz, e o uso dela também fica na ficha', async () => {
+    const maresia: ContadorDeUso = { ...FURIA, chave: 'raca/proprio-sal', nome: 'Povo do Sal', ativavel: false }
+    const dados: Dados = {
+      ...DADOS,
+      daOrigem: [{ chave: 'raca/proprio-sal', nome: 'Povo do Sal', nivel: 1, descricao: 'Pele que brilha.', daSubclasse: true, contadores: [maresia], escolha: null }],
+    }
+    abrir('aba', dados)
+    const secao = within(screen.getByRole('region', { name: 'Raça e antecedente' }))
+    expect(secao.getByText('raça')).toBeInTheDocument()
+    expect(secao.getByText('Pele que brilha.')).toBeInTheDocument()
+    abrir('ficha', dados)
+    expect(screen.getAllByRole('group', { name: 'Povo do Sal' }).length).toBeGreaterThan(0)
+  })
+
   it('escolhe a subclasse, só entre as da classe', async () => {
     const doMago = { ...FURIOSO, id: 8, codigo: 'evocacao', nome: 'Evocação', dados: { ...FURIOSO.dados, classe: 'mago' } }
     const chamadas = abrir('aba', DADOS, quando('GET', '/conteudos', { corpo: [FURIOSO, doMago] }), quando('PUT', '/subclasse', { corpo: DADOS }))

@@ -141,7 +141,8 @@ export function Ataques() {
 
 /** O que nas características muda um ataque sem sair desta aba. */
 function oQueVale(dados: Caracteristicas | undefined): string {
-  const ativas = dados?.classes.flatMap((c) => c.caracteristicas).flatMap((c) => c.contadores).filter((c) => c.ativa) ?? []
+  const todas = dados ? [...dados.classes.flatMap((c) => c.caracteristicas), ...dados.daOrigem, ...dados.talentos] : []
+  const ativas = todas.flatMap((c) => c.contadores).filter((c) => c.ativa)
   return [...ativas.map((c) => c.chave), dados?.foraDaConta.length ?? 0].join()
 }
 

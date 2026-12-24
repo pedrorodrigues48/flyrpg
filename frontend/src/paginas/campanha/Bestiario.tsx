@@ -19,7 +19,7 @@ import folha from './Campanha.module.css'
 const entradaDe = (m: Monstro): Entrada<Monstro> => ({
   chave: chaveDe(m),
   nome: m.nome,
-  origem: m.proprio ? 'MEU' : 'SRD',
+  origem: m.origem,
   fonte: m.fonte,
   resumo: resumoDoMonstro(m),
   destaque: `ND ${m.nd}`,
@@ -155,7 +155,7 @@ function Ficha({ monstro: m, copiar, editar, apagar }: { monstro: Monstro; copia
       <FichaDoMonstro monstro={m} />
       {m.fonte && <p className="ds-rotulo">Fonte: {m.fonte}</p>}
       <div className={folha.acoes}>
-        <AcoesDoConteudo origem={m.proprio ? 'MEU' : 'SRD'} duplicar={copiar} editar={editar} apagar={apagar} />
+        <AcoesDoConteudo origem={m.origem} duplicar={copiar} editar={editar} apagar={apagar} />
       </div>
     </section>
   )

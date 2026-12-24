@@ -9,7 +9,7 @@ import { Bestiario } from './Bestiario'
 const ATRIBUTOS = { forca: 8, destreza: 14, constituicao: 10, inteligencia: 10, sabedoria: 8, carisma: 8 }
 
 const GOBLIN: Monstro = {
-  codigo: 'goblin', id: null, proprio: false, nome: 'Goblin', tamanho: 'Pequeno', tipo: 'Humanoide (goblinoide)',
+  codigo: 'goblin', id: null, proprio: false, origem: 'SRD', nome: 'Goblin', tamanho: 'Pequeno', tipo: 'Humanoide (goblinoide)',
   alinhamento: 'Neutro e mau', classeDeArmadura: 15, pv: 7, dadosDeVida: '2d6', deslocamento: 30,
   atributos: ATRIBUTOS, nd: '1/4', xp: 50, acoes: 'Cimitarra. +4, 1d6+2.', fonte: 'SRD 5.1',
   armadura: 'couro, escudo', voo: null, salvaguardas: {}, pericias: { FURTIVIDADE: 6 }, condicoesImunes: ['CEGO'],
@@ -20,7 +20,7 @@ const GOBLIN: Monstro = {
   }],
 }
 const CARNICAL: Monstro = { ...GOBLIN, codigo: 'ghoul', nome: 'Carniçal', tipo: 'Morto-vivo', nd: '1', xp: 200 }
-const MEU: Monstro = { ...GOBLIN, codigo: null, id: 9, proprio: true, nome: 'Goblin Chefe', nd: '1', xp: 200, fonte: '' }
+const MEU: Monstro = { ...GOBLIN, codigo: null, id: 9, proprio: true, origem: 'MEU', nome: 'Goblin Chefe', nd: '1', xp: 200, fonte: '' }
 
 const CAMPANHA = {
   id: 3, nome: 'Mina', descricao: '', sistema: 'DND_5E', meuPapel: 'MESTRE', codigoDeConvite: 'X', membros: [],

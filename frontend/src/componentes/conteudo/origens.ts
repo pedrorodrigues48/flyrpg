@@ -1,6 +1,6 @@
 // Raças e antecedentes: o que o formulário pergunta e como aparecem na lista.
-import type { Atributo, Conteudo, DadosDeAntecedente, DadosDeRaca, Opcao, Pericia } from '../../api/tipos'
-import { ATRIBUTOS, infoDoAtributo, metros, PERICIAS, sinal } from '../../util/formato'
+import type { Conteudo, DadosDeAntecedente, DadosDeRaca, Opcao, Pericia } from '../../api/tipos'
+import { ATRIBUTOS, metros, PERICIAS, sinal } from '../../util/formato'
 import { distancia, type Campo } from './campos'
 import { TODOS_OS_EFEITOS } from './efeitos'
 import type { Entrada } from './ListaDeConteudo'
@@ -68,9 +68,7 @@ export function camposDoAntecedente(idiomas: Opcao[], ferramentas: Opcao[]): Cam
 }
 
 export function bonusDaRaca(raca: Pick<DadosDeRaca, 'bonusDeAtributo' | 'atributosAEscolher'>): string {
-  const partes = Object.entries(raca.bonusDeAtributo).map(
-    ([atributo, valor]) => `${sinal(valor)} ${infoDoAtributo(atributo as Atributo).nome}`,
-  )
+  const partes = ATRIBUTOS.filter((a) => raca.bonusDeAtributo[a.codigo]).map((a) => `${sinal(raca.bonusDeAtributo[a.codigo]!)} ${a.nome}`)
   if (raca.atributosAEscolher) partes.push(`+1 em ${raca.atributosAEscolher} à escolha`)
   return partes.join(', ')
 }

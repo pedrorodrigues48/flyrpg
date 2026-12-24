@@ -37,6 +37,24 @@ describe('compêndio lateral', () => {
     expect(screen.getByRole('button', { name: 'Criar magia' })).toBeInTheDocument()
   })
 
+  it('todos os tipos têm lista e "Criar" no painel', async () => {
+    const vazios = ['MAGIA', 'ITEM', 'MONSTRO', 'RACA', 'ANTECEDENTE', 'SUBCLASSE', 'TALENTO']
+      .map((tipo) => quando('GET', `/conteudos?tipo=${tipo}`, { corpo: [] }))
+    apiFalsa(
+      ...vazios, quando('GET', '/compendio/classes', { corpo: [{ codigo: 'mago', nome: 'Mago' }] }),
+      quando('GET', '/compendio/idiomas', { corpo: [] }), quando('GET', '/compendio/ferramentas', { corpo: [] }),
+    )
+    render(<CompendioLateral />)
+    await userEvent.click(screen.getByRole('button', { name: 'Compêndio' }))
+    for (const [aba, singular] of [
+      ['Magias', 'magia'], ['Itens', 'item'], ['Monstros', 'monstro'], ['Raças', 'raça'], ['Antecedentes', 'antecedente'],
+      ['Subclasses', 'subclasse'], ['Talentos', 'talento'],
+    ]) {
+      await userEvent.click(screen.getByRole('tab', { name: aba }))
+      expect(await screen.findByRole('button', { name: `Criar ${singular}` })).toBeInTheDocument()
+    }
+  })
+
   it('fecha com Esc', async () => {
     apiFalsa(quando('GET', '/conteudos?tipo=MAGIA', { corpo: MAGIAS }))
     render(<CompendioLateral />)

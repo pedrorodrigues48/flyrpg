@@ -68,6 +68,7 @@
 
 .marcas input {
   display: grid;
+  flex: none;
   place-content: center;
   width: 18px;
   height: 18px;

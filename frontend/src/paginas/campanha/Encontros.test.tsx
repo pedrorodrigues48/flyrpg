@@ -7,7 +7,7 @@ import { apiFalsa, quando } from '../../testes/apiFalsa'
 import { Encontros } from './Encontros'
 
 const GOBLIN = {
-  codigo: 'goblin', id: null, proprio: false, nome: 'Goblin', tamanho: 'Pequeno', tipo: 'Humanoide', alinhamento: '',
+  codigo: 'goblin', id: null, proprio: false, origem: 'SRD', nome: 'Goblin', tamanho: 'Pequeno', tipo: 'Humanoide', alinhamento: '',
   classeDeArmadura: 15, pv: 7, dadosDeVida: '2d6', deslocamento: 30,
   atributos: { forca: 8, destreza: 14, constituicao: 10, inteligencia: 10, sabedoria: 8, carisma: 8 },
   nd: '1/4', xp: 50, acoes: 'x',
@@ -26,7 +26,7 @@ function abrir(medido: Encontro = MEDIDO) {
     quando('GET', '/campanhas/3/encontros', { corpo: [] }),
     quando('GET', '/campanhas/3', { corpo: CAMPANHA }),
     quando('GET', '/compendio/monstros', { corpo: [GOBLIN] }),
-    quando('POST', '/campanhas/3/monstros', { status: 201, corpo: { ...GOBLIN, codigo: null, id: 9, proprio: true, nome: 'Sapo' } }),
+    quando('POST', '/campanhas/3/monstros', { status: 201, corpo: { ...GOBLIN, codigo: null, id: 9, proprio: true, origem: 'MEU', nome: 'Sapo' } }),
     quando('POST', '/campanhas/3/encontros/avaliar', { corpo: medido }),
     quando('POST', '/campanhas/3/encontros', { status: 201, corpo: { ...medido, id: 1, nome: 'Emboscada' } }),
   )

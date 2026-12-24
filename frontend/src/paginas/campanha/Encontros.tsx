@@ -5,6 +5,7 @@ import type { Dificuldade, Encontro, Monstro, PedidoDeConteudo } from '../../api
 import { Carregando } from '../../componentes/Carregando'
 import { rascunhoNovo, type Rascunho } from '../../componentes/conteudo/campos'
 import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
+import { etiquetaDe } from '../../componentes/conteudo/origem'
 import { CAMPOS_DO_MONSTRO, chaveDoMonstro as chaveDe, paraMonstro } from '../../componentes/conteudo/monstros'
 import { Erro } from '../../componentes/Erro'
 import { temaDoSistema, useTema } from '../../tema/tema'
@@ -167,7 +168,7 @@ export function Encontros() {
                   <button type="button" className={estilo.candidato} onClick={() => adicionar(m)}>
                     <span>{m.nome}</span>
                     <span className="ds-rotulo">
-                      ND {m.nd} · {formatarNumero(m.xp)} XP
+                      ND {m.nd} · {formatarNumero(m.xp)} XP{m.origem !== 'SRD' && ` · ${etiquetaDe(m.origem, m.fonte)}`}
                     </span>
                   </button>
                 </li>
