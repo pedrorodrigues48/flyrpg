@@ -29,23 +29,19 @@
 
 .abas {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  overflow: hidden;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 4px;
 }
 
 .abas button {
+  min-height: 34px;
   padding: 8px 4px;
-  border: 0;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
   background: none;
   color: var(--texto);
   font: 600 0.875rem / 1 inherit;
   cursor: pointer;
-}
-
-.abas button + button {
-  border-left: 1px solid var(--linha);
 }
 
 .abas button[aria-selected='true'] {
@@ -59,10 +55,4 @@
   margin: -4px;
   padding: 4px;
   min-height: 0;
-}
-
-.acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
