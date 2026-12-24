@@ -1,5 +1,7 @@
 package br.com.flyrpg.caracteristica;
 
+import static br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.FERRAMENTAS_DE_LADRAO;
+
 import br.com.flyrpg.caracteristica.dto.CaracteristicasDto;
 import br.com.flyrpg.caracteristica.dto.CaracteristicasDto.CaracteristicaDto;
 import br.com.flyrpg.caracteristica.dto.CaracteristicasDto.DaClasse;
@@ -29,6 +31,7 @@ import br.com.flyrpg.regras.dnd5e.Magia;
 import br.com.flyrpg.regras.dnd5e.Pericia;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Subclasse;
+import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import br.com.flyrpg.regras.dnd5e.srd.Conjuracoes;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -43,12 +46,15 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Ver, escolher e usar as características. As regras ficam em CaracteristicasDoPersonagem. */
 @Service
 public class CaracteristicaService {
+
+    private static final String NOME_DAS_FERRAMENTAS = "Ferramentas de Ladrão";
 
     private final PersonagemService personagens;
     private final CaracteristicasGuardadas guardadas;
@@ -71,24 +77,26 @@ public class CaracteristicaService {
     @Transactional
     public CaracteristicasDto escolherSubclasse(long personagemId, long usuarioId, String codigo) {
         Personagem personagem = personagens.doDono(personagemId, usuarioId);
-        if (codigo.equals(personagem.getSubclasse())) {
-            return mostrar(personagem);
-        }
         Conteudo conteudo = conteudos.visivel(TipoDeConteudo.SUBCLASSE, codigo, usuarioId)
                 .orElseThrow(() -> new NaoEncontradoException("Subclasse não encontrada"));
         Subclasse subclasse = conteudos.paraRegra(conteudo, Subclasse.class);
-        GuiaDaClasse guia = guias.da(personagem.getClasse().codigo());
-        if (!subclasse.classe().equals(guia.codigo())) {
-            throw new RegraVioladaException(List.of(subclasse.nome() + " não é uma subclasse de " + guia.nome()));
+        String classe = subclasse.classe();
+        String anterior = personagem.getSubclasse(classe);
+        if (codigo.equals(anterior)) {
+            return mostrar(personagem);
         }
-        if (personagem.getNivel() < guia.subclasseNoNivel()) {
+        if (personagem.nivelEm(classe) == 0) {
+            throw new RegraVioladaException(List.of(subclasse.nome() + " não é uma subclasse de " + personagem.nomeDasClasses()));
+        }
+        GuiaDaClasse guia = guias.da(classe);
+        if (personagem.nivelEm(classe) < guia.subclasseNoNivel()) {
             throw new RegraVioladaException(List.of(guia.nome() + " escolhe a subclasse no " + guia.subclasseNoNivel() + "º nível"));
         }
         personagens.mudarFicha(personagem, () -> {
-            if (personagem.getSubclasse() != null) {
-                guardadas.guardar(personagem, guardadas.de(personagem).esquecer(personagem.getSubclasse()));
+            if (anterior != null) {
+                guardadas.guardar(personagem, guardadas.de(personagem).esquecer(anterior));
             }
-            personagem.escolherSubclasse(codigo);
+            personagem.escolherSubclasse(classe, codigo);
         });
         return mostrar(personagem);
     }
@@ -109,13 +117,16 @@ public class CaracteristicaService {
                     escolhidas.contains(o.codigo()), atuais.motivoParaNaoPoder(ganha, o).orElse(null))).toList();
             case PERICIA, ESPECIALIZACAO -> {
                 Set<Pericia> proficientes = personagens.dadosDaFicha(personagem).proficiencias();
-                yield Arrays.stream(Pericia.values()).map(p -> new OpcaoDto(p.name(), p.nome(), "", null,
+                Stream<OpcaoDto> pericias = Arrays.stream(Pericia.values()).map(p -> new OpcaoDto(p.name(), p.nome(), "", null,
                         escolhidas.contains(p.name()),
-                        atuais.motivoParaNaoPoder(ganha, p, proficientes).orElse(null))).toList();
+                        atuais.motivoParaNaoPoder(ganha, p, proficientes).orElse(null)));
+                yield (atuais.aceitaFerramentas(ganha) ? Stream.concat(pericias, Stream.of(new OpcaoDto(
+                        FERRAMENTAS_DE_LADRAO, NOME_DAS_FERRAMENTAS, "", null, escolhidas.contains(FERRAMENTAS_DE_LADRAO),
+                        atuais.motivoParaNaoPoderFerramentas(ganha).orElse(null)))) : pericias).toList();
             }
             case MAGIA -> conteudos.magiasVisiveis(usuarioId).stream()
                     .filter(m -> escolhidas.contains(m.codigo())
-                            || atuais.motivoParaNaoPoder(ganha, m, circuloMaisAlto(personagem, ganha)).isEmpty())
+                            || atuais.motivoParaNaoPoder(ganha, m, circuloMaisAlto(ganha)).isEmpty())
                     .sorted(Comparator.comparingInt(Magia::circulo).thenComparing(Magia::nome))
                     .map(m -> new OpcaoDto(m.codigo(), m.nome(), "", m.circulo(), escolhidas.contains(m.codigo()), null))
                     .toList();
@@ -131,7 +142,7 @@ public class CaracteristicaService {
                     && ganha.caracteristica().escolha().tipo() == TipoDeEscolha.MAGIA;
             Map<String, Magia> magias = deMagia ? conteudos.magias(opcoes, ganha.escolhidas(), usuarioId) : Map.of();
             return atuais.escolher(chave, opcoes, personagens.dadosDaFicha(personagem).proficiencias(), magias,
-                    circuloMaisAlto(personagem, ganha));
+                    circuloMaisAlto(ganha));
         });
     }
 
@@ -198,8 +209,8 @@ public class CaracteristicaService {
         return personagens.calcularFicha(personagem).valores();
     }
 
-    private static int circuloMaisAlto(Personagem personagem, Ganha ganha) {
-        return Conjuracoes.da(personagem.getClasse()).map(c -> c.espacosNo(ganha.origem().nivel()).circuloMaisAlto()).orElse(0);
+    private static int circuloMaisAlto(Ganha ganha) {
+        return Classes.porCodigo(ganha.origem().classe()).flatMap(Conjuracoes::da).map(c -> c.espacosNo(ganha.origem().nivel()).circuloMaisAlto()).orElse(0);
     }
 
     private CaracteristicasDto mostrar(Personagem personagem) {
@@ -210,7 +221,7 @@ public class CaracteristicaService {
         List<DaClasse> classes = new ArrayList<>();
         for (Origem origem : atuais.origens().stream().filter(Origem::daClasse).toList()) {
             GuiaDaClasse guia = guias.da(origem.codigo());
-            Optional<Subclasse> subclasse = guardadas.subclasseDe(personagem);
+            Optional<Subclasse> subclasse = guardadas.subclasseDe(personagem, origem.codigo());
             boolean podeEscolher = origem.nivel() >= guia.subclasseNoNivel();
             if (podeEscolher && subclasse.isEmpty()) {
                 pendencias.add("Escolha: " + guia.nomeDaSubclasse());
@@ -230,7 +241,10 @@ public class CaracteristicaService {
                     guia.subclasseNoNivel(), subclasse.map(s -> new SubclasseDto(s.codigo(), s.nome(), s.descricao())).orElse(null),
                     podeEscolher, caracteristicas));
         }
-        return new CaracteristicasDto(classes, pendencias, atuais.foraDaConta());
+        List<CaracteristicaDto> talentos = atuais.ganhas().stream()
+                .filter(g -> g.origem().codigo().equals(CaracteristicasDoPersonagem.TALENTOS))
+                .map(g -> mostrar(g, contadores, nomesDasMagias)).toList();
+        return new CaracteristicasDto(classes, talentos, pendencias, atuais.foraDaConta());
     }
 
     private static CaracteristicaDto mostrar(Ganha ganha, List<Contador> contadores, Map<String, String> nomesDasMagias) {
@@ -248,7 +262,8 @@ public class CaracteristicaService {
         return switch (escolha.tipo()) {
             case OPCAO -> ganha.opcoesEscolhidas().stream().map(o -> new EscolhidaDto(o.codigo(), o.nome(), o.descricao())).toList();
             case PERICIA, ESPECIALIZACAO -> ganha.escolhidas().stream()
-                    .map(p -> new EscolhidaDto(p, Pericia.valueOf(p).nome(), "")).toList();
+                    .map(p -> new EscolhidaDto(p, p.equals(FERRAMENTAS_DE_LADRAO) ? NOME_DAS_FERRAMENTAS
+                            : Pericia.valueOf(p).nome(), "")).toList();
             case MAGIA -> ganha.escolhidas().stream()
                     .map(m -> new EscolhidaDto(m, nomesDasMagias.getOrDefault(m, m), "")).toList();
         };

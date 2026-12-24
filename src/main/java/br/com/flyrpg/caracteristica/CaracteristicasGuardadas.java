@@ -1,15 +1,19 @@
 package br.com.flyrpg.caracteristica;
 
+import br.com.flyrpg.conteudo.Conteudo;
 import br.com.flyrpg.conteudo.ConteudoService;
 import br.com.flyrpg.conteudo.TipoDeConteudo;
 import br.com.flyrpg.personagem.FonteDasCaracteristicas;
 import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.regras.dnd5e.Caracteristica;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Estado;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Origem;
-import br.com.flyrpg.regras.dnd5e.GuiaDaClasse;
+import br.com.flyrpg.regras.dnd5e.NivelDeClasse;
 import br.com.flyrpg.regras.dnd5e.Subclasse;
+import br.com.flyrpg.regras.dnd5e.Talento;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -43,17 +47,25 @@ public class CaracteristicasGuardadas implements FonteDasCaracteristicas {
 
     /** A que ele usa, mesmo se quem criou apagou ou tirou da campanha. */
     @Override
-    public Optional<Subclasse> subclasseDe(Personagem personagem) {
-        return personagem.getSubclasse() == null ? Optional.empty()
-                : conteudos.emUso(TipoDeConteudo.SUBCLASSE, List.of(personagem.getSubclasse())).stream().findFirst()
+    public Optional<Subclasse> subclasseDe(Personagem personagem, String classe) {
+        String codigo = personagem.getSubclasse(classe);
+        return codigo == null ? Optional.empty()
+                : conteudos.emUso(TipoDeConteudo.SUBCLASSE, List.of(codigo)).stream().findFirst()
                         .map(c -> conteudos.paraRegra(c, Subclasse.class));
     }
 
     private List<Origem> origens(Personagem personagem) {
-        GuiaDaClasse guia = guias.da(personagem.getClasse().codigo());
         List<Origem> origens = new ArrayList<>();
-        origens.add(Origem.de(guia, personagem.getNivel()));
-        subclasseDe(personagem).ifPresent(s -> origens.add(Origem.de(s, personagem.getNivel())));
+        for (NivelDeClasse c : personagem.getClasses()) {
+            origens.add(Origem.de(guias.da(c.classe().codigo()), c.nivel()));
+            subclasseDe(personagem, c.classe().codigo()).ifPresent(s -> origens.add(Origem.de(s, c.nivel())));
+        }
+        List<Caracteristica> talentos = conteudos.emUso(TipoDeConteudo.TALENTO, personagem.getTalentos()).stream()
+                .sorted(Comparator.comparing(Conteudo::getNome))
+                .map(c -> conteudos.paraRegra(c, Talento.class).caracteristica(c.getEfeitos())).toList();
+        if (!talentos.isEmpty()) {
+            origens.add(Origem.deTalentos(talentos, personagem.getNivel()));
+        }
         return origens;
     }
 

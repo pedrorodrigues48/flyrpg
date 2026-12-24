@@ -78,12 +78,13 @@ public final class Conjurador {
      */
     public ResultadoDaConjuracao conjurar(Conjuracao conjuracao, MagiasDoPersonagem atual,
                                           String codigoDaMagia, int circuloDoEspaco, boolean comoRitual) {
-        return conjurar(conjuracao, atual, codigoDaMagia, circuloDoEspaco, comoRitual, MagiasConcedidas.NENHUMA);
+        return conjurar(conjuracao, atual, codigoDaMagia, circuloDoEspaco, false, comoRitual, MagiasConcedidas.NENHUMA);
     }
 
-    /** Com círculo 0, a magia que uma característica deixa conjurar à vontade sai sem gastar espaço. */
+    /** @param dePacto gasta um espaço de pacto, de quem também tem os comuns. Com círculo 0, a magia que uma característica deixa conjurar à vontade sai sem gastar espaço. */
     public ResultadoDaConjuracao conjurar(Conjuracao conjuracao, MagiasDoPersonagem atual, String codigoDaMagia,
-                                          int circuloDoEspaco, boolean comoRitual, MagiasConcedidas concedidas) {
+                                          int circuloDoEspaco, boolean dePacto, boolean comoRitual,
+                                          MagiasConcedidas concedidas) {
         List<String> erros = new ArrayList<>();
         Magia magia = buscar(codigoDaMagia, erros).orElseThrow(() -> new RegraVioladaException(erros));
 
@@ -94,7 +95,7 @@ public final class Conjurador {
             throw new RegraVioladaException(List.of(magia.nome() + " não está entre as magias " + lista + "s"));
         }
 
-        Espacos espacos = atual.espacos();
+        Espacos espacos = dePacto ? atual.pacto() : atual.espacos();
         int circuloGasto = 0;
         if (comoRitual) {
             if (!magia.ritual()) {
@@ -115,7 +116,7 @@ public final class Conjurador {
             throw new RegraVioladaException(erros);
         }
 
-        MagiasDoPersonagem depois = atual.comEspacos(espacos);
+        MagiasDoPersonagem depois = dePacto ? atual.comPacto(espacos) : atual.comEspacos(espacos);
         String encerrada = null;
         if (magia.concentracao()) {
             // Só dá pra manter uma concentração: a nova derruba a antiga

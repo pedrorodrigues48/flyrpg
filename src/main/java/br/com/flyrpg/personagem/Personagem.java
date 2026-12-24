@@ -10,10 +10,12 @@ import br.com.flyrpg.regras.dnd5e.Condicoes;
 import br.com.flyrpg.regras.dnd5e.DadosDaFicha;
 import br.com.flyrpg.regras.dnd5e.DadosDeVida;
 import br.com.flyrpg.regras.dnd5e.Equipamento;
+import br.com.flyrpg.regras.dnd5e.NivelDeClasse;
 import br.com.flyrpg.regras.dnd5e.Pericia;
 import br.com.flyrpg.regras.dnd5e.PersonagemCriado;
 import br.com.flyrpg.regras.dnd5e.PontosDeVida;
 import br.com.flyrpg.regras.dnd5e.Raca;
+import br.com.flyrpg.regras.dnd5e.ReservaDeDados;
 import br.com.flyrpg.regras.dnd5e.ResultadoDaSubida;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
 import br.com.flyrpg.regras.dnd5e.Antecedente;
@@ -29,11 +31,17 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * A linha da tabela personagem. Guarda as escolhas e o estado do jogo;
@@ -66,7 +74,13 @@ public class Personagem {
     @Column(nullable = false, updatable = false)
     private String antecedente;
 
+    /** O total, somando todas as classes. */
     private int nivel;
+
+    @ElementCollection
+    @CollectionTable(name = "classe_do_personagem", joinColumns = @JoinColumn(name = "personagem_id"))
+    @OrderColumn(name = "posicao")
+    private List<OutraClasse> outrasClasses = new ArrayList<>();
 
     private int forca;
     private int destreza;
@@ -90,7 +104,7 @@ public class Personagem {
     @Column(name = "concentrando_em")
     private String concentrandoEm;
 
-    /** O código da subclasse, do SRD ou criada por alguém; null enquanto não escolheu. */
+    /** O código da subclasse da primeira classe, do SRD ou criada por alguém; null enquanto não escolheu. */
     private String subclasse;
 
     /** Falso só em quem é de antes das características: os números não mudam até a pessoa aceitar. */
@@ -102,6 +116,31 @@ public class Personagem {
     @Column(name = "pericia")
     @Enumerated(EnumType.STRING)
     private Set<Pericia> pericias = new HashSet<>();
+
+    /** Os códigos dos talentos, do SRD ou criados por alguém. */
+    @ElementCollection
+    @CollectionTable(name = "talento_do_personagem", joinColumns = @JoinColumn(name = "personagem_id"))
+    @Column(name = "talento")
+    private Set<String> talentos = new HashSet<>();
+
+    /** O que escolheu ou aprendeu, fora o que a raça e a classe já dão. */
+    @ElementCollection
+    @CollectionTable(name = "idioma_do_personagem", joinColumns = @JoinColumn(name = "personagem_id"))
+    @Column(name = "idioma")
+    private Set<String> idiomas = new HashSet<>();
+
+    @ElementCollection
+    @CollectionTable(name = "ferramenta_do_personagem", joinColumns = @JoinColumn(name = "personagem_id"))
+    @Column(name = "ferramenta")
+    private Set<String> ferramentas = new HashSet<>();
+
+    private boolean inspiracao;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Avanco avanco = Avanco.MARCOS;
+
+    private int xp;
 
     @Column(name = "pv_temporario")
     private int pvTemporario;
@@ -148,9 +187,9 @@ public class Personagem {
 
     /** O que as regras precisam pra calcular a ficha, com o que ele está usando e o que ganhou das classes. */
     DadosDaFicha dadosDaFicha(Equipamento.Vestido vestido, CaracteristicasDoPersonagem caracteristicas) {
-        Classe daClasse = getClasse();
-        return new DadosDaFicha(getRaca(), daClasse, nivel, getAtributos(), pericias, Set.of(),
-                daClasse.salvaguardas(), pvBase, null, false).vestindo(vestido).com(caracteristicas);
+        // Regra: só a primeira classe dá proficiência em salvaguardas
+        return new DadosDaFicha(getRaca(), getClasses(), getAtributos(), pericias, Set.of(),
+                getClasse().salvaguardas(), pvBase, null, false, List.of()).vestindo(vestido).com(caracteristicas);
     }
 
     public Bolsa getBolsa() {
@@ -178,13 +217,20 @@ public class Personagem {
         this.morto = pv.morto();
     }
 
-    /** Um dado de vida por nível, do tamanho do dado da classe. */
-    public DadosDeVida getDadosDeVida() {
-        return new DadosDeVida(getClasse().dadoDeVida(), nivel, dadosDeVidaGastos);
+    /** Um dado de vida por nível, do tamanho do dado de cada classe. */
+    public ReservaDeDados getDadosDeVida() {
+        List<DadosDeVida> dados = new ArrayList<>();
+        dados.add(new DadosDeVida(getClasse().dadoDeVida(), nivelNaPrimeira(), dadosDeVidaGastos));
+        outrasClasses.forEach(c -> dados.add(new DadosDeVida(classe(c.getClasse()).dadoDeVida(), c.getNivel(),
+                c.getDadosDeVidaGastos())));
+        return new ReservaDeDados(dados);
     }
 
-    public void guardar(DadosDeVida dados) {
-        this.dadosDeVidaGastos = dados.gastos();
+    public void guardar(ReservaDeDados dados) {
+        this.dadosDeVidaGastos = dados.porClasse().getFirst().gastos();
+        for (int i = 0; i < outrasClasses.size(); i++) {
+            outrasClasses.get(i).setDadosDeVidaGastos(dados.porClasse().get(i + 1).gastos());
+        }
     }
 
     public Condicoes getCondicoes() {
@@ -217,12 +263,88 @@ public class Personagem {
         this.pvAtual = Math.min(maximoAgora, pvAtual == 0 ? 0 : pvAtual + ganho);
     }
 
-    public String getSubclasse() {
-        return subclasse;
+    /** Todas as classes com os níveis; a primeira é a de quando foi criado. */
+    public List<NivelDeClasse> getClasses() {
+        List<NivelDeClasse> classes = new ArrayList<>();
+        classes.add(new NivelDeClasse(getClasse(), nivelNaPrimeira()));
+        outrasClasses.forEach(c -> classes.add(new NivelDeClasse(classe(c.getClasse()), c.getNivel())));
+        return List.copyOf(classes);
     }
 
-    public void escolherSubclasse(String codigo) {
-        this.subclasse = codigo;
+    private int nivelNaPrimeira() {
+        return nivel - outrasClasses.stream().mapToInt(OutraClasse::getNivel).sum();
+    }
+
+    /** O nível nesta classe; 0 se não tem. */
+    public int nivelEm(String codigoDaClasse) {
+        return getClasses().stream().filter(c -> c.ehDe(codigoDaClasse)).mapToInt(NivelDeClasse::nivel).sum();
+    }
+
+    /** "Guerreiro" ou "Guerreiro 3 / Mago 2". */
+    public String nomeDasClasses() {
+        return outrasClasses.isEmpty() ? getClasse().nome() : getClasses().stream()
+                .map(c -> c.classe().nome() + " " + c.nivel()).collect(Collectors.joining(" / "));
+    }
+
+    /** O código da subclasse desta classe, ou null se ainda não escolheu. */
+    public String getSubclasse(String codigoDaClasse) {
+        return classe.equals(codigoDaClasse) ? subclasse : outrasClasses.stream()
+                .filter(c -> c.getClasse().equals(codigoDaClasse)).map(OutraClasse::getSubclasse)
+                .filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
+    public void escolherSubclasse(String codigoDaClasse, String codigo) {
+        if (classe.equals(codigoDaClasse)) {
+            this.subclasse = codigo;
+        } else {
+            outrasClasses.stream().filter(c -> c.getClasse().equals(codigoDaClasse)).forEach(c -> c.setSubclasse(codigo));
+        }
+    }
+
+    public Set<String> getTalentos() {
+        return Set.copyOf(talentos);
+    }
+
+    public Set<String> getIdiomas() {
+        return Set.copyOf(idiomas);
+    }
+
+    public Set<String> getFerramentas() {
+        return Set.copyOf(ferramentas);
+    }
+
+    public void aprender(Set<String> novosIdiomas, Set<String> novasFerramentas) {
+        trocar(idiomas, novosIdiomas);
+        trocar(ferramentas, novasFerramentas);
+    }
+
+    private static <T> void trocar(Set<T> guardados, Set<T> novos) {
+        guardados.retainAll(novos);
+        guardados.addAll(novos);
+    }
+
+    public boolean isInspiracao() {
+        return inspiracao;
+    }
+
+    public void setInspiracao(boolean inspiracao) {
+        this.inspiracao = inspiracao;
+    }
+
+    public Avanco getAvanco() {
+        return avanco;
+    }
+
+    public void setAvanco(Avanco avanco) {
+        this.avanco = avanco;
+    }
+
+    public int getXp() {
+        return xp;
+    }
+
+    public void setXp(int xp) {
+        this.xp = xp;
     }
 
     public boolean isCaracteristicasNaConta() {
@@ -234,14 +356,42 @@ public class Personagem {
     }
 
     /** Guarda o novo nível; os PV ganhos entram em {@link #ganharPvDoNivel(int)}. */
-    void aplicar(ResultadoDaSubida subida) {
-        this.nivel = subida.nivel();
-        setAtributos(subida.dados().atributos());
-        this.pvBase = subida.dados().pvBase();
+    public void aplicar(ResultadoDaSubida subida, String talento) {
+        guardar(subida.dados().classes(), subida.dados().atributos(), subida.dados().pericias(), subida.dados().pvBase());
+        if (talento != null) {
+            talentos.add(talento);
+        }
     }
 
-    void ganharPvDoNivel(int ganhos) {
+    /** Volta às escolhas de antes do último nível. */
+    public void voltarA(List<NivelDeClasse> classes, Map<String, String> subclasses, Atributos atributos,
+                        Set<Pericia> pericias, Set<String> talentos, int pvBase) {
+        guardar(classes, atributos, pericias, pvBase);
+        classes.forEach(c -> escolherSubclasse(c.classe().codigo(), subclasses.get(c.classe().codigo())));
+        trocar(this.talentos, talentos);
+    }
+
+    private void guardar(List<NivelDeClasse> classes, Atributos atributos, Set<Pericia> pericias, int pvBase) {
+        this.nivel = classes.stream().mapToInt(NivelDeClasse::nivel).sum();
+        outrasClasses.removeIf(c -> classes.stream().noneMatch(n -> n.ehDe(c.getClasse())));
+        for (NivelDeClasse nova : classes.subList(1, classes.size())) {
+            outrasClasses.stream().filter(c -> nova.ehDe(c.getClasse())).findFirst().ifPresentOrElse(
+                    c -> c.setNivel(nova.nivel()),
+                    () -> outrasClasses.add(new OutraClasse(nova.classe().codigo(), nova.nivel())));
+        }
+        this.dadosDeVidaGastos = Math.min(dadosDeVidaGastos, nivelNaPrimeira());
+        setAtributos(atributos);
+        trocar(this.pericias, pericias);
+        this.pvBase = pvBase;
+    }
+
+    public void ganharPvDoNivel(int ganhos) {
         this.pvAtual += ganhos;
+    }
+
+    /** Tira os PV que o nível deu, sem derrubar quem estava de pé. */
+    public void perderPvDoNivel(int perdidos) {
+        this.pvAtual = pvAtual == 0 ? 0 : Math.max(1, pvAtual - Math.max(0, perdidos));
     }
 
     public boolean ehDe(long usuarioId) {
@@ -253,7 +403,11 @@ public class Personagem {
     }
 
     public Classe getClasse() {
-        return Classes.porCodigo(classe).orElseThrow();
+        return classe(classe);
+    }
+
+    private static Classe classe(String codigo) {
+        return Classes.porCodigo(codigo).orElseThrow();
     }
 
     public Antecedente getAntecedente() {

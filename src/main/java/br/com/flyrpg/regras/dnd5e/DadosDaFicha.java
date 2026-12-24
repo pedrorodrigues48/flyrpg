@@ -9,13 +9,14 @@ import java.util.Set;
  * Tudo o que a ficha precisa saber pra fazer as contas.
  * Só guarda escolhas e estado; nada aqui é calculado.
  *
+ * @param classes        pelo menos uma; a primeira é a que ele tinha ao ser criado
  * @param especialidades perícias com especialização (proficiência em dobro). Precisam estar em {@code pericias}.
  *                       {@code pericias} e {@code salvaguardas} são as escolhidas e as da classe; ver {@link #proficiente(Pericia)}
  * @param armadura       a armadura de corpo vestida, ou null
  * @param escudo         se está com escudo
  * @param efeitos        o que os itens em uso e as características somam ou trocam. {@code atributos} são os valores sem eles
  */
-public record DadosDaFicha(Raca raca, Classe classe, int nivel, Atributos atributos,
+public record DadosDaFicha(Raca raca, List<NivelDeClasse> classes, Atributos atributos,
                            Set<Pericia> pericias, Set<Pericia> especialidades,
                            Set<Atributo> salvaguardas, int pvBase,
                            Armadura armadura, boolean escudo, List<Efeito> efeitos) {
@@ -23,6 +24,8 @@ public record DadosDaFicha(Raca raca, Classe classe, int nivel, Atributos atribu
     private static final int TETO_DOS_LENDARIOS = 24;
 
     public DadosDaFicha {
+        classes = List.copyOf(classes);
+        int nivel = nivelTotal(classes);
         Proficiencia.bonusPorNivel(nivel); // recusa nível fora de 1 a 20
         pericias = Set.copyOf(pericias);
         especialidades = especialidades == null ? Set.of() : Set.copyOf(especialidades);
@@ -47,6 +50,33 @@ public record DadosDaFicha(Raca raca, Classe classe, int nivel, Atributos atribu
         this(raca, classe, nivel, atributos, pericias, especialidades, salvaguardas, pvBase, armadura, escudo, List.of());
     }
 
+    /** De uma classe só. */
+    public DadosDaFicha(Raca raca, Classe classe, int nivel, Atributos atributos, Set<Pericia> pericias,
+                        Set<Pericia> especialidades, Set<Atributo> salvaguardas, int pvBase, Armadura armadura,
+                        boolean escudo, List<Efeito> efeitos) {
+        this(raca, List.of(new NivelDeClasse(classe, nivel)), atributos, pericias, especialidades, salvaguardas, pvBase,
+                armadura, escudo, efeitos);
+    }
+
+    private static int nivelTotal(List<NivelDeClasse> classes) {
+        return classes.stream().mapToInt(NivelDeClasse::nivel).sum();
+    }
+
+    /** O nível do personagem: a soma das classes. */
+    public int nivel() {
+        return nivelTotal(classes);
+    }
+
+    /** A classe com que ele começou. */
+    public Classe classe() {
+        return classes.getFirst().classe();
+    }
+
+    /** O nível nesta classe; 0 se não tem. */
+    public int nivelEm(String codigoDaClasse) {
+        return classes.stream().filter(c -> c.ehDe(codigoDaClasse)).mapToInt(NivelDeClasse::nivel).sum();
+    }
+
     /** Com o que ele ganhou das classes. A especialização em uma perícia que ele perdeu (tirou o item) fica de fora. */
     public DadosDaFicha com(CaracteristicasDoPersonagem caracteristicas) {
         List<Efeito> todos = new ArrayList<>(efeitos);
@@ -54,7 +84,7 @@ public record DadosDaFicha(Raca raca, Classe classe, int nivel, Atributos atribu
         Set<Pericia> dobradas = new HashSet<>(especialidades);
         dobradas.addAll(caracteristicas.especialidades());
         dobradas.retainAll(proficientes(pericias, todos));
-        return new DadosDaFicha(raca, classe, nivel, atributos, pericias, dobradas, salvaguardas, pvBase, armadura,
+        return new DadosDaFicha(raca, classes, atributos, pericias, dobradas, salvaguardas, pvBase, armadura,
                 escudo, todos);
     }
 
@@ -64,19 +94,20 @@ public record DadosDaFicha(Raca raca, Classe classe, int nivel, Atributos atribu
                 criado.pericias(), Set.of(), criado.salvaguardas(), criado.pvBase(), null, false);
     }
 
-    /** O mesmo personagem com outro nível, atributos e PV base (usado ao subir de nível). */
-    public DadosDaFicha noNivel(int novoNivel, Atributos novosAtributos, int novoPvBase) {
-        return new DadosDaFicha(raca, classe, novoNivel, novosAtributos, pericias, especialidades,
+    /** O mesmo personagem depois de subir de nível. */
+    public DadosDaFicha com(List<NivelDeClasse> novasClasses, Atributos novosAtributos, Set<Pericia> novasPericias,
+                            int novoPvBase) {
+        return new DadosDaFicha(raca, novasClasses, novosAtributos, novasPericias, especialidades,
                 salvaguardas, novoPvBase, armadura, escudo, efeitos);
     }
 
     public DadosDaFicha vestindo(Armadura novaArmadura, boolean comEscudo) {
-        return new DadosDaFicha(raca, classe, nivel, atributos, pericias, especialidades,
+        return new DadosDaFicha(raca, classes, atributos, pericias, especialidades,
                 salvaguardas, pvBase, novaArmadura, comEscudo, efeitos);
     }
 
     public DadosDaFicha vestindo(Equipamento.Vestido vestido) {
-        return new DadosDaFicha(raca, classe, nivel, atributos, pericias, especialidades,
+        return new DadosDaFicha(raca, classes, atributos, pericias, especialidades,
                 salvaguardas, pvBase, vestido.armadura(), vestido.escudo(), vestido.efeitos());
     }
 
@@ -134,7 +165,7 @@ public record DadosDaFicha(Raca raca, Classe classe, int nivel, Atributos atribu
     }
 
     public int bonusDeProficiencia() {
-        return Proficiencia.bonusPorNivel(nivel) + soma(TipoDeEfeito.PROFICIENCIA, null);
+        return Proficiencia.bonusPorNivel(nivel()) + soma(TipoDeEfeito.PROFICIENCIA, null);
     }
 
     /** A soma dos efeitos de um tipo que não têm alvo ou que têm este. */

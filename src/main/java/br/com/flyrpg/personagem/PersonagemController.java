@@ -3,10 +3,8 @@ package br.com.flyrpg.personagem;
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import br.com.flyrpg.personagem.dto.FichaDto;
 import br.com.flyrpg.personagem.dto.PedidoDePersonagem;
-import br.com.flyrpg.personagem.dto.PedidoDeSubidaDeNivel;
 import br.com.flyrpg.personagem.dto.PersonagemDto;
 import br.com.flyrpg.personagem.dto.RolagemDeAtributosDto;
-import br.com.flyrpg.personagem.dto.SubidaDeNivelDto;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import java.util.List;
@@ -41,11 +39,9 @@ public class PersonagemController {
             """;
 
     private final PersonagemService personagens;
-    private final NivelService niveis;
 
-    public PersonagemController(PersonagemService personagens, NivelService niveis) {
+    public PersonagemController(PersonagemService personagens) {
         this.personagens = personagens;
-        this.niveis = niveis;
     }
 
     /** Rola 4d6 seis vezes (descartando o menor) pro método de rolagem. */
@@ -78,16 +74,6 @@ public class PersonagemController {
     @GetMapping("/{id}/ficha")
     public FichaDto ficha(UsuarioLogado eu, @PathVariable long id) {
         return personagens.ficha(id, eu.id());
-    }
-
-    /** Sobe um nível: PV pela média ou rolado no servidor, e o aumento de atributo quando a classe dá. */
-    @PostMapping("/{id}/subir-de-nivel")
-    public SubidaDeNivelDto subirDeNivel(UsuarioLogado eu, @PathVariable long id,
-                                         @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(
-                                                 examples = @ExampleObject(name = "Pela média",
-                                                         value = "{ \"metodoDePv\": \"MEDIA\" }")))
-                                         @RequestBody PedidoDeSubidaDeNivel pedido) {
-        return niveis.subir(id, eu.id(), pedido);
     }
 
     @DeleteMapping("/{id}")

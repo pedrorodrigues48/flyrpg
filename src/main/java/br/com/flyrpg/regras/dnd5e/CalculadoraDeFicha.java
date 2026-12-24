@@ -87,9 +87,9 @@ public final class CalculadoraDeFicha {
         int ca;
         if (dados.armadura() != null) {
             ca = dados.armadura().caCom(destreza);
-        } else if (ehDaClasse(dados, "barbaro")) {
+        } else if (defesaSemArmadura(dados, "barbaro")) {
             ca = 10 + destreza + atributos.modificador(Atributo.CONSTITUICAO);
-        } else if (ehDaClasse(dados, "monge") && !dados.escudo()) {
+        } else if (defesaSemArmadura(dados, "monge") && !dados.escudo()) {
             ca = 10 + destreza + atributos.modificador(Atributo.SABEDORIA);
         } else {
             ca = 10 + destreza;
@@ -131,7 +131,9 @@ public final class CalculadoraDeFicha {
         return Math.max(0, deslocamento);
     }
 
-    private boolean ehDaClasse(DadosDaFicha dados, String codigo) {
-        return dados.classe().codigo().equals(codigo);
+    /** Regra: quem já tem a Defesa sem Armadura de uma classe não ganha a da outra. */
+    private boolean defesaSemArmadura(DadosDaFicha dados, String codigo) {
+        return dados.classes().stream().filter(c -> c.ehDe("barbaro") || c.ehDe("monge")).findFirst()
+                .filter(c -> c.ehDe(codigo)).isPresent();
     }
 }

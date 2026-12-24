@@ -1,6 +1,7 @@
 package br.com.flyrpg.condicao;
 
 import br.com.flyrpg.caracteristica.CaracteristicaService;
+import br.com.flyrpg.condicao.dto.PedidoDeDescansoCurto;
 import br.com.flyrpg.condicao.dto.DanoDto;
 import br.com.flyrpg.condicao.dto.DescansoCurtoDto;
 import br.com.flyrpg.condicao.dto.EstadoDto;
@@ -87,7 +88,7 @@ public class EstadoService {
             if (agora.concentracao().isEmpty()) {
                 encerrada = antes.concentrandoEm();
             }
-            magias.guardar(personagem, agora);
+            magias.guardarGastos(personagem, agora);
         }
         return new DanoDto(mostrar(personagem), salvaguarda, magias.referencia(encerrada));
     }
@@ -154,11 +155,13 @@ public class EstadoService {
     }
 
     @Transactional
-    public DescansoCurtoDto descansoCurto(long personagemId, long usuarioId, int dadosAGastar) {
+    public DescansoCurtoDto descansoCurto(long personagemId, long usuarioId, PedidoDeDescansoCurto pedido) {
         Personagem personagem = personagens.doDono(personagemId, usuarioId);
         Ficha ficha = personagens.calcularFicha(personagem);
-        Descanso.ResultadoDoCurto resultado = descanso.curto(estadoDasRegras(personagem), ficha.pvMaximo(),
-                ficha.modificador(Atributo.CONSTITUICAO), dadosAGastar);
+        int constituicao = ficha.modificador(Atributo.CONSTITUICAO);
+        Descanso.ResultadoDoCurto resultado = pedido.porTamanho() == null
+                ? descanso.curto(estadoDasRegras(personagem), ficha.pvMaximo(), constituicao, pedido.dados())
+                : descanso.curto(estadoDasRegras(personagem), ficha.pvMaximo(), constituicao, pedido.porTamanho());
         guardar(personagem, resultado.estado());
         caracteristicas.descansar(personagem, DescansoQueDevolve.CURTO);
         return new DescansoCurtoDto(mostrar(personagem), resultado.rolagens(), resultado.pvRecuperados());
@@ -192,7 +195,7 @@ public class EstadoService {
             caracteristicas.encerrarTudo(personagem);
         }
         // Incapacitado (ou morto) não mantém concentração
-        magias.doPersonagem(personagem).ifPresent(atuais -> magias.guardar(personagem,
+        magias.doPersonagem(personagem).ifPresent(atuais -> magias.guardarGastos(personagem,
                 condicoes.morto() ? atuais.semConcentracao() : Concentracao.aposCondicoes(atuais, condicoes)));
         return mostrar(personagem);
     }
@@ -222,13 +225,21 @@ public class EstadoService {
         personagem.guardar(estado.dadosDeVida());
         personagem.guardar(estado.condicoes());
         if (estado.magias() != null) {
-            magias.guardar(personagem, estado.magias());
+            magias.guardarGastos(personagem, estado.magias());
         }
     }
 
     /** O PV máximo de agora: o da ficha, cortado pela exaustão. */
     private int pvMaximo(Personagem personagem) {
         return personagem.getCondicoes().pvMaximoCom(personagens.calcularFicha(personagem).pvMaximo());
+    }
+
+    /** Regra: ou tem, ou não tem; não acumula. */
+    @Transactional
+    public EstadoDto mudarInspiracao(long personagemId, long usuarioId, boolean tem) {
+        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        personagem.setInspiracao(tem);
+        return mostrar(personagem);
     }
 
     private EstadoDto mostrar(Personagem personagem) {
@@ -244,11 +255,12 @@ public class EstadoService {
         return new EstadoDto(
                 new EstadoDto.Pv(pv.atual(), condicoes.pvMaximoCom(ficha.pvMaximo()), pv.temporarios(),
                         pv.caido(), pv.estavel(), pv.morto(), pv.sucessos(), pv.falhas()),
-                new EstadoDto.DadosDeVida(dadosDeVida.faces(), dadosDeVida.total(), dadosDeVida.disponiveis()),
+                dadosDeVida.porTamanho().stream()
+                        .map(d -> new EstadoDto.DadosDeVida(d.faces(), d.total(), d.disponiveis())).toList(),
                 marcadas, condicoes.exaustao(), condicoes.incapacitado(),
                 condicoes.deslocamentoCom(ficha.deslocamento()),
                 new EstadoDto.Modos(condicoes.modoDeAtaque(), condicoes.modoDeTeste(),
                         condicoes.modoDosAtaquesContra(true), condicoes.modoDosAtaquesContra(false),
-                        condicoes.acertoDePertoViraCritico()));
+                        condicoes.acertoDePertoViraCritico()), personagem.isInspiracao());
     }
 }

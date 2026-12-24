@@ -12,7 +12,8 @@ import java.util.List;
  * @param pendencias  o que falta escolher, em frases prontas
  * @param foraDaConta personagem antigo: o que a classe já dá e ainda não mudou os números dele
  */
-public record CaracteristicasDto(List<DaClasse> classes, List<String> pendencias, List<String> foraDaConta) {
+public record CaracteristicasDto(List<DaClasse> classes, List<CaracteristicaDto> talentos,
+                                 List<String> pendencias, List<String> foraDaConta) {
 
     /**
      * @param nomeDaSubclasse   como a classe chama a subclasse: "Caminho Primitivo"

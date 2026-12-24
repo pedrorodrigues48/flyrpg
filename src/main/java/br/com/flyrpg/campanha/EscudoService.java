@@ -74,8 +74,10 @@ public class EscudoService {
         Ficha ficha = personagens.calcularFicha(p);
         PontosDeVida pv = p.getPontosDeVida();
         int maximo = p.getCondicoes().pvMaximoCom(ficha.pvMaximo());
-        Integer cd = Conjuracoes.da(p.getClasse()).map(c -> c.cd(ficha)).orElse(null);
-        return new EscudoDto.Linha(membro.getId(), jogador, p.getId(), p.getNome(), p.getClasse().nome(),
+        // Com duas classes que conjuram, a maior
+        Integer cd = p.getClasses().stream().flatMap(c -> Conjuracoes.da(c.classe()).stream()).map(c -> c.cd(ficha))
+                .max(Integer::compare).orElse(null);
+        return new EscudoDto.Linha(membro.getId(), jogador, p.getId(), p.getNome(), p.nomeDasClasses(),
                 p.getClasse().codigo(), p.getNivel(), pv.atual(), maximo, pv.temporarios(), FaixaDePv.de(pv, maximo),
                 ficha.classeDeArmadura(), ficha.iniciativa(), ficha.deslocamento(), ficha.percepcaoPassiva(), cd,
                 CampanhaService.nomesDasCondicoes(p.getCondicoes()));

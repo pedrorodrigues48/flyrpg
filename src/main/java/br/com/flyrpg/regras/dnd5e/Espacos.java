@@ -14,6 +14,8 @@ import java.util.Map;
  */
 public record Espacos(Map<Integer, Integer> maximo, Map<Integer, Integer> usados, boolean dePacto) {
 
+    public static final Espacos NENHUM = new Espacos(Map.of(), Map.of(), false);
+
     public Espacos {
         maximo = Map.copyOf(maximo);
         usados = Map.copyOf(usados);

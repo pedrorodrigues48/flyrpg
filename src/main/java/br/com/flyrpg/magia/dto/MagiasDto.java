@@ -1,5 +1,6 @@
 package br.com.flyrpg.magia.dto;
 
+import br.com.flyrpg.personagem.dto.Referencia;
 import br.com.flyrpg.regras.dnd5e.Atributo;
 import br.com.flyrpg.regras.dnd5e.EscolaDeMagia;
 import br.com.flyrpg.regras.dnd5e.Magia;
@@ -10,6 +11,8 @@ import java.util.List;
 /**
  * A parte de magia da ficha.
  *
+ * @param classes        as classes dele que conjuram; esta resposta é a de uma delas
+ * @param pacto          os espaços de pacto de quem também tem os comuns; senão, null
  * @param cd             CD das salvaguardas contra as magias do personagem
  * @param limiteDeMagias quantas pode preparar (ou conhecer) agora
  * @param sempre         as que uma característica deixa sempre preparadas; não contam no limite
@@ -17,11 +20,11 @@ import java.util.List;
  * @param naLista        códigos que a subclasse põe na lista da classe
  * @param dePacto        Bruxo: os espaços voltam no descanso curto
  */
-public record MagiasDto(String classe, Atributo atributo, int cd, int bonusDeAtaque, boolean prepara,
+public record MagiasDto(List<Referencia> classes, String classe, Atributo atributo, int cd, int bonusDeAtaque, boolean prepara,
                         int limiteDeTruques, int limiteDeMagias,
                         List<MagiaDto> truques, List<MagiaDto> magias,
                         List<MagiaDto> sempre, List<String> semEspaco, List<String> naLista,
-                        List<EspacoDto> espacos, boolean dePacto, MagiaDto concentrandoEm) {
+                        List<EspacoDto> espacos, boolean dePacto, EspacoDto pacto, MagiaDto concentrandoEm) {
 
     /** @param formas o que a magia rola em cada círculo que este personagem alcança, já com as contas dele */
     public record MagiaDto(String codigo, String nome, int circulo, EscolaDeMagia escola, boolean concentracao,

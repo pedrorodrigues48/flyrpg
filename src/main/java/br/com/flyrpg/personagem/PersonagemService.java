@@ -87,8 +87,14 @@ public class PersonagemService {
     @Transactional(readOnly = true)
     public FichaDto fichaDe(Personagem personagem) {
         return new FichaDto(PersonagemDto.de(personagem), calcularFicha(personagem),
-                FichaDto.ProximoNivel.depoisDo(personagem.getNivel(), Progressoes.da(personagem.getClasse()),
-                        caracteristicas.subclasseDe(personagem).orElse(null)));
+                proximoNivel(personagem));
+    }
+
+    /** Na primeira classe, que é o caminho mais comum. As outras opções estão em GET /nivel. */
+    private FichaDto.ProximoNivel proximoNivel(Personagem personagem) {
+        String classe = personagem.getClasse().codigo();
+        return FichaDto.ProximoNivel.depoisDo(personagem.getNivel(), personagem.nivelEm(classe),
+                Progressoes.da(personagem.getClasse()), caracteristicas.subclasseDe(personagem, classe).orElse(null));
     }
 
     @Transactional

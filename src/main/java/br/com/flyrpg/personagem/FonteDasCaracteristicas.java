@@ -9,5 +9,6 @@ public interface FonteDasCaracteristicas {
 
     CaracteristicasDoPersonagem de(Personagem personagem);
 
-    Optional<Subclasse> subclasseDe(Personagem personagem);
+    /** A subclasse que ele escolheu nesta classe. */
+    Optional<Subclasse> subclasseDe(Personagem personagem, String classe);
 }

@@ -20,13 +20,13 @@ public record FichaDto(PersonagemDto personagem, Ficha ficha, ProximoNivel proxi
      */
     public record ProximoNivel(int nivel, boolean daAumentoDeAtributo, List<String> ganhos) {
 
-        /** O próximo nível de quem está em {@code nivelAtual}, ou nulo se já está no máximo. */
-        public static ProximoNivel depoisDo(int nivelAtual, ProgressaoDeClasse progressao, Subclasse subclasse) {
-            int nivel = nivelAtual + 1;
-            if (nivel > Experiencia.NIVEL_MAXIMO) {
+        /** @param naClasse o nível que já tem nessa classe: é ele que diz o que vem */
+        public static ProximoNivel depoisDo(int nivelAtual, int naClasse, ProgressaoDeClasse progressao, Subclasse subclasse) {
+            if (nivelAtual >= Experiencia.NIVEL_MAXIMO) {
                 return null;
             }
-            return new ProximoNivel(nivel, progressao.daAumentoNo(nivel), progressao.ganhosNo(nivel, subclasse));
+            return new ProximoNivel(nivelAtual + 1, progressao.daAumentoNo(naClasse + 1),
+                    progressao.ganhosNo(naClasse + 1, subclasse));
         }
     }
 }

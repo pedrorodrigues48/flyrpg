@@ -2,6 +2,7 @@ package br.com.flyrpg.regras.dnd5e;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import br.com.flyrpg.dados.FonteAleatoria;
 import br.com.flyrpg.dados.Rolador;
@@ -18,12 +19,17 @@ public final class Descanso {
     }
 
     /** Como o personagem está antes e depois de descansar. As magias são null pra quem não conjura. */
-    public record Estado(PontosDeVida pv, DadosDeVida dadosDeVida, Condicoes condicoes, MagiasDoPersonagem magias) {
+    public record Estado(PontosDeVida pv, ReservaDeDados dadosDeVida, Condicoes condicoes, MagiasDoPersonagem magias) {
 
         public Estado {
             if (condicoes == null) {
                 condicoes = Condicoes.NENHUMA;
             }
+        }
+
+        /** De uma classe só. */
+        public Estado(PontosDeVida pv, DadosDeVida dadosDeVida, Condicoes condicoes, MagiasDoPersonagem magias) {
+            this(pv, new ReservaDeDados(List.of(dadosDeVida)), condicoes, magias);
         }
     }
 
@@ -47,18 +53,26 @@ public final class Descanso {
         if (dadosAGastar < 0) {
             throw new IllegalArgumentException("Quantidade de dados não pode ser negativa");
         }
+        return curto(atual, pvMaximoDaFicha, modificadorDeCon, atual.dadosDeVida().osMaiores(dadosAGastar));
+    }
+
+    /** @param dadosAGastar faces → quantos */
+    public ResultadoDoCurto curto(Estado atual, int pvMaximoDaFicha, int modificadorDeCon,
+                                  Map<Integer, Integer> dadosAGastar) {
         if (atual.pv().morto()) {
             throw new RegraVioladaException(List.of("Morto não descansa"));
         }
-        DadosDeVida dados = atual.dadosDeVida().gastar(dadosAGastar);
+        ReservaDeDados dados = atual.dadosDeVida().gastar(dadosAGastar);
         int pvMaximo = atual.condicoes().pvMaximoCom(pvMaximoDaFicha);
 
         List<Integer> rolagens = new ArrayList<>();
         int cura = 0;
-        for (int i = 0; i < dadosAGastar; i++) {
-            int resultado = Math.max(0, rolador.rolar("1d" + dados.faces()).total() + modificadorDeCon);
-            rolagens.add(resultado);
-            cura += resultado;
+        for (Map.Entry<Integer, Integer> pedido : dadosAGastar.entrySet()) {
+            for (int i = 0; i < pedido.getValue(); i++) {
+                int resultado = Math.max(0, rolador.rolar("1d" + pedido.getKey()).total() + modificadorDeCon);
+                rolagens.add(resultado);
+                cura += resultado;
+            }
         }
         PontosDeVida pv = atual.pv().curar(cura, pvMaximo);
         MagiasDoPersonagem magias = atual.magias() == null ? null : atual.magias().aposDescansoCurto();

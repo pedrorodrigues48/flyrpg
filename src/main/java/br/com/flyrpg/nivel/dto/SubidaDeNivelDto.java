@@ -1,5 +1,6 @@
-package br.com.flyrpg.personagem.dto;
+package br.com.flyrpg.nivel.dto;
 
+import br.com.flyrpg.personagem.dto.PersonagemDto;
 import br.com.flyrpg.regras.dnd5e.ResultadoDaSubida;
 import java.util.List;
 

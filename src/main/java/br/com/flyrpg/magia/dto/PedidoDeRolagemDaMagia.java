@@ -8,7 +8,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
  *
  * @param circulo o círculo em que foi conjurada; 0 em truque
  */
-public record PedidoDeRolagemDaMagia(@Schema(example = "2") int circulo, @Schema(example = "NORMAL") Modo modo) {
+public record PedidoDeRolagemDaMagia(@Schema(example = "2") int circulo, @Schema(example = "NORMAL") Modo modo,
+                                     @Schema(example = "mago") String classe) {
 
     public PedidoDeRolagemDaMagia {
         modo = modo == null ? Modo.NORMAL : modo;

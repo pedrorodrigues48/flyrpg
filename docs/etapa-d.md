@@ -176,6 +176,19 @@ O que uma conversa nova precisa saber.
 - **Criar subclasse** fica no "Escolher" da classe. O formulário edita o caso simples; o que muda com o nível numa cópia do SRD continua como no original.
 - A caixa de marcar do design system é a `ds-marca`: as telas novas usam ela.
 
+### Ajuste do Pedro (24/12/2026, durante o bloco 8)
+- **Não parar no fim do bloco 8:** seguir pelos blocos 9 e 10 e parar no fim do 10, com o roteiro de teste dos blocos 1 a 10 em até 15 minutos, em ordem de importância.
+- Decisão que seria dele: escolher a opção mais simples e fácil de desfazer, anotar aqui e seguir.
+
+### Bloco 8
+- **Classe principal:** `personagem.classe` é a primeira e `personagem.nivel` é o total. As outras ficam em `classe_do_personagem` (V27). Assim quem já existe não muda: ensaiada numa cópia do banco, os 43 personagens responderam os mesmos 10.332 valores.
+- **Magias por classe:** cada classe que conjura tem a própria lista (`?classe=` na API). Os espaços são do personagem; os do Bruxo ficam à parte quando ele tem outra classe que conjura.
+- **Desfazer o nível:** cada subida guarda como o personagem estava (`nivel_desfazivel`). Volta classes, atributos, perícias, talentos, escolhas e magias. Níveis de antes do bloco 8 não dão para desfazer.
+- **Decidi por você:** XP ou marcos é escolha de cada personagem, e quem já existe fica em marcos. No avanço por XP só sobe quando junta a experiência.
+- **Talento** entra no lugar do aumento de atributo. O SRD só tem um (Agarrador); os outros a pessoa cria.
+- **Idiomas e ferramentas** (`/saberes`): a ficha avisa quantos faltam, mas deixa aprender mais, porque isso acontece na história.
+- Os dados de vida da API viraram uma lista, uma linha por tamanho de dado.
+
 ## Problemas em aberto
 
 - No computador, o texto do botão d100 passa um pouco da borda na bandeja de dados. Já era assim antes da Etapa D; fica para o bloco 18.

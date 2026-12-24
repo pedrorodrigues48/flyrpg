@@ -1,4 +1,4 @@
-package br.com.flyrpg.personagem;
+package br.com.flyrpg.nivel;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -73,7 +73,7 @@ class NivelApiTest extends ApiTest {
                 """)
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.erros[0]").value(
-                        "No nível 4 a classe dá Aumento de Valor de Atributo: escolha +2 em um atributo ou +1 em dois"));
+                        "No nível 4 a classe dá Aumento de Valor de Atributo: escolha +2 em um atributo, +1 em dois ou um talento"));
 
         postar(subir(), pedro, """
                 { "metodoDePv": "MEDIA", "aumento": { "FORCA": 1, "CONSTITUICAO": 1 } }

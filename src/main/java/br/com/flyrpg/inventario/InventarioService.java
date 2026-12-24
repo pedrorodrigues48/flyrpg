@@ -148,7 +148,7 @@ public class InventarioService {
     }
 
     private static Set<String> classesDe(Personagem personagem) {
-        return Set.of(personagem.getClasse().codigo());
+        return personagem.getClasses().stream().map(c -> c.classe().codigo()).collect(Collectors.toSet());
     }
 
     private void limitarPv(Personagem personagem) {

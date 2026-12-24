@@ -22,6 +22,11 @@ import java.util.stream.Stream;
  */
 public final class CaracteristicasDoPersonagem {
 
+    /** A origem dos talentos. */
+    public static final String TALENTOS = "talento";
+    /** O ladino pode dobrar a proficiência com elas no lugar de uma perícia. */
+    public static final String FERRAMENTAS_DE_LADRAO = "ferramentas-de-ladrao";
+
     public static final CaracteristicasDoPersonagem NENHUMA =
             new CaracteristicasDoPersonagem(List.of(), Estado.NOVO, true);
 
@@ -42,6 +47,11 @@ public final class CaracteristicasDoPersonagem {
 
         public static Origem de(Subclasse s, int nivel) {
             return new Origem(s.codigo(), s.nome(), s.classe(), nivel, false, s.caracteristicas(), s.magias(), s.soNaLista());
+        }
+
+        /** Os talentos: não são de nenhuma classe. */
+        public static Origem deTalentos(List<Caracteristica> talentos, int nivel) {
+            return new Origem(TALENTOS, "Talentos", TALENTOS, nivel, false, talentos, Map.of(), false);
         }
 
         private Set<String> magiasDoNivel() {
@@ -114,6 +124,8 @@ public final class CaracteristicasDoPersonagem {
 
     private record Parte(String chave, Origem origem, Concede concede, boolean ativavel, boolean escolhida) {
     }
+
+    private static final String CANALIZAR = "/canalizar-divindade";
 
     private final List<Origem> origens;
     private final List<Ganha> ganhas;
@@ -334,8 +346,27 @@ public final class CaracteristicasDoPersonagem {
                 .flatMap(e -> e.opcao(codigo).stream()).map(Opcao::nome).findFirst().orElse(codigo);
     }
 
+    /** Regra: a Especialização do Ladino aceita as ferramentas de ladrão. */
+    public boolean aceitaFerramentas(Ganha alvo) {
+        return tipoDaEscolha(alvo) == TipoDeEscolha.ESPECIALIZACAO && alvo.origem().classe().equals("ladino");
+    }
+
+    public boolean especialistaComFerramentasDeLadrao() {
+        return ganhas.stream().anyMatch(g -> aceitaFerramentas(g) && g.escolhidas().contains(FERRAMENTAS_DE_LADRAO));
+    }
+
+    /** Se a outra característica já dobra as ferramentas de ladrão. */
+    public Optional<String> motivoParaNaoPoderFerramentas(Ganha alvo) {
+        return ganhas.stream().anyMatch(g -> !g.chave().equals(alvo.chave()) && g.escolhidas().contains(FERRAMENTAS_DE_LADRAO))
+                ? Optional.of("Você já tem especialização com ferramentas de ladrão") : Optional.empty();
+    }
+
     private void conferirPericias(Ganha alvo, List<String> opcoes, Set<Pericia> proficientes, List<String> erros) {
         for (String codigo : opcoes) {
+            if (codigo.equals(FERRAMENTAS_DE_LADRAO) && aceitaFerramentas(alvo)) {
+                motivoParaNaoPoderFerramentas(alvo).ifPresent(erros::add);
+                continue;
+            }
             pericia(codigo).ifPresentOrElse(p -> motivoParaNaoPoder(alvo, p, proficientes).ifPresent(erros::add),
                     () -> erros.add("Essa perícia não existe: " + codigo));
         }
@@ -391,6 +422,14 @@ public final class CaracteristicasDoPersonagem {
     // ---------- Contadores ----------
 
     public List<Contador> contadores(Atributos atributos) {
+        List<Contador> todos = todosOsContadores(atributos);
+        // Regra: Canalizar Divindade de duas classes não soma os usos; vale a que dá mais
+        Optional<Contador> canalizar = todos.stream().filter(c -> c.chave().endsWith(CANALIZAR))
+                .reduce((a, b) -> b.total() > a.total() ? b : a);
+        return todos.stream().filter(c -> !c.chave().endsWith(CANALIZAR) || c == canalizar.orElseThrow()).toList();
+    }
+
+    private List<Contador> todosOsContadores(Atributos atributos) {
         return partes().filter(p -> p.concede().usos() != null).flatMap(p -> {
             Usos usos = p.concede().usos();
             int nivel = p.origem().nivel();
@@ -497,7 +536,7 @@ public final class CaracteristicasDoPersonagem {
         return com(new Estado(estado.escolhas(), gastos, ativas));
     }
 
-    private CaracteristicasDoPersonagem com(Estado novo) {
+    public CaracteristicasDoPersonagem com(Estado novo) {
         return new CaracteristicasDoPersonagem(origens, novo, naConta);
     }
 }

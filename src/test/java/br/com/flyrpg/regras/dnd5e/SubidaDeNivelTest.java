@@ -38,7 +38,11 @@ class SubidaDeNivelTest {
     /** Thorin num nível qualquer, com o PV base de quem sempre pegou a média (10 + 6 por nível). */
     private DadosDaFicha thorinNoNivel(int nivel) {
         DadosDaFicha thorin = thorin();
-        return thorin.noNivel(nivel, thorin.atributos(), 10 + 6 * (nivel - 1));
+        return noNivel(thorin, nivel, thorin.atributos(), 10 + 6 * (nivel - 1));
+    }
+
+    private static DadosDaFicha noNivel(DadosDaFicha dados, int nivel, Atributos atributos, int pvBase) {
+        return dados.com(List.of(new NivelDeClasse(dados.classe(), nivel)), atributos, dados.pericias(), pvBase);
     }
 
     @Nested
@@ -133,7 +137,7 @@ class SubidaDeNivelTest {
                     () -> subida.subir(thorinNoNivel(3), PedidoDeSubida.pelaMedia()));
 
             assertEquals(List.of("No nível 4 a classe dá Aumento de Valor de Atributo: "
-                    + "escolha +2 em um atributo ou +1 em dois"), erro.erros());
+                    + "escolha +2 em um atributo, +1 em dois ou um talento"), erro.erros());
         }
 
         @Test
@@ -165,7 +169,7 @@ class SubidaDeNivelTest {
         @Test
         void aumentoQuePassaDe20EhRecusado() {
             DadosDaFicha forte = thorinNoNivel(3);
-            forte = forte.noNivel(3, forte.atributos().com(FORCA, 19), forte.pvBase());
+            forte = noNivel(forte, 3, forte.atributos().com(FORCA, 19), forte.pvBase());
             DadosDaFicha antes = forte;
 
             RegraVioladaException erro = assertThrows(RegraVioladaException.class,

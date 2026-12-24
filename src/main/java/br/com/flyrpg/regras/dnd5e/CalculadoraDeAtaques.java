@@ -51,11 +51,12 @@ public final class CalculadoraDeAtaques {
 
     /** Quantos ataques a ação de Atacar permite, pelo Ataque Extra da classe. */
     public int ataquesPorAcao(DadosDaFicha dados) {
-        int nivel = dados.nivel();
-        if (dados.classe().codigo().equals("guerreiro")) {
-            return nivel >= 20 ? 4 : nivel >= 11 ? 3 : nivel >= 5 ? 2 : 1;
+        int guerreiro = dados.nivelEm("guerreiro");
+        if (guerreiro >= 11) {
+            return guerreiro >= 20 ? 4 : 3;
         }
-        return nivel >= 5 && COM_ATAQUE_EXTRA.contains(dados.classe().codigo()) ? 2 : 1;
+        // Regra: o Ataque Extra de duas classes não se soma
+        return COM_ATAQUE_EXTRA.stream().anyMatch(c -> dados.nivelEm(c) >= 5) ? 2 : 1;
     }
 
     private Ataque comArma(DadosDaFicha dados, TreinoComArmas treino, ArmaCarregada carregada) {
@@ -108,7 +109,7 @@ public final class CalculadoraDeAtaques {
             return new Forma(jeito, atributo, bonus, null, null, null, null, null, alcance, alcanceLongo);
         }
         if (deMonge) {
-            dado = oMaior(dado, dadoDeMonge(dados.nivel()));
+            dado = oMaior(dado, dadoDeMonge(dados.nivelEm(MONGE)));
         }
         int extrasNoCritico = arma.aDistancia() ? 0 : dadosExtrasNoCritico(dados);
         int bonusDeDano = carregada.bonusDeDano() + dosEfeitos(dados, TipoDeEfeito.DANO, carregada, jeito, atributo, false);
@@ -154,7 +155,7 @@ public final class CalculadoraDeAtaques {
         boolean monge = lutaComoMonge(dados);
         Atributo atributo = monge ? oMelhor(dados, Atributo.FORCA, Atributo.DESTREZA) : Atributo.FORCA;
         int modificador = dados.atributosComEfeitos().modificador(atributo);
-        String dado = monge ? dadoDeMonge(dados.nivel()) : "1";
+        String dado = monge ? dadoDeMonge(dados.nivelEm(MONGE)) : "1";
         int bonusDoDano = modificador + (atributo != Atributo.FORCA ? 0 : dados.efeitos().stream()
                 .filter(e -> e.tipo() == TipoDeEfeito.DANO && GrupoDeArmas.CORPO_A_CORPO_COM_FORCA.name().equals(e.alvo()))
                 .mapToInt(Efeito::valor).sum());
@@ -198,8 +199,9 @@ public final class CalculadoraDeAtaques {
     /** Meio-Orc (Ataques Selvagens) e Bárbaro a partir do nível 9 (Crítico Brutal): só corpo a corpo. */
     private static int dadosExtrasNoCritico(DadosDaFicha dados) {
         int extras = dados.raca().codigo().equals("meio-orc") ? 1 : 0;
-        if (dados.classe().codigo().equals(BARBARO) && dados.nivel() >= 9) {
-            extras += dados.nivel() >= 17 ? 3 : dados.nivel() >= 13 ? 2 : 1;
+        int barbaro = dados.nivelEm(BARBARO);
+        if (barbaro >= 9) {
+            extras += barbaro >= 17 ? 3 : barbaro >= 13 ? 2 : 1;
         }
         return extras;
     }
@@ -210,7 +212,7 @@ public final class CalculadoraDeAtaques {
 
     /** Artes marciais: só sem armadura e sem escudo. */
     private static boolean lutaComoMonge(DadosDaFicha dados) {
-        return dados.classe().codigo().equals(MONGE) && dados.armadura() == null && !dados.escudo();
+        return dados.nivelEm(MONGE) > 0 && dados.armadura() == null && !dados.escudo();
     }
 
     /** Regra: espadas curtas e armas simples corpo a corpo que não sejam pesadas nem de duas mãos. */

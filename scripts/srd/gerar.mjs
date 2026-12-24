@@ -4,9 +4,11 @@ import { gerarClasses } from './classes.mjs'
 import { gerarItens } from './itens.mjs'
 import { gerarMagias } from './magias.mjs'
 import { gerarMonstros } from './monstros.mjs'
+import { gerarTalentos } from './talentos.mjs'
 
 gerarArmas()
 gerarItens()
 gerarMagias()
 gerarMonstros()
 gerarClasses()
+gerarTalentos()
