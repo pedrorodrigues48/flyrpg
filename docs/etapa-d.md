@@ -32,6 +32,15 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 
 **Parada: fim do bloco 10**
 
+### 10b · Lacunas de jogo
+- [ ] Mestre informado: se um conteúdo aprovado for editado, o mestre vê "editado depois da aprovação", com o que mudou, e pode manter ou tirar. No Escudo do Mestre, aparece quem está usando conteúdo próprio não aprovado. Nada disso trava o jogador
+- [ ] Equipamento inicial da classe e do antecedente na criação do personagem, com as escolhas do SRD
+- [ ] Texto dos traços das raças do SRD na ficha, traduzido
+- [ ] Beber poção pelo inventário: rola a cura, aplica e gasta uma
+- [ ] Cargas dos itens mágicos, com recarga ao amanhecer (descanso longo, com botão para ajustar)
+- [ ] Destruição Divina gastando o espaço de magia no ataque
+- [ ] O mestre dá XP ou inspiração ao grupo pela campanha
+
 ### Parte 4 · Mesa e mestre
 - [ ] 11 · Combate: jogador rola a própria iniciativa, condições com duração em rodadas, aviso de concentração, registro do combate e desfazer
 - [ ] 12 · Mapa: imagem de fundo, tamanho da grade, fichas de monstros, névoa que o mestre revela, régua e marcar um ponto para todos
@@ -92,7 +101,8 @@ O que uma conversa nova precisa saber.
   docker compose exec -T postgres createdb -U flyrpg flyrpg
   docker compose exec -T postgres pg_restore -U flyrpg -d flyrpg < /d/Projetos/backups-flyrpg/flyrpg-antes-da-etapa-d-2026-12-23.dump
   ```
-- **Segundo backup** (24/12/2026), antes de mexer nas tabelas de personagem (blocos 6 a 8): `flyrpg-antes-do-bloco-6-2026-12-24.dump`, na mesma pasta. Para voltar a ele, os mesmos comandos, trocando o nome do arquivo no último. **Não apagar nenhum dos dois.**
+- **Segundo backup** (24/12/2026), antes de mexer nas tabelas de personagem (blocos 6 a 8): `flyrpg-antes-do-bloco-6-2026-12-24.dump`, na mesma pasta. Para voltar a ele, os mesmos comandos, trocando o nome do arquivo no último. **Não apagar nenhum.**
+- **Terceiro backup** (24/12/2026), antes do bloco 10b: `flyrpg-antes-do-bloco-10b-2026-12-24.dump`, na mesma pasta. O banco local ainda estava na V22: as migrações da Etapa D rodam quando o Pedro abrir a API.
 
 ### Ajustes do Pedro (24/12/2026)
 - **Teste pendente:** os blocos 1 e 2 ainda não foram testados pelo Pedro. O roteiro da próxima parada (fim do bloco 5) inclui o que ficou pendente deles. **Não apagar o backup do banco.**
@@ -104,6 +114,11 @@ O que uma conversa nova precisa saber.
 - **Antes de mexer nas tabelas de personagem**, ensaiar a migração numa cópia do banco. Não apagar os backups.
 - **Commits pequenos, e este arquivo atualizado durante o bloco**, não só no fim: o limite de uso pode acabar no meio.
 - **Parar no fim do bloco 8**, com o roteiro de teste pendente dos blocos 1 a 8 em até 10 minutos.
+
+### Ajuste do Pedro (24/12/2026, antes do bloco 10b)
+- As decisões tomadas até o bloco 10 foram aceitas. Fazer o 10b, depois os blocos 11 a 15, e **parar no fim do 15** com um roteiro de teste de até 15 minutos.
+- **Antes de cada migração:** backup do banco e ensaio numa cópia. Só os bancos `ensaio_v26` e `ensaio_v27_b` podem ser apagados; os ensaios novos reaproveitam esses nomes.
+- **Névoa do mapa:** o jogador não recebe da API nem o que está escondido nem a imagem inteira.
 
 ### Bloco 1
 - O `testar.cmd` roda a API e as telas ao mesmo tempo. Nos testes a senha usa BCrypt de custo 4 (`SenhasRapidas`); um teste separado confere o custo 10 de verdade.
