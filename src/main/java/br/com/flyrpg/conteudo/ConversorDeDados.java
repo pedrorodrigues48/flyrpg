@@ -1,12 +1,15 @@
 package br.com.flyrpg.conteudo;
 
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.exc.InvalidFormatException;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Leva os "dados" (JSON) para as classes das regras e traz de volta. */
@@ -42,12 +45,18 @@ public class ConversorDeDados {
     }
 
     /** As regras explicam o erro em português; um tipo trocado (texto no lugar de número), o Jackson explica mal. */
-    private static String motivo(JacksonException erro) {
+    static String motivo(JacksonException erro) {
         for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
             if (causa instanceof IllegalArgumentException && !(causa instanceof JacksonException)
                     && causa.getMessage() != null) {
                 return causa.getMessage();
             }
+        }
+        if (erro instanceof InvalidFormatException formato && formato.getTargetType() != null && formato.getTargetType().isEnum()) {
+            return "O campo \"" + (formato.getPath().isEmpty() ? "?" : formato.getPath().getLast().getPropertyName())
+                    + "\" não aceita \"" + formato.getValue() + "\". Use um destes: "
+                    + Arrays.stream(formato.getTargetType().getEnumConstants()).map(e -> ((Enum<?>) e).name())
+                            .collect(Collectors.joining(", "));
         }
         String campo = erro instanceof tools.jackson.databind.DatabindException onde && !onde.getPath().isEmpty()
                 ? onde.getPath().getLast().getPropertyName() : null;

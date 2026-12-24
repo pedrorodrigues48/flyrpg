@@ -1,0 +1,34 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte e efeitos são opcionais.",
+    "deslocamento é em pés: 30 pés são 9 m. tamanho: PEQUENO ou MEDIO.",
+    "atributosAEscolher: quantos atributos a pessoa escolhe para ganhar +1.",
+    "tipo de efeito: CA, ATAQUE, DANO, PV, INICIATIVA, DESLOCAMENTO, PERICIA, SALVAGUARDA, RESISTENCIA e outros. O alvo só entra quando o efeito pede."
+  ],
+  "conteudos": [
+    {
+      "tipo": "RACA",
+      "nome": "Povo do Sal",
+      "fonte": "Caderno da mesa, p. 9",
+      "dados": {
+        "tamanho": "MEDIO",
+        "deslocamento": 30,
+        "bonusDeAtributo": { "CONSTITUICAO": 2 },
+        "atributosAEscolher": 1,
+        "atributosProibidosNaEscolha": ["CONSTITUICAO"],
+        "pericias": ["NATUREZA"],
+        "periciasAEscolher": 0,
+        "pvExtraPorNivel": 0,
+        "semPenalidadeDeArmaduraPesada": false,
+        "saberes": { "idiomas": ["comum"], "idiomasAEscolher": 1, "ferramentas": [], "ferramentasAEscolher": 0 },
+        "criticoExtra": false,
+        "descricao": "Gente da costa, com a pele que brilha na maré cheia.",
+        "ativavel": false
+      },
+      "efeitos": [{ "tipo": "RESISTENCIA", "alvo": "FRIO" }]
+    }
+  ]
+}

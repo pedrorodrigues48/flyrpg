@@ -33,6 +33,9 @@ public interface ConteudoRepository extends JpaRepository<Conteudo, Long> {
     @Query("select c from Conteudo c where c.tipo = :tipo and c.codigo in :codigos and" + VISIVEL)
     List<Conteudo> visiveisPorCodigo(TipoDeConteudo tipo, Collection<String> codigos, long usuario);
 
+    @Query("select c from Conteudo c where c.tipo = :tipo and c.donoId = :dono and c.apagadoEm is null order by c.nome, c.id")
+    List<Conteudo> meus(TipoDeConteudo tipo, long dono);
+
     /** Para o que alguém já usa: vale mesmo apagado ou fora da campanha. Só com códigos que vieram do banco. */
     List<Conteudo> findByTipoAndCodigoIn(TipoDeConteudo tipo, Collection<String> codigos);
 

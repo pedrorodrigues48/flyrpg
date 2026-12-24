@@ -1,0 +1,24 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte e efeitos são opcionais.",
+    "minimos: o valor de atributo que o talento pede. Pode ficar vazio: {}.",
+    "tipo de efeito: CA, ATAQUE, DANO, PV, INICIATIVA, DESLOCAMENTO, PERICIA, SALVAGUARDA, RESISTENCIA e outros. O alvo só entra quando o efeito pede."
+  ],
+  "conteudos": [
+    {
+      "tipo": "TALENTO",
+      "nome": "Pés de Convés",
+      "fonte": "Caderno da mesa, p. 17",
+      "dados": {
+        "descricao": "Você se equilibra em qualquer lugar e age antes dos outros.",
+        "minimos": { "DESTREZA": 13 },
+        "conjura": false,
+        "ativavel": false
+      },
+      "efeitos": [{ "tipo": "INICIATIVA", "valor": 2 }]
+    }
+  ]
+}

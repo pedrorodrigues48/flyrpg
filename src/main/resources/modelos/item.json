@@ -1,0 +1,41 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte e efeitos são opcionais.",
+    "preco.moeda: PC, PP, PE, PO ou PL. O peso é em quilos, ou em libras com pesoEmLibras.",
+    "Para uma arma, copie o segundo exemplo. tipoDeDano: CORTANTE, PERFURANTE, CONCUSSAO, FOGO...",
+    "tipo de efeito: CA, ATAQUE, DANO, PV, INICIATIVA, DESLOCAMENTO, PERICIA, SALVAGUARDA, RESISTENCIA e outros. O alvo só entra quando o efeito pede."
+  ],
+  "conteudos": [
+    {
+      "tipo": "ITEM",
+      "nome": "Lanterna do Faroleiro",
+      "fonte": "Caderno da mesa, p. 3",
+      "dados": {
+        "descricao": "A chama não apaga com o vento.",
+        "pesoEmQuilos": 1,
+        "preco": { "quantidade": 5, "moeda": "PO" }
+      }
+    },
+    {
+      "tipo": "ITEM",
+      "nome": "Arpão do Cais",
+      "dados": {
+        "pesoEmQuilos": 1.5,
+        "preco": { "quantidade": 8, "moeda": "PO" },
+        "arma": {
+          "categoria": "SIMPLES",
+          "aDistancia": false,
+          "dano": "1d6",
+          "tipoDeDano": "PERFURANTE",
+          "propriedades": ["ARREMESSO"],
+          "alcance": 20,
+          "alcanceLongo": 60
+        }
+      },
+      "efeitos": [{ "tipo": "ATAQUE", "valor": 1 }]
+    }
+  ]
+}

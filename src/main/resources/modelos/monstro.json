@@ -1,0 +1,44 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte e efeitos são opcionais.",
+    "deslocamento, voo, natacao, escalada e escavacao são em pés: 5 pés são 1,5 m.",
+    "nd: 0, 1/8, 1/4, 1/2 ou de 1 a 30.",
+    "habilidades.onde: TRACO, ACAO, REACAO ou LENDARIA."
+  ],
+  "conteudos": [
+    {
+      "tipo": "MONSTRO",
+      "nome": "Sapo de Brasa",
+      "fonte": "Caderno da mesa, p. 20",
+      "dados": {
+        "tamanho": "Pequeno",
+        "tipo": "Elemental",
+        "alinhamento": "Sem alinhamento",
+        "classeDeArmadura": 12,
+        "pv": 9,
+        "dadosDeVida": "2d6+2",
+        "deslocamento": 20,
+        "natacao": 20,
+        "atributos": {
+          "forca": 8, "destreza": 14, "constituicao": 12,
+          "inteligencia": 3, "sabedoria": 10, "carisma": 5
+        },
+        "nd": "1/4",
+        "defesas": [{ "tipo": "IMUNE", "danos": ["FOGO"], "quando": "SEMPRE" }],
+        "sentidos": "Visão no escuro 18 m",
+        "habilidades": [
+          {
+            "nome": "Língua em Brasa",
+            "onde": "ACAO",
+            "descricao": "Ataque corpo a corpo: +4 para acertar, alcance 3 m, um alvo.",
+            "ataque": 4,
+            "danos": [{ "dados": "1d6+2", "tipo": "FOGO" }]
+          }
+        ]
+      }
+    }
+  ]
+}

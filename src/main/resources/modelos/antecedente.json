@@ -1,0 +1,23 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte e efeitos são opcionais.",
+    "pericias: escritas como ATLETISMO, FURTIVIDADE ou LIDAR_COM_ANIMAIS.",
+    "tipo de efeito: CA, ATAQUE, DANO, PV, INICIATIVA, DESLOCAMENTO, PERICIA, SALVAGUARDA, RESISTENCIA e outros. O alvo só entra quando o efeito pede."
+  ],
+  "conteudos": [
+    {
+      "tipo": "ANTECEDENTE",
+      "nome": "Faroleira",
+      "fonte": "Caderno da mesa, p. 10",
+      "dados": {
+        "pericias": ["SOBREVIVENCIA", "INVESTIGACAO"],
+        "saberes": { "idiomas": [], "idiomasAEscolher": 1, "ferramentas": [], "ferramentasAEscolher": 1 },
+        "descricao": "Você sempre acha abrigo na costa.",
+        "ativavel": false
+      }
+    }
+  ]
+}
