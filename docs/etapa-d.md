@@ -43,7 +43,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 
 ### Parte 4 · Mesa e mestre
 - [x] 11 · Combate: jogador rola a própria iniciativa, condições com duração em rodadas, aviso de concentração, registro do combate e desfazer
-- [ ] 12 · Mapa: imagem de fundo, tamanho da grade, fichas de monstros, névoa que o mestre revela, régua e marcar um ponto para todos
+- [x] 12 · Mapa: imagem de fundo, tamanho da grade, fichas de monstros, névoa que o mestre revela, régua e marcar um ponto para todos
 - [ ] 13 · Loja da campanha, baú do grupo e gerador de tesouro
 - [ ] 14 · Preparação: tabelas aleatórias próprias, calendário do mundo e resumo "na última sessão..."
 - [ ] 15 · Personagens prontos para começar em 1 minuto, duplicar personagem, exportar e importar em JSON, ficha em PDF
@@ -244,6 +244,16 @@ O que uma conversa nova precisa saber.
 - **Desfazer** volta uma ação por vez, até o começo do combate, a partir de um retrato guardado na linha (`HistoricoDoCombate`). **Decidi por você:** se o jogador mexeu na ficha depois, desfazer não passa por cima e avisa o mestre.
 - Quem o mestre tira do combate fica marcado como `fora`, em vez de apagado, para o desfazer poder trazer de volta.
 
+### Bloco 12
+- **Névoa (V31): o recorte é feito no servidor.** O jogador recebe outro JPEG, com as casas escondidas pintadas de preto antes de gravar o arquivo; a imagem original nunca sai para ele. Um teste compara dois mapas que só diferem na parte escondida: o arquivo do jogador sai igual, byte a byte. **O custo:** cada revelação faz o jogador baixar a imagem de novo.
+- **Decidi por você:** imagem nova entra toda escondida, e mudar a grade esconde tudo de novo. Com imagem, o mestre escolhe só as colunas; as linhas saem da proporção.
+- **O que a névoa esconde:** monstros e marcas. Os personagens aparecem sempre. O jogador não entra em casa escondida, e a mensagem é a mesma se houver algo lá ou não.
+- **Monstros no mapa** vêm do combate atual, ocupam de 1 a 4 casas de lado conforme o tamanho e somem quando o combate termina.
+- **Régua:** cada casa vale 1,5 m e a diagonal conta como uma casa. **Ponto marcado** não fica guardado: só vê quem está com a campanha aberta.
+- O Java não abre WebP: a tela converte a imagem para JPEG antes de mandar (até 2048 px de lado).
+- No celular o mapa rola dentro da própria janela, para a casa ter tamanho de dedo.
+
 ## Problemas em aberto
 
 - No computador, o texto do botão d100 passa um pouco da borda na bandeja de dados. Já era assim antes da Etapa D; fica para o bloco 18.
+- No celular, na agenda da mesa, "Manhã" e "Tarde" encostam na primeira coluna. Já era assim antes da Etapa D; fica para o bloco 18.
