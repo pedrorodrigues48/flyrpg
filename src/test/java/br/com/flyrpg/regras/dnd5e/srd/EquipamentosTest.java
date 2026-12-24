@@ -1,5 +1,7 @@
 package br.com.flyrpg.regras.dnd5e.srd;
 
+import br.com.flyrpg.SrdDeTeste;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -17,8 +19,8 @@ import br.com.flyrpg.regras.dnd5e.Preco;
 class EquipamentosTest {
 
     @Test
-    void temOsEquipamentosEArmasDoCatalogo() {
-        assertEquals(40, Equipamentos.todos().size());
+    void temOsEquipamentosDoCatalogo() {
+        assertEquals(24, Equipamentos.todos().size());
     }
 
     @Test
@@ -31,15 +33,16 @@ class EquipamentosTest {
         for (Armadura armadura : Armaduras.todas()) {
             assertTrue(codigos.add(armadura.codigo()), "repetido: " + armadura.codigo());
         }
+        SrdDeTeste.catalogo("armas").forEach(arma -> assertTrue(codigos.add(arma.codigo()), "repetido: " + arma.codigo()));
     }
 
     @Test
-    void espadaLongaComoNoSrd() {
-        Item espada = Equipamentos.porCodigo("espada-longa").orElseThrow();
+    void cordaDeSedaComoNoSrd() {
+        Item corda = Equipamentos.porCodigo("corda-de-seda").orElseThrow();
 
-        assertEquals(CategoriaDeItem.ARMA, espada.categoria());
-        assertEquals(3, espada.pesoEmLibras());
-        assertEquals(Preco.de(15, Moeda.PO), espada.preco());
+        assertEquals(CategoriaDeItem.EQUIPAMENTO, corda.categoria());
+        assertEquals(5, corda.pesoEmLibras());
+        assertEquals(Preco.de(10, Moeda.PO), corda.preco());
     }
 
     @Test

@@ -67,6 +67,30 @@ public record ExpressaoDeDados(List<GrupoDeDados> grupos, int bonus) {
                 .sum();
     }
 
+    /** A mesma expressão com um bônus a mais (ou a menos). */
+    public ExpressaoDeDados somando(int extra) {
+        return new ExpressaoDeDados(grupos, bonus + extra);
+    }
+
+    /** "1d8+3" vira "2d8+3": só os dados dobram, como no acerto crítico. */
+    public ExpressaoDeDados dobrandoOsDados() {
+        return new ExpressaoDeDados(grupos.stream()
+                .map(g -> new GrupoDeDados(g.sinal(), g.quantidade() * 2, g.faces())).toList(), bonus);
+    }
+
+    /** Mais alguns dados iguais aos do primeiro grupo: "1d12+3" com mais 2 vira "3d12+3". */
+    public ExpressaoDeDados comMaisDados(int quantos) {
+        List<GrupoDeDados> novos = new ArrayList<>(grupos);
+        GrupoDeDados primeiro = novos.getFirst();
+        novos.set(0, new GrupoDeDados(primeiro.sinal(), primeiro.quantidade() + quantos, primeiro.faces()));
+        return new ExpressaoDeDados(novos, bonus);
+    }
+
+    /** O resultado médio: cada dado vale (faces + 1) ÷ 2. */
+    public double media() {
+        return bonus + grupos.stream().mapToDouble(g -> g.sinal() * g.quantidade() * (g.faces() + 1) / 2.0).sum();
+    }
+
     /** Texto no formato padrão: "2d6+3". */
     @Override
     public String toString() {

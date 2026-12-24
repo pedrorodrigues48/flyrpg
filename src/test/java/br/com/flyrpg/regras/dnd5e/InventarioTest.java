@@ -1,5 +1,7 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import br.com.flyrpg.SrdDeTeste;
+
 import static br.com.flyrpg.regras.dnd5e.Moeda.PO;
 import static br.com.flyrpg.regras.dnd5e.Moeda.PP;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -129,7 +131,7 @@ class InventarioTest {
         void pagaEGuardaOItem() {
             Inventario inventario = Inventario.VAZIO.comBolsa(Bolsa.VAZIA.adicionar(PO, 20));
 
-            Inventario depois = inventario.comprar(Equipamentos.ESPADA_LONGA, 1);
+            Inventario depois = inventario.comprar(SrdDeTeste.regra("armas", "espada-longa", Item.class), 1);
 
             assertEquals(5, depois.bolsa().po());
             assertEquals(1, depois.item("espada-longa").orElseThrow().quantidade());

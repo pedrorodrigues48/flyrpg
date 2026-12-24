@@ -2,6 +2,7 @@ package br.com.flyrpg.conteudo;
 
 import br.com.flyrpg.regras.dnd5e.Armadura;
 import br.com.flyrpg.regras.dnd5e.CategoriaDeItem;
+import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
 import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
@@ -19,7 +20,8 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Copia o catálogo do SRD (que mora no código, com testes) para a tabela conteudo, toda vez que a API sobe.
+ * Copia o catálogo do SRD para a tabela conteudo, toda vez que a API sobe. Raças, classes e antecedentes
+ * moram no código; o que é grande (armas...) vem dos arquivos de resources/srd.
  * Só grava o que é novo ou mudou. Não encosta no que as pessoas criaram.
  */
 @Component
@@ -63,8 +65,17 @@ public class CarregadorDoSrd {
         Magias.todas().forEach(m -> linhas.add(linha(TipoDeConteudo.MAGIA, m.codigo(), m.nome(), m)));
         Monstros.todos().forEach(m -> linhas.add(linha(TipoDeConteudo.MONSTRO, m.codigo(), m.nome(), m)));
         Equipamentos.todos().forEach(i -> linhas.add(linha(TipoDeConteudo.ITEM, i.codigo(), i.nome(), i)));
+        doArquivo(TipoDeConteudo.ITEM, "armas", Item.class).forEach(linhas::add);
         Armaduras.todas().forEach(a -> linhas.add(new Linha(TipoDeConteudo.ITEM, a.codigo(), a.nome(), dadosDa(a))));
         return linhas;
+    }
+
+    /** Passa cada entrada pela classe das regras, que recusa o que não faz sentido. */
+    private <T> List<Linha> doArquivo(TipoDeConteudo tipo, String arquivo, Class<T> classe) {
+        return ArquivoDoSrd.ler(json, arquivo).stream()
+                .map(e -> linha(tipo, e.codigo(), e.nome(),
+                        conversor.paraRegra(e.codigo(), e.nome(), e.dados(), classe)))
+                .toList();
     }
 
     private Linha linha(TipoDeConteudo tipo, String codigo, String nome, Object regra) {

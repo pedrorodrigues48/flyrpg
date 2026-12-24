@@ -1,10 +1,13 @@
 package br.com.flyrpg.compendio;
 
+import br.com.flyrpg.conteudo.ConteudoService;
+import br.com.flyrpg.conteudo.TipoDeConteudo;
 import br.com.flyrpg.regras.dnd5e.Antecedente;
 import br.com.flyrpg.regras.dnd5e.Armadura;
 import br.com.flyrpg.regras.dnd5e.CategoriaDeItem;
 import br.com.flyrpg.regras.dnd5e.Classe;
 import br.com.flyrpg.regras.dnd5e.Condicao;
+import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.Magia;
 import br.com.flyrpg.regras.dnd5e.Pericia;
 import br.com.flyrpg.regras.dnd5e.Preco;
@@ -13,12 +16,10 @@ import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
 import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
-import br.com.flyrpg.regras.dnd5e.srd.Equipamentos;
 import br.com.flyrpg.regras.dnd5e.srd.Magias;
 import br.com.flyrpg.regras.dnd5e.srd.Racas;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Stream;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -31,6 +32,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/compendio")
 public class CompendioController {
+
+    private final ConteudoService conteudos;
+
+    public CompendioController(ConteudoService conteudos) {
+        this.conteudos = conteudos;
+    }
 
     /** Um item do catálogo, com o peso na unidade pedida. Armaduras ainda não têm preço. */
     public record ItemDoCompendio(String codigo, String nome, CategoriaDeItem categoria, double peso,
@@ -73,13 +80,11 @@ public class CompendioController {
     /** Equipamentos, armas, munição e armaduras. */
     @GetMapping("/itens")
     public List<ItemDoCompendio> itens(@RequestParam(defaultValue = "KG") UnidadeDePeso unidade) {
-        Stream<ItemDoCompendio> equipamentos = Equipamentos.todos().stream()
+        return conteudos.doSrd(TipoDeConteudo.ITEM).stream()
+                .map(conteudo -> conteudos.paraRegra(conteudo, Item.class))
                 .map(item -> new ItemDoCompendio(item.codigo(), item.nome(), item.categoria(),
-                        unidade.deLibras(item.pesoEmLibras()), unidade, item.preco()));
-        Stream<ItemDoCompendio> armaduras = Armaduras.todas().stream()
-                .map(armadura -> new ItemDoCompendio(armadura.codigo(), armadura.nome(), CategoriaDeItem.ARMADURA,
-                        unidade.deLibras(armadura.peso()), unidade, null));
-        return Stream.concat(equipamentos, armaduras).toList();
+                        unidade.deLibras(item.pesoEmLibras()), unidade, item.preco()))
+                .toList();
     }
 
     /**

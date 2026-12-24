@@ -1,0 +1,181 @@
+package br.com.flyrpg.regras.dnd5e;
+
+import static br.com.flyrpg.regras.dnd5e.PropriedadeDeArma.ACUIDADE;
+import static br.com.flyrpg.regras.dnd5e.PropriedadeDeArma.ALCANCE;
+import static br.com.flyrpg.regras.dnd5e.PropriedadeDeArma.ARREMESSO;
+import static br.com.flyrpg.regras.dnd5e.PropriedadeDeArma.DUAS_MAOS;
+import static br.com.flyrpg.regras.dnd5e.PropriedadeDeArma.LEVE;
+import static br.com.flyrpg.regras.dnd5e.PropriedadeDeArma.PESADA;
+import static br.com.flyrpg.regras.dnd5e.PropriedadeDeArma.VERSATIL;
+
+import br.com.flyrpg.dados.ExpressaoDeDados;
+import br.com.flyrpg.regras.dnd5e.Ataque.Forma;
+import br.com.flyrpg.regras.dnd5e.Ataque.Jeito;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+/** Os ataques de um personagem com as armas que ele carrega, mais o golpe desarmado. */
+public final class CalculadoraDeAtaques {
+
+    public static final String DESARMADO = "desarmado";
+    /** Alcance corpo a corpo, em pés (1,5 m). */
+    public static final int DE_PERTO = 5;
+
+    private static final String MONGE = "monge";
+    private static final String BARBARO = "barbaro";
+    private static final Set<String> COM_ATAQUE_EXTRA = Set.of(BARBARO, "guerreiro", MONGE, "paladino", "patrulheiro");
+
+    /**
+     * Uma arma do inventário.
+     *
+     * @param bonusDeAtaque o que os efeitos da própria arma somam ao ataque
+     * @param bonusDeDano   e ao dano
+     */
+    public record ArmaCarregada(String codigo, String nome, Arma arma, int bonusDeAtaque, int bonusDeDano) {
+    }
+
+    public List<Ataque> calcular(DadosDaFicha dados, TreinoComArmas treino, List<ArmaCarregada> armas) {
+        List<Ataque> ataques = new ArrayList<>();
+        armas.forEach(arma -> ataques.add(comArma(dados, treino, arma)));
+        ataques.add(desarmado(dados));
+        return ataques;
+    }
+
+    /** Quantos ataques a ação de Atacar permite, pelo Ataque Extra da classe. */
+    public int ataquesPorAcao(DadosDaFicha dados) {
+        int nivel = dados.nivel();
+        if (dados.classe().codigo().equals("guerreiro")) {
+            return nivel >= 20 ? 4 : nivel >= 11 ? 3 : nivel >= 5 ? 2 : 1;
+        }
+        return nivel >= 5 && COM_ATAQUE_EXTRA.contains(dados.classe().codigo()) ? 2 : 1;
+    }
+
+    private Ataque comArma(DadosDaFicha dados, TreinoComArmas treino, ArmaCarregada carregada) {
+        Arma arma = carregada.arma();
+        boolean proficiente = treino.cobre(carregada.codigo(), arma);
+        boolean deMonge = lutaComoMonge(dados) && armaDeMonge(carregada);
+        List<Forma> formas = new ArrayList<>();
+        if (arma.aDistancia()) {
+            Jeito jeito = arma.tem(ARREMESSO) ? Jeito.ARREMESSO : Jeito.DISPARO;
+            formas.add(forma(dados, carregada, jeito, proficiente, false));
+        } else {
+            formas.add(forma(dados, carregada, Jeito.CORPO_A_CORPO, proficiente, deMonge));
+            if (arma.tem(VERSATIL) && !dados.escudo()) {
+                formas.add(forma(dados, carregada, Jeito.DUAS_MAOS, proficiente, deMonge));
+            }
+            if (arma.tem(ARREMESSO)) {
+                formas.add(forma(dados, carregada, Jeito.ARREMESSO, proficiente, deMonge));
+            }
+        }
+
+        // Regra: criaturas Pequenas têm desvantagem com armas pesadas
+        boolean pesadaDemais = arma.tem(PESADA) && dados.raca().tamanho() == Tamanho.PEQUENO;
+        List<String> avisos = new ArrayList<>();
+        if (!proficiente) {
+            avisos.add("Sem proficiência: o bônus de proficiência não entra");
+        }
+        if (pesadaDemais) {
+            avisos.add("Pesada demais para o seu tamanho: ataca com desvantagem");
+        }
+        if (arma.tem(DUAS_MAOS) && dados.escudo()) {
+            avisos.add("Precisa das duas mãos: tire o escudo para usar");
+        }
+        return new Ataque(carregada.codigo(), carregada.nome(), proficiente, podeNaSegundaMao(arma), pesadaDemais,
+                List.copyOf(arma.propriedades()), arma.especial(), avisos, formas);
+    }
+
+    private Forma forma(DadosDaFicha dados, ArmaCarregada carregada, Jeito jeito, boolean proficiente, boolean deMonge) {
+        Arma arma = carregada.arma();
+        Atributo atributo = atributoDoAtaque(dados, arma, deMonge);
+        int modificador = dados.atributos().modificador(atributo);
+        int bonus = modificador + (proficiente ? Proficiencia.bonusPorNivel(dados.nivel()) : 0) + carregada.bonusDeAtaque();
+        boolean longe = jeito == Jeito.ARREMESSO || jeito == Jeito.DISPARO;
+        int alcance = longe ? arma.alcance() : arma.tem(ALCANCE) ? 2 * DE_PERTO : DE_PERTO;
+        Integer alcanceLongo = longe ? arma.alcanceLongo() : null;
+
+        String dado = jeito == Jeito.DUAS_MAOS ? arma.danoVersatil() : arma.dano();
+        if (dado == null) {
+            return new Forma(jeito, atributo, bonus, null, null, null, null, null, alcance, alcanceLongo);
+        }
+        if (deMonge) {
+            dado = oMaior(dado, dadoDeMonge(dados.nivel()));
+        }
+        int extrasNoCritico = arma.aDistancia() ? 0 : dadosExtrasNoCritico(dados);
+        String naSegundaMao = null;
+        String criticoNaSegundaMao = null;
+        if (podeNaSegundaMao(arma) && jeito != Jeito.DUAS_MAOS) {
+            // Regra: o ataque bônus não soma o modificador ao dano, a não ser que seja negativo
+            int bonusDoDano = Math.min(0, modificador) + carregada.bonusDeDano();
+            naSegundaMao = Dano.somar(dado, bonusDoDano);
+            criticoNaSegundaMao = critico(dado, extrasNoCritico, bonusDoDano);
+        }
+        int bonusDoDano = modificador + carregada.bonusDeDano();
+        return new Forma(jeito, atributo, bonus, Dano.somar(dado, bonusDoDano), critico(dado, extrasNoCritico, bonusDoDano),
+                naSegundaMao, criticoNaSegundaMao, arma.tipoDeDano(), alcance, alcanceLongo);
+    }
+
+    /** Regra: 1 + FOR de concussão, com proficiência para todos. O Monge usa o dado das artes marciais. */
+    private Ataque desarmado(DadosDaFicha dados) {
+        boolean monge = lutaComoMonge(dados);
+        Atributo atributo = monge ? oMelhor(dados, Atributo.FORCA, Atributo.DESTREZA) : Atributo.FORCA;
+        int modificador = dados.atributos().modificador(atributo);
+        String dado = monge ? dadoDeMonge(dados.nivel()) : "1";
+        Forma golpe = new Forma(Jeito.CORPO_A_CORPO, atributo, modificador + Proficiencia.bonusPorNivel(dados.nivel()),
+                Dano.somar(dado, modificador), critico(dado, dadosExtrasNoCritico(dados), modificador), null, null,
+                TipoDeDano.CONCUSSAO, DE_PERTO, null);
+        return new Ataque(DESARMADO, "Golpe desarmado", true, false, false, List.of(), null, List.of(), List.of(golpe));
+    }
+
+    private static Atributo atributoDoAtaque(DadosDaFicha dados, Arma arma, boolean deMonge) {
+        if (arma.tem(ACUIDADE) || deMonge) {
+            return oMelhor(dados, Atributo.FORCA, Atributo.DESTREZA);
+        }
+        return arma.aDistancia() ? Atributo.DESTREZA : Atributo.FORCA;
+    }
+
+    private static Atributo oMelhor(DadosDaFicha dados, Atributo um, Atributo outro) {
+        return dados.atributos().modificador(outro) > dados.atributos().modificador(um) ? outro : um;
+    }
+
+    private static String critico(String dado, int dadosExtras, int bonus) {
+        return Dano.somar(Dano.comMaisDados(Dano.critico(dado), dadosExtras), bonus);
+    }
+
+    /** Meio-Orc (Ataques Selvagens) e Bárbaro a partir do nível 9 (Crítico Brutal): só corpo a corpo. */
+    private static int dadosExtrasNoCritico(DadosDaFicha dados) {
+        int extras = dados.raca().codigo().equals("meio-orc") ? 1 : 0;
+        if (dados.classe().codigo().equals(BARBARO) && dados.nivel() >= 9) {
+            extras += dados.nivel() >= 17 ? 3 : dados.nivel() >= 13 ? 2 : 1;
+        }
+        return extras;
+    }
+
+    private static boolean podeNaSegundaMao(Arma arma) {
+        return arma.tem(LEVE) && !arma.aDistancia() && arma.dano() != null;
+    }
+
+    /** Artes marciais: só sem armadura e sem escudo. */
+    private static boolean lutaComoMonge(DadosDaFicha dados) {
+        return dados.classe().codigo().equals(MONGE) && dados.armadura() == null && !dados.escudo();
+    }
+
+    /** Regra: espadas curtas e armas simples corpo a corpo que não sejam pesadas nem de duas mãos. */
+    private static boolean armaDeMonge(ArmaCarregada carregada) {
+        Arma arma = carregada.arma();
+        return carregada.codigo().equals("espada-curta")
+                || (arma.categoria() == CategoriaDeArma.SIMPLES && !arma.aDistancia() && !arma.tem(PESADA) && !arma.tem(DUAS_MAOS));
+    }
+
+    static String dadoDeMonge(int nivel) {
+        return nivel >= 17 ? "1d10" : nivel >= 11 ? "1d8" : nivel >= 5 ? "1d6" : "1d4";
+    }
+
+    private static String oMaior(String dadoDaArma, String dadoDoMonge) {
+        return media(dadoDoMonge) > media(dadoDaArma) ? dadoDoMonge : dadoDaArma;
+    }
+
+    private static double media(String dano) {
+        return Dano.fixo(dano) ? Integer.parseInt(dano) : ExpressaoDeDados.ler(dano).media();
+    }
+}

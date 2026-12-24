@@ -1,6 +1,5 @@
 package br.com.flyrpg.regras.dnd5e.srd;
 
-import static br.com.flyrpg.regras.dnd5e.CategoriaDeItem.ARMA;
 import static br.com.flyrpg.regras.dnd5e.CategoriaDeItem.EQUIPAMENTO;
 import static br.com.flyrpg.regras.dnd5e.CategoriaDeItem.MUNICAO;
 import static br.com.flyrpg.regras.dnd5e.Moeda.PC;
@@ -16,8 +15,8 @@ import br.com.flyrpg.regras.dnd5e.Moeda;
 import br.com.flyrpg.regras.dnd5e.Preco;
 
 /**
- * Equipamento de aventura e armas comuns do SRD 5.1, com preço e peso (em libras).
- * As armas ainda sem dano: isso vem quando a ficha calcular ataques.
+ * Equipamento de aventura do SRD 5.1, com preço e peso (em libras).
+ * As armas ficam em resources/srd/armas.json.
  */
 public final class Equipamentos {
 
@@ -45,26 +44,6 @@ public final class Equipamentos {
     public static final Item GRIMORIO = item("grimorio", "Grimório", EQUIPAMENTO, 3, 50, PO);
     public static final Item BOLSA_DE_COMPONENTES = item("bolsa-de-componentes", "Bolsa de componentes", EQUIPAMENTO, 2, 25, PO);
 
-    // Armas simples
-    public static final Item ADAGA = item("adaga", "Adaga", ARMA, 1, 2, PO);
-    public static final Item CLAVA = item("clava", "Clava", ARMA, 2, 1, PP);
-    public static final Item MACA = item("maca", "Maça", ARMA, 4, 5, PO);
-    public static final Item BORDAO = item("bordao", "Bordão", ARMA, 4, 2, PP);
-    public static final Item LANCA = item("lanca", "Lança", ARMA, 3, 1, PO);
-    public static final Item MACHADINHA = item("machadinha", "Machadinha", ARMA, 2, 5, PO);
-    public static final Item ARCO_CURTO = item("arco-curto", "Arco curto", ARMA, 2, 25, PO);
-    public static final Item BESTA_LEVE = item("besta-leve", "Besta leve", ARMA, 5, 25, PO);
-
-    // Armas marciais
-    public static final Item ESPADA_CURTA = item("espada-curta", "Espada curta", ARMA, 2, 10, PO);
-    public static final Item ESPADA_LONGA = item("espada-longa", "Espada longa", ARMA, 3, 15, PO);
-    public static final Item ESPADA_GRANDE = item("espada-grande", "Espada grande", ARMA, 6, 50, PO);
-    public static final Item RAPIEIRA = item("rapieira", "Rapieira", ARMA, 2, 25, PO);
-    public static final Item MACHADO_DE_BATALHA = item("machado-de-batalha", "Machado de batalha", ARMA, 4, 10, PO);
-    public static final Item MACHADO_GRANDE = item("machado-grande", "Machado grande", ARMA, 7, 30, PO);
-    public static final Item MARTELO_DE_GUERRA = item("martelo-de-guerra", "Martelo de guerra", ARMA, 2, 15, PO);
-    public static final Item ARCO_LONGO = item("arco-longo", "Arco longo", ARMA, 2, 50, PO);
-
     // Munição
     public static final Item FLECHAS = item("flechas", "Flechas (20)", MUNICAO, 1, 1, PO);
     public static final Item VIROTES = item("virotes", "Virotes (20)", MUNICAO, 1.5, 1, PO);
@@ -73,9 +52,6 @@ public final class Equipamentos {
             MOCHILA, SACO_DE_DORMIR, CORDA_DE_CANHAMO, CORDA_DE_SEDA, RACAO, CANTIL, TOCHA, ESTOJO_DE_FOGO,
             KIT_DE_REFEICAO, LANTERNA_COBERTA, OLEO, PE_DE_CABRA, MARTELO, PITAO, ALGIBEIRA, VELA,
             KIT_DE_CURANDEIRO, POCAO_DE_CURA, FERRAMENTAS_DE_LADRAO, AMULETO_SAGRADO, GRIMORIO, BOLSA_DE_COMPONENTES,
-            ADAGA, CLAVA, MACA, BORDAO, LANCA, MACHADINHA, ARCO_CURTO, BESTA_LEVE,
-            ESPADA_CURTA, ESPADA_LONGA, ESPADA_GRANDE, RAPIEIRA, MACHADO_DE_BATALHA, MACHADO_GRANDE,
-            MARTELO_DE_GUERRA, ARCO_LONGO,
             FLECHAS, VIROTES);
 
     private Equipamentos() {
@@ -91,6 +67,6 @@ public final class Equipamentos {
 
     private static Item item(String codigo, String nome, CategoriaDeItem categoria,
                              double pesoEmLibras, int preco, Moeda moeda) {
-        return new Item(codigo, nome, categoria, pesoEmLibras, Preco.de(preco, moeda));
+        return Item.comum(codigo, nome, categoria, pesoEmLibras, Preco.de(preco, moeda));
     }
 }

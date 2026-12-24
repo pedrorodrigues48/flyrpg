@@ -1,5 +1,6 @@
 package br.com.flyrpg.conteudo;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -28,6 +29,13 @@ public interface ConteudoRepository extends JpaRepository<Conteudo, Long> {
 
     @Query("select c from Conteudo c where c.tipo = :tipo and c.codigo = :codigo and" + VISIVEL)
     Optional<Conteudo> visivelPorCodigo(TipoDeConteudo tipo, String codigo, long usuario);
+
+    /** Para o que alguém já usa: vale mesmo apagado ou fora da campanha. Só com códigos que vieram do banco. */
+    List<Conteudo> findByTipoAndCodigoIn(TipoDeConteudo tipo, Collection<String> codigos);
+
+    /** O SRD é público: serve até para quem não entrou. */
+    @Query("select c from Conteudo c where c.tipo = :tipo and c.origem = br.com.flyrpg.conteudo.Origem.SRD order by c.nome, c.id")
+    List<Conteudo> doSrd(TipoDeConteudo tipo);
 
     String NA_CAMPANHA = """
              c.tipo = :tipo and c.apagadoEm is null and exists (

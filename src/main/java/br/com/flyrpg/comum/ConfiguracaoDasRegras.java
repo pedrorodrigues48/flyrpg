@@ -3,6 +3,7 @@ package br.com.flyrpg.comum;
 import br.com.flyrpg.dados.FonteAleatoria;
 import br.com.flyrpg.dados.FonteAleatoriaPadrao;
 import br.com.flyrpg.dados.Rolador;
+import br.com.flyrpg.regras.dnd5e.CalculadoraDeAtaques;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeFicha;
 import br.com.flyrpg.regras.dnd5e.Conjurador;
 import br.com.flyrpg.regras.dnd5e.CriadorDePersonagem;
@@ -38,6 +39,11 @@ public class ConfiguracaoDasRegras {
     @Bean
     CalculadoraDeFicha calculadoraDeFicha() {
         return new CalculadoraDeFicha();
+    }
+
+    @Bean
+    CalculadoraDeAtaques calculadoraDeAtaques() {
+        return new CalculadoraDeAtaques();
     }
 
     @Bean

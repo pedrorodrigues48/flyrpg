@@ -22,7 +22,6 @@ import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.TipoDeArmadura;
 import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
 import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
-import br.com.flyrpg.regras.dnd5e.srd.Equipamentos;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,8 +73,7 @@ public class InventarioService {
 
     @Transactional
     public InventarioDto comprar(long personagemId, long usuarioId, PedidoDeItem pedido) {
-        Item item = Equipamentos.porCodigo(pedido.codigo())
-                .or(() -> conteudos.item(pedido.codigo(), usuarioId).filter(proprio -> proprio.preco() != null))
+        Item item = conteudos.item(pedido.codigo(), usuarioId).filter(aVenda -> aVenda.preco() != null)
                 .orElseThrow(() -> new RegraVioladaException(List.of(
                         "Esse item não está à venda no catálogo: " + pedido.codigo())));
         return mudar(personagemId, usuarioId, inventario -> inventario.comprar(item, pedido.quantidade()));
@@ -140,6 +138,12 @@ public class InventarioService {
         return String.join(", ", partes);
     }
 
+    /** O que o personagem carrega. Quem chama já conferiu que a pessoa pode ver. */
+    @Transactional(readOnly = true)
+    public Inventario doPersonagem(Personagem personagem) {
+        return carregar(personagem);
+    }
+
     private InventarioDto mudar(long personagemId, long usuarioId, UnaryOperator<Inventario> operacao) {
         Personagem personagem = personagens.doDono(personagemId, usuarioId);
         Inventario depois = operacao.apply(carregar(personagem));
@@ -179,11 +183,8 @@ public class InventarioService {
     }
 
     private ItemNoInventario doCatalogo(String codigo, int quantidade, long usuarioId) {
-        return Equipamentos.porCodigo(codigo)
+        return conteudos.item(codigo, usuarioId)
                 .map(item -> ItemNoInventario.de(item, quantidade))
-                .or(() -> Armaduras.porCodigo(codigo)
-                        .map(armadura -> ItemNoInventario.de(armadura).comQuantidade(quantidade)))
-                .or(() -> conteudos.item(codigo, usuarioId).map(item -> ItemNoInventario.de(item, quantidade)))
                 .orElseThrow(() -> new RegraVioladaException(List.of("Item não existe no catálogo: " + codigo)));
     }
 

@@ -3,6 +3,7 @@ package br.com.flyrpg.conteudo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import br.com.flyrpg.ApiTest;
+import br.com.flyrpg.SrdDeTeste;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
 import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
@@ -33,13 +34,15 @@ class CarregadorDoSrdTest extends ApiTest {
         assertThat(quantos(TipoDeConteudo.ANTECEDENTE)).isEqualTo(Antecedentes.todos().size());
         assertThat(quantos(TipoDeConteudo.MAGIA)).isEqualTo(Magias.todas().size());
         assertThat(quantos(TipoDeConteudo.MONSTRO)).isEqualTo(Monstros.todos().size());
-        assertThat(quantos(TipoDeConteudo.ITEM)).isEqualTo(Equipamentos.todos().size() + Armaduras.todas().size());
+        assertThat(quantos(TipoDeConteudo.ITEM)).isEqualTo(Equipamentos.todos().size()
+                + Armaduras.todas().size() + SrdDeTeste.catalogo("armas").size());
     }
 
     @Test
     void guardaOsNumerosDeCadaTipo() {
         assertThat(campo("ITEM", "cota-de-malha", "dados->'armadura'->>'caBase'")).isEqualTo("16");
         assertThat(campo("ITEM", "cota-de-malha", "dados->>'pesoEmLibras'")).isEqualTo("55.0");
+        assertThat(campo("ITEM", "espada-longa", "dados->'arma'->>'dano'")).isEqualTo("1d8");
         assertThat(campo("ITEM", "corda-de-canhamo", "dados->'preco'->>'moeda'")).isEqualTo("PO");
         assertThat(campo("MAGIA", "bola-de-fogo", "dados->>'circulo'")).isEqualTo("3");
         assertThat(campo("MONSTRO", "goblin", "dados->'atributos'->>'destreza'")).isEqualTo("14");

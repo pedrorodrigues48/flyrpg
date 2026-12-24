@@ -8,6 +8,7 @@ import br.com.flyrpg.regras.dnd5e.CodigoProprio;
 import br.com.flyrpg.regras.dnd5e.Efeito;
 import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -105,12 +106,21 @@ public class ConteudoService {
         return conteudos.findById(id);
     }
 
-    /** Um item criado por alguém, se esta pessoa pode ver. */
+    /** O mesmo que {@link #emUso(long)}, pelos códigos guardados nos personagens. */
+    @Transactional(readOnly = true)
+    public List<Conteudo> emUso(TipoDeConteudo tipo, Collection<String> codigos) {
+        return codigos.isEmpty() ? List.of() : conteudos.findByTipoAndCodigoIn(tipo, codigos);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Conteudo> doSrd(TipoDeConteudo tipo) {
+        return conteudos.doSrd(tipo);
+    }
+
+    /** Um item do SRD ou criado por alguém, se esta pessoa pode ver. */
     @Transactional(readOnly = true)
     public Optional<Item> item(String codigo, long usuarioId) {
-        return conteudos.visivelPorCodigo(TipoDeConteudo.ITEM, codigo, usuarioId)
-                .filter(c -> c.getOrigem() == Origem.USUARIO)
-                .map(c -> paraRegra(c, Item.class));
+        return conteudos.visivelPorCodigo(TipoDeConteudo.ITEM, codigo, usuarioId).map(c -> paraRegra(c, Item.class));
     }
 
     public <T> T paraRegra(Conteudo conteudo, Class<T> classe) {
