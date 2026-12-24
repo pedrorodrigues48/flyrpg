@@ -6,6 +6,7 @@ import br.com.flyrpg.conta.dto.PedidoDeCadastro;
 import br.com.flyrpg.conta.dto.PedidoDeLogin;
 import br.com.flyrpg.conta.dto.TokenDeAcesso;
 import br.com.flyrpg.conta.dto.TrocaDeSenha;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,7 +38,7 @@ public class ContaService {
         if (usuarios.existsByEmail(email)) {
             throw new EmailJaCadastradoException(email);
         }
-        Usuario novo = new Usuario(email, senhas.encode(pedido.senha()), pedido.nome().strip());
+        Usuario novo = new Usuario(email, embaralhar(pedido.senha()), pedido.nome().strip());
         return ContaDto.de(usuarios.save(novo));
     }
 
@@ -64,7 +65,7 @@ public class ContaService {
     @Transactional
     public TokenDeAcesso trocarSenha(long usuarioId, TrocaDeSenha pedido, String endereco) {
         Usuario usuario = conferirSenha(usuarioId, pedido.atual(), endereco);
-        usuario.trocarSenha(senhas.encode(pedido.nova())); // o JPA grava a mudança no fim da transação
+        usuario.trocarSenha(embaralhar(pedido.nova())); // o JPA grava a mudança no fim da transação
         eventos.publishEvent(new LoginsDerrubados(usuarioId));
         return emissor.emitirPara(usuario);
     }
@@ -79,6 +80,14 @@ public class ContaService {
         }
         tentativas.zerar(usuario.getEmail(), endereco);
         return usuario;
+    }
+
+    /** O BCrypt aceita até 72 bytes, e uma letra com acento ou um emoji ocupa mais de um. */
+    private String embaralhar(String senha) {
+        if (senha.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("Senha grande demais: use menos caracteres, acentos ou emojis");
+        }
+        return senhas.encode(senha);
     }
 
     /** "Pedro@Email.com" e "pedro@email.com" são a mesma conta. */

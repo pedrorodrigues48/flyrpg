@@ -224,4 +224,12 @@ class ContaApiTest extends ApiTest {
         String resposta = entrar(email, senha).andReturn().getResponse().getContentAsString();
         return JsonPath.read(resposta, "$.token");
     }
+
+    /** 40 "é" são 40 letras, mas 80 bytes: mais do que o BCrypt aceita. */
+    @Test
+    void senhaComMuitosAcentosERecusadaEmPortugues() throws Exception {
+        postar("/api/contas", null, "{ \"email\": \"e@flyrpg.dev\", \"nome\": \"E\", \"senha\": \"" + "é".repeat(40) + "\" }")
+                .andExpect(status().is4xxClientError())
+                .andExpect(jsonPath("$.detail").value("Senha grande demais: use menos caracteres, acentos ou emojis"));
+    }
 }
