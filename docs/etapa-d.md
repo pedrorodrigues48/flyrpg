@@ -22,7 +22,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 
 - [x] 6 · Equipamentos que faltam (237 na fonte) e itens mágicos (362 na fonte), com sintonia (máximo 3) e bônus entrando na ficha. Criar item
 - [x] 7 · Uma subclasse por classe (as 12 do SRD), descrição das características e contador de usos que volta no descanso certo. Criar subclasse
-- [ ] 8 · Multiclasse, talentos, inspiração, idiomas, ferramentas, XP ou marcos, e desfazer o último nível. Criar talento
+- [x] 8 · Multiclasse, talentos, inspiração, idiomas, ferramentas, XP ou marcos, e desfazer o último nível. Criar talento
 
 **Parada: fim do bloco 8**
 
@@ -188,6 +188,8 @@ O que uma conversa nova precisa saber.
 - **Talento** entra no lugar do aumento de atributo. O SRD só tem um (Agarrador); os outros a pessoa cria.
 - **Idiomas e ferramentas** (`/saberes`): a ficha avisa quantos faltam, mas deixa aprender mais, porque isso acontece na história.
 - Os dados de vida da API viraram uma lista, uma linha por tamanho de dado.
+- **`ListaComCriar`** junta a lista, o formulário e as ações (duplicar, editar, apagar) de um tipo. Tela nova usa ela em vez de repetir a montagem.
+- **Decidi por você:** gastar a inspiração na ficha deixa a bandeja em vantagem para a próxima rolagem. O mestre dar XP ou inspiração pela campanha ficou em `docs/ideias.md`.
 
 ## Problemas em aberto
 
