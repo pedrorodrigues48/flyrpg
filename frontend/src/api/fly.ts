@@ -4,7 +4,7 @@ import type {
   Avanco, Caracteristicas, Nivel, OpcoesDaCaracteristica, PedidoDeSubida, Saberes,
   Anotacao, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, Modo, Opcao,
-  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, PedidoDeNevoa, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   ArquivoDeConteudo, CampanhaDoConteudo, ConteudoDaCampanha, Importacao,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -261,12 +261,23 @@ export const agenda = {
 
 export const mapa = {
   ver: (campanhaId: number) => chamar<Mapa>(`/campanhas/${campanhaId}/mapa`),
-  colocar: (campanhaId: number, pedido: { personagemId?: number; nome?: string }) =>
+  colocar: (campanhaId: number, pedido: { personagemId?: number; combatenteId?: number; nome?: string }) =>
     chamar<Mapa>(`/campanhas/${campanhaId}/mapa/fichas`, { metodo: 'POST', corpo: pedido }),
   mover: (campanhaId: number, fichaId: number, x: number, y: number) =>
     chamar<Mapa>(`/campanhas/${campanhaId}/mapa/fichas/${fichaId}`, { metodo: 'PUT', corpo: { x, y } }),
   tirar: (campanhaId: number, fichaId: number) =>
     chamar<Mapa>(`/campanhas/${campanhaId}/mapa/fichas/${fichaId}`, { metodo: 'DELETE' }),
+  /** A do jogador já vem do servidor com a parte escondida coberta. */
+  imagem: (campanhaId: number) => chamarArquivo(`/campanhas/${campanhaId}/mapa/imagem`),
+  trocarImagem: (campanhaId: number, imagem: Blob) =>
+    chamarArquivo(`/campanhas/${campanhaId}/mapa/imagem`, { metodo: 'PUT', arquivo: imagem }),
+  tirarImagem: (campanhaId: number) => chamar<Mapa>(`/campanhas/${campanhaId}/mapa/imagem`, { metodo: 'DELETE' }),
+  mudarGrade: (campanhaId: number, largura: number, altura?: number) =>
+    chamar<Mapa>(`/campanhas/${campanhaId}/mapa/grade`, { metodo: 'PUT', corpo: { largura, altura } }),
+  mudarNevoa: (campanhaId: number, pedido: PedidoDeNevoa) =>
+    chamar<Mapa>(`/campanhas/${campanhaId}/mapa/nevoa`, { metodo: 'PUT', corpo: pedido }),
+  marcarPonto: (campanhaId: number, x: number, y: number) =>
+    chamar<void>(`/campanhas/${campanhaId}/mapa/ponto`, { metodo: 'POST', corpo: { x, y } }),
 }
 
 export const monstrosDaCampanha = {

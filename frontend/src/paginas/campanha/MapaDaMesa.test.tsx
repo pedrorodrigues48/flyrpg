@@ -6,9 +6,13 @@ import { apiFalsa, quando } from '../../testes/apiFalsa'
 import { iniciais } from '../../util/mapa'
 import { MapaDaMesa } from './MapaDaMesa'
 
-const THORIN = { id: 1, nome: 'Thorin Escudo', tipo: 'PERSONAGEM', personagemId: 5, dono: 'Pedro', x: 2, y: 1, podeMover: true } as const
-const GOBLIN = { id: 2, nome: 'Goblin', tipo: 'MARCA', personagemId: null, dono: null, x: 4, y: 4, podeMover: false } as const
-const MAPA: Mapa = { largura: 20, altura: 15, fichas: [THORIN, GOBLIN], foraDoMapa: [] }
+const THORIN = { id: 1, nome: 'Thorin Escudo', tipo: 'PERSONAGEM', personagemId: 5, dono: 'Pedro', x: 2, y: 1, podeMover: true, tamanho: 1, faixa: null, daVez: false, escondida: false } as const
+const GOBLIN = { id: 2, nome: 'Goblin', tipo: 'MARCA', personagemId: null, dono: null, x: 4, y: 4, podeMover: false, tamanho: 1, faixa: null, daVez: false, escondida: false } as const
+const MAPA: Mapa = {
+  largura: 20, altura: 15, metrosPorCasa: 1.5, fichas: [THORIN, GOBLIN], foraDoMapa: [], monstrosFora: [],
+  nevoa: false, reveladas: null, imagem: null,
+}
+const casa = (x: number, y: number) => document.querySelector(`[data-x="${x}"][data-y="${y}"]`)!
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -41,7 +45,7 @@ describe('mapa da mesa', () => {
     render(<MapaDaMesa campanhaId={3} souMestre={false} />)
 
     await userEvent.click(await screen.findByRole('button', { name: /Goblin/ }))
-    expect(screen.getByText(/Personagem de/)).toBeInTheDocument()
+    expect(screen.getByText('Quem move é o mestre.')).toBeInTheDocument()
     await userEvent.click(document.querySelector('[data-x="9"][data-y="9"]')!)
     expect(chamadas.some((c) => c.metodo === 'PUT')).toBe(false)
   })
@@ -77,6 +81,40 @@ describe('mapa da mesa', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Pôr Thorin' }))
     await vi.waitFor(() => expect(chamadas.filter((c) => c.metodo === 'POST')).toHaveLength(2))
+  })
+
+  it('a régua mede em metros, com a diagonal valendo uma casa', async () => {
+    const chamadas = apiFalsa(quando('GET', '/campanhas/3/mapa', { corpo: MAPA }))
+    render(<MapaDaMesa campanhaId={3} souMestre={false} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Régua' }))
+    await userEvent.click(screen.getByRole('button', { name: /Thorin/ })) // medir a partir de uma ficha não a escolhe
+    await userEvent.click(casa(6, 3))
+    expect(screen.getByText('6 m')).toBeInTheDocument()
+    expect(chamadas.some((c) => c.metodo !== 'GET')).toBe(false)
+  })
+
+  it('o mestre revela uma área com dois toques e vê o que está na névoa', async () => {
+    const naNevoa: Mapa = { ...MAPA, nevoa: true, reveladas: '1'.repeat(40) + '0'.repeat(260), fichas: [{ ...GOBLIN, tipo: 'MONSTRO', escondida: true, podeMover: true }] }
+    const chamadas = apiFalsa(
+      quando('PUT', '/campanhas/3/mapa/nevoa', { corpo: naNevoa }),
+      quando('GET', '/campanhas/3/mapa', { corpo: naNevoa }),
+    )
+    render(<MapaDaMesa campanhaId={3} souMestre />)
+    expect(await screen.findByRole('button', { name: 'Goblin, coluna 5, linha 5, na névoa' })).toBeInTheDocument()
+    expect(document.querySelectorAll('[data-nevoa]')).toHaveLength(260)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Revelar' }))
+    await userEvent.click(casa(5, 5))
+    await userEvent.click(casa(2, 3))
+    await vi.waitFor(() => expect(chamadas.find((c) => c.metodo === 'PUT')?.corpo).toEqual({ revelar: true, area: { x1: 5, y1: 5, x2: 2, y2: 3 } }))
+  })
+
+  it('o jogador não tem as ferramentas do mestre', async () => {
+    apiFalsa(quando('GET', '/campanhas/3/mapa', { corpo: { ...MAPA, nevoa: true, reveladas: '1'.repeat(300) } }))
+    render(<MapaDaMesa campanhaId={3} souMestre={false} />)
+    expect(await screen.findByRole('button', { name: 'Marcar ponto' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Revelar' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Preparar o mapa')).not.toBeInTheDocument()
   })
 
   it('iniciais de um ou mais nomes', () => {

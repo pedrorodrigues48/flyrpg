@@ -884,19 +884,36 @@ export type Agenda = {
 export type FichaNoMapa = {
   id: number
   nome: string
-  tipo: 'PERSONAGEM' | 'MARCA'
+  tipo: 'PERSONAGEM' | 'MONSTRO' | 'MARCA'
   personagemId: number | null
   dono: string | null
   x: number
   y: number
   podeMover: boolean
+  /** Em casas de lado: um monstro Grande tem 2. */
+  tamanho: number
+  /** Só nos monstros. */
+  faixa: FaixaDePv | null
+  daVez: boolean
+  /** Está na névoa: só o mestre recebe (e o dono, no próprio personagem). */
+  escondida: boolean
 }
+/** O jogador só recebe o que já foi revelado. "imagem" é a versão dela, para saber quando buscar de novo. */
 export type Mapa = {
   largura: number
   altura: number
+  metrosPorCasa: number
   fichas: FichaNoMapa[]
   foraDoMapa: { personagemId: number; nome: string; dono: string; meu: boolean }[]
+  /** Só o mestre recebe. */
+  monstrosFora: { combatenteId: number; nome: string }[]
+  nevoa: boolean
+  /** Uma casa por letra, linha por linha: 1 revelada, 0 escondida; null sem névoa. */
+  reveladas: string | null
+  imagem: number | null
 }
+export type AreaDoMapa = { x1: number; y1: number; x2: number; y2: number }
+export type PedidoDeNevoa = { ligada?: boolean; revelar?: boolean; area?: AreaDoMapa }
 
 /** Gasta um espaço de magia no golpe que acabou de acertar. */
 export type PedidoDeDestruicao = {

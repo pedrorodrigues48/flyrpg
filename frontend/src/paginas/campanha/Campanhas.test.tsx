@@ -35,6 +35,8 @@ function abrir(rota: string) {
 
 afterEach(() => vi.unstubAllGlobals())
 
+const MAPA_VAZIO = { largura: 20, altura: 15, metrosPorCasa: 1.5, fichas: [], foraDoMapa: [], monstrosFora: [], nevoa: false, reveladas: null, imagem: null }
+
 describe('campanhas', () => {
   it('sem campanha nenhuma, a tela diz o que fazer', async () => {
     apiFalsa(quando('GET', '/campanhas', { corpo: [] }))
@@ -97,7 +99,7 @@ describe('campanhas', () => {
       quando('GET', '/campanhas/3/sessoes', { corpo: [] }),
       quando('GET', '/campanhas/3/handouts', { corpo: [] }),
       quando('GET', '/campanhas/3/chat', { corpo: [] }),
-      quando('GET', '/campanhas/3/mapa', { corpo: { largura: 20, altura: 15, fichas: [], foraDoMapa: [] } }),
+      quando('GET', '/campanhas/3/mapa', { corpo: MAPA_VAZIO }),
       quando('GET', '/campanhas/3/agenda', { corpo: { meus: [], celulas: [], totalDeMembros: 1, melhores: [] } }),
       quando('GET', '/campanhas/3/rolagens', { corpo: [] }),
       quando('GET', '/api/rolagens', { corpo: [] }),
@@ -140,7 +142,7 @@ describe('campanhas', () => {
       quando('GET', '/campanhas/3/sessoes', { corpo: [] }),
       quando('GET', '/campanhas/3/handouts', { corpo: [] }),
       quando('GET', '/campanhas/3/chat', { corpo: [] }),
-      quando('GET', '/campanhas/3/mapa', { corpo: { largura: 20, altura: 15, fichas: [], foraDoMapa: [] } }),
+      quando('GET', '/campanhas/3/mapa', { corpo: MAPA_VAZIO }),
       quando('GET', '/campanhas/3/agenda', { corpo: { meus: [], celulas: [], totalDeMembros: 1, melhores: [] } }),
       quando('GET', '/campanhas/3/escudo', { corpo: { grupo: [] } }),
       quando('GET', '/campanhas/3/combate', { corpo: { ativo: false, rodada: 0, turnoAtualId: null, combatentes: [] } }),

@@ -8,11 +8,32 @@
   margin-bottom: var(--ds-2);
 }
 
+/* No celular a casa tem tamanho para o dedo, e o mapa rola dentro da própria janela */
+.janela {
+  --casa-minima: 0;
+
+  overflow-x: auto;
+}
+
+@media (max-width: 700px) {
+  .janela {
+    --casa-minima: 30px;
+  }
+}
+
 .grade {
   display: grid;
   width: 100%;
+  min-width: max-content;
   border: 1px solid var(--ds-sup-borda);
   background: var(--ds-sup-fraco);
+  background-size: 100% 100%;
+}
+
+@media (min-width: 701px) {
+  .grade {
+    min-width: 0;
+  }
 }
 
 .casa {
@@ -23,11 +44,62 @@
   border: 1px solid var(--ds-sup-borda);
   cursor: pointer;
   min-width: 0;
+  position: relative;
+}
+
+/* Com imagem, a linha da grade não pode esconder o desenho */
+.grade[data-imagem] .casa {
+  border-color: color-mix(in srgb, var(--ds-sup-borda) 35%, transparent);
+}
+
+/* O jogador vê a névoa fechada; o mestre enxerga através dela */
+.casa[data-nevoa],
+.grade[data-imagem] .casa[data-nevoa] {
+  border-color: transparent;
+  background: var(--ds-tinta);
+}
+
+.grade[data-mestre] .casa[data-nevoa] {
+  background: color-mix(in srgb, var(--ds-tinta) 60%, transparent);
+}
+
+.casa[data-marcada] {
+  outline: 3px solid var(--ds-acento);
+  outline-offset: -3px;
+}
+
+.ponto {
+  position: absolute;
+  inset: -40%;
+  z-index: 3;
+  border: 4px solid var(--ds-acento);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: pulsar 1s ease-out infinite;
+}
+
+@keyframes pulsar {
+  from {
+    transform: scale(0.4);
+  }
+
+  to {
+    transform: scale(1.1);
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ponto {
+    animation: none;
+  }
 }
 
 .ficha {
-  width: 88%;
-  height: 88%;
+  position: absolute;
+  top: 6%;
+  left: 6%;
+  z-index: 1;
   border-radius: 50%;
   border: 2px solid var(--ds-acento);
   background: var(--ds-sup-campo);
@@ -39,9 +111,35 @@
   cursor: pointer;
 }
 
-.marca {
+.ficha[data-tipo='MARCA'] {
   border-style: dashed;
   border-color: var(--ds-sup-texto);
+}
+
+.ficha[data-tipo='MONSTRO'] {
+  border-radius: var(--ds-raio);
+  border-color: var(--ds-sup-texto);
+}
+
+.ficha[data-faixa='BAIXO'] {
+  border-color: var(--ds-pv-baixo);
+}
+
+.ficha[data-faixa='CRITICO'] {
+  border-color: var(--ds-pv-critico);
+}
+
+.ficha[data-faixa='MORTO'] {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.ficha[data-vez] {
+  outline: 3px solid var(--ds-acento);
+}
+
+.ficha[data-escondida] {
+  opacity: 0.6;
 }
 
 .escolhida {
@@ -66,4 +164,33 @@
 
 .formulario > label {
   flex: 1;
+}
+
+.preparar {
+  margin-top: var(--ds-3);
+}
+
+.preparar summary {
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.painel {
+  display: grid;
+  justify-items: start;
+  gap: var(--ds-2);
+}
+
+.painel .formulario {
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+
+.marcar {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+  min-height: 44px;
 }
