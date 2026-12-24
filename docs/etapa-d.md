@@ -1,0 +1,98 @@
+# Etapa D (Ecossistema)
+
+Este arquivo é a **fonte da verdade do progresso**. Para continuar numa conversa nova, diga: **"segue o docs/etapa-d.md"**.
+Antes de mexer em qualquer coisa, leia também `docs/arquitetura.md` e a seção [Decisões](#decisões) daqui.
+
+Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` e sem push até o Pedro testar.**
+
+## Blocos
+
+### Parte 1 · Base
+- [x] 1 · GitHub Actions rodando os testes da API e das telas a cada push
+- [ ] 2 · Tabela `conteudo` (SRD e conteúdo do usuário: dono, origem, fonte, permissões e efeitos). Migrar o catálogo atual e também os itens próprios e os monstros próprios que já existem, sem quebrar personagens e campanhas, com teste da migração. Componentes únicos de lista e de formulário para todos os tipos
+
+**Parada: fim do bloco 2**
+
+### Parte 2 · Jogar de verdade (cada bloco já entrega o "Criar" do seu tipo)
+- [ ] 3 · Ataques na ficha: dano e propriedades das armas, bônus calculado, 1 clique rola ataque e dano, crítico, vantagem ou desvantagem vinda das condições. Criar arma
+- [ ] 4 · Todas as magias do SRD 5.1 (319) com descrição; conjurar já rola ataque, dano ou cura e mostra a CD. Criar magia
+- [ ] 5 · Todos os monstros do SRD 5.1 (334) com ações; o mestre rola pelo rastreador e aplica o dano no alvo, com resistência, imunidade e vulnerabilidade. Criar monstro
+
+**Parada: fim do bloco 5**
+
+- [ ] 6 · Equipamentos que faltam (237 na fonte) e itens mágicos (362 na fonte), com sintonia (máximo 3) e bônus entrando na ficha. Criar item
+- [ ] 7 · Uma subclasse por classe (as 12 do SRD), descrição das características e contador de usos que volta no descanso certo. Criar subclasse
+- [ ] 8 · Multiclasse, talentos, inspiração, idiomas, ferramentas, XP ou marcos, e desfazer o último nível. Criar talento
+
+**Parada: fim do bloco 8**
+
+### Parte 3 · Fechar o conteúdo do usuário
+- [ ] 9 · Criar raça e antecedente dentro da criação de personagem, e revisar para todos os tipos funcionarem igual na criação, na ficha, ao subir de nível, no inventário e nos encontros
+- [ ] 10 · Liberar para uma campanha, com aprovação do mestre. Importar e exportar em JSON a partir das próprias listas, com modelo pronto e erros claros
+
+**Parada: fim do bloco 10**
+
+### Parte 4 · Mesa e mestre
+- [ ] 11 · Combate: jogador rola a própria iniciativa, condições com duração em rodadas, aviso de concentração, registro do combate e desfazer
+- [ ] 12 · Mapa: imagem de fundo, tamanho da grade, fichas de monstros, névoa que o mestre revela, régua e marcar um ponto para todos
+- [ ] 13 · Loja da campanha, baú do grupo e gerador de tesouro
+- [ ] 14 · Preparação: tabelas aleatórias próprias, calendário do mundo e resumo "na última sessão..."
+- [ ] 15 · Personagens prontos para começar em 1 minuto, duplicar personagem, exportar e importar em JSON, ficha em PDF
+
+**Parada: fim do bloco 15**
+
+### Parte 5 · Acabamento
+- [ ] 16 · Conta: trocar senha, limite de tentativas de login, baixar meus dados e apagar conta
+- [ ] 17 · Instalar no celular como app (PWA), com a ficha abrindo sem internet só para leitura
+- [ ] 18 · Item 4 "Qualidade" da Evolução do design (instruções locais do projeto): fazer o que faltar
+- [ ] 19 · Testes de ponta a ponta dos fluxos principais (usar o Edge já instalado, sem baixar navegador) e revisão de segurança e de desempenho
+- [ ] 20 · README com prints, `docs/como-testar.md` e `docs/estudo.md` atualizados
+
+**Parada: fim do bloco 20**
+
+## Conteúdo do usuário (homebrew ou do livro que a pessoa tem)
+
+- NÃO é uma área separada do site: fica junto de cada coisa, no lugar onde se usa.
+- Toda lista ou busca (magias, itens, armas, monstros, raças, subclasses, antecedentes, talentos) tem um botão "Criar" ali mesmo, ex.: "Criar magia" na tela de magias. Ao salvar, já aparece na lista e o usuário continua de onde estava, sem perder o que preencheu.
+- SRD e conteúdo próprio aparecem na mesma lista e funcionam igual, com etiqueta discreta ("Meu", "Da campanha" ou o nome da fonte) e filtro por origem.
+- Se a busca não achar nada, oferecer "Criar '<o que foi digitado>'".
+- Formulário curto: só o essencial aparece, o resto fica em "Mais opções". Campo opcional "fonte" (ex.: nome do livro e página) e opção de duplicar algo do SRD e editar.
+- O que muda números é escolhido em campos, numa lista fechada de efeitos (bônus em atributo, CA, ataque, dano, salvaguarda, perícia, PV, deslocamento, resistência, usos por descanso, magia concedida) que a ficha aplica sozinha. O que não couber fica como texto na ficha.
+- Editar, duplicar, apagar e "liberar para a campanha" ficam no próprio item.
+- Nasce privado e nunca é público: quem não é o dono nem da campanha onde foi liberado recebe 404, com teste.
+- Se for apagado ou sair da campanha, personagens que já usam não podem quebrar, com teste.
+
+## Dados e tradução
+
+- Nenhum dado do jogo de memória: usar os JSON de `src/2014/en` do `github.com/5e-bits/5e-database` (só os arquivos necessários), convertidos por um script guardado no repositório. Testes comparam quantidade e valores com a fonte. O que não estiver lá, não inventar: anotar em `docs/ideias.md`.
+- Traduzir as descrições completas para português, em lotes com commit. Criar antes `docs/glossario.md` com os termos e nomes que o projeto já usa, e seguir ele sempre. Distâncias em metros e peso em libras, como já é hoje.
+- Um teste acusa descrição vazia, ainda em inglês, ou com dado e CD diferentes do original.
+- Conferir as licenças e deixar a atribuição certa no README. Nenhum conteúdo de livro pago no repositório, nem em testes ou exemplos: inventar os exemplos.
+
+## Regras
+
+- Regras do jogo em Java puro com JUnit; as telas não calculam regra.
+- O jogador nunca recebe da API o que só o mestre pode ver (névoa, PV de monstro, rolagem secreta), com teste.
+- Telas no design system que já existe, funcionando no celular. Abrir cada tela nova no navegador e conferir antes de fechar o bloco.
+- Migração do Flyway já existente nunca é editada: criar uma nova.
+- Durante o bloco, rodar só os testes do que mudou. No fim do bloco, `./testar.cmd` completo em OK, commit e [x] aqui. Nunca apagar nem afrouxar um teste para passar.
+- Se um problema resistir a 3 tentativas diferentes: deixar o que funciona commitado, anotar aqui, avisar no fim e seguir para o que não depende dele.
+- Seguir de um bloco para o outro sem esperar. Parar só no fim dos blocos 2, 5, 8, 10, 15 e 20, ou se precisar de decisão do Pedro ou de um download acima de 50 MB. Em cada parada, com tudo commitado: o que ficou pronto, problemas em aberto e um roteiro de teste de 5 minutos.
+- Ideia nova no caminho vai para `docs/ideias.md`. Ficam de fora: hospedagem (AWS ou qualquer outra) e outros sistemas de RPG.
+- `docs/estudo-com-claude-chat.md` é do Pedro: não mexer nem commitar.
+
+## Decisões
+
+O que uma conversa nova precisa saber.
+
+- **Backup do banco local** antes da etapa (23/12/2026): `D:\Projetos\backups-flyrpg\flyrpg-antes-da-etapa-d-2026-12-23.dump`, fora do repositório. Para voltar a ele, com a API parada e o Docker aberto, no Git Bash, na pasta do projeto:
+  ```bash
+  docker compose up -d
+  docker compose exec -T postgres dropdb -U flyrpg --force flyrpg
+  docker compose exec -T postgres createdb -U flyrpg flyrpg
+  docker compose exec -T postgres pg_restore -U flyrpg -d flyrpg < /d/Projetos/backups-flyrpg/flyrpg-antes-da-etapa-d-2026-12-23.dump
+  ```
+
+## Problemas em aberto
+
+Nenhum por enquanto.
