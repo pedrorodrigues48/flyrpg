@@ -222,7 +222,17 @@ export type PedidoDePersonagem = {
   periciasDaClasse: Pericia[]
   periciasDaRaca: Pericia[]
   atributosDaRaca: Atributo[]
+  /** Sem isto, o personagem começa de mochila vazia. */
+  equipamento?: { classe: EscolhaDeEquipamento[]; antecedente: EscolhaDeEquipamento[] }
 }
+type ItemContado = { codigo: string; quantidade: number }
+export type OpcaoDeEquipamento = {
+  itens: ItemContado[]
+  livre: { quantidade: number; nome: string; codigos: string[] } | null
+  seSouberUsar: boolean
+}
+export type EquipamentoInicial = { itens: ItemContado[]; po: number; escolhas: OpcaoDeEquipamento[][] }
+export type EscolhaDeEquipamento = { opcao: number; livres: string[] }
 export type ValorRolado = { dados: number[]; descartado: number; valor: number }
 export type RolagemDeAtributos = { id: number; valores: number[]; detalhes: ValorRolado[] }
 

@@ -17,8 +17,9 @@ import { useAcao, useCarregar } from '../../util/usarDados'
 import { useTema } from '../../tema/tema'
 import estilo from './CriarPersonagem.module.css'
 import { PassoAtributos, type Distribuicao } from './PassoAtributos'
+import { PassoEquipamento, type Respostas } from './PassoEquipamento'
 
-const PASSOS = ['Raça', 'Classe', 'Antecedente', 'Atributos', 'Perícias', 'Nome']
+const PASSOS = ['Raça', 'Classe', 'Antecedente', 'Atributos', 'Perícias', 'Equipamento', 'Nome']
 const TAMANHO_MAXIMO_DO_NOME = 60
 const COMPRA_INICIAL: Atributos = { forca: 8, destreza: 8, constituicao: 8, inteligencia: 8, sabedoria: 8, carisma: 8 }
 
@@ -29,7 +30,7 @@ async function carregarCompendio(): Promise<Compendio> {
   return { classes, idiomas, ferramentas }
 }
 
-/** Criação de personagem em seis passos; a API confere tudo de novo ao criar. */
+/** Criação de personagem em sete passos; a API confere tudo de novo ao criar. */
 export function CriarPersonagem() {
   // Por enquanto todo personagem novo é de D&D 5e: a criação já usa o tema dele
   useTema('dnd5e')
@@ -49,6 +50,9 @@ export function CriarPersonagem() {
   const [atributosDaRaca, setAtributosDaRaca] = useState<Atributo[]>([])
   const [periciasDaClasse, setPericiasDaClasse] = useState<Pericia[]>([])
   const [periciasDaRaca, setPericiasDaRaca] = useState<Pericia[]>([])
+  const [comEquipamento, setComEquipamento] = useState(true)
+  const [daClasse, setDaClasse] = useState<Respostas | null>(null)
+  const [doAntecedente, setDoAntecedente] = useState<Respostas | null>(null)
   const [nome, setNome] = useState('')
 
   if (!dados.dados) {
@@ -79,6 +83,9 @@ export function CriarPersonagem() {
   const livres = classe?.opcoesDePericia.filter((p) => !periciasProntas.has(p)).length ?? 0
   const opcoesDaClasse = classe && livres >= classe.periciasAEscolher ? classe.opcoesDePericia : (Object.keys(PERICIAS) as Pericia[])
 
+  // Quem criou o próprio antecedente não disse o que ele carrega
+  const antecedenteTemLista = conteudoDoAntecedente?.origem === 'SRD'
+
   const faltando: string[][] = [
     raca ? [] : ['Escolha uma raça.'],
     classe ? [] : ['Escolha uma classe.'],
@@ -99,6 +106,7 @@ export function CriarPersonagem() {
         ? [`Escolha ${raca.periciasAEscolher} perícias da raça.`]
         : []),
     ],
+    !comEquipamento || (respondeu(daClasse) && (!antecedenteTemLista || respondeu(doAntecedente))) ? [] : ['Responda todas as escolhas.'],
     nome.trim() ? [] : ['Dê um nome ao personagem.'],
   ]
   const passoPronto = (indice: number) => faltando[indice]!.length === 0
@@ -114,12 +122,14 @@ export function CriarPersonagem() {
 
   function escolherAntecedente(escolhido: Conteudo<DadosDeAntecedente>) {
     setConteudoDoAntecedente(escolhido)
+    setDoAntecedente(null)
     setPericiasDaRaca([])
     setPericiasDaClasse([])
   }
 
   function escolherClasse(codigo: string) {
     setCodigoDaClasse(codigo)
+    setDaClasse(null)
     setPericiasDaClasse([])
   }
 
@@ -154,6 +164,9 @@ export function CriarPersonagem() {
         periciasDaClasse,
         periciasDaRaca,
         atributosDaRaca,
+        equipamento: comEquipamento
+          ? { classe: prontas(daClasse), antecedente: antecedenteTemLista ? prontas(doAntecedente) : [] }
+          : undefined,
       }),
     )
     if (criado) navegar(`/personagens/${criado.id}`)
@@ -279,7 +292,33 @@ export function CriarPersonagem() {
           </div>
         )}
 
-        {passo === 5 && (
+        {passo === 5 && classe && antecedente && (
+          <div className={estilo.passo}>
+            <label className={estilo.marcar}>
+              <input type="checkbox" checked={comEquipamento} onChange={(e) => setComEquipamento(e.target.checked)} />
+              Começar com o equipamento da classe e do antecedente
+            </label>
+            {comEquipamento ? (
+              <>
+                <PassoEquipamento de={classe.codigo} nome={classe.nome} respostas={daClasse ?? []} responder={setDaClasse} />
+                {antecedenteTemLista ? (
+                  <PassoEquipamento
+                    de={antecedente.codigo}
+                    nome={antecedente.nome}
+                    respostas={doAntecedente ?? []}
+                    responder={setDoAntecedente}
+                  />
+                ) : (
+                  <p className="discreto">{antecedente.nome} não tem lista de equipamento: acrescente o que faltar no inventário.</p>
+                )}
+              </>
+            ) : (
+              <p className="discreto">Ele começa de mochila vazia. Você compra e acrescenta tudo no inventário.</p>
+            )}
+          </div>
+        )}
+
+        {passo === 6 && (
           <div className={estilo.passo}>
             <label className="campo">
               <span>Nome do personagem</span>
@@ -327,6 +366,11 @@ export function CriarPersonagem() {
     </div>
   )
 }
+
+/** null: a pessoa ainda não abriu as escolhas. */
+const respondeu = (respostas: Respostas | null) =>
+  respostas !== null && respostas.length > 0 && respostas.every((r) => r !== undefined && r.livres.every(Boolean))
+const prontas = (respostas: Respostas | null) => (respostas ?? []).flatMap((r) => (r ? [r] : []))
 
 /** O que já foi escolhido fica à vista enquanto a pessoa lê as outras opções. */
 function Escolha({ nome, children }: { nome?: string; children: ReactNode }) {

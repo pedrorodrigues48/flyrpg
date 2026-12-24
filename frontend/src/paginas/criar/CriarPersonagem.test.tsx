@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -27,10 +27,31 @@ const GUERREIRO = {
   opcoesDePericia: ['ATLETISMO', 'PERCEPCAO', 'HISTORIA'],
 }
 
+const DO_GUERREIRO = {
+  equipamento: {
+    itens: [{ codigo: 'mochila', quantidade: 1 }], po: 0,
+    escolhas: [
+      [
+        { itens: [{ codigo: 'escudo', quantidade: 1 }], livre: { quantidade: 1, nome: 'uma arma marcial', codigos: ['malho', 'alabarda'] }, seSouberUsar: false },
+        { itens: [{ codigo: 'machadinha', quantidade: 2 }], livre: null, seSouberUsar: true },
+      ],
+    ],
+  },
+  nomes: { mochila: 'Mochila', escudo: 'Escudo', malho: 'Malho', alabarda: 'Alabarda', machadinha: 'Machadinha' },
+}
+const DO_ACOLITO = {
+  equipamento: {
+    itens: [], po: 15,
+    escolhas: [[{ itens: [], livre: { quantidade: 1, nome: 'um símbolo sagrado', codigos: ['amuleto'] }, seSouberUsar: false }]],
+  },
+  nomes: { amuleto: 'Amuleto' },
+}
+
 function abrir(...rotas: Parameters<typeof apiFalsa>) {
   const chamadas = apiFalsa(
     ...rotas,
     quando('GET', '/conteudos?tipo=RACA', { corpo: [ANAO] }), quando('GET', '/conteudos?tipo=ANTECEDENTE', { corpo: [ACOLITO] }),
+    quando('GET', '/equipamento-inicial/guerreiro', { corpo: DO_GUERREIRO }), quando('GET', '/equipamento-inicial/acolito', { corpo: DO_ACOLITO }),
     quando('GET', '/compendio/classes', { corpo: [GUERREIRO] }), quando('GET', '/compendio/idiomas', { corpo: [{ codigo: 'comum', nome: 'Comum' }] }),
     quando('GET', '/compendio/ferramentas', { corpo: [{ codigo: 'lira', nome: 'Lira' }] }),
   )
@@ -78,12 +99,22 @@ describe('criar personagem', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: /História/ }))
     await userEvent.click(screen.getByRole('checkbox', { name: /Medicina/ }))
     await clicar('Continuar')
+
+    const guerreiro = await screen.findByRole('region', { name: 'Equipamento de Guerreiro' })
+    expect(within(guerreiro).getByText('Mochila')).toBeInTheDocument()
+    expect(within(guerreiro).getByRole('radio', { name: '2 × Machadinha (se souber usar)' })).toBeInTheDocument()
+    await userEvent.click(within(guerreiro).getByRole('radio', { name: 'Uma arma marcial + Escudo' }))
+    await userEvent.selectOptions(within(guerreiro).getByLabelText('Qual'), 'Malho')
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
+    await userEvent.selectOptions(within(await screen.findByRole('region', { name: 'Equipamento de Acólito' })).getByLabelText('Qual'), 'Amuleto')
+    await clicar('Continuar')
     await userEvent.type(screen.getByLabelText('Nome do personagem'), 'Marina')
     await clicar('Criar personagem')
 
     expect(await screen.findByText('Ficha aberta')).toBeInTheDocument()
     expect(chamadas.findLast((c) => c.metodo === 'POST')?.corpo).toMatchObject({
       raca: 'proprio-povo-do-sal', antecedente: 'acolito', periciasDaClasse: ['HISTORIA', 'MEDICINA'],
+      equipamento: { classe: [{ opcao: 0, livres: ['malho'] }], antecedente: [{ opcao: 0, livres: ['amuleto'] }] },
     })
   })
 
