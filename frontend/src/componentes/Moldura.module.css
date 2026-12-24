@@ -1,5 +1,6 @@
 .moldura {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   min-height: 100vh;
 }
@@ -66,6 +67,26 @@
 }
 
 @media (max-width: 640px) {
+  .topo {
+    padding: 12px;
+    justify-content: space-between;
+  }
+
+  /* O menu ganha a linha de baixo inteira: ao lado da marca ele não cabe */
+  .menu {
+    order: 1;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .menu a {
+    flex: 1 0 auto;
+    padding: 10px 6px;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
   .conteudo {
     padding: 18px 12px;
   }
