@@ -20,7 +20,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 
 **Parada: fim do bloco 5**
 
-- [ ] 6 · Equipamentos que faltam (237 na fonte) e itens mágicos (362 na fonte), com sintonia (máximo 3) e bônus entrando na ficha. Criar item
+- [x] 6 · Equipamentos que faltam (237 na fonte) e itens mágicos (362 na fonte), com sintonia (máximo 3) e bônus entrando na ficha. Criar item
 - [ ] 7 · Uma subclasse por classe (as 12 do SRD), descrição das características e contador de usos que volta no descanso certo. Criar subclasse
 - [ ] 8 · Multiclasse, talentos, inspiração, idiomas, ferramentas, XP ou marcos, e desfazer o último nível. Criar talento
 
@@ -92,6 +92,7 @@ O que uma conversa nova precisa saber.
   docker compose exec -T postgres createdb -U flyrpg flyrpg
   docker compose exec -T postgres pg_restore -U flyrpg -d flyrpg < /d/Projetos/backups-flyrpg/flyrpg-antes-da-etapa-d-2026-12-23.dump
   ```
+- **Segundo backup** (24/12/2026), antes de mexer nas tabelas de personagem (blocos 6 a 8): `flyrpg-antes-do-bloco-6-2026-12-24.dump`, na mesma pasta. Para voltar a ele, os mesmos comandos, trocando o nome do arquivo no último. **Não apagar nenhum dos dois.**
 
 ### Ajustes do Pedro (24/12/2026)
 - **Teste pendente:** os blocos 1 e 2 ainda não foram testados pelo Pedro. O roteiro da próxima parada (fim do bloco 5) inclui o que ficou pendente deles. **Não apagar o backup do banco.**
@@ -141,6 +142,17 @@ O que uma conversa nova precisa saber.
 - No formulário, "habilidades" e "defesas" são listas (`EditorDeHabilidades`, `EditorDeDefesas`). `FichaDoMonstro` é a mesma nas três telas.
 - A ficha do jogador busca o PV a cada 5 segundos, porque agora o mestre mexe nele.
 - A API comprime as respostas: a lista de monstros é grande e a internet pode ser lenta.
+
+### Bloco 6
+- **599 itens gerados:** `armas.json` (37), `equipamentos.json` (200) e `itens-magicos.json` (362). O que os itens mudam na ficha está em `scripts/srd/itens-do-texto.mjs`. `Armaduras.java` e `Equipamentos.java` só existem nos testes, para provar que os itens antigos não mudaram.
+- **O que está em uso mora na linha do item** (`item_inventario.em_uso` e `sintonizado`, V25), não mais no personagem. A migração foi ensaiada numa cópia do banco: os 43 personagens responderam os mesmos números antes e depois.
+- **Regras em `Equipamento`:** uma armadura e um escudo por vez, no máximo 3 sintonias, classe e raça conferidas. Sem a sintonia, o item vale só como o item comum de que é feito.
+- **Arma ou armadura mágica que serve para várias** ("Arma +1"): o código no inventário junta as duas partes, `arma-1:espada-longa`. Quem monta é o `CatalogoDeItens`. Uma família de itens (Cinto da Força do Gigante) é só para ler; entram as versões dela.
+- **Efeitos novos na lista fechada:** atributo mínimo, PV por nível, iniciativa, proficiência, CA sem armadura, ataque e CD de magia. PERICIA sem alvo vale para todas (era recusado), por causa da Pedra da Boa Sorte.
+- Ataque e dano de uma arma mágica valem só para ela; os de outro item valem para todas as armas (ou para o grupo escolhido).
+- A ficha calcula com `PersonagemService.dadosDaFicha`, que junta as escolhas do personagem com o que ele usa (`FonteDoEquipamento`).
+- **Não entra na ficha sozinho:** o que depende de cargas, de uma ação ou da situação. Fica na descrição.
+- Correção que veio junto: a CD de magia no Escudo do Mestre agora sai da ficha, com os itens.
 
 ## Problemas em aberto
 
