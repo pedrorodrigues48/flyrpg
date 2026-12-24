@@ -33,7 +33,7 @@
           {
             "nome": "Língua em Brasa",
             "onde": "ACAO",
-            "descricao": "Ataque corpo a corpo: +4 para acertar, alcance 3 m, um alvo.",
+            "descricao": "Ataque corpo a corpo: +4 para acertar, alcance 3 m, um alvo. Acerto: 5 (1d6 + 2) de dano de fogo.",
             "ataque": 4,
             "danos": [{ "dados": "1d6+2", "tipo": "FOGO" }]
           }

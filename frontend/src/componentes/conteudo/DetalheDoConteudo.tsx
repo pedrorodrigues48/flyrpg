@@ -5,6 +5,7 @@ import { DetalheDaSubclasse } from './DetalheDaSubclasse'
 import { DetalheDoItem } from './DetalheDoItem'
 import { DetalheDoTalento } from './DetalheDoTalento'
 import { FichaDoMonstro } from './FichaDoMonstro'
+import { entradaDeItem } from './itens'
 
 const SEM_NOMES = new Map<string, string>()
 
@@ -12,7 +13,12 @@ const SEM_NOMES = new Map<string, string>()
 export function DetalheDoConteudo({ conteudo: c }: { conteudo: QualquerConteudo }) {
   switch (c.tipo) {
     case 'ITEM':
-      return <DetalheDoItem item={c.dados} efeitos={c.efeitos} nomes={SEM_NOMES} />
+      return (
+        <>
+          <p className="ds-rotulo">{entradaDeItem(c, 'KG').resumo}</p>
+          <DetalheDoItem item={c.dados} efeitos={c.efeitos} nomes={SEM_NOMES} />
+        </>
+      )
     case 'MAGIA':
       return <DetalheDaMagia magia={c.dados} classes={c.dados.classes} />
     case 'MONSTRO':
