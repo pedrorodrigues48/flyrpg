@@ -50,6 +50,9 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 
 **Parada: fim do bloco 15**
 
+### 15b · Duas ações ao mesmo tempo no mesmo personagem
+- [x] Provar com duas transações de verdade se uma ação grava por cima da outra. Se sim, corrigir em tudo o que muda o personagem, sem travamento mútuo e sem o jogador perder a ação dele
+
 ### Parte 5 · Acabamento
 - [ ] 16 · Conta: trocar senha, limite de tentativas de login, baixar meus dados e apagar conta
 - [ ] 17 · Instalar no celular como app (PWA), com a ficha abrindo sem internet só para leitura
@@ -119,6 +122,15 @@ O que uma conversa nova precisa saber.
 - As decisões tomadas até o bloco 10 foram aceitas. Fazer o 10b, depois os blocos 11 a 15, e **parar no fim do 15** com um roteiro de teste de até 15 minutos.
 - **Antes de cada migração:** backup do banco e ensaio numa cópia. Só os bancos `ensaio_v26` e `ensaio_v27_b` podem ser apagados; os ensaios novos reaproveitam esses nomes.
 - **Névoa do mapa:** o jogador não recebe da API nem o que está escondido nem a imagem inteira.
+
+### Ajuste do Pedro (24/12/2026, antes do bloco 15b)
+- Decisões até o bloco 15 aceitas. Fazer o 15b, depois os blocos 16 a 20, e **parar no fim do 20**.
+- **16:** trocar a senha pede a atual e derruba os outros logins. O limite de tentativas não pode deixar alguém bloquear a conta de outra pessoa. "Baixar meus dados" não leva dados de outros jogadores nem o hash da senha. Apagar a conta pede a senha, explica antes o que some e não quebra a ficha de quem usa conteúdo dela; se a pessoa mestra campanhas com outros jogadores, avisa e não apaga a mesa deles em silêncio. Login simples e legível: vai ser estudado linha por linha.
+- **17:** sair da conta apaga do aparelho a ficha guardada. Testar no navegador do PC em localhost e anotar o que só dá para testar no celular depois de publicar.
+- **18:** incluir o botão d100 e a agenda no celular. Não refazer o visual que já existe.
+- **19:** os testes de ponta a ponta usam um banco próprio, nunca o do Pedro. Na revisão de segurança, conferir em cada rota se um jogador consegue ver ou mudar o que é de outro ou só do mestre. Corrigir com teste e anotar o que ficar.
+- **20:** prints com contas e personagens inventados. No `docs/estudo.md`, 4 partes no começo para dominar por inteiro: Diário, Rolador de dados, Login e Mesa ao vivo (arquivos na ordem, testes, uma quebra de propósito e perguntas de banca sem a resposta). As sessões atuais ficam depois, como opcionais.
+- **No fim:** o que ficou pronto, o que foi decidido por ele, problemas em aberto e um roteiro único de teste da Etapa D, em 3 partes de até 10 minutos.
 
 ### Bloco 1
 - O `testar.cmd` roda a API e as telas ao mesmo tempo. Nos testes a senha usa BCrypt de custo 4 (`SenhasRapidas`); um teste separado confere o custo 10 de verdade.
@@ -275,6 +287,15 @@ O que uma conversa nova precisa saber.
 - **Decidi por você:** a importação confere limites (atributo de 1 a 30, nível até 20, PV possível), mas não de onde cada número veio. Quem mudar o arquivo à mão consegue um personagem forte demais, como já dava na mesa de papel; o mestre vê a ficha.
 - **Ficha em PDF:** é uma página A4 que o navegador salva como PDF. **Decidi por você** não usar biblioteca: nada para baixar, e o texto sai selecionável. Os textos das características e das magias são opcionais.
 - **Corrigido no caminho:** a ficha que o mestre lê na campanha mostrava o deslocamento em pés com "m" do lado ("30 m" no lugar de "9 m").
+
+### Bloco 15b
+- **A suspeita era verdade.** Os testes provaram: com o dano do mestre e uma compra juntos, a compra saía de graça; dois cliques em "Comprar" levavam dois itens e pagavam um. O Hibernate grava a linha inteira do personagem, então quem gravava por último apagava o que o outro fez.
+- **A correção:** quem vai mudar um personagem segura a linha dele no banco até acabar (`PersonagemRepository.paraMudar`). O segundo espera alguns milésimos e lê o que ficou: as duas ações valem. Só ler não espera ninguém. Sem migração.
+- **`PersonagemService.doDono` segura sozinho** quando a transação é de mudança. Pela campanha, quem muda usa `paraMudar`; `porIds` é só para mostrar.
+- **Sem travamento mútuo:** a ordem é sempre a mesma. Primeiro o combate, depois os personagens (todos de uma vez, pelo id), depois a loja ou o baú. Se um dia o banco ainda desistir de uma ação, a resposta é 409 "tente de novo", e nada foi gravado.
+- **O combate também é segurado**, então duas ações do mestre juntas não se apagam.
+- **Vigia nos testes** (`GuardaDoPersonagem`): se algum código mudar um personagem que leu sem segurar, o teste da API falha e diz como arrumar.
+- **O que continua:** quem digita o total de moedas na ficha grava o total que digitou, mesmo que o mestre tenha dado moedas um instante antes. É troca de valor, não soma.
 
 ## Problemas em aberto
 
