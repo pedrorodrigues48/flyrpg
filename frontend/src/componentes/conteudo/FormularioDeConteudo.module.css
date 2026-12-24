@@ -1,0 +1,43 @@
+/* O formulário único de conteúdo: curto, com o resto recolhido. */
+.formulario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-4);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  align-items: end;
+  gap: var(--ds-3);
+}
+
+.linha[data-linha='atributos'] {
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+}
+
+.mais summary {
+  min-height: 38px;
+  padding: var(--ds-2) 0;
+  color: var(--ds-sup-texto);
+  font: 600 var(--ds-tam-texto) / 1.4 var(--ds-fonte-dados);
+  cursor: pointer;
+}
+
+.mais summary:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: 2px;
+}
+
+.escondidos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-4);
+  padding-top: var(--ds-2);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-3);
+}

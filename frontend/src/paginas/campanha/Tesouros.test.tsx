@@ -20,7 +20,7 @@ function abrir(papel: 'MESTRE' | 'JOGADOR' = 'MESTRE') {
   const chamadas = apiFalsa(
     quando('GET', '/campanhas/3/tesouros', { corpo: [] }),
     quando('GET', '/campanhas/3', { corpo: { ...MINA, meuPapel: papel } }),
-    quando('GET', '/compendio/itens', { corpo: [] }),
+    quando('GET', '/conteudos?tipo=ITEM', { corpo: [] }),
     quando('POST', '/campanhas/3/tesouros', { status: 201, corpo: [] }),
   )
   render(

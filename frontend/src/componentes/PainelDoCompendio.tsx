@@ -1,9 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
-import { compendio } from '../api/fly'
-import type { ItemDoCompendio, MagiaDoCompendio, Monstro } from '../api/tipos'
-import { CATEGORIAS, MOEDAS, formatarNumero, metros } from '../util/formato'
-import { normalizar } from '../util/monstros'
+import { useCallback, useRef, useState, type Ref } from 'react'
+import { compendio, conteudos } from '../api/fly'
+import type { DadosDeMonstro, MagiaDoCompendio } from '../api/tipos'
+import { formatarNumero, metros } from '../util/formato'
 import { useCarregar } from '../util/usarDados'
+import { AcoesDoConteudo } from './conteudo/AcoesDoConteudo'
+import { camposDoItem } from './conteudo/campos'
+import { FormularioDeConteudo } from './conteudo/FormularioDeConteudo'
+import { entradaDeItem } from './conteudo/itens'
+import { ListaDeConteudo } from './conteudo/ListaDeConteudo'
+import { useConteudo } from './conteudo/usarConteudo'
 import { Erro } from './Erro'
 import estilo from './PainelDoCompendio.module.css'
 
@@ -14,8 +19,6 @@ const ABAS: { aba: Aba; nome: string }[] = [
   { aba: 'ITENS', nome: 'Itens' },
   { aba: 'MONSTROS', nome: 'Monstros' },
 ]
-
-const MAXIMO_NA_LISTA = 40
 
 /** O botão do topo e o painel lateral: o jogador consulta o SRD sem sair da ficha. */
 export function CompendioLateral() {
@@ -49,11 +52,16 @@ export function CompendioLateral() {
 function Painel({ fechar }: { fechar: () => void }) {
   const [aba, setAba] = useState<Aba>('MAGIAS')
   const [busca, setBusca] = useState('')
-  const campo = useRef<HTMLInputElement>(null)
+  const jaFocou = useRef(false)
 
-  useEffect(() => {
-    campo.current?.focus()
+  /** A busca só existe depois que a lista carrega: aí ela pega o foco, uma vez só. */
+  const campo = useCallback((input: HTMLInputElement | null) => {
+    if (input && !jaFocou.current) {
+      jaFocou.current = true
+      input.focus()
+    }
   }, [])
+  const daAba = { busca, aoBuscar: setBusca, campo }
 
   return (
     <aside
@@ -71,18 +79,6 @@ function Painel({ fechar }: { fechar: () => void }) {
         </button>
       </div>
 
-      <label className="campo">
-        <span>Buscar</span>
-        <input
-          ref={campo}
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Bola de Fogo, corda, goblin..."
-          autoComplete="off"
-          spellCheck={false}
-        />
-      </label>
-
       <div role="tablist" aria-label="O que buscar" className={estilo.abas}>
         {ABAS.map((a) => (
           <button key={a.aba} type="button" role="tab" aria-selected={a.aba === aba} onClick={() => setAba(a.aba)}>
@@ -92,81 +88,51 @@ function Painel({ fechar }: { fechar: () => void }) {
       </div>
 
       <div role="tabpanel" aria-label={ABAS.find((a) => a.aba === aba)!.nome} className={estilo.resultados}>
-        {aba === 'MAGIAS' && <Magias termo={normalizar(busca.trim())} />}
-        {aba === 'ITENS' && <Itens termo={normalizar(busca.trim())} />}
-        {aba === 'MONSTROS' && <Monstros termo={normalizar(busca.trim())} />}
+        {aba === 'MAGIAS' && <Magias {...daAba} />}
+        {aba === 'ITENS' && <Itens {...daAba} />}
+        {aba === 'MONSTROS' && <Monstros {...daAba} />}
       </div>
     </aside>
   )
 }
 
-/** Uma lista filtrada em que um item abre os detalhes embaixo dele. */
-function Lista<T>({
-  itens,
-  termo,
-  nomeDe,
-  chaveDe,
-  resumo,
-  detalhe,
-  vazio,
-}: {
-  itens: T[]
-  termo: string
-  nomeDe: (i: T) => string
-  chaveDe: (i: T) => string
-  resumo: (i: T) => string
-  detalhe: (i: T) => React.ReactNode
-  vazio: string
-}) {
-  const [aberto, setAberto] = useState<string | null>(null)
-  const achados = itens.filter((i) => !termo || normalizar(nomeDe(i)).includes(termo))
-  if (achados.length === 0) return <p>{termo ? `Nada com "${termo}".` : vazio}</p>
-  return (
-    <>
-      <ul className={estilo.lista}>
-        {achados.slice(0, MAXIMO_NA_LISTA).map((i) => {
-          const chave = chaveDe(i)
-          return (
-            <li key={chave}>
-              <button type="button" className={estilo.item} aria-expanded={aberto === chave} onClick={() => setAberto(aberto === chave ? null : chave)}>
-                <strong>{nomeDe(i)}</strong>
-                <span className="discreto">{resumo(i)}</span>
-              </button>
-              {aberto === chave && <div className={estilo.detalhe}>{detalhe(i)}</div>}
-            </li>
-          )
-        })}
-      </ul>
-      {achados.length > MAXIMO_NA_LISTA && (
-        <p className="discreto">Mostrando {MAXIMO_NA_LISTA} de {achados.length}. Digite mais letras para afinar.</p>
-      )}
-    </>
-  )
-}
+type DaAba = { busca: string; aoBuscar: (b: string) => void; campo: Ref<HTMLInputElement> }
 
 const maiuscula = (t: string) => t.charAt(0) + t.slice(1).toLowerCase()
 
-function Magias({ termo }: { termo: string }) {
+function Magias({ busca, aoBuscar, campo }: DaAba) {
   const dados = useCarregar(compendio.todasAsMagias, 'magias-todas')
+  const [aberta, setAberta] = useState<string | null>(null)
   if (dados.erro) return <Erro erro={dados.erro} />
   if (!dados.dados) return <p className="discreto">Carregando...</p>
   return (
-    <Lista<MagiaDoCompendio>
-      itens={dados.dados}
-      termo={termo}
-      nomeDe={(m) => m.nome}
-      chaveDe={(m) => m.codigo}
-      resumo={(m) => `${m.circulo === 0 ? 'Truque' : `${m.circulo}º círculo`} · ${maiuscula(m.escola)}`}
-      vazio="Nenhuma magia no catálogo."
+    <ListaDeConteudo<MagiaDoCompendio>
+      singular="magia"
+      entradas={dados.dados.map((m) => ({
+        chave: m.codigo,
+        nome: m.nome,
+        origem: 'SRD',
+        fonte: 'SRD 5.1',
+        resumo: `${m.circulo === 0 ? 'Truque' : `${m.circulo}º círculo`} · ${maiuscula(m.escola)}`,
+        valor: m,
+      }))}
+      busca={busca}
+      aoBuscar={aoBuscar}
+      campoDeBusca={campo}
+      exemplo="Bola de Fogo, evocação..."
+      aberta={aberta}
+      aoAbrir={setAberta}
       detalhe={(m) => (
         <>
           <p>
             {m.circulo === 0 ? 'Truque' : `${m.circulo}º círculo`} de {maiuscula(m.escola).toLowerCase()}.
           </p>
-          <p>
-            {m.concentracao ? 'Exige concentração. ' : ''}
-            {m.ritual ? 'Pode ser conjurada como ritual. ' : ''}
-          </p>
+          {(m.concentracao || m.ritual) && (
+            <p>
+              {m.concentracao ? 'Exige concentração. ' : ''}
+              {m.ritual ? 'Pode ser conjurada como ritual. ' : ''}
+            </p>
+          )}
           <p>Classes: {m.classes.map((c) => c.charAt(0).toUpperCase() + c.slice(1)).join(', ')}.</p>
         </>
       )}
@@ -174,49 +140,91 @@ function Magias({ termo }: { termo: string }) {
   )
 }
 
-function Itens({ termo }: { termo: string }) {
-  const dados = useCarregar(() => compendio.itens('KG'), 'itens-kg')
-  if (dados.erro) return <Erro erro={dados.erro} />
-  if (!dados.dados) return <p className="discreto">Carregando...</p>
+const CAMPOS_DO_ITEM = camposDoItem('KG')
+
+function Itens({ busca, aoBuscar, campo }: DaAba) {
+  const itens = useConteudo('ITEM', CAMPOS_DO_ITEM)
+  if (itens.rascunho) {
+    return (
+      <FormularioDeConteudo
+        key={`${itens.rascunho.id}-${itens.rascunho.valores.nome}`}
+        singular="item"
+        campos={CAMPOS_DO_ITEM}
+        inicial={itens.rascunho}
+        aoSalvar={(pedido) => void itens.salvar(pedido).then((salvo) => salvo && aoBuscar(salvo.nome))}
+        cancelar={itens.cancelar}
+        ocupado={itens.ocupado}
+        erro={itens.erro}
+      />
+    )
+  }
+  if (itens.lista.erro) return <Erro erro={itens.lista.erro} />
+  if (!itens.lista.dados) return <p className="discreto">Carregando...</p>
   return (
-    <Lista<ItemDoCompendio>
-      itens={dados.dados}
-      termo={termo}
-      nomeDe={(i) => i.nome}
-      chaveDe={(i) => i.codigo}
-      resumo={(i) => CATEGORIAS[i.categoria]}
-      vazio="Nenhum item no catálogo."
-      detalhe={(i) => (
-        <>
-          <p>
-            {CATEGORIAS[i.categoria]} · {formatarNumero(i.peso)} kg
-          </p>
-          <p>{i.preco ? `${formatarNumero(i.preco.quantidade)} ${MOEDAS.find((m) => m.codigo === i.preco!.moeda)?.nome.toLowerCase()}` : 'Sem preço no catálogo.'}</p>
-        </>
-      )}
-    />
+    <>
+      <Erro erro={itens.erro} />
+      <ListaDeConteudo
+        singular="item"
+        entradas={itens.lista.dados.map((i) => entradaDeItem(i, 'KG'))}
+        busca={busca}
+        aoBuscar={aoBuscar}
+        campoDeBusca={campo}
+        exemplo="corda, tocha, espada..."
+        aberta={itens.aberta}
+        aoAbrir={itens.abrir}
+        aoCriar={itens.criar}
+        detalhe={(item) => (
+          <>
+            {!item.dados.preco && <p>Sem preço no catálogo.</p>}
+            {item.origem !== 'SRD' && item.fonte && <p>Fonte: {item.fonte}</p>}
+            <div className={estilo.acoes}>
+              <AcoesDoConteudo
+                origem={item.origem}
+                duplicar={() => itens.duplicar(item)}
+                editar={() => itens.editar(item)}
+                apagar={() => void itens.apagar(item)}
+                ocupado={itens.ocupado}
+              />
+            </div>
+          </>
+        )}
+      />
+    </>
   )
 }
 
-function Monstros({ termo }: { termo: string }) {
-  const dados = useCarregar(compendio.monstros, 'monstros-srd')
+/** Aqui os monstros são só para consulta: criar é no bestiário da campanha. */
+function Monstros({ busca, aoBuscar, campo }: DaAba) {
+  const dados = useCarregar(() => conteudos.listar('MONSTRO'), 'conteudos-MONSTRO')
+  const [aberta, setAberta] = useState<string | null>(null)
   if (dados.erro) return <Erro erro={dados.erro} />
   if (!dados.dados) return <p className="discreto">Carregando...</p>
   return (
-    <Lista<Monstro>
-      itens={dados.dados}
-      termo={termo}
-      nomeDe={(m) => m.nome}
-      chaveDe={(m) => m.codigo ?? m.nome}
-      resumo={(m) => `ND ${m.nd} · ${m.tipo}`}
-      vazio="Nenhum monstro no catálogo."
+    <ListaDeConteudo<DadosDeMonstro>
+      singular="monstro"
+      entradas={dados.dados.map((m) => ({
+        chave: m.codigo,
+        nome: m.nome,
+        origem: m.origem,
+        fonte: m.fonte,
+        resumo: m.dados.tipo,
+        destaque: `ND ${m.dados.nd}`,
+        valor: m.dados,
+      }))}
+      busca={busca}
+      aoBuscar={aoBuscar}
+      campoDeBusca={campo}
+      exemplo="goblin, morto-vivo..."
+      aberta={aberta}
+      aoAbrir={setAberta}
       detalhe={(m) => (
         <>
           <p>
-            CA {m.classeDeArmadura} · PV {m.pv} ({m.dadosDeVida}) · {metros(m.deslocamento)} · {formatarNumero(m.xp)} XP
+            CA {m.classeDeArmadura} · PV {m.pv}
+            {m.dadosDeVida && ` (${m.dadosDeVida})`} · {metros(m.deslocamento)} · {formatarNumero(m.xp)} XP
           </p>
-          {m.acoes.split('\n\n').map((trecho) => (
-            <p key={trecho}>{trecho}</p>
+          {m.acoes.split('\n\n').map((trecho, i) => (
+            <p key={i}>{trecho}</p>
           ))}
         </>
       )}

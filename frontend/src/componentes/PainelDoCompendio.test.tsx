@@ -15,8 +15,8 @@ describe('compêndio lateral', () => {
   it('abre sem sair da página, busca na hora e mostra os detalhes', async () => {
     apiFalsa(
       quando('GET', '/compendio/magias', { corpo: MAGIAS }),
-      quando('GET', '/compendio/itens', { corpo: [] }),
-      quando('GET', '/compendio/monstros', { corpo: [] }),
+      quando('GET', '/conteudos?tipo=ITEM', { corpo: [] }),
+      quando('GET', '/conteudos?tipo=MONSTRO', { corpo: [] }),
     )
     render(<CompendioLateral />)
     expect(screen.queryByRole('complementary', { name: 'Compêndio' })).not.toBeInTheDocument()

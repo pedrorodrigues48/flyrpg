@@ -1,77 +1,35 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { campanhas, compendio, monstrosDaCampanha } from '../../api/fly'
-import type { Monstro, PedidoDeMonstro } from '../../api/tipos'
+import type { Atributos, Monstro, PedidoDeConteudo, PedidoDeMonstro } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
+import { CAMPOS_DO_MONSTRO, rascunhoDe, rascunhoNovo, type Rascunho } from '../../componentes/conteudo/campos'
+import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
+import { ListaDeConteudo, type Entrada } from '../../componentes/conteudo/ListaDeConteudo'
 import { Erro } from '../../componentes/Erro'
 import { temaDoSistema, useTema } from '../../tema/tema'
 import { ATRIBUTOS, formatarNumero, metros, sinal } from '../../util/formato'
-import { NDS, normalizar } from '../../util/monstros'
+import { NDS } from '../../util/monstros'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './Bestiario.module.css'
 import folha from './Campanha.module.css'
 
-type Campos = {
-  nome: string
-  tamanho: string
-  tipo: string
-  alinhamento: string
-  ca: string
-  pv: string
-  dadosDeVida: string
-  deslocamento: string
-  atributos: Record<(typeof ATRIBUTOS)[number]['chave'], string>
-  nd: string
-  acoes: string
-}
-type Rascunho = { id: number | null; campos: Campos }
+const chaveDe = (m: Monstro) => m.codigo ?? `p${m.id}`
 
-function rascunhoDe(m: Monstro | null, comoCopia: boolean): Rascunho {
-  const a = m?.atributos
-  return {
-    id: m && m.proprio && !comoCopia ? m.id : null,
-    campos: {
-      nome: m ? (comoCopia ? `${m.nome} (variação)` : m.nome) : '',
-      tamanho: m?.tamanho ?? 'Médio',
-      tipo: m?.tipo ?? '',
-      alinhamento: m?.alinhamento ?? '',
-      ca: String(m?.classeDeArmadura ?? 10),
-      pv: String(m?.pv ?? 10),
-      dadosDeVida: m?.dadosDeVida ?? '',
-      deslocamento: String(m?.deslocamento ?? 30),
-      atributos: {
-        forca: String(a?.forca ?? 10),
-        destreza: String(a?.destreza ?? 10),
-        constituicao: String(a?.constituicao ?? 10),
-        inteligencia: String(a?.inteligencia ?? 10),
-        sabedoria: String(a?.sabedoria ?? 10),
-        carisma: String(a?.carisma ?? 10),
-      },
-      nd: m?.nd ?? '1/4',
-      acoes: m?.acoes ?? '',
-    },
-  }
-}
+const entradaDe = (m: Monstro): Entrada<Monstro> => ({
+  chave: chaveDe(m),
+  nome: m.nome,
+  origem: m.proprio ? 'MEU' : 'SRD',
+  fonte: m.fonte,
+  resumo: `${m.tipo} · ${m.tamanho}`,
+  destaque: `ND ${m.nd}`,
+  valor: m,
+})
 
-function pedidoDe(c: Campos): PedidoDeMonstro {
-  return {
-    nome: c.nome,
-    tamanho: c.tamanho,
-    tipo: c.tipo,
-    alinhamento: c.alinhamento,
-    classeDeArmadura: Number(c.ca),
-    pv: Number(c.pv),
-    dadosDeVida: c.dadosDeVida,
-    deslocamento: Number(c.deslocamento),
-    forca: Number(c.atributos.forca),
-    destreza: Number(c.atributos.destreza),
-    constituicao: Number(c.atributos.constituicao),
-    inteligencia: Number(c.atributos.inteligencia),
-    sabedoria: Number(c.atributos.sabedoria),
-    carisma: Number(c.atributos.carisma),
-    nd: c.nd,
-    acoes: c.acoes,
-  }
+/** Os monstros da campanha têm uma rota própria, com os atributos soltos. */
+function paraMonstro({ nome, fonte, dados }: PedidoDeConteudo): PedidoDeMonstro {
+  const { atributos, ...resto } = dados as { atributos: Atributos } & Omit<PedidoDeMonstro, keyof Atributos | 'nome' | 'fonte'>
+  return { ...resto, ...atributos, nome, fonte }
 }
 
 /** O bestiário da campanha: monstros do SRD e os do mestre, com busca. */
@@ -84,7 +42,6 @@ export function Bestiario() {
   useTema(temaDoSistema(campanha.dados?.sistema))
 
   const [busca, setBusca] = useState('')
-  const [origem, setOrigem] = useState<'TODOS' | 'SRD' | 'PROPRIOS'>('TODOS')
   const [aberto, setAberto] = useState<Monstro | null>(null)
   const [rascunho, setRascunho] = useState<Rascunho | null>(null)
 
@@ -92,20 +49,24 @@ export function Bestiario() {
   if (erro) return <Erro erro={erro} />
   if (!srd.dados || !proprios.dados) return <Carregando />
 
-  const termo = normalizar(busca.trim())
-  const todos = [
-    ...(origem === 'SRD' ? [] : proprios.dados),
-    ...(origem === 'PROPRIOS' ? [] : srd.dados),
-  ]
-    .filter((m) => !termo || normalizar(`${m.nome} ${m.tipo}`).includes(termo))
-    .sort((a, b) => NDS.indexOf(a.nd) - NDS.indexOf(b.nd) || a.nome.localeCompare(b.nome, 'pt'))
+  const todos = [...proprios.dados, ...srd.dados].sort(
+    (a, b) => NDS.indexOf(a.nd) - NDS.indexOf(b.nd) || a.nome.localeCompare(b.nome, 'pt'),
+  )
 
-  async function salvar(evento: FormEvent) {
-    evento.preventDefault()
+  function comecar(novo: Rascunho | null) {
+    acao.limparErro()
+    setRascunho(novo)
+  }
+
+  const copiaDe = (m: Monstro) => rascunhoDe(CAMPOS_DO_MONSTRO, { nome: m.nome, fonte: m.fonte, dados: m }, null, `${m.nome} (variação)`)
+  const edicaoDe = (m: Monstro) => rascunhoDe(CAMPOS_DO_MONSTRO, { nome: m.nome, fonte: m.fonte, dados: m }, m.id)
+
+  async function salvar(pedido: PedidoDeConteudo) {
     if (!rascunho) return
-    const pedido = pedidoDe(rascunho.campos)
+    const { id } = rascunho
+    const monstro = paraMonstro(pedido)
     const salvo = await acao.executar(() =>
-      rascunho.id === null ? monstrosDaCampanha.criar(campanhaId, pedido) : monstrosDaCampanha.editar(campanhaId, rascunho.id, pedido),
+      id === null ? monstrosDaCampanha.criar(campanhaId, monstro) : monstrosDaCampanha.editar(campanhaId, id, monstro),
     )
     if (salvo) {
       setRascunho(null)
@@ -115,7 +76,7 @@ export function Bestiario() {
   }
 
   async function apagar(m: Monstro) {
-    if (m.id === null || !window.confirm(`Apagar ${m.nome} do bestiário?`)) return
+    if (m.id === null || !window.confirm(`Apagar ${m.nome} do bestiário? Os encontros salvos continuam com ele.`)) return
     const id = m.id
     const feito = await acao.executar(async () => {
       await monstrosDaCampanha.apagar(campanhaId, id)
@@ -141,64 +102,45 @@ export function Bestiario() {
           <h2 id="lista-monstros" className="ds-titulo">
             Monstros
           </h2>
-          <div className={estilo.filtros}>
-            <label className="ds-campo">
-              <span>Buscar</span>
-              <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="goblin, morto-vivo..." autoComplete="off" />
-            </label>
-            <label className="ds-campo">
-              <span>De onde</span>
-              <select value={origem} onChange={(e) => setOrigem(e.target.value as typeof origem)}>
-                <option value="TODOS">Todos</option>
-                <option value="SRD">Só do SRD</option>
-                <option value="PROPRIOS">Só os meus</option>
-              </select>
-            </label>
-          </div>
-          <button type="button" className="ds-botao" onClick={() => setRascunho(rascunhoDe(null, false))}>
-            Novo monstro
-          </button>
-
-          {todos.length === 0 ? (
-            <p>Nenhum monstro com esse nome.{origem !== 'SRD' && ' Crie o seu em "Novo monstro".'}</p>
-          ) : (
-            <ul className={estilo.lista}>
-              {todos.map((m) => (
-                <li key={m.codigo ?? `p${m.id}`}>
-                  <button
-                    type="button"
-                    className={estilo.item}
-                    aria-current={aberto === m || undefined}
-                    onClick={() => {
-                      setAberto(m)
-                      setRascunho(null)
-                    }}
-                  >
-                    <span className={estilo.nome}>{m.nome}</span>
-                    <span className="ds-rotulo">
-                      {m.tipo} · {m.tamanho}
-                      {m.proprio && ' · meu'}
-                    </span>
-                    <span className={`ds-numero ${estilo.nd}`} title="Nível de desafio">
-                      ND {m.nd}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <ListaDeConteudo
+            singular="monstro"
+            entradas={todos.map(entradaDe)}
+            busca={busca}
+            aoBuscar={setBusca}
+            exemplo="goblin, morto-vivo..."
+            aberta={aberto && chaveDe(aberto)}
+            aoAbrir={(chave) => {
+              setAberto(todos.find((m) => chaveDe(m) === chave) ?? null)
+              comecar(null)
+            }}
+            aoCriar={(nome) => comecar(rascunhoNovo(CAMPOS_DO_MONSTRO, nome))}
+          />
         </section>
 
         <div className={folha.pilha}>
-          {rascunho && <Formulario rascunho={rascunho} trocar={setRascunho} salvar={(e) => void salvar(e)} acao={acao} />}
+          {rascunho && (
+            <section className={`ds-folha ${folha.folha}`}>
+              <FormularioDeConteudo
+                key={`${rascunho.id}-${rascunho.valores.nome}`}
+                singular="monstro"
+                campos={CAMPOS_DO_MONSTRO}
+                inicial={rascunho}
+                aoSalvar={(pedido) => void salvar(pedido)}
+                cancelar={() => comecar(null)}
+                ocupado={acao.ocupado}
+                erro={acao.erro}
+              />
+            </section>
+          )}
           {!rascunho && aberto && (
             <Ficha
               monstro={aberto}
-              copiar={() => setRascunho(rascunhoDe(aberto, true))}
-              editar={() => setRascunho(rascunhoDe(aberto, false))}
+              copiar={() => comecar(copiaDe(aberto))}
+              editar={() => comecar(edicaoDe(aberto))}
               apagar={() => void apagar(aberto)}
             />
           )}
+          {!rascunho && <Erro erro={acao.erro} />}
           {!rascunho && !aberto && (
             <section className={`ds-folha ${folha.folha}`}>
               <p>Escolha um monstro na lista para ver a ficha dele.</p>
@@ -250,10 +192,11 @@ function Ficha({ monstro: m, copiar, editar, apagar }: { monstro: Monstro; copia
         ))}
       </ul>
       <div className={estilo.acoes}>
-        {m.acoes.split('\n\n').map((trecho) => (
-          <p key={trecho}>{trecho}</p>
+        {m.acoes.split('\n\n').map((trecho, i) => (
+          <p key={i}>{trecho}</p>
         ))}
       </div>
+      {m.fonte && <p className="ds-rotulo">Fonte: {m.fonte}</p>}
       <div className={folha.acoes}>
         <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" onClick={copiar}>
           Criar variação
@@ -270,106 +213,5 @@ function Ficha({ monstro: m, copiar, editar, apagar }: { monstro: Monstro; copia
         )}
       </div>
     </section>
-  )
-}
-
-function Formulario({
-  rascunho,
-  trocar,
-  salvar,
-  acao,
-}: {
-  rascunho: Rascunho
-  trocar: (r: Rascunho | null) => void
-  salvar: (e: FormEvent) => void
-  acao: ReturnType<typeof useAcao>
-}) {
-  const c = rascunho.campos
-  const mudar = (parte: Partial<Campos>) => trocar({ ...rascunho, campos: { ...c, ...parte } })
-  const deslocamento = Number(c.deslocamento)
-
-  return (
-    <form className={`ds-folha ${folha.folha}`} onSubmit={salvar} aria-label="Monstro">
-      <h2 className="ds-titulo">{rascunho.id === null ? 'Novo monstro' : 'Editar monstro'}</h2>
-      <label className="ds-campo">
-        <span>Nome</span>
-        <input value={c.nome} required maxLength={80} onChange={(e) => mudar({ nome: e.target.value })} />
-      </label>
-      <div className={estilo.linha}>
-        <label className="ds-campo">
-          <span>Tamanho</span>
-          <select value={c.tamanho} onChange={(e) => mudar({ tamanho: e.target.value })}>
-            {['Miúdo', 'Pequeno', 'Médio', 'Grande', 'Enorme', 'Imenso'].map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-        <label className="ds-campo">
-          <span>Tipo</span>
-          <input value={c.tipo} required maxLength={60} placeholder="Fera, morto-vivo..." onChange={(e) => mudar({ tipo: e.target.value })} />
-        </label>
-        <label className="ds-campo">
-          <span>Alinhamento</span>
-          <input value={c.alinhamento} maxLength={60} onChange={(e) => mudar({ alinhamento: e.target.value })} />
-        </label>
-      </div>
-      <div className={estilo.linha}>
-        <Numero rotulo="CA" valor={c.ca} min={1} max={40} aoMudar={(ca) => mudar({ ca })} />
-        <Numero rotulo="PV" valor={c.pv} min={1} max={9999} aoMudar={(pv) => mudar({ pv })} />
-        <label className="ds-campo">
-          <span>Dados de vida</span>
-          <input value={c.dadosDeVida} maxLength={30} placeholder="2d8+4" onChange={(e) => mudar({ dadosDeVida: e.target.value })} />
-        </label>
-        <Numero
-          rotulo={`Deslocamento (pés)${deslocamento > 0 ? `, ${metros(deslocamento)}` : ''}`}
-          valor={c.deslocamento}
-          min={0}
-          max={500}
-          aoMudar={(d) => mudar({ deslocamento: d })}
-        />
-      </div>
-      <div className={estilo.linhaDeAtributos}>
-        {ATRIBUTOS.map((a) => (
-          <Numero
-            key={a.codigo}
-            rotulo={a.sigla}
-            valor={c.atributos[a.chave]}
-            min={1}
-            max={30}
-            aoMudar={(v) => mudar({ atributos: { ...c.atributos, [a.chave]: v } })}
-          />
-        ))}
-      </div>
-      <label className="ds-campo">
-        <span>Nível de desafio</span>
-        <select value={c.nd} onChange={(e) => mudar({ nd: e.target.value })}>
-          {NDS.map((nd) => (
-            <option key={nd}>{nd}</option>
-          ))}
-        </select>
-      </label>
-      <label className="ds-campo">
-        <span>Traços e ações (separe com uma linha em branco)</span>
-        <textarea rows={8} value={c.acoes} maxLength={20000} onChange={(e) => mudar({ acoes: e.target.value })} />
-      </label>
-      <Erro erro={acao.erro} />
-      <div className={folha.acoes}>
-        <button className="ds-botao" disabled={acao.ocupado}>
-          Salvar monstro
-        </button>
-        <button type="button" className="ds-botao ds-botao--contorno" onClick={() => trocar(null)}>
-          Cancelar
-        </button>
-      </div>
-    </form>
-  )
-}
-
-function Numero({ rotulo, valor, min, max, aoMudar }: { rotulo: string; valor: string; min: number; max: number; aoMudar: (v: string) => void }) {
-  return (
-    <label className="ds-campo">
-      <span>{rotulo}</span>
-      <input type="number" inputMode="numeric" value={valor} min={min} max={max} required onChange={(e) => aoMudar(e.target.value)} />
-    </label>
   )
 }

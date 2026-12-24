@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
-import { campanhas, compendio, tesouros } from '../../api/fly'
+import { campanhas, conteudos, tesouros } from '../../api/fly'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { temaDoSistema, useTema } from '../../tema/tema'
@@ -19,7 +19,7 @@ export function Tesouros() {
   const campanhaId = Number(useParams().id)
   const campanha = useCarregar(() => campanhas.ver(campanhaId), `campanha-${campanhaId}`)
   const registro = useCarregar(() => tesouros.listar(campanhaId), `tesouros-${campanhaId}`)
-  const catalogo = useCarregar(() => compendio.itens('KG'), 'itens-kg')
+  const catalogo = useCarregar(() => conteudos.listar('ITEM'), 'conteudos-ITEM')
   const acao = useAcao()
   useTema(temaDoSistema(campanha.dados?.sistema))
 

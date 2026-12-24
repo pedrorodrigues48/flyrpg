@@ -1,0 +1,109 @@
+/* A lista única de conteúdo. Lê as variáveis --ds-sup-*: serve na ficha, na mesa e no painel. */
+.conteudo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-3);
+  justify-items: start;
+}
+
+.conteudo > * {
+  justify-self: stretch;
+}
+
+.conteudo > button {
+  justify-self: start;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-3);
+}
+
+.filtros > label {
+  flex: 1 1 140px;
+}
+
+.filtros > label:first-child {
+  flex: 2 1 180px;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--ds-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--ds-2) var(--ds-1);
+  border: 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+  background: none;
+  color: var(--ds-sup-texto);
+  text-align: left;
+  cursor: pointer;
+}
+
+.linha:hover,
+.linha[aria-current],
+.linha[aria-expanded='true'] {
+  background: var(--ds-sup-realce);
+}
+
+.linha:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: -2px;
+}
+
+.linha > span {
+  grid-column: 1;
+}
+
+.nome {
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
+  overflow-wrap: anywhere;
+}
+
+.linha [data-origem='MEU'],
+.linha [data-origem='CAMPANHA'] {
+  color: var(--ds-sup-texto);
+  font-weight: 600;
+}
+
+.linha > .destaque {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+}
+
+.detalhe {
+  display: grid;
+  gap: var(--ds-3);
+  padding: var(--ds-3) var(--ds-1);
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.detalhe p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.vazia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-3);
+}
+
+.vazia p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

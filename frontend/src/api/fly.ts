@@ -1,8 +1,8 @@
 // Um atalho para cada endpoint da API do FlyRPG, agrupados como os pacotes do backend.
 import { chamar, chamarArquivo } from './cliente'
 import type {
-  Anotacao, Antecedente, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
-  Escudo, Estado, FichaCompleta, Inventario, ItemDoCompendio, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
+  Anotacao, Antecedente, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
+  Escudo, Estado, FichaCompleta, Inventario, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
   Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -29,10 +29,20 @@ export const compendio = {
   pericias: () => chamar<Opcao[]>('/compendio/pericias'),
   condicoes: () => chamar<Opcao[]>('/compendio/condicoes'),
   armaduras: () => chamar<Armadura[]>('/compendio/armaduras'),
-  itens: (unidade: UnidadeDePeso) => chamar<ItemDoCompendio[]>('/compendio/itens', { consulta: { unidade } }),
   todasAsMagias: () => chamar<MagiaDoCompendio[]>('/compendio/magias'),
   magias: (classe: string, circuloMaximo?: number) =>
     chamar<MagiaDoCompendio[]>('/compendio/magias', { consulta: { classe, circuloMaximo } }),
+}
+
+/** O compêndio de quem está logado: SRD, o que é meu e o das minhas campanhas, tudo junto. */
+export const conteudos = {
+  listar: <T extends keyof DadosPorTipo & TipoDeConteudo>(tipo: T) =>
+    chamar<Conteudo<DadosPorTipo[T]>[]>('/conteudos', { consulta: { tipo } }),
+  criar: <T extends keyof DadosPorTipo & TipoDeConteudo>(tipo: T, pedido: PedidoDeConteudo) =>
+    chamar<Conteudo<DadosPorTipo[T]>>('/conteudos', { metodo: 'POST', consulta: { tipo }, corpo: pedido }),
+  editar: <T extends keyof DadosPorTipo & TipoDeConteudo>(id: number, pedido: PedidoDeConteudo) =>
+    chamar<Conteudo<DadosPorTipo[T]>>(`/conteudos/${id}`, { metodo: 'PUT', corpo: pedido }),
+  apagar: (id: number) => chamar<void>(`/conteudos/${id}`, { metodo: 'DELETE' }),
 }
 
 const doPersonagem = (id: number) => `/personagens/${id}`
@@ -54,10 +64,6 @@ export const inventario = {
     chamar<Inventario>(`${doPersonagem(id)}/inventario/itens`, { metodo: 'POST', corpo: { codigo, quantidade } }),
   comprar: (id: number, codigo: string, quantidade: number) =>
     chamar<Inventario>(`${doPersonagem(id)}/inventario/compras`, { metodo: 'POST', corpo: { codigo, quantidade } }),
-  ganharProprio: (id: number, nome: string, peso: number, unidade: UnidadeDePeso, quantidade: number) =>
-    chamar<Inventario>(`${doPersonagem(id)}/inventario/itens-proprios`, {
-      metodo: 'POST', corpo: { nome, peso, unidade, quantidade },
-    }),
   remover: (id: number, codigo: string, quantidade: number) =>
     chamar<Inventario>(`${doPersonagem(id)}/inventario/itens/${encodeURIComponent(codigo)}`, {
       metodo: 'DELETE', consulta: { quantidade },

@@ -73,3 +73,9 @@
   color: var(--acao-forte);
   font-weight: 600;
 }
+
+.acoesDoConteudo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

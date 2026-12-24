@@ -11,10 +11,10 @@ const ATRIBUTOS = { forca: 8, destreza: 14, constituicao: 10, inteligencia: 10, 
 const GOBLIN: Monstro = {
   codigo: 'goblin', id: null, proprio: false, nome: 'Goblin', tamanho: 'Pequeno', tipo: 'Humanoide (goblinoide)',
   alinhamento: 'Neutro e mau', classeDeArmadura: 15, pv: 7, dadosDeVida: '2d6', deslocamento: 30,
-  atributos: ATRIBUTOS, nd: '1/4', xp: 50, acoes: 'Cimitarra. +4, 1d6+2.',
+  atributos: ATRIBUTOS, nd: '1/4', xp: 50, acoes: 'Cimitarra. +4, 1d6+2.', fonte: 'SRD 5.1',
 }
 const CARNICAL: Monstro = { ...GOBLIN, codigo: 'ghoul', nome: 'Carniçal', tipo: 'Morto-vivo', nd: '1', xp: 200 }
-const MEU: Monstro = { ...GOBLIN, codigo: null, id: 9, proprio: true, nome: 'Goblin Chefe', nd: '1', xp: 200 }
+const MEU: Monstro = { ...GOBLIN, codigo: null, id: 9, proprio: true, nome: 'Goblin Chefe', nd: '1', xp: 200, fonte: '' }
 
 const CAMPANHA = {
   id: 3, nome: 'Mina', descricao: '', sistema: 'DND_5E', meuPapel: 'MESTRE', codigoDeConvite: 'X', membros: [],
@@ -79,6 +79,16 @@ describe('bestiário', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Salvar monstro' }))
 
     const envio = chamadas.find((c) => c.metodo === 'POST')?.corpo as { nome: string; pv: number; nd: string }
-    expect(envio).toMatchObject({ nome: 'Goblin (variação)', pv: 7, nd: '1/4' })
+    expect(envio).toMatchObject({ nome: 'Goblin (variação)', pv: 7, nd: '1/4', destreza: 14, deslocamento: 30, fonte: '' })
+  })
+
+  it('se a busca não acha nada, oferece criar com o nome digitado', async () => {
+    abrir()
+    await userEvent.type(await screen.findByLabelText('Buscar'), 'Sapo de Brasa')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Criar "Sapo de Brasa"' }))
+
+    expect(screen.getByLabelText('Nome')).toHaveValue('Sapo de Brasa')
+    expect(screen.getByLabelText('Buscar')).toHaveValue('Sapo de Brasa')
   })
 })

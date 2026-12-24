@@ -57,14 +57,6 @@ export type Classe = {
 }
 export type Antecedente = { codigo: string; nome: string; pericias: Pericia[] }
 export type Preco = { quantidade: number; moeda: Moeda }
-export type ItemDoCompendio = {
-  codigo: string
-  nome: string
-  categoria: CategoriaDeItem
-  peso: number
-  unidade: UnidadeDePeso
-  preco: Preco | null
-}
 export type Armadura = {
   codigo: string
   nome: string
@@ -83,6 +75,30 @@ export type MagiaDoCompendio = {
   ritual: boolean
   classes: string[]
 }
+
+// Conteúdo: o SRD junto com o que as pessoas criam
+export type TipoDeConteudo = 'RACA' | 'CLASSE' | 'SUBCLASSE' | 'ANTECEDENTE' | 'MAGIA' | 'ITEM' | 'MONSTRO' | 'TALENTO'
+/** Do SRD, meu, ou de outra pessoa numa campanha minha. */
+export type OrigemDoConteudo = 'SRD' | 'MEU' | 'CAMPANHA'
+export type TipoDeEfeito =
+  | 'ATRIBUTO' | 'CA' | 'ATAQUE' | 'DANO' | 'SALVAGUARDA' | 'PERICIA' | 'PV' | 'DESLOCAMENTO' | 'RESISTENCIA'
+  | 'USOS_POR_DESCANSO' | 'MAGIA_CONCEDIDA'
+export type Efeito = { tipo: TipoDeEfeito; alvo: string | null; valor: number | null }
+export type DadosDeItem = { categoria: CategoriaDeItem; pesoEmLibras: number; pesoEmQuilos: number; preco: Preco | null }
+export type DadosDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'proprio' | 'nome' | 'fonte'>
+/** O formato de "dados" de cada tipo que as telas já usam. */
+export type DadosPorTipo = { ITEM: DadosDeItem; MONSTRO: DadosDeMonstro }
+export type Conteudo<D> = {
+  id: number
+  tipo: TipoDeConteudo
+  codigo: string
+  nome: string
+  origem: OrigemDoConteudo
+  fonte: string
+  dados: D
+  efeitos: Efeito[]
+}
+export type PedidoDeConteudo = { nome: string; fonte: string; dados: Record<string, unknown>; efeitos: Efeito[] }
 
 // Personagem
 export type Referencia = { codigo: string; nome: string }
@@ -327,6 +343,8 @@ export type Monstro = {
   nd: string
   xp: number
   acoes: string
+  /** "SRD 5.1", ou de onde o mestre tirou (pode ser vazia). */
+  fonte: string
 }
 export type PedidoDeMonstro = {
   nome: string
@@ -345,6 +363,7 @@ export type PedidoDeMonstro = {
   carisma: number
   nd: string
   acoes: string
+  fonte: string
 }
 export type Dificuldade = 'FACIL' | 'BAIXA' | 'MODERADA' | 'ALTA'
 export type Avaliacao = {
