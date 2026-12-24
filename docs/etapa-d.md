@@ -55,7 +55,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 
 ### Parte 5 · Acabamento
 - [x] 16 · Conta: trocar senha, limite de tentativas de login, baixar meus dados e apagar conta
-- [ ] 17 · Instalar no celular como app (PWA), com a ficha abrindo sem internet só para leitura
+- [x] 17 · Instalar no celular como app (PWA), com a ficha abrindo sem internet só para leitura
 - [ ] 18 · Item 4 "Qualidade" da Evolução do design (instruções locais do projeto): fazer o que faltar
 - [ ] 19 · Testes de ponta a ponta dos fluxos principais (usar o Edge já instalado, sem baixar navegador) e revisão de segurança e de desempenho
 - [ ] 20 · README com prints, `docs/como-testar.md` e `docs/estudo.md` atualizados
@@ -306,6 +306,16 @@ O que uma conversa nova precisa saber.
 - **Apagar a conta: decidi por você** que quem mestra campanha com outras pessoas precisa apagar cada uma antes, na página dela. A tela lista quais são. O mais completo seria passar a mesa para outro mestre: ficou em `docs/ideias.md`.
 - **Conteúdo de quem saiu:** o que outra pessoa usa continua na ficha dela, sem o nome de quem criou. O que ninguém usa é apagado de verdade.
 - **Ambiente à parte:** `./ponta-a-ponta.cmd --abrir` sobe banco, API e telas só para teste (portas 5433, 8090 e 5183). Usa o Edge, com o Playwright (5 MB baixados).
+
+### Bloco 17
+- **Sem biblioteca:** o `pwa/sw.js` (45 linhas) guarda as telas; o `src/api/guardado.ts` guarda as respostas da ficha. O `vite.config.ts` escreve a lista de arquivos a cada build.
+- **O que fica no aparelho:** só a ficha dos personagens que a pessoa abriu, com todas as abas (inclusive o diário e o retrato), a lista de personagens e o nome e o e-mail da conta. Campanha, chat e notas do mestre nunca ficam.
+- **Quando some:** ao sair, quando o login vence, ao apagar a conta e ao sair em outra aba. Se ainda estava chegando uma resposta, ela é descartada. Há teste para cada caso.
+- **Sem internet é só leitura:** uma faixa avisa de quando é a cópia. Os botões continuam lá, mas a mudança falha na hora com aviso; nada fica na fila para salvar depois.
+- **Só funciona no build** (`npm run build`), não no `./rodar.cmd`. Para ver no PC: `./ponta-a-ponta.cmd --abrir` e `http://localhost:5183`.
+- **Ícone novo:** o antigo era azul e laranja, de antes do design atual. Agora é o mesmo d20 no grafite e vermelho do tema neutro.
+- **Só dá para testar no celular depois de publicar com HTTPS:** instalar no Android e no iPhone, abrir em modo avião, o ícone na tela de início e a tela cheia, e se o iPhone apaga a cópia depois de semanas sem abrir.
+- **Para a hospedagem:** servir `/sw.js` e `/` sem cache, e mandar qualquer endereço de tela para o `index.html`.
 
 ## Problemas em aberto
 
