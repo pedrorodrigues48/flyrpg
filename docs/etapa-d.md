@@ -28,7 +28,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 
 ### Parte 3 · Fechar o conteúdo do usuário
 - [x] 9 · Criar raça e antecedente dentro da criação de personagem, e revisar para todos os tipos funcionarem igual na criação, na ficha, ao subir de nível, no inventário e nos encontros
-- [ ] 10 · Liberar para uma campanha, com aprovação do mestre. Importar e exportar em JSON a partir das próprias listas, com modelo pronto e erros claros
+- [x] 10 · Liberar para uma campanha, com aprovação do mestre. Importar e exportar em JSON a partir das próprias listas, com modelo pronto e erros claros
 
 **Parada: fim do bloco 10**
 
@@ -198,6 +198,16 @@ O que uma conversa nova precisa saber.
 - **Decidi por você:** quando a raça e o antecedente já dão quase todas as perícias da lista da classe, dá para escolher qualquer outra (no SRD, quem ganha a mesma proficiência duas vezes troca por outra). Sem isso, alguns antecedentes próprios travariam a criação.
 - **O compêndio do topo tem os 7 tipos** (raças, antecedentes, subclasses e talentos são novos), com a mesma lista e as mesmas ações.
 - O bestiário e os encontros agora dizem de quem é cada monstro (`origem`).
+- **Teste que falhava às vezes:** na API falsa das telas, `/campanhas/3` respondia também por `/campanhas/3/mapa`. A página quebrava logo depois da checagem. Agora a rota falsa compara o caminho até o fim.
+
+### Bloco 10
+- **Liberar:** o dono pede em "Liberar para a campanha", no próprio item; o mestre lê e decide em "Conteúdo", no topo da campanha. O que é do mestre entra direto. Sem migração: a tabela `conteudo_na_campanha` já existia.
+- **Pedido pendente** só aparece para o dono e na lista do mestre. Monstro aprovado vai para o bestiário, e jogador nunca vê.
+- **Decidi por você:** o que foi aprovado continua aprovado se o dono editar depois. Quem sai da campanha leva o que liberou. Nos dois casos, quem já usa continua usando.
+- **Decidi por você:** aprovar decide o que a mesa vê, não o que o dono usa. O jogador usa o próprio conteúdo no personagem dele mesmo sem aprovação.
+- **Importar e exportar** fica embaixo de cada lista (`ImportarEExportar`), e "Exportar" em cada item meu. O arquivo só leva o que a pessoa criou. Os modelos estão em `src/main/resources/modelos`, e um teste importa cada um.
+- **Ou entra tudo, ou nada.** O erro diz a linha (arquivo mal escrito) ou qual conteúdo e campo. Campo que não existe é recusado, em vez de sumir. Nome que a pessoa já tem é pulado e avisado. Até 300 por vez.
+- **Magia própria dentro de uma subclasse:** o código muda de uma conta para outra, então a importação procura pelo nome. É preciso importar a magia antes.
 
 ## Problemas em aberto
 
