@@ -82,9 +82,6 @@ describe('PV e condições', () => {
       concentracaoEncerrada: {
         codigo: 'detectar-magia',
         nome: 'Detectar Magia',
-        circulo: 1,
-        concentracao: true,
-        ritual: true,
       },
     }
     apiFalsa(

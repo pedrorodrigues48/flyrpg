@@ -35,58 +35,110 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  gap: 6px;
 }
 
 .magia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ds-2) var(--ds-3);
+  padding: var(--ds-2) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.magia > :global(.ds-rotulo),
+.inteira {
+  grid-column: 1 / -1;
+}
+
+.abrir {
+  display: grid;
+  min-height: 44px;
+  padding: var(--ds-1);
+  border: 0;
+  background: none;
+  color: var(--ds-sup-texto);
+  text-align: left;
+  cursor: pointer;
+}
+
+.abrir:hover {
+  background: var(--ds-sup-realce);
+}
+
+.abrir:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: 1px;
+}
+
+.nome {
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
+  overflow-wrap: anywhere;
+}
+
+.dados {
+  font: 600 var(--ds-tam-texto) / 1.4 var(--ds-fonte-dados);
+  font-variant-numeric: tabular-nums;
+}
+
+.acoes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 8px 8px 14px;
-  border-radius: var(--raio);
-  background: var(--painel-alto);
+  justify-content: flex-end;
+  gap: var(--ds-2);
 }
 
-.nomeDaMagia {
-  display: grid;
-  font-weight: 700;
-}
-
-.nomeDaMagia :global(.discreto) {
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.seletor {
+.acoes select {
   width: auto;
   min-height: 34px;
   padding: 2px 6px;
 }
 
-.escolha {
+.resultado {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 6px 18px;
-  margin: 0;
-  padding: 14px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  gap: var(--ds-1);
+  padding: var(--ds-2);
+  background: var(--ds-sup-realce);
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-texto) / 1.4 var(--ds-fonte-dados);
 }
 
-.escolha legend {
-  padding: 0 6px;
+.resultado p {
+  margin: 0;
+}
+
+.resultado b {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.resultado strong {
+  color: var(--ds-sup-acento);
+}
+
+.contas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-1) var(--ds-4);
+  margin: 0;
   font-weight: 700;
 }
 
-.escolha label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.filtro {
+  max-width: 240px;
 }
 
-.escolha label:has(input:disabled) {
-  color: var(--texto-fraco);
+@media (max-width: 640px) {
+  .magia {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .acoes {
+    justify-content: flex-start;
+  }
+
+  .acoes :is(button, select) {
+    min-height: 44px;
+  }
 }

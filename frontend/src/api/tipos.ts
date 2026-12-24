@@ -66,15 +66,6 @@ export type Armadura = {
   desvantagemEmFurtividade: boolean
   peso: number
 }
-export type MagiaDoCompendio = {
-  codigo: string
-  nome: string
-  circulo: number
-  escola: string
-  concentracao: boolean
-  ritual: boolean
-  classes: string[]
-}
 
 // Conteúdo: o SRD junto com o que as pessoas criam
 export type TipoDeConteudo = 'RACA' | 'CLASSE' | 'SUBCLASSE' | 'ANTECEDENTE' | 'MAGIA' | 'ITEM' | 'MONSTRO' | 'TALENTO'
@@ -110,7 +101,7 @@ export type DadosDeItem = {
 }
 export type DadosDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'proprio' | 'nome' | 'fonte'>
 /** O formato de "dados" de cada tipo que as telas já usam. */
-export type DadosPorTipo = { ITEM: DadosDeItem; MONSTRO: DadosDeMonstro }
+export type DadosPorTipo = { ITEM: DadosDeItem; MONSTRO: DadosDeMonstro; MAGIA: DadosDeMagia }
 export type Conteudo<D> = {
   id: number
   tipo: TipoDeConteudo
@@ -269,7 +260,40 @@ export type Inventario = {
 }
 
 // Magias
-export type MagiaConhecida = { codigo: string; nome: string; circulo: number; concentracao: boolean; ritual: boolean }
+export type EscolaDeMagia =
+  | 'ABJURACAO' | 'ADIVINHACAO' | 'CONJURACAO' | 'ENCANTAMENTO' | 'EVOCACAO' | 'ILUSAO' | 'NECROMANCIA' | 'TRANSMUTACAO'
+export type Salvaguarda = { atributo: Atributo; aoPassar: 'METADE' | 'NADA' | 'OUTRO' }
+export type OQueRola = 'DANO' | 'CURA' | 'PV_TEMPORARIOS' | 'PV_MAXIMOS' | 'PV_AFETADOS'
+/** O que toda magia mostra para ler, no compêndio e na ficha. A área vem em pés. */
+export type TextoDeMagia = {
+  circulo: number
+  escola: EscolaDeMagia
+  concentracao: boolean
+  ritual: boolean
+  tempo: string | null
+  alcance: string | null
+  duracao: string | null
+  componentes: string | null
+  material: string | null
+  descricao: string
+  emCirculosMaiores: string | null
+  ataque: 'CORPO_A_CORPO' | 'A_DISTANCIA' | null
+  salvaguarda: Salvaguarda | null
+  area: { forma: 'ESFERA' | 'CUBO' | 'CONE' | 'LINHA' | 'CILINDRO'; tamanho: number } | null
+  rolaDepois: boolean
+}
+export type DadosDeMagia = TextoDeMagia & {
+  classes: string[]
+  rolagens: { oQue: OQueRola; dados: string; aMais: string | null; aCada: number; somaAtributo: boolean; tipo: TipoDeDano | null }[]
+  projeteis: { base: number; aMais: number } | null
+}
+/** O que a magia rola num círculo, já com as contas do personagem. */
+export type FormaDeMagia = {
+  circulo: number
+  vezes: number
+  rolagens: { oQue: OQueRola; dados: string; tipo: TipoDeDano | null }[]
+}
+export type MagiaConhecida = TextoDeMagia & { codigo: string; nome: string; formas: FormaDeMagia[] }
 export type Magias = {
   classe: string
   atributo: Atributo
@@ -284,7 +308,24 @@ export type Magias = {
   dePacto: boolean
   concentrandoEm: MagiaConhecida | null
 }
-export type Conjuracao = { magias: Magias; circuloGasto: number; concentracaoEncerrada: MagiaConhecida | null }
+export type MagiaRolada = {
+  codigo: string
+  nome: string
+  cd: number | null
+  salvaguarda: Salvaguarda | null
+  golpes: {
+    ataque: Rolagem | null
+    critico: boolean
+    /** Sem rolagem, o valor é fixo. "metade" só vem quando passar na salvaguarda corta o dano ao meio. */
+    valores: { oQue: OQueRola; tipo: TipoDeDano | null; rolagem: Rolagem | null; total: number; metade: number | null }[]
+  }[]
+}
+export type Conjuracao = {
+  magias: Magias
+  circuloGasto: number
+  concentracaoEncerrada: Referencia | null
+  rolada: MagiaRolada | null
+}
 
 // Estado (PV, condições, descansos)
 export type Estado = {
@@ -314,7 +355,7 @@ export type Estado = {
 export type ResultadoDoDano = {
   estado: Estado
   salvaguardaDeConcentracao: Rolagem | null
-  concentracaoEncerrada: MagiaConhecida | null
+  concentracaoEncerrada: Referencia | null
 }
 export type TesteContraMorte = { estado: Estado; rolagem: Rolagem }
 export type DescansoCurto = { estado: Estado; rolagens: number[]; pvRecuperados: number }

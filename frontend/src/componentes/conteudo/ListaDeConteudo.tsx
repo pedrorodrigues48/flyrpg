@@ -29,13 +29,15 @@ type Props<T> = {
   detalhe?: (valor: T) => ReactNode
   /** Recebe o que foi digitado na busca, para já ir para o nome. */
   aoCriar?: (nome: string) => void
+  /** Se vier, cada linha ganha uma caixa de marcar: é assim que se escolhe várias de uma vez. */
+  marcacao?: { marcada: (chave: string) => boolean; podeMarcar: (valor: T) => boolean; alternar: (valor: T) => void }
   porVez?: number
   campoDeBusca?: Ref<HTMLInputElement>
 }
 
 /** A lista de todo conteúdo do FlyRPG: SRD e próprio juntos, com busca, filtro e "Criar" no mesmo lugar. */
 export function ListaDeConteudo<T>({
-  singular, entradas, busca, aoBuscar, exemplo, aberta, aoAbrir, detalhe, aoCriar, porVez = 40, campoDeBusca,
+  singular, entradas, busca, aoBuscar, exemplo, aberta, aoAbrir, detalhe, aoCriar, marcacao, porVez = 40, campoDeBusca,
 }: Props<T>) {
   const [origem, setOrigem] = useState<OrigemDoConteudo | 'TODAS'>('TODAS')
   const [paginas, setPaginas] = useState(1)
@@ -101,7 +103,18 @@ export function ListaDeConteudo<T>({
           {visiveis.map((e) => {
             const estaAberta = aberta === e.chave
             return (
-              <li key={e.chave}>
+              <li key={e.chave} className={marcacao ? estilo.comMarca : undefined}>
+                {marcacao && (
+                  <label className={estilo.marca}>
+                    <input
+                      type="checkbox"
+                      aria-label={e.nome}
+                      checked={marcacao.marcada(e.chave)}
+                      disabled={!marcacao.marcada(e.chave) && !marcacao.podeMarcar(e.valor)}
+                      onChange={() => marcacao.alternar(e.valor)}
+                    />
+                  </label>
+                )}
                 <button
                   type="button"
                   className={estilo.linha}

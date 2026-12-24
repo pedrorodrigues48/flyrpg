@@ -1,13 +1,15 @@
 import { useCallback, useRef, useState, type Ref } from 'react'
-import { compendio, conteudos } from '../api/fly'
-import type { DadosDeMonstro, MagiaDoCompendio } from '../api/tipos'
+import { conteudos } from '../api/fly'
+import type { DadosDeMonstro } from '../api/tipos'
 import { formatarNumero, metros } from '../util/formato'
 import { useCarregar } from '../util/usarDados'
 import { AcoesDoConteudo } from './conteudo/AcoesDoConteudo'
 import { camposDoItem } from './conteudo/campos'
 import { FormularioDeConteudo } from './conteudo/FormularioDeConteudo'
+import { DetalheDaMagia } from './conteudo/DetalheDaMagia'
 import { entradaDeItem, resumoDaArma } from './conteudo/itens'
 import { ListaDeConteudo } from './conteudo/ListaDeConteudo'
+import { camposDaMagia, entradaDeMagia } from './conteudo/magias'
 import { useConteudo } from './conteudo/usarConteudo'
 import { Erro } from './Erro'
 import estilo from './PainelDoCompendio.module.css'
@@ -98,45 +100,56 @@ function Painel({ fechar }: { fechar: () => void }) {
 
 type DaAba = { busca: string; aoBuscar: (b: string) => void; campo: Ref<HTMLInputElement> }
 
-const maiuscula = (t: string) => t.charAt(0) + t.slice(1).toLowerCase()
+const CAMPOS_DA_MAGIA = camposDaMagia()
 
 function Magias({ busca, aoBuscar, campo }: DaAba) {
-  const dados = useCarregar(compendio.todasAsMagias, 'magias-todas')
-  const [aberta, setAberta] = useState<string | null>(null)
-  if (dados.erro) return <Erro erro={dados.erro} />
-  if (!dados.dados) return <p className="discreto">Carregando...</p>
+  const magias = useConteudo('MAGIA', CAMPOS_DA_MAGIA)
+  if (magias.rascunho) {
+    return (
+      <FormularioDeConteudo
+        key={`${magias.rascunho.id}-${magias.rascunho.valores.nome}`}
+        singular="magia"
+        campos={CAMPOS_DA_MAGIA}
+        inicial={magias.rascunho}
+        aoSalvar={(pedido) => void magias.salvar(pedido).then((salva) => salva && aoBuscar(salva.nome))}
+        cancelar={magias.cancelar}
+        ocupado={magias.ocupado}
+        erro={magias.erro}
+      />
+    )
+  }
+  if (magias.lista.erro) return <Erro erro={magias.lista.erro} />
+  if (!magias.lista.dados) return <p className="discreto">Carregando...</p>
   return (
-    <ListaDeConteudo<MagiaDoCompendio>
-      singular="magia"
-      entradas={dados.dados.map((m) => ({
-        chave: m.codigo,
-        nome: m.nome,
-        origem: 'SRD',
-        fonte: 'SRD 5.1',
-        resumo: `${m.circulo === 0 ? 'Truque' : `${m.circulo}º círculo`} · ${maiuscula(m.escola)}`,
-        valor: m,
-      }))}
-      busca={busca}
-      aoBuscar={aoBuscar}
-      campoDeBusca={campo}
-      exemplo="Bola de Fogo, evocação..."
-      aberta={aberta}
-      aoAbrir={setAberta}
-      detalhe={(m) => (
-        <>
-          <p>
-            {m.circulo === 0 ? 'Truque' : `${m.circulo}º círculo`} de {maiuscula(m.escola).toLowerCase()}.
-          </p>
-          {(m.concentracao || m.ritual) && (
-            <p>
-              {m.concentracao ? 'Exige concentração. ' : ''}
-              {m.ritual ? 'Pode ser conjurada como ritual. ' : ''}
-            </p>
-          )}
-          <p>Classes: {m.classes.map((c) => c.charAt(0).toUpperCase() + c.slice(1)).join(', ')}.</p>
-        </>
-      )}
-    />
+    <>
+      <Erro erro={magias.erro} />
+      <ListaDeConteudo
+        singular="magia"
+        entradas={magias.lista.dados.map(entradaDeMagia)}
+        busca={busca}
+        aoBuscar={aoBuscar}
+        campoDeBusca={campo}
+        exemplo="Bola de Fogo, evocação..."
+        aberta={magias.aberta}
+        aoAbrir={magias.abrir}
+        aoCriar={magias.criar}
+        detalhe={(magia) => (
+          <>
+            <DetalheDaMagia magia={magia.dados} classes={magia.dados.classes} />
+            {magia.origem !== 'SRD' && magia.fonte && <p>Fonte: {magia.fonte}</p>}
+            <div className={estilo.acoes}>
+              <AcoesDoConteudo
+                origem={magia.origem}
+                duplicar={() => magias.duplicar(magia)}
+                editar={() => magias.editar(magia)}
+                apagar={() => void magias.apagar(magia)}
+                ocupado={magias.ocupado}
+              />
+            </div>
+          </>
+        )}
+      />
+    </>
   )
 }
 

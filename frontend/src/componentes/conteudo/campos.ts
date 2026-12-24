@@ -4,7 +4,7 @@ import { ATRIBUTOS, metros, MOEDAS, PROPRIEDADES, TIPOS_DE_DANO } from '../../ut
 import { NDS } from '../../util/monstros'
 
 export type Campo = {
-  /** Onde fica em "dados"; com ponto, dentro de um grupo: "atributos.forca". */
+  /** Onde fica em "dados"; com ponto, dentro de um grupo ("atributos.forca") ou de uma lista ("rolagens.0.dados"). */
   chave: string
   rotulo: string
   /** "marcas" escolhe várias opções; "simNao" é uma seleção entre "true" e "false"; "efeitos" é o editor de efeitos. */
@@ -37,7 +37,7 @@ export type Valores = Record<string, string>
 export type Rascunho = { id: number | null; valores: Valores; efeitos: Efeito[] }
 type Existente = { nome: string; fonte: string; dados: object; efeitos?: Efeito[] }
 
-const opcoesDe = (nomes: Record<string, string>) => Object.entries(nomes).map(([valor, nome]) => ({ valor, nome }))
+export const opcoesDe = (nomes: Record<string, string>) => Object.entries(nomes).map(([valor, nome]) => ({ valor, nome }))
 const iguais = (nomes: string[]) => nomes.map((n) => ({ valor: n, nome: n }))
 
 export const CAMPOS_DO_MONSTRO: Campo[] = [
@@ -64,7 +64,7 @@ export const marcados = (valor: string | undefined): string[] => (valor ? valor.
 const ehArma = (v: Valores) => v.categoria === 'ARMA'
 const temPropriedade = (v: Valores, p: PropriedadeDeArma) => marcados(v['arma.propriedades']).includes(p)
 const vaiLonge = (v: Valores) => ehArma(v) && (v['arma.aDistancia'] === 'true' || temPropriedade(v, 'ARREMESSO'))
-const emMetros = (v: string) => (Number(v) > 0 ? `, ${metros(Number(v))}` : '')
+export const emMetros = (v: string) => (Number(v) > 0 ? `, ${metros(Number(v))}` : '')
 /** "Especial" não é escolha: quem escreve a regra própria já diz que ela existe. */
 const PROPRIEDADES_PARA_ESCOLHER = opcoesDe(PROPRIEDADES).filter((o) => o.valor !== 'ESPECIAL')
 
@@ -141,20 +141,27 @@ function converter(tipo: Campo['tipo'], texto: string): unknown {
   return texto
 }
 
+/** Guarda o valor no caminho, criando os grupos e as listas (partes só com número) que faltarem. */
+function guardar(dados: Record<string, unknown>, partes: string[], valor: unknown) {
+  let onde = dados
+  partes.slice(0, -1).forEach((parte, i) => {
+    onde[parte] ??= /^\d+$/.test(partes[i + 1]!) ? [] : {}
+    onde = onde[parte] as Record<string, unknown>
+  })
+  onde[partes.at(-1)!] = valor
+}
+
 export function pedidoDe(campos: Campo[], { valores, efeitos }: Rascunho): PedidoDeConteudo {
   const dados: Record<string, unknown> = {}
   const gruposVazios = new Set<string>()
   for (const campo of campos) {
     if (campo.tipo === 'efeitos' || (campo.quando && !campo.quando(valores))) continue
     const texto = valores[campo.chave] ?? ''
-    const [grupo, dentro] = campo.chave.split('.') as [string, string | undefined]
     if (campo.opcional && texto.trim() === '') {
-      if (campo.levaOGrupo) gruposVazios.add(grupo)
+      if (campo.levaOGrupo) gruposVazios.add(campo.chave.split('.')[0]!)
       continue
     }
-    const valor = converter(campo.tipo, texto)
-    if (dentro) dados[grupo] = { ...(dados[grupo] as object | undefined), [dentro]: valor }
-    else dados[grupo] = valor
+    guardar(dados, campo.chave.split('.'), converter(campo.tipo, texto))
   }
   for (const grupo of gruposVazios) delete dados[grupo]
   return { nome: valores.nome ?? '', fonte: valores.fonte ?? '', dados, efeitos }

@@ -1,0 +1,133 @@
+import { useState } from 'react'
+import type { MagiaConhecida, MagiaRolada, Magias } from '../../api/tipos'
+import { DetalheDaMagia } from '../../componentes/conteudo/DetalheDaMagia'
+import { circuloEscrito, O_QUE_ROLA, rolagemEscrita, salvaguardaEscrita } from '../../componentes/conteudo/magias'
+import { infoDoAtributo, sinal, TIPOS_DE_DANO } from '../../util/formato'
+import estilo from './Magias.module.css'
+
+type Props = {
+  magia: MagiaConhecida
+  daFicha: Magias
+  ocupado: boolean
+  conjurar: (magia: MagiaConhecida, circulo: number, ritual: boolean) => Promise<void>
+  rolar: (magia: MagiaConhecida, circulo: number) => Promise<void>
+  /** O último resultado, se foi desta magia. */
+  rolada: MagiaRolada | null
+}
+
+/** Uma magia da ficha: o que rola em cada círculo, conjurar, rolar de novo e o texto inteiro ao abrir. */
+export function LinhaDeMagia({ magia, daFicha, ocupado, conjurar, rolar, rolada }: Props) {
+  const [aberta, setAberta] = useState(false)
+  const [escolhido, setEscolhido] = useState<number | null>(null)
+  const truque = magia.circulo === 0
+  const espacos = truque ? [] : daFicha.espacos.filter((e) => e.circulo >= magia.circulo)
+  // Sem escolha, o menor espaço que ainda tem. Depois de conjurar fica no círculo usado, para rolar de novo nele.
+  const circulo = escolhido ?? espacos.find((e) => e.disponiveis > 0)?.circulo ?? espacos[0]?.circulo ?? magia.circulo
+  const semEspaco = !truque && !espacos.some((e) => e.circulo === circulo && e.disponiveis > 0)
+  const forma = magia.formas.find((f) => f.circulo === circulo) ?? magia.formas[0]
+  const dura = magia.rolaDepois || (magia.duracao !== null && magia.duracao !== 'Instantânea')
+
+  const contas = [
+    magia.ataque && `Ataque ${sinal(daFicha.bonusDeAtaque)}`,
+    magia.salvaguarda && `CD ${daFicha.cd} de ${salvaguardaEscrita(magia.salvaguarda)}`,
+    forma && forma.rolagens.length > 0 && forma.rolagens.map(rolagemEscrita).join(' + ') + (forma.vezes > 1 ? `, ${forma.vezes} vezes` : ''),
+  ].filter(Boolean)
+
+  return (
+    <li className={estilo.magia}>
+      <button type="button" className={estilo.abrir} aria-expanded={aberta} onClick={() => setAberta(!aberta)}>
+        <span className={estilo.nome}>{magia.nome}</span>
+        <span className="ds-rotulo">
+          {[circuloEscrito(magia.circulo), magia.concentracao && 'concentração', magia.ritual && 'ritual'].filter(Boolean).join(', ')}
+        </span>
+        {contas.length > 0 && <span className={estilo.dados}>{contas.join(' · ')}</span>}
+      </button>
+      <span className={estilo.acoes}>
+        {espacos.length > 1 && (
+          <select aria-label={`Círculo para ${magia.nome}`} value={circulo} onChange={(e) => setEscolhido(Number(e.target.value))}>
+            {espacos.map((e) => (
+              <option key={e.circulo} value={e.circulo}>
+                {e.circulo}º{e.disponiveis === 0 ? ' (sem espaço)' : ''}
+              </option>
+            ))}
+          </select>
+        )}
+        <button
+          type="button"
+          className="ds-botao ds-botao--pequeno"
+          aria-label={`Conjurar ${magia.nome}`}
+          disabled={ocupado || semEspaco}
+          title={semEspaco ? 'Sem espaço disponível' : undefined}
+          onClick={() => {
+            if (!truque) setEscolhido(circulo)
+            void conjurar(magia, circulo, false)
+          }}
+        >
+          Conjurar
+        </button>
+        {magia.ritual && (
+          <button
+            type="button"
+            className="ds-botao ds-botao--contorno ds-botao--pequeno"
+            aria-label={`Conjurar ${magia.nome} como ritual`}
+            disabled={ocupado}
+            onClick={() => void conjurar(magia, magia.circulo, true)}
+          >
+            Ritual
+          </button>
+        )}
+        {forma && dura && (
+          <button
+            type="button"
+            className="ds-botao ds-botao--contorno ds-botao--pequeno"
+            aria-label={`Rolar ${magia.nome} de novo, sem gastar espaço`}
+            disabled={ocupado}
+            onClick={() => void rolar(magia, circulo)}
+          >
+            Só rolar
+          </button>
+        )}
+      </span>
+      <div role="status" className={estilo.inteira}>
+        {rolada && <Resultado de={rolada} />}
+      </div>
+      {aberta && (
+        <div className={estilo.inteira}>
+          <DetalheDaMagia magia={magia} />
+        </div>
+      )}
+    </li>
+  )
+}
+
+function Resultado({ de: r }: { de: MagiaRolada }) {
+  return (
+    <div className={estilo.resultado}>
+      {r.salvaguarda && (
+        <p>
+          O alvo rola {infoDoAtributo(r.salvaguarda.atributo).nome} contra CD <b>{r.cd}</b>
+        </p>
+      )}
+      {r.golpes.map((golpe, i) => (
+        <p key={i}>
+          {r.golpes.length > 1 && `${i + 1}. `}
+          {golpe.critico && <strong>Crítico! </strong>}
+          {golpe.ataque && (
+            <>
+              Ataque <b>{golpe.ataque.total}</b>
+              {golpe.ataque.umNatural && ' · 1 natural, errou'}
+            </>
+          )}
+          {golpe.valores.map((v, j) => (
+            <span key={j}>
+              {(golpe.ataque || j > 0) && ' · '}
+              {O_QUE_ROLA[v.oQue]} <b>{v.total}</b>
+              {v.tipo && ` ${TIPOS_DE_DANO[v.tipo].toLowerCase()}`}
+              {v.metade !== null && ` (${v.metade} se passar)`}
+            </span>
+          ))}
+        </p>
+      ))}
+    </div>
+  )
+}

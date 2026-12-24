@@ -2,7 +2,7 @@
 import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
-  Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
+  Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, MetodoDePv, Modo, Opcao,
   Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -29,9 +29,6 @@ export const compendio = {
   pericias: () => chamar<Opcao[]>('/compendio/pericias'),
   condicoes: () => chamar<Opcao[]>('/compendio/condicoes'),
   armaduras: () => chamar<Armadura[]>('/compendio/armaduras'),
-  todasAsMagias: () => chamar<MagiaDoCompendio[]>('/compendio/magias'),
-  magias: (classe: string, circuloMaximo?: number) =>
-    chamar<MagiaDoCompendio[]>('/compendio/magias', { consulta: { classe, circuloMaximo } }),
 }
 
 /** O compêndio de quem está logado: SRD, o que é meu e o das minhas campanhas, tudo junto. */
@@ -86,8 +83,11 @@ export const magias = {
   ver: (id: number) => chamar<Magias>(`${doPersonagem(id)}/magias`),
   escolher: (id: number, truques: string[], escolhidas: string[]) =>
     chamar<Magias>(`${doPersonagem(id)}/magias`, { metodo: 'PUT', corpo: { truques, magias: escolhidas } }),
-  conjurar: (id: number, magia: string, circulo: number, ritual: boolean) =>
-    chamar<Conjuracao>(`${doPersonagem(id)}/magias/conjuracoes`, { metodo: 'POST', corpo: { magia, circulo, ritual } }),
+  conjurar: (id: number, magia: string, circulo: number, ritual: boolean, modo: Modo) =>
+    chamar<Conjuracao>(`${doPersonagem(id)}/magias/conjuracoes`, { metodo: 'POST', corpo: { magia, circulo, ritual, modo } }),
+  /** Rola de novo uma magia que já está ativa, sem gastar espaço. */
+  rolar: (id: number, magia: string, circulo: number, modo: Modo) =>
+    chamar<MagiaRolada>(`${doPersonagem(id)}/magias/${encodeURIComponent(magia)}/rolagens`, { metodo: 'POST', corpo: { circulo, modo } }),
   encerrarConcentracao: (id: number) => chamar<Magias>(`${doPersonagem(id)}/magias/concentracao`, { metodo: 'DELETE' }),
 }
 

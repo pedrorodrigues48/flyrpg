@@ -107,3 +107,52 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* A caixa de marcar fica à esquerda da linha, com a altura de um dedo. */
+.comMarca {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+
+.comMarca > .detalhe {
+  grid-column: 1 / -1;
+}
+
+.marca {
+  display: grid;
+  place-items: center;
+  border-bottom: 1px solid var(--ds-sup-borda);
+  cursor: pointer;
+}
+
+.marca input {
+  display: grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: var(--ds-traco) solid var(--ds-sup-texto);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-campo);
+  appearance: none;
+  cursor: pointer;
+}
+
+.marca input:checked::before {
+  width: 10px;
+  height: 10px;
+  background: var(--ds-sup-acento);
+  content: '';
+}
+
+.marca input:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: 2px;
+}
+
+.marca input:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

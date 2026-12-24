@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { compendio, magias as api } from '../../api/fly'
-import type { MagiaConhecida, Magias as MagiasDoPersonagem } from '../../api/tipos'
+import { magias as api } from '../../api/fly'
+import type { MagiaConhecida, MagiaRolada, Magias as MagiasDoPersonagem } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
+import { useBandeja } from '../../dados/contexto'
 import { infoDoAtributo, plural, sinal } from '../../util/formato'
-import { useAcao, useCarregar } from '../../util/usarDados'
+import { useAcao } from '../../util/usarDados'
 import { useDoPersonagem } from './contexto'
+import { EscolherMagias } from './EscolherMagias'
+import { LinhaDeMagia } from './LinhaDeMagia'
 import estilo from './Magias.module.css'
 import secoes from './Secoes.module.css'
 
@@ -45,15 +48,17 @@ function Grimorio(props: {
 }) {
   const { id, magias, trocar } = props
   const acao = useAcao()
+  const bandeja = useBandeja()
   const [recado, setRecado] = useState<string | null>(null)
-  const circuloMaisAlto = Math.max(0, ...magias.espacos.map((e) => e.circulo))
+  const [rolada, setRolada] = useState<MagiaRolada | null>(null)
   const lista = magias.prepara ? 'preparadas' : 'conhecidas'
 
   async function conjurar(magia: MagiaConhecida, circulo: number, ritual: boolean) {
     setRecado(null)
-    const resultado = await acao.executar(() => api.conjurar(id, magia.codigo, circulo, ritual))
+    const resultado = await acao.executar(() => api.conjurar(id, magia.codigo, circulo, ritual, bandeja.modo))
     if (!resultado) return
     trocar(resultado.magias)
+    mostrar(resultado.rolada)
     const partes = [
       resultado.circuloGasto > 0
         ? `Conjurou ${magia.nome} com um espaço de ${resultado.circuloGasto}º círculo.`
@@ -63,6 +68,21 @@ function Grimorio(props: {
     // Conjurar de novo a mesma magia recomeça a concentração: não há o que avisar.
     if (encerrada && encerrada.codigo !== magia.codigo) partes.push(`Parou de se concentrar em ${encerrada.nome}.`)
     setRecado(partes.join(' '))
+  }
+
+  async function rolar(magia: MagiaConhecida, circulo: number) {
+    setRecado(null)
+    const resultado = await acao.executar(() => api.rolar(id, magia.codigo, circulo, bandeja.modo))
+    if (resultado) mostrar(resultado)
+  }
+
+  function mostrar(nova: MagiaRolada | null) {
+    setRolada(nova)
+    // O primeiro ataque entra por último: é ele que aparece em destaque, com o 20 dourado
+    for (const golpe of [...(nova?.golpes ?? [])].reverse()) {
+      for (const valor of golpe.valores) if (valor.rolagem) bandeja.registrar(valor.rolagem)
+      if (golpe.ataque) bandeja.registrar(golpe.ataque)
+    }
   }
 
   async function encerrar() {
@@ -128,171 +148,20 @@ function Grimorio(props: {
           </p>
         ) : (
           <ul className={estilo.lista}>
-            {magias.truques.map((m) => (
-              <LinhaDeMagia key={m.codigo} magia={m} circuloMaisAlto={0} ocupado={acao.ocupado} conjurar={conjurar} />
-            ))}
-            {magias.magias.map((m) => (
+            {[...magias.truques, ...magias.magias].map((m) => (
               <LinhaDeMagia
                 key={m.codigo}
                 magia={m}
-                circuloMaisAlto={circuloMaisAlto}
+                daFicha={magias}
                 ocupado={acao.ocupado}
                 conjurar={conjurar}
-                disponiveis={magias.espacos}
+                rolar={rolar}
+                rolada={rolada?.codigo === m.codigo ? rolada : null}
               />
             ))}
           </ul>
         )}
       </section>
     </div>
-  )
-}
-
-function LinhaDeMagia(props: {
-  magia: MagiaConhecida
-  circuloMaisAlto: number
-  ocupado: boolean
-  conjurar: (magia: MagiaConhecida, circulo: number, ritual: boolean) => Promise<void>
-  disponiveis?: MagiasDoPersonagem['espacos']
-}) {
-  const { magia } = props
-  const circulos = (props.disponiveis ?? []).filter((e) => e.circulo >= magia.circulo && e.disponiveis > 0).map((e) => e.circulo)
-  const [circulo, setCirculo] = useState<number | ''>('')
-  const escolhido = circulo === '' ? circulos[0] : circulo
-  const truque = magia.circulo === 0
-
-  return (
-    <li className={estilo.magia}>
-      <span className={estilo.nomeDaMagia}>
-        {magia.nome}
-        <span className="discreto">
-          {' '}
-          {truque ? 'truque' : `${magia.circulo}º círculo`}
-          {magia.concentracao && ', concentração'}
-          {magia.ritual && ', ritual'}
-        </span>
-      </span>
-      <span className={secoes.acoes}>
-        {!truque && circulos.length > 1 && (
-          <select
-            aria-label={`Círculo para ${magia.nome}`}
-            value={escolhido}
-            onChange={(e) => setCirculo(Number(e.target.value))}
-            className={estilo.seletor}
-          >
-            {circulos.map((c) => (
-              <option key={c} value={c}>
-                {c}º
-              </option>
-            ))}
-          </select>
-        )}
-        <button
-          type="button"
-          className="botao botao-pequeno"
-          disabled={props.ocupado || (!truque && escolhido === undefined)}
-          title={!truque && escolhido === undefined ? 'Sem espaço disponível' : undefined}
-          onClick={() => void props.conjurar(magia, escolhido ?? magia.circulo, false)}
-        >
-          Conjurar
-        </button>
-        {magia.ritual && (
-          <button
-            type="button"
-            className="botao botao-contorno botao-pequeno"
-            disabled={props.ocupado}
-            onClick={() => void props.conjurar(magia, magia.circulo, true)}
-          >
-            Como ritual
-          </button>
-        )}
-      </span>
-    </li>
-  )
-}
-
-function EscolherMagias(props: {
-  id: number
-  atual: MagiasDoPersonagem
-  aoTerminar: (novas: MagiasDoPersonagem | null) => void
-}) {
-  const { atual } = props
-  const circuloMaisAlto = Math.max(0, ...atual.espacos.map((e) => e.circulo))
-  const disponiveis = useCarregar(
-    () => compendio.magias(atual.classe, circuloMaisAlto),
-    `magias-da-classe-${atual.classe}-${circuloMaisAlto}`,
-  )
-  const acao = useAcao()
-  const [truques, setTruques] = useState(() => new Set(atual.truques.map((m) => m.codigo)))
-  const [escolhidas, setEscolhidas] = useState(() => new Set(atual.magias.map((m) => m.codigo)))
-
-  function alternar(conjunto: Set<string>, codigo: string): Set<string> {
-    const novo = new Set(conjunto)
-    if (novo.has(codigo)) novo.delete(codigo)
-    else novo.add(codigo)
-    return novo
-  }
-
-  async function salvar() {
-    const novas = await acao.executar(() => api.escolher(props.id, [...truques], [...escolhidas]))
-    if (novas) props.aoTerminar(novas)
-  }
-
-  if (!disponiveis.dados) return disponiveis.erro ? <Erro erro={disponiveis.erro} /> : <Carregando />
-  const listaDeTruques = disponiveis.dados.filter((m) => m.circulo === 0)
-  const listaDeMagias = disponiveis.dados.filter((m) => m.circulo > 0)
-  const verbo = atual.prepara ? 'preparadas' : 'conhecidas'
-
-  return (
-    <section className={`folha ${secoes.secao}`} aria-labelledby="titulo-escolher">
-      <h2 id="titulo-escolher">Escolher truques e magias</h2>
-      <p className="discreto">
-        Até o {circuloMaisAlto}º círculo. Só aparecem magias do SRD 5.1 desta classe.
-      </p>
-
-      <fieldset className={estilo.escolha}>
-        <legend>
-          Truques: {truques.size} de {atual.limiteDeTruques}
-        </legend>
-        {listaDeTruques.map((m) => (
-          <label key={m.codigo} className={truques.has(m.codigo) ? 'grifado' : undefined}>
-            <input
-              type="checkbox"
-              checked={truques.has(m.codigo)}
-              disabled={!truques.has(m.codigo) && truques.size >= atual.limiteDeTruques}
-              onChange={() => setTruques(alternar(truques, m.codigo))}
-            />
-            {m.nome}
-          </label>
-        ))}
-      </fieldset>
-
-      <fieldset className={estilo.escolha}>
-        <legend>
-          Magias {verbo}: {escolhidas.size} de {atual.limiteDeMagias}
-        </legend>
-        {listaDeMagias.map((m) => (
-          <label key={m.codigo} className={escolhidas.has(m.codigo) ? 'grifado' : undefined}>
-            <input
-              type="checkbox"
-              checked={escolhidas.has(m.codigo)}
-              disabled={!escolhidas.has(m.codigo) && escolhidas.size >= atual.limiteDeMagias}
-              onChange={() => setEscolhidas(alternar(escolhidas, m.codigo))}
-            />
-            {m.nome} <span className="discreto">({m.circulo}º)</span>
-          </label>
-        ))}
-      </fieldset>
-
-      <Erro erro={acao.erro} />
-      <div className={secoes.acoes}>
-        <button type="button" className="botao botao-contorno" onClick={() => props.aoTerminar(null)}>
-          Cancelar
-        </button>
-        <button type="button" className="botao" disabled={acao.ocupado} onClick={() => void salvar()}>
-          Salvar a lista
-        </button>
-      </div>
-    </section>
   )
 }
