@@ -14,7 +14,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 **Parada: fim do bloco 2**
 
 ### Parte 2 · Jogar de verdade (cada bloco já entrega o "Criar" do seu tipo)
-- [ ] 3 · Ataques na ficha: dano e propriedades das armas, bônus calculado, 1 clique rola ataque e dano, crítico, vantagem ou desvantagem vinda das condições. Criar arma
+- [x] 3 · Ataques na ficha: dano e propriedades das armas, bônus calculado, 1 clique rola ataque e dano, crítico, vantagem ou desvantagem vinda das condições. Criar arma
 - [ ] 4 · Todas as magias do SRD 5.1 (319) com descrição; conjurar já rola ataque, dano ou cura e mostra a CD. Criar magia
 - [ ] 5 · Todos os monstros do SRD 5.1 (334) com ações; o mestre rola pelo rastreador e aplica o dano no alvo, com resistência, imunidade e vulnerabilidade. Criar monstro
 
@@ -113,7 +113,14 @@ O que uma conversa nova precisa saber.
 - Nos testes, o `ApiTest` limpa o banco e devolve o SRD de uma cópia (`copia.srd`), em vez de carregar tudo de novo.
 - A migração V23 foi ensaiada numa cópia do banco local antes de valer.
 
+### Bloco 3
+- **Caminho dos dados do SRD:** fonte em inglês em `src/test/resources/srd-fonte`, tradução em `scripts/srd/traducao`, resultado gerado em `src/main/resources/srd` (`node scripts/srd/gerar.mjs`). Um catálogo novo é um arquivo a mais em cada lugar e uma linha no `CarregadorDoSrd`.
+- **As armas são itens** com a parte `arma` nos `dados`. Os serviços leem da tabela `conteudo`, então arma do SRD e arma própria seguem o mesmo caminho. Equipamentos e armaduras continuam em Java até o bloco 6.
+- `Dano` e `ExpressaoDeDados` (dobrar os dados no crítico, somar bônus) valem também para magias e monstros.
+- Um pedido só rola o ataque e o dano. 1 natural não rola dano. A vantagem das condições se junta com a da bandeja; uma de cada se anulam.
+- Dos efeitos, a ficha já aplica ATAQUE e DANO da própria arma. Estilo de luta, fúria e ataque furtivo ficam para o bloco 7.
+- No formulário, um campo pode aparecer só em certos casos (`quando`), e o `EditorDeEfeitos` é o mesmo para todos os tipos.
+
 ## Problemas em aberto
 
-- O GitHub Actions (bloco 1) só dá para confirmar depois do primeiro push.
 - No computador, o texto do botão d100 passa um pouco da borda na bandeja de dados. Já era assim antes da Etapa D; fica para o bloco 18.

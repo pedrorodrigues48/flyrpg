@@ -17,6 +17,7 @@ Uma API REST com login (JWT) em cima das regras do D&D 5e, que são Java puro. C
 - **Magias**: espaços de magia, preparadas e conhecidas, rituais, concentração (com a salvaguarda ao sofrer dano)
 - **PV, condições e descansos**: PV temporários, testes contra a morte, 14 condições e exaustão, descanso curto e longo
 - **Rolador de dados com histórico**: `2d6+3`, vantagem e desvantagem
+- **Ataques**: as 37 armas do SRD e as próprias, bônus e dano calculados, um clique rola os dois, com crítico e vantagem vinda das condições
 - **Diário do personagem** e **compêndio do SRD** público
 
 E as telas no navegador (React + TypeScript), que usam tudo isso: entrar, criar o personagem passo a passo, a ficha (clique numa perícia para rolar), PV e condições, inventário, magias, diário e a bandeja de dados com histórico. Funcionam no computador e no celular.
@@ -138,5 +139,7 @@ O código do FlyRPG está sob a licença MIT: veja [LICENSE](LICENSE).
 This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Dele vem só a tabela de orçamento de XP dos encontros.
+
+Os dados do SRD 5.1 vêm do [5e-database](https://github.com/5e-bits/5e-database), com licença MIT ([cópia](scripts/srd/LICENCA-5e-database.md)).
 
 Os nomes de regras, magias e itens foram traduzidos para o português a partir do SRD 5.1. Nenhum conteúdo dos livros pagos é usado.
