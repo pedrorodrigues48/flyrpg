@@ -3,12 +3,12 @@ import { conferir, fonte, gravar, magiasEmPortugues, mesmoQueAFonte, slug } from
 import { DENTRO_DE_OUTRA, E_A_SUBCLASSE, EXTRAS, LIVRO_DAS_SOMBRAS, SUBCLASSES } from './classes-do-texto.mjs'
 import { nomesDeMonstros } from './monstros.mjs'
 
-const CLASSES = {
+export const CLASSES = {
   barbarian: 'barbaro', bard: 'bardo', cleric: 'clerigo', druid: 'druida', fighter: 'guerreiro', monk: 'monge', paladin: 'paladino',
   ranger: 'patrulheiro', rogue: 'ladino', sorcerer: 'feiticeiro', warlock: 'bruxo', wizard: 'mago',
 }
 const COM_ACENTO = { barbaro: 'Bárbaro', clerigo: 'Clérigo' }
-const nomeDaClasse = (codigo) => COM_ACENTO[codigo] ?? codigo[0].toUpperCase() + codigo.slice(1)
+export const nomeDaClasse = (codigo) => COM_ACENTO[codigo] ?? codigo[0].toUpperCase() + codigo.slice(1)
 const TERRAS = {
   arctic: 'Ártico', coast: 'Costa', desert: 'Deserto', forest: 'Floresta', grassland: 'Pradaria', mountain: 'Montanha', swamp: 'Pântano',
 }

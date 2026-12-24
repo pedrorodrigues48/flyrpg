@@ -231,10 +231,14 @@ function gerarMagicos(emPortugues, codigos) {
   }))
 }
 
+/** { index: código } das armas e do equipamento comum. */
+export const codigosDosItens = () =>
+  Object.fromEntries([...Object.entries(traducao('armas')), ...Object.entries(lerTraducao('equipamentos'))].map(([i, t]) => [i, t.codigo]))
+
 export function gerarItens() {
   const equipamentos = lerTraducao('equipamentos')
   const magicos = lerTraducao('magicos-1', 'magicos-2', 'magicos-3', 'magicos-4', 'magicos-5')
-  const codigos = Object.fromEntries([...Object.entries(traducao('armas')), ...Object.entries(equipamentos)].map(([i, t]) => [i, t.codigo]))
+  const codigos = codigosDosItens()
   const usados = [...Object.values(codigos), ...Object.values(magicos).map((m) => m.codigo)]
   const repetidos = usados.filter((c, i) => usados.indexOf(c) !== i)
   if (repetidos.length) throw new Error(`Códigos de item repetidos: ${repetidos}`)

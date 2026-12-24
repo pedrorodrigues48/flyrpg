@@ -51,6 +51,8 @@ As classes ficam em `traducao/classes`, um arquivo por classe, com a subclasse j
 
 Os talentos ficam em `traducao/talentos.md` (o SRD só tem um) e saem em `talentos.json`.
 
+O equipamento inicial das classes e do antecedente sai em `equipamento-inicial.json`, só com códigos do catálogo: não tem tradução própria.
+
 - **De onde vem:** [5e-bits/5e-database](https://github.com/5e-bits/5e-database), pasta `src/2014/en`, commit `a6212beb4b278917c2cff41c2b04c4ef4f3e0d6f`. O texto é do SRD 5.1 (CC-BY 4.0); a organização em JSON é do projeto deles, com licença MIT ([a cópia está aqui](LICENCA-5e-database.md)).
 - **Os números** (dado, bônus, CD, preço, peso) saem da fonte. Só os textos vêm da tradução.
 - **O script para** se faltar ou sobrar tradução. Os testes conferem a quantidade e os valores com a fonte.
