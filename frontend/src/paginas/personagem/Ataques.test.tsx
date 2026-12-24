@@ -13,7 +13,7 @@ const forma = {
 } as const
 const MACHADINHA: Ataque = {
   codigo: 'machadinha', nome: 'Machadinha', proficiente: true, modo: 'DESVANTAGEM', segundaMao: true,
-  propriedades: ['Arremesso', 'Leve'], especial: null, avisos: [],
+  propriedades: ['Arremesso', 'Leve'], especial: null, avisos: [], criticoEm: 20, extras: [],
   formas: [{ ...forma, jeito: 'CORPO_A_CORPO' }, { ...forma, jeito: 'ARREMESSO', alcance: 20, alcanceLongo: 60 }],
 }
 const LISTA: DadosDosAtaques = { porAcao: 2, modo: 'DESVANTAGEM', incapacitado: false, ataques: [MACHADINHA] }
@@ -27,7 +27,7 @@ function abrir(lista = LISTA) {
   const chamadas = apiFalsa(
     quando('POST', '/ataques/machadinha/rolagens', {
       status: 201,
-      corpo: { nome: 'Machadinha', ataque: rolagem(2, 24), dano: rolagem(1, 9), danoTotal: 9, tipoDeDano: 'CORTANTE', critico: true },
+      corpo: { nome: 'Machadinha', ataque: rolagem(2, 24), dano: rolagem(1, 9), danoTotal: 9, tipoDeDano: 'CORTANTE', critico: true, extras: [], soma: 9 },
     }),
     quando('GET', '/personagens/5/ataques', { corpo: lista }),
     quando('GET', '/rolagens', { corpo: [] }),
@@ -38,7 +38,7 @@ function abrir(lista = LISTA) {
     <ProvedorDaBandeja>
       <MemoryRouter>
         <Routes>
-          <Route element={<Outlet context={{ id: 5, estado: undefined }} />}>
+          <Route element={<Outlet context={{ id: 5, estado: undefined, caracteristicas: {} }} />}>
             <Route path="/" element={<Ataques />} />
           </Route>
         </Routes>
@@ -64,6 +64,21 @@ describe('ataques na ficha', () => {
     expect(screen.getByText('24')).toBeInTheDocument()
     expect(screen.getByText('9')).toBeInTheDocument()
     expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ jeito: 'CORPO_A_CORPO', modo: 'NORMAL' })
+  })
+
+  it('o dano a mais só vai no pedido se a pessoa marcar, e só no jeito em que vale', async () => {
+    const furtivo = {
+      chave: 'ladino/ataque-furtivo', nome: 'Ataque Furtivo', dados: '2d6', tipo: null, sempre: false, jeitos: ['ARREMESSO' as const],
+    }
+    const chamadas = abrir({ ...LISTA, ataques: [{ ...MACHADINHA, criticoEm: 19, extras: [furtivo] }] })
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Ataque Furtivo 2d6' }))
+    expect(screen.getByText('Crítico com 19 ou mais')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Atacar com Machadinha, corpo a corpo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Atacar com Machadinha, arremessada' }))
+    expect(chamadas.filter((c) => c.metodo === 'POST').map((c) => c.corpo)).toEqual([
+      { jeito: 'CORPO_A_CORPO', modo: 'NORMAL' },
+      { jeito: 'ARREMESSO', extras: ['ladino/ataque-furtivo'], modo: 'NORMAL' },
+    ])
   })
 
   it('a segunda mão e o alcance longo vão no pedido', async () => {

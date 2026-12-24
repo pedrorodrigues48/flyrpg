@@ -14,6 +14,7 @@ import { PaginaDeDados } from './paginas/PaginaDeDados'
 import { Acesso } from './paginas/acesso/Acesso'
 import { CriarPersonagem } from './paginas/criar/CriarPersonagem'
 import { Personagens } from './paginas/Personagens'
+import { Caracteristicas } from './paginas/personagem/Caracteristicas'
 import { Diario } from './paginas/personagem/Diario'
 import { Estado } from './paginas/personagem/Estado'
 import { Ficha } from './paginas/personagem/Ficha'
@@ -50,6 +51,7 @@ export function App() {
             <Route path="personagens/novo" element={<CriarPersonagem />} />
             <Route path="personagens/:id" element={<PaginaDoPersonagem />}>
               <Route index element={<Ficha />} />
+              <Route path="caracteristicas" element={<Caracteristicas />} />
               <Route path="inventario" element={<Inventario />} />
               <Route path="magias" element={<Magias />} />
               <Route path="estado" element={<Estado />} />

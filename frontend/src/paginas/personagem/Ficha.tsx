@@ -9,6 +9,7 @@ import { ATRIBUTOS, PERICIAS, infoDoAtributo, sinal } from '../../util/formato'
 import { useAcao } from '../../util/usarDados'
 import { Ataques } from './Ataques'
 import { useDoPersonagem } from './contexto'
+import { UsosNaFicha } from './UsosNaFicha'
 import estilo from './Ficha.module.css'
 import secoes from './Secoes.module.css'
 
@@ -29,6 +30,7 @@ export function Ficha() {
 
   return (
     <div className={`ds-folha ${estilo.folha}`}>
+      <UsosNaFicha />
       <div className={estilo.grade}>
         <div className={estilo.coluna}>
           <section aria-labelledby="titulo-salvaguardas">
@@ -72,7 +74,7 @@ export function Ficha() {
                 type="button"
                 className={`ds-atributo ${estilo.atributo}`}
                 style={{ left: `${x}%`, top: `${y}%` }}
-                onClick={() => rolar(valor.modificador, `Teste de ${a.nome}`)}
+                onClick={() => rolar(valor.teste, `Teste de ${a.nome}`)}
               >
                 <span className="ds-atributo__nome">{a.nome}</span>
                 <span className="ds-atributo__modificador">{sinal(valor.modificador)}</span>

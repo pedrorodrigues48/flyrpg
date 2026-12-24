@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { ataques as api, conteudos, inventario } from '../../api/fly'
-import type { Ataque, AtaqueRolado, FormaDeAtaque, JeitoDeAtacar, PedidoDeAtaque, PedidoDeConteudo, TipoDeEfeito } from '../../api/tipos'
+import type {
+  Ataque, AtaqueRolado, Caracteristicas, FormaDeAtaque, JeitoDeAtacar, PedidoDeAtaque, PedidoDeConteudo, TipoDeEfeito,
+} from '../../api/tipos'
 import { camposDoItem, rascunhoNovo, type Rascunho } from '../../componentes/conteudo/campos'
 import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
 import { Erro } from '../../componentes/Erro'
@@ -21,20 +23,28 @@ const MODOS = { NORMAL: null, VANTAGEM: 'Vantagem', DESVANTAGEM: 'Desvantagem' }
 
 /** As armas do inventário prontas para usar: um clique rola o ataque e o dano. */
 export function Ataques() {
-  const { id, estado } = useDoPersonagem()
+  const { id, estado, caracteristicas } = useDoPersonagem()
   const bandeja = useBandeja()
-  // As condições mudam a vantagem: quando elas mudam, os ataques carregam de novo
+  // As condições mudam a vantagem e uma Fúria muda o dano: quando mudam, os ataques carregam de novo
   const condicoes = [...(estado?.condicoes.map((c) => c.codigo) ?? []), estado?.exaustao].join()
-  const lista = useCarregar(() => api.ver(id), `ataques-${id}-${condicoes}`)
+  const lista = useCarregar(() => api.ver(id), `ataques-${id}-${condicoes}-${oQueVale(caracteristicas.dados)}`)
   const acao = useAcao()
   const [rolado, setRolado] = useState<{ codigo: string; resultado: AtaqueRolado } | null>(null)
   const [criando, setCriando] = useState(false)
+  /** Os danos a mais marcados, por arma: "adaga ladino/ataque-furtivo". */
+  const [marcados, setMarcados] = useState<string[]>([])
+  const marca = (ataque: Ataque, chave: string) => `${ataque.codigo} ${chave}`
 
-  async function atacar(ataque: Ataque, pedido: Omit<PedidoDeAtaque, 'modo'>) {
+  async function atacar(ataque: Ataque, forma: Omit<PedidoDeAtaque, 'modo'>) {
+    const extras = ataque.extras
+      .filter((e) => marcados.includes(marca(ataque, e.chave)) && e.jeitos.includes(forma.jeito))
+      .map((e) => e.chave)
+    const pedido = extras.length ? { ...forma, extras } : forma
     const resultado = await acao.executar(() => api.rolar(id, ataque.codigo, { ...pedido, modo: bandeja.modo }))
     if (!resultado) return
     setRolado({ codigo: ataque.codigo, resultado })
     // O ataque entra por último: é ele que aparece em destaque, com o 20 dourado
+    for (const extra of resultado.extras) if (extra.rolagem) bandeja.registrar(extra.rolagem)
     if (resultado.dano) bandeja.registrar(resultado.dano)
     bandeja.registrar(resultado.ataque)
   }
@@ -63,6 +73,29 @@ export function Ataques() {
                 atacar={(pedido) => void atacar(ataque, pedido)}
               />
             ))}
+            {ataque.extras.length > 0 && (
+              <div className={estilo.danosAMais}>
+                {ataque.extras.map((e) => {
+                  const texto = `${e.nome} ${danoEscrito(e.dados, e.tipo)}`
+                  return e.sempre ? (
+                    <span key={e.chave}>+ {texto}</span>
+                  ) : (
+                    <label key={e.chave}>
+                      <input
+                        type="checkbox"
+                        checked={marcados.includes(marca(ataque, e.chave))}
+                        onChange={(evento) => {
+                          const { checked } = evento.target
+                          setMarcados((m) => (checked ? [...m, marca(ataque, e.chave)] : m.filter((x) => x !== marca(ataque, e.chave))))
+                        }}
+                      />
+                      {texto}
+                    </label>
+                  )
+                })}
+              </div>
+            )}
+            {ataque.criticoEm < 20 && <p className={estilo.detalhe}>Crítico com {ataque.criticoEm} ou mais</p>}
             {(ataque.propriedades.length > 0 || MODOS[ataque.modo]) && (
               <p className={estilo.detalhe}>
                 {MODOS[ataque.modo] && <strong>{MODOS[ataque.modo]}. </strong>}
@@ -103,6 +136,12 @@ export function Ataques() {
       )}
     </section>
   )
+}
+
+/** O que nas características muda um ataque sem sair desta aba. */
+function oQueVale(dados: Caracteristicas | undefined): string {
+  const ativas = dados?.classes.flatMap((c) => c.caracteristicas).flatMap((c) => c.contadores).filter((c) => c.ativa) ?? []
+  return [...ativas.map((c) => c.chave), dados?.foraDaConta.length ?? 0].join()
 }
 
 type PropsDaForma = {
@@ -162,6 +201,18 @@ function Resultado({ de: r }: { de: AtaqueRolado }) {
         <>
           {' '}
           · Dano <b>{r.danoTotal}</b> {r.tipoDeDano && danoEscrito('', r.tipoDeDano).trim()}
+        </>
+      )}
+      {r.extras.map((e) => (
+        <span key={e.nome}>
+          {' '}
+          · {e.nome} <b>{e.total}</b> {e.tipo && danoEscrito('', e.tipo).trim()}
+        </span>
+      ))}
+      {r.extras.length > 0 && r.soma !== null && (
+        <>
+          {' '}
+          · Tudo <b>{r.soma}</b>
         </>
       )}
     </p>

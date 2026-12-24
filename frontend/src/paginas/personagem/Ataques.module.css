@@ -104,6 +104,29 @@
   cursor: pointer;
 }
 
+.danosAMais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ds-4);
+  padding-left: var(--ds-3);
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-pequeno) / 32px var(--ds-fonte-dados);
+}
+
+.danosAMais label {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+  cursor: pointer;
+}
+
+.danosAMais input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--ds-sup-acento);
+}
+
 .detalhe,
 .aviso {
   margin: 0;
@@ -135,6 +158,7 @@
 }
 
 @media (max-width: 640px) {
+  .danosAMais label,
   .rolar,
   .extras button {
     min-height: 44px;

@@ -35,7 +35,11 @@ export function EscolherMagias(props: { id: number; atual: Magias; aoTerminar: (
   const [escolhidas, setEscolhidas] = useState(() => new Set(atual.magias.map((m) => m.codigo)))
   const circuloMaisAlto = Math.max(0, ...atual.espacos.map((e) => e.circulo))
 
-  const serve = (m: Magia) => m.dados.classes.includes(atual.classe) && m.dados.circulo <= circuloMaisAlto
+  // As que uma característica já dá não ocupam lugar: não há o que escolher
+  const deSempre = new Set(atual.sempre.map((m) => m.codigo))
+  const serve = (m: Magia) =>
+    (m.dados.classes.includes(atual.classe) || atual.naLista.includes(m.codigo)) &&
+    m.dados.circulo <= circuloMaisAlto && !deSempre.has(m.codigo)
   const marcada = (codigo: string) => truques.has(codigo) || escolhidas.has(codigo)
   const cabe = (m: Magia) => (m.dados.circulo === 0 ? truques.size < atual.limiteDeTruques : escolhidas.size < atual.limiteDeMagias)
 

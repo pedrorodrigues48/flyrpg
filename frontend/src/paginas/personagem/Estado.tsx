@@ -24,7 +24,7 @@ const EXAUSTAO = [
 const NOME_DO_MODO: Record<Modo, string> = { NORMAL: 'normal', VANTAGEM: 'vantagem', DESVANTAGEM: 'desvantagem' }
 
 export function Estado() {
-  const { id, estado, trocarEstado, recarregarFicha, recarregarMagias } = useDoPersonagem()
+  const { id, estado, trocarEstado, recarregarFicha, recarregarMagias, recarregarCaracteristicas } = useDoPersonagem()
   const bandeja = useBandeja()
   const acao = useAcao()
   const condicoes = useCarregar(compendio.condicoes, 'condicoes')
@@ -240,6 +240,7 @@ export function Estado() {
                 ).then(() => {
                   recarregarFicha()
                   recarregarMagias()
+                  recarregarCaracteristicas()
                 })
               }
             >
@@ -291,6 +292,7 @@ export function Estado() {
                   void aplicar(() => api.descansoLongo(id), () => 'Descanso longo feito.').then(() => {
                     recarregarFicha()
                     recarregarMagias()
+                    recarregarCaracteristicas()
                   })
                 }
               >

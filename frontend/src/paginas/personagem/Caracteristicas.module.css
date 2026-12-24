@@ -1,0 +1,239 @@
+.folha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-4);
+}
+
+.aviso {
+  display: grid;
+  justify-items: start;
+  gap: var(--ds-2);
+  margin-bottom: var(--ds-4);
+  padding: var(--ds-3);
+  border: 1px solid var(--ds-sup-borda);
+  border-left: 4px solid var(--ds-sup-acento);
+  background: var(--ds-sup-realce);
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-texto) / 1.4 var(--ds-fonte-dados);
+}
+
+.aviso :is(p, ul) {
+  margin: 0;
+}
+
+.aviso ul {
+  padding-left: var(--ds-4);
+}
+
+.aviso a {
+  text-decoration: none;
+}
+
+.usos {
+  display: grid;
+  gap: var(--ds-2);
+  margin-bottom: var(--ds-4);
+}
+
+.contadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 0 var(--ds-5);
+}
+
+.contador {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--ds-3);
+  padding: var(--ds-2) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-texto) / 1.3 var(--ds-fonte-dados);
+}
+
+.contador[data-ativa] {
+  padding-left: var(--ds-2);
+  border-left: 4px solid var(--ds-sup-acento);
+  background: var(--ds-sup-realce);
+}
+
+.nomeDoContador {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.restam {
+  grid-row: 2;
+  font-variant-numeric: tabular-nums;
+}
+
+.restam b {
+  font-size: 1.25rem;
+}
+
+.restam small {
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-pequeno);
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  grid-row: 1 / 3;
+  grid-column: 2;
+  justify-content: flex-end;
+  gap: var(--ds-2);
+}
+
+.botoes input {
+  width: 64px;
+  min-height: 34px;
+  padding: 2px 6px;
+}
+
+.subclasse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ds-2) var(--ds-3);
+  padding: var(--ds-2) 0;
+  border-block: 1px solid var(--ds-sup-borda);
+}
+
+.nomeDaSubclasse {
+  margin: 0;
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
+}
+
+.sobre {
+  grid-column: 1 / -1;
+  color: var(--ds-sup-texto);
+}
+
+.sobre summary {
+  min-height: 32px;
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-pequeno) / 32px var(--ds-fonte-dados);
+  cursor: pointer;
+}
+
+.lista,
+.opcoes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista > li {
+  padding: var(--ds-1) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.lista .contador {
+  border-bottom: 0;
+}
+
+.uma > summary {
+  min-height: 40px;
+  padding: var(--ds-2) 0;
+  cursor: pointer;
+}
+
+.folha summary:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: 1px;
+}
+
+.nome {
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
+}
+
+.escolha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--ds-2);
+  padding-bottom: var(--ds-2);
+}
+
+.escolhida {
+  padding: var(--ds-1) var(--ds-2);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  color: var(--ds-sup-texto);
+  font: 600 var(--ds-tam-texto) / 1.4 var(--ds-fonte-dados);
+}
+
+.escolhida summary {
+  cursor: pointer;
+}
+
+.escolhida[open] {
+  flex: 1 1 100%;
+  font-weight: 400;
+}
+
+.opcoes {
+  display: grid;
+  gap: var(--ds-3);
+  margin-bottom: var(--ds-3);
+  padding: var(--ds-3);
+  border: 1px solid var(--ds-sup-borda);
+}
+
+.opcoes ul {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+  min-height: 40px;
+  color: var(--ds-sup-texto);
+  font: 600 var(--ds-tam-texto) / 1.3 var(--ds-fonte-dados);
+  cursor: pointer;
+}
+
+.opcao input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--ds-sup-acento);
+}
+
+.opcao small {
+  color: var(--ds-sup-fraco);
+  font-weight: 500;
+}
+
+.opcao .motivo {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .contador,
+  .subclasse {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .restam,
+  .botoes {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  .botoes {
+    justify-content: flex-start;
+    padding-top: var(--ds-1);
+  }
+
+  .botoes :is(button, input),
+  .escolha button,
+  .opcao {
+    min-height: 44px;
+  }
+}

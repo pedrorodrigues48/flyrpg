@@ -20,7 +20,11 @@ export function LinhaDeMagia({ magia, daFicha, ocupado, conjurar, rolar, rolada 
   const [aberta, setAberta] = useState(false)
   const [escolhido, setEscolhido] = useState<number | null>(null)
   const truque = magia.circulo === 0
-  const espacos = truque ? [] : daFicha.espacos.filter((e) => e.circulo >= magia.circulo)
+  const deSempre = daFicha.sempre.some((m) => m.codigo === magia.codigo)
+  const deGraca = !truque && daFicha.semEspaco.includes(magia.codigo)
+  // Só vem da característica (Arcano Místico): não dá para gastar espaço nela
+  const soDeGraca = deGraca && deSempre
+  const espacos = truque || soDeGraca ? [] : daFicha.espacos.filter((e) => e.circulo >= magia.circulo)
   // Sem escolha, o menor espaço que ainda tem. Depois de conjurar fica no círculo usado, para rolar de novo nele.
   const circulo = escolhido ?? espacos.find((e) => e.disponiveis > 0)?.circulo ?? espacos[0]?.circulo ?? magia.circulo
   const semEspaco = !truque && !espacos.some((e) => e.circulo === circulo && e.disponiveis > 0)
@@ -38,7 +42,7 @@ export function LinhaDeMagia({ magia, daFicha, ocupado, conjurar, rolar, rolada 
       <button type="button" className={estilo.abrir} aria-expanded={aberta} onClick={() => setAberta(!aberta)}>
         <span className={estilo.nome}>{magia.nome}</span>
         <span className="ds-rotulo">
-          {[circuloEscrito(magia.circulo), magia.concentracao && 'concentração', magia.ritual && 'ritual'].filter(Boolean).join(', ')}
+          {[circuloEscrito(magia.circulo), magia.concentracao && 'concentração', magia.ritual && 'ritual', deSempre && 'da classe'].filter(Boolean).join(', ')}
         </span>
         {contas.length > 0 && <span className={estilo.dados}>{contas.join(' · ')}</span>}
       </button>
@@ -52,19 +56,32 @@ export function LinhaDeMagia({ magia, daFicha, ocupado, conjurar, rolar, rolada 
             ))}
           </select>
         )}
-        <button
-          type="button"
-          className="ds-botao ds-botao--pequeno"
-          aria-label={`Conjurar ${magia.nome}`}
-          disabled={ocupado || semEspaco}
-          title={semEspaco ? 'Sem espaço disponível' : undefined}
-          onClick={() => {
-            if (!truque) setEscolhido(circulo)
-            void conjurar(magia, circulo, false)
-          }}
-        >
-          Conjurar
-        </button>
+        {deGraca && (
+          <button
+            type="button"
+            className="ds-botao ds-botao--pequeno"
+            aria-label={`Conjurar ${magia.nome} sem gastar espaço`}
+            disabled={ocupado}
+            onClick={() => void conjurar(magia, 0, false)}
+          >
+            Sem espaço
+          </button>
+        )}
+        {!soDeGraca && (
+          <button
+            type="button"
+            className="ds-botao ds-botao--pequeno"
+            aria-label={`Conjurar ${magia.nome}`}
+            disabled={ocupado || semEspaco}
+            title={semEspaco ? 'Sem espaço disponível' : undefined}
+            onClick={() => {
+              if (!truque) setEscolhido(circulo)
+              void conjurar(magia, circulo, false)
+            }}
+          >
+            Conjurar
+          </button>
+        )}
         {magia.ritual && (
           <button
             type="button"

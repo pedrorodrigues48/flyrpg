@@ -13,7 +13,7 @@ import estilo from './Magias.module.css'
 import secoes from './Secoes.module.css'
 
 export function Magias() {
-  const { id, magias, trocarMagias } = useDoPersonagem()
+  const { id, magias, trocarMagias, recarregarCaracteristicas } = useDoPersonagem()
   const [editando, setEditando] = useState(false)
 
   if (!magias.dados) {
@@ -36,7 +36,7 @@ export function Magias() {
       }}
     />
   ) : (
-    <Grimorio id={id} magias={magias.dados} trocar={trocarMagias} editar={() => setEditando(true)} />
+    <Grimorio id={id} magias={magias.dados} trocar={trocarMagias} editar={() => setEditando(true)} gastou={recarregarCaracteristicas} />
   )
 }
 
@@ -45,12 +45,17 @@ function Grimorio(props: {
   magias: MagiasDoPersonagem
   trocar: (m: MagiasDoPersonagem) => void
   editar: () => void
+  /** Sem espaço, a conjuração pode ter gasto o uso de uma característica. */
+  gastou: () => void
 }) {
   const { id, magias, trocar } = props
   const acao = useAcao()
   const bandeja = useBandeja()
   const [recado, setRecado] = useState<string | null>(null)
   const [rolada, setRolada] = useState<MagiaRolada | null>(null)
+  // O que foi escolhido antes e uma característica passou a dar aparece uma vez só
+  const deSempre = new Set(magias.sempre.map((m) => m.codigo))
+  const todas = [...magias.truques, ...magias.sempre, ...magias.magias.filter((m) => !deSempre.has(m.codigo))]
   const lista = magias.prepara ? 'preparadas' : 'conhecidas'
 
   async function conjurar(magia: MagiaConhecida, circulo: number, ritual: boolean) {
@@ -58,6 +63,7 @@ function Grimorio(props: {
     const resultado = await acao.executar(() => api.conjurar(id, magia.codigo, circulo, ritual, bandeja.modo))
     if (!resultado) return
     trocar(resultado.magias)
+    if (circulo === 0 && magia.circulo > 0) props.gastou()
     mostrar(resultado.rolada)
     const partes = [
       resultado.circuloGasto > 0
@@ -141,14 +147,14 @@ function Grimorio(props: {
             Mudar a lista
           </button>
         </div>
-        {magias.truques.length === 0 && magias.magias.length === 0 ? (
+        {todas.length === 0 ? (
           <p className="discreto">
             Nenhuma magia ainda. Escolha até {plural(magias.limiteDeTruques, 'truque', 'truques')} e{' '}
             {plural(magias.limiteDeMagias, 'magia', 'magias')} em &quot;Mudar a lista&quot;.
           </p>
         ) : (
           <ul className={estilo.lista}>
-            {[...magias.truques, ...magias.magias].map((m) => (
+            {todas.map((m) => (
               <LinhaDeMagia
                 key={m.codigo}
                 magia={m}

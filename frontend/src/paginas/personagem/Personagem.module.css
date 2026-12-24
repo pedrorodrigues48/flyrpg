@@ -68,7 +68,7 @@
   }
 }
 
-/* No celular as cinco abas quebram em duas linhas: nenhuma fica escondida */
+/* No celular as abas quebram em duas linhas: nenhuma fica escondida */
 @media (max-width: 640px) {
   .abas {
     flex-wrap: wrap;

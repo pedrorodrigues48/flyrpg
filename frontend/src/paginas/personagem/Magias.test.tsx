@@ -26,7 +26,7 @@ const NUVEM: MagiaConhecida = {
 }
 const FICHA: MagiasDoPersonagem = {
   classe: 'mago', atributo: 'INTELIGENCIA', cd: 13, bonusDeAtaque: 5, prepara: true, limiteDeTruques: 3, limiteDeMagias: 6,
-  truques: [], magias: [MAOS, NUVEM],
+  truques: [], magias: [MAOS, NUVEM], sempre: [], semEspaco: [], naLista: [],
   espacos: [{ circulo: 1, maximo: 4, disponiveis: 1 }, { circulo: 2, maximo: 2, disponiveis: 2 }],
   dePacto: false, concentrandoEm: null,
 }
@@ -47,10 +47,14 @@ function doCompendio(codigo: string, nome: string, mudancas: Partial<DadosDeMagi
 }
 
 function abrir(...rotas: Parameters<typeof apiFalsa>) {
+  return abrirCom(FICHA, ...rotas)
+}
+
+function abrirCom(ficha: MagiasDoPersonagem, ...rotas: Parameters<typeof apiFalsa>) {
   const chamadas = apiFalsa(...rotas, quando('GET', '/rolagens', { corpo: [] }))
   function Pagina() {
-    const [dados, trocarMagias] = useState(FICHA)
-    return <Outlet context={{ id: 5, magias: { dados }, trocarMagias }} />
+    const [dados, trocarMagias] = useState(ficha)
+    return <Outlet context={{ id: 5, magias: { dados }, trocarMagias, recarregarCaracteristicas: () => {} }} />
   }
   render(
     <ProvedorDaBandeja>
@@ -69,6 +73,17 @@ function abrir(...rotas: Parameters<typeof apiFalsa>) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('magias na ficha', () => {
+  it('a magia que vem da característica conjura sem espaço, e só assim', async () => {
+    const chamadas = abrirCom(
+      { ...FICHA, magias: [MAOS], sempre: [NUVEM], semEspaco: [NUVEM.codigo] },
+      quando('POST', '/magias/conjuracoes', { corpo: { magias: FICHA, circuloGasto: 0, concentracaoEncerrada: null, rolada: null } }),
+    )
+    expect(screen.queryByRole('button', { name: 'Conjurar Nuvem de Giz' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Conjurar Nuvem de Giz sem gastar espaço' }))
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toMatchObject({ circulo: 0 })
+    expect(await screen.findByText('Conjurou Nuvem de Giz sem gastar espaço.')).toBeInTheDocument()
+  })
+
   it('mostra o dano do círculo escolhido, conjura e diz a CD e a metade', async () => {
     const chamadas = abrir(
       quando('POST', '/magias/conjuracoes', { corpo: { magias: FICHA, circuloGasto: 2, concentracaoEncerrada: null, rolada: ROLADA } }),
