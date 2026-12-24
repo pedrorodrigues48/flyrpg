@@ -63,3 +63,20 @@
   align-content: start;
   gap: var(--ds-4);
 }
+
+.quantos {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+}
+
+.quantos input {
+  width: 4.5rem;
+}
+
+.abrir {
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}

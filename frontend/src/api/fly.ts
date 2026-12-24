@@ -4,7 +4,7 @@ import type {
   Avanco, Caracteristicas, Nivel, OpcoesDaCaracteristica, PedidoDeSubida, Saberes,
   Anotacao, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, Modo, Opcao,
-  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, PedidoDeNevoa, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, PedidoDeNevoa, Bau, PedidoDoBau, PedidoDeSorteio, TesouroSorteado, Lojas, PedidoDeLoja, PedidoDePrateleira, GrupoDeItem, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   ArquivoDeConteudo, CampanhaDoConteudo, ConteudoDaCampanha, Importacao,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -349,4 +349,30 @@ export const tesouros = {
     chamar<EntregaDeTesouro[]>(`/campanhas/${campanhaId}/tesouros`, { metodo: 'POST', corpo: pedido }),
   recompensar: (campanhaId: number, pedido: PedidoDeRecompensa) =>
     chamar<Recompensa>(`/campanhas/${campanhaId}/tesouros/recompensas`, { metodo: 'POST', corpo: pedido }),
+  sortear: (campanhaId: number, pedido: PedidoDeSorteio) =>
+    chamar<TesouroSorteado>(`/campanhas/${campanhaId}/tesouros/sortear`, { metodo: 'POST', corpo: pedido }),
+}
+
+export const bau = {
+  ver: (campanhaId: number) => chamar<Bau>(`/campanhas/${campanhaId}/bau`),
+  /** "colocar" e "tirar" são do mestre; "guardar" e "pegar", do personagem de quem pede. */
+  mudar: (campanhaId: number, acao: 'colocar' | 'tirar' | 'guardar' | 'pegar', pedido: PedidoDoBau) =>
+    chamar<Bau>(`/campanhas/${campanhaId}/bau/${acao}`, { metodo: 'POST', corpo: pedido }),
+  dividir: (campanhaId: number) => chamar<Bau>(`/campanhas/${campanhaId}/bau/dividir`, { metodo: 'POST' }),
+}
+
+export const lojas = {
+  ver: (campanhaId: number) => chamar<Lojas>(`/campanhas/${campanhaId}/lojas`),
+  criar: (campanhaId: number, pedido: PedidoDeLoja) => chamar<Lojas>(`/campanhas/${campanhaId}/lojas`, { metodo: 'POST', corpo: pedido }),
+  editar: (campanhaId: number, lojaId: number, pedido: PedidoDeLoja) =>
+    chamar<Lojas>(`/campanhas/${campanhaId}/lojas/${lojaId}`, { metodo: 'PUT', corpo: pedido }),
+  apagar: (campanhaId: number, lojaId: number) => chamar<Lojas>(`/campanhas/${campanhaId}/lojas/${lojaId}`, { metodo: 'DELETE' }),
+  porItem: (campanhaId: number, lojaId: number, pedido: PedidoDePrateleira) =>
+    chamar<Lojas>(`/campanhas/${campanhaId}/lojas/${lojaId}/itens`, { metodo: 'PUT', corpo: pedido }),
+  porGrupo: (campanhaId: number, lojaId: number, grupo: GrupoDeItem) =>
+    chamar<Lojas>(`/campanhas/${campanhaId}/lojas/${lojaId}/itens/grupo`, { metodo: 'POST', corpo: { grupo } }),
+  tirarItem: (campanhaId: number, lojaId: number, itemId: number) =>
+    chamar<Lojas>(`/campanhas/${campanhaId}/lojas/${lojaId}/itens/${itemId}`, { metodo: 'DELETE' }),
+  negociar: (campanhaId: number, lojaId: number, acao: 'compras' | 'vendas', codigo: string, quantidade: number) =>
+    chamar<Lojas>(`/campanhas/${campanhaId}/lojas/${lojaId}/${acao}`, { metodo: 'POST', corpo: { codigo, quantidade } }),
 }

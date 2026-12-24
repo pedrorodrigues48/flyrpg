@@ -1,0 +1,57 @@
+.prateleiras {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prateleiras > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-2) var(--ds-3);
+  padding: var(--ds-2) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.nome {
+  flex: 1;
+  min-width: 10em;
+}
+
+.nome summary {
+  cursor: pointer;
+}
+
+.quantos {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+}
+
+.quantos input {
+  width: 4.5rem;
+}
+
+.abrir {
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grupo,
+.preco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-3);
+}
+
+.preco strong {
+  flex-basis: 100%;
+}
+
+.preco input {
+  width: 8rem;
+}

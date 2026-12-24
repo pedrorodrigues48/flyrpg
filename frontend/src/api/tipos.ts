@@ -923,3 +923,32 @@ export type PedidoDeDestruicao = {
   critico: boolean
   jeito: JeitoDeAtacar
 }
+
+// ---------- Baú do grupo e lojas ----------
+
+export type LinhaDoBau = { codigo: string; nome: string; quantidade: number; descricao: string | null }
+export type Bau = {
+  moedas: Bolsa
+  itens: LinhaDoBau[]
+  /** O que o personagem de quem está olhando carrega; null para o mestre. */
+  comigo: { nome: string; bolsa: Bolsa; itens: LinhaDoBau[] } | null
+}
+export type PedidoDoBau = Partial<Bolsa> & { descricao?: string; itens?: { codigo: string; quantidade: number }[] }
+export type PedidoDeSorteio = { valorEmPo: number; objetos: boolean; magicos: number; raridades: Raridade[] }
+export type TesouroSorteado = { moedas: Bolsa; itens: { codigo: string; nome: string; quantidade: number }[] }
+
+export type Prateleira = { id: number; codigo: string; nome: string; descricao: string | null; preco: Preco; estoque: number | null }
+export type Loja = {
+  id: number
+  nome: string
+  descricao: string
+  aberta: boolean
+  /** Quantos % do preço ela paga; 0 = não compra. */
+  compraPor: number
+  itens: Prateleira[]
+  /** O que o personagem carrega e esta loja compra. */
+  vende: { codigo: string; nome: string; quantidade: number; paga: string }[]
+}
+export type Lojas = { lojas: Loja[]; personagem: string | null; bolsa: Bolsa | null }
+export type PedidoDeLoja = { nome: string; descricao: string; aberta: boolean; compraPor: number }
+export type PedidoDePrateleira = { codigo: string; preco?: Preco; estoque: number | null }
