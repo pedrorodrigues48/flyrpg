@@ -13,7 +13,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Os monstros liberados em cada campanha. Só o mestre vê e mexe. */
+/** Os monstros liberados em cada campanha e os que o mestre criou em qualquer lugar. Só ele vê e mexe. */
 @Service
 public class BestiarioService {
 
@@ -34,7 +34,7 @@ public class BestiarioService {
     @Transactional(readOnly = true)
     public List<MonstroDto> listar(long campanhaId, long usuarioId) {
         campanhas.doMestre(campanhaId, usuarioId);
-        return conteudos.daCampanha(campanhaId, TipoDeConteudo.MONSTRO).stream().map(this::mostrar).toList();
+        return conteudos.naMaoDoMestre(campanhaId, usuarioId, TipoDeConteudo.MONSTRO).stream().map(this::mostrar).toList();
     }
 
     @Transactional
@@ -48,27 +48,27 @@ public class BestiarioService {
     @Transactional
     public MonstroDto editar(long campanhaId, long monstroId, long usuarioId, PedidoDeMonstro pedido) {
         campanhas.doMestre(campanhaId, usuarioId);
-        daCampanha(campanhaId, monstroId);
+        daMesa(campanhaId, usuarioId, monstroId);
         return mostrar(conteudos.reescrever(monstroId, usuarioId, pedido.paraConteudo()));
     }
 
     @Transactional
     public void apagar(long campanhaId, long monstroId, long usuarioId) {
         campanhas.doMestre(campanhaId, usuarioId);
-        daCampanha(campanhaId, monstroId);
+        daMesa(campanhaId, usuarioId, monstroId);
         conteudos.apagar(monstroId, usuarioId);
     }
 
-    /** Um monstro do SRD (por código) ou da campanha (por id), para quem monta encontros. Sem checar o mestre. */
+    /** Um monstro do SRD (por código) ou da campanha (por id), para quem monta encontros. Quem chama confere o mestre. */
     @Transactional(readOnly = true)
-    public MonstroDto monstro(long campanhaId, String codigo, Long id) {
+    public MonstroDto monstro(long campanhaId, long mestreId, String codigo, Long id) {
         if (codigo != null) {
             return doSrd(codigo);
         }
         if (id == null) {
             throw new RegraVioladaException(List.of("Diga o código do monstro do SRD ou o id de um monstro da campanha"));
         }
-        return mostrar(daCampanha(campanhaId, id));
+        return mostrar(daMesa(campanhaId, mestreId, id));
     }
 
     /** O monstro de um encontro já salvo: continua valendo mesmo se foi apagado ou saiu da campanha. */
@@ -89,8 +89,8 @@ public class BestiarioService {
                 .orElseThrow(() -> new NaoEncontradoException("Monstro do SRD não encontrado: " + codigo));
     }
 
-    private Conteudo daCampanha(long campanhaId, long monstroId) {
-        return conteudos.daCampanha(campanhaId, TipoDeConteudo.MONSTRO, monstroId)
+    private Conteudo daMesa(long campanhaId, long mestreId, long monstroId) {
+        return conteudos.naMaoDoMestre(campanhaId, mestreId, TipoDeConteudo.MONSTRO, monstroId)
                 .orElseThrow(() -> new NaoEncontradoException("Monstro não encontrado"));
     }
 

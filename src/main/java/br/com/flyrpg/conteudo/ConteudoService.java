@@ -89,14 +89,15 @@ public class ConteudoService {
         liberacoes.save(new Liberacao(conteudo.getId(), campanhaId, Situacao.APROVADO));
     }
 
+    /** O que foi aprovado na campanha e o que é do próprio mestre. Quem chama confere que é o mestre. */
     @Transactional(readOnly = true)
-    public List<Conteudo> daCampanha(long campanhaId, TipoDeConteudo tipo) {
-        return conteudos.daCampanha(campanhaId, tipo);
+    public List<Conteudo> naMaoDoMestre(long campanhaId, long mestreId, TipoDeConteudo tipo) {
+        return conteudos.naMaoDoMestre(campanhaId, mestreId, tipo);
     }
 
     @Transactional(readOnly = true)
-    public Optional<Conteudo> daCampanha(long campanhaId, TipoDeConteudo tipo, long id) {
-        return conteudos.daCampanha(campanhaId, tipo, id);
+    public Optional<Conteudo> naMaoDoMestre(long campanhaId, long mestreId, TipoDeConteudo tipo, long id) {
+        return conteudos.naMaoDoMestre(campanhaId, mestreId, tipo, id);
     }
 
     /**

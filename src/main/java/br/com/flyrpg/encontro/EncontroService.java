@@ -37,7 +37,7 @@ public class EncontroService {
     @Transactional
     public EncontroDto criar(long campanhaId, long usuarioId, PedidoDeEncontro pedido) {
         campanhas.doMestre(campanhaId, usuarioId);
-        List<Criatura> criaturas = conferir(campanhaId, pedido.criaturas(), List.of());
+        List<Criatura> criaturas = conferir(campanhaId, usuarioId, pedido.criaturas(), List.of());
         return mostrar(encontros.save(new Encontro(campanhaId, pedido.nome(), criaturas)));
     }
 
@@ -45,7 +45,7 @@ public class EncontroService {
     public EncontroDto editar(long campanhaId, long encontroId, long usuarioId, PedidoDeEncontro pedido) {
         campanhas.doMestre(campanhaId, usuarioId);
         Encontro encontro = daCampanha(campanhaId, encontroId);
-        List<Criatura> criaturas = conferir(campanhaId, pedido.criaturas(), encontro.getCriaturas());
+        List<Criatura> criaturas = conferir(campanhaId, usuarioId, pedido.criaturas(), encontro.getCriaturas());
         encontro.reescrever(pedido.nome(), criaturas);
         return mostrar(encontro);
     }
@@ -60,7 +60,7 @@ public class EncontroService {
     @Transactional(readOnly = true)
     public EncontroDto avaliar(long campanhaId, long usuarioId, List<PedidoDeCriatura> pedidas) {
         campanhas.doMestre(campanhaId, usuarioId);
-        return montar(campanhaId, null, "", conferir(campanhaId, pedidas, List.of()));
+        return montar(campanhaId, null, "", conferir(campanhaId, usuarioId, pedidas, List.of()));
     }
 
     /** As criaturas do encontro já resolvidas em monstros, para o rastreador de iniciativa. */
@@ -74,12 +74,13 @@ public class EncontroService {
     }
 
     /** 404 se um monstro não existe ou não é da campanha, a não ser que já estivesse no encontro. */
-    private List<Criatura> conferir(long campanhaId, List<PedidoDeCriatura> pedidas, List<Criatura> jaNoEncontro) {
+    private List<Criatura> conferir(long campanhaId, long mestreId, List<PedidoDeCriatura> pedidas,
+                                    List<Criatura> jaNoEncontro) {
         return pedidas.stream().map(p -> {
             boolean jaEstava = p.codigo() == null && p.monstroId() != null
                     && jaNoEncontro.stream().anyMatch(c -> p.monstroId().equals(c.getConteudoId()));
             MonstroDto monstro = jaEstava ? bestiario.monstroEmUso(null, p.monstroId())
-                    : bestiario.monstro(campanhaId, p.codigo(), p.monstroId());
+                    : bestiario.monstro(campanhaId, mestreId, p.codigo(), p.monstroId());
             return p.codigo() != null
                     ? new Criatura(monstro.codigo(), null, p.quantidade())
                     : new Criatura(null, monstro.id(), p.quantidade());

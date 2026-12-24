@@ -200,6 +200,18 @@ class GolpeApiTest extends ApiTest {
                 .andExpect(jsonPath("$.combate.combatentes[?(@.id == " + lobo + ")].pvAtual").value(7));
     }
 
+    /** A mordida venenosa: a perfuração chega inteira e só o veneno cai pela metade. */
+    @Test
+    void aMetadePodeValerSoParaUmaParteDoDano() throws Exception {
+        long lobo = entra("lobo", "Lobo");
+
+        postar(combate + "/dano", ana, dano(lobo,
+                "{ \"valor\": 3, \"tipo\": \"PERFURANTE\" }, { \"valor\": 7, \"tipo\": \"VENENO\", \"metade\": true }", ""))
+                .andExpect(jsonPath("$.alvos[0].danos[0].sofrido").value(3))
+                .andExpect(jsonPath("$.alvos[0].danos[1].sofrido").value(3))
+                .andExpect(jsonPath("$.alvos[0].total").value(6));
+    }
+
     @Test
     void oDanoNoPersonagemVaiParaAFichaDele() throws Exception {
         long alvo = idDe("Thorin"); // 14 PV

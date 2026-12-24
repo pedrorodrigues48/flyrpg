@@ -86,7 +86,7 @@ public class CombateService {
     public CombateDto adicionarMonstros(long campanhaId, long usuarioId, PedidoDeMonstroNoCombate pedido) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
         Combate combate = doCampanha(campanhaId);
-        MonstroDto monstro = bestiario.monstro(campanhaId, pedido.codigo(), pedido.monstroId());
+        MonstroDto monstro = bestiario.monstro(campanhaId, usuarioId, pedido.codigo(), pedido.monstroId());
         adicionarMonstros(combate, java.util.Collections.nCopies(pedido.quantidade(), monstro));
         return avisar(combate, eu);
     }

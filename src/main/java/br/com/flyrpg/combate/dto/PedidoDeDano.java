@@ -32,9 +32,12 @@ public record PedidoDeDano(
     public record Alvo(long combatenteId, boolean metade, Defesa.Tipo ajuste) {
     }
 
-    /** @param tipo null se não importa */
+    /**
+     * @param tipo   null se não importa
+     * @param metade só esta parte cai pela metade: o veneno de uma mordida, para quem passou na salvaguarda
+     */
     public record Valor(@Min(value = 0, message = "O dano não pode ser negativo")
-                        @Max(value = 9999, message = "O dano vai até 9999") int valor, TipoDeDano tipo) {
+                        @Max(value = 9999, message = "O dano vai até 9999") int valor, TipoDeDano tipo, boolean metade) {
     }
 
     public PedidoDeDano {

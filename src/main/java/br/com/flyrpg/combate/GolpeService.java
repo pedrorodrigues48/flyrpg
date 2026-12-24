@@ -101,7 +101,7 @@ public class GolpeService {
             throw new RegraVioladaException(List.of("O mesmo alvo veio duas vezes"));
         }
         List<DanoNoAlvo.Parcela> parcelas = pedido.danos().stream()
-                .map(d -> new DanoNoAlvo.Parcela(d.valor(), d.tipo())).toList();
+                .map(d -> new DanoNoAlvo.Parcela(d.metade() ? d.valor() / 2 : d.valor(), d.tipo())).toList();
         List<DanoAplicadoDto.NoAlvo> alvos = new ArrayList<>();
         for (PedidoDeDano.Alvo alvo : pedido.alvos()) {
             Combatente c = combates.combatente(combate, alvo.combatenteId());

@@ -113,6 +113,28 @@ class BestiarioApiTest extends ApiTest {
         postar(url, mestre, completo.replace("\"voo\": 60", "\"voo\": 900")).andExpect(status().isUnprocessableEntity());
     }
 
+    /** Criado no compêndio, fora de qualquer campanha: o mestre usa na mesa dele, e os jogadores nem sabem. */
+    @Test
+    void oMonstroQueOMestreCriouNoCompendioServeNaMesaDele() throws Exception {
+        String novo = """
+                { "nome": "Sapo de Brasa", "dados": { "tamanho": "Médio", "tipo": "Fera", "classeDeArmadura": 12,
+                  "pv": 9, "deslocamento": 20, "nd": "1/4", "atributos": { "forca": 10, "destreza": 10,
+                  "constituicao": 10, "inteligencia": 2, "sabedoria": 10, "carisma": 5 } } }""";
+        var criado = postar("/api/conteudos?tipo=MONSTRO", mestre, novo).andExpect(status().isCreated());
+        String encontro = "[{ \"monstroId\": " + ler(criado, "$.id") + ", \"quantidade\": 1 }]";
+        String encontros = url.replace("/monstros", "/encontros/avaliar");
+
+        buscar(url, mestre).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].nome").value("Sapo de Brasa"));
+        postar(encontros, mestre, encontro).andExpect(jsonPath("$.xpTotal").value(50));
+        buscar("/api/conteudos/" + ler(criado, "$.id"), pedro).andExpect(status().isNotFound());
+
+        // Um monstro do jogador não aparece para o mestre
+        var doPedro = postar("/api/conteudos?tipo=MONSTRO", pedro, novo).andExpect(status().isCreated());
+        buscar(url, mestre).andExpect(jsonPath("$.length()").value(1));
+        postar(encontros, mestre, "[{ \"monstroId\": " + ler(doPedro, "$.id") + ", \"quantidade\": 1 }]")
+                .andExpect(status().isNotFound());
+    }
+
     /** O código de um monstro próprio não abre porta para quem não pode ver. */
     @Test
     void oCodigoDeUmMonstroProprioNaoServeComoSrd() throws Exception {

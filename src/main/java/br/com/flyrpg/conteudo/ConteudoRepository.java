@@ -43,17 +43,17 @@ public interface ConteudoRepository extends JpaRepository<Conteudo, Long> {
     @Query("select c from Conteudo c where c.tipo = :tipo and c.codigo = :codigo and c.origem = br.com.flyrpg.conteudo.Origem.SRD")
     Optional<Conteudo> doSrd(TipoDeConteudo tipo, String codigo);
 
-    String NA_CAMPANHA = """
-             c.tipo = :tipo and c.apagadoEm is null and exists (
+    String NA_MAO_DO_MESTRE = """
+             c.tipo = :tipo and c.apagadoEm is null and (c.donoId = :mestre or exists (
                select 1 from Liberacao l where l.conteudoId = c.id and l.campanhaId = :campanha
-                  and l.situacao = br.com.flyrpg.conteudo.Situacao.APROVADO)
+                  and l.situacao = br.com.flyrpg.conteudo.Situacao.APROVADO))
             """;
 
-    @Query("select c from Conteudo c where" + NA_CAMPANHA + "order by c.nome, c.id")
-    List<Conteudo> daCampanha(long campanha, TipoDeConteudo tipo);
+    @Query("select c from Conteudo c where" + NA_MAO_DO_MESTRE + "order by c.nome, c.id")
+    List<Conteudo> naMaoDoMestre(long campanha, long mestre, TipoDeConteudo tipo);
 
-    @Query("select c from Conteudo c where c.id = :id and" + NA_CAMPANHA)
-    Optional<Conteudo> daCampanha(long campanha, TipoDeConteudo tipo, long id);
+    @Query("select c from Conteudo c where c.id = :id and" + NA_MAO_DO_MESTRE)
+    Optional<Conteudo> naMaoDoMestre(long campanha, long mestre, TipoDeConteudo tipo, long id);
 
     boolean existsByTipoAndCodigo(TipoDeConteudo tipo, String codigo);
 }
