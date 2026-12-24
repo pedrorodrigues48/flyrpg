@@ -6,6 +6,7 @@ import br.com.flyrpg.campanha.dto.PedidoDeCampanha;
 import br.com.flyrpg.campanha.dto.ResumoDeCampanhaDto;
 import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.comum.ProibidoException;
+import br.com.flyrpg.comum.SaiuDaCampanha;
 import br.com.flyrpg.conta.Usuario;
 import br.com.flyrpg.conta.UsuarioRepository;
 import br.com.flyrpg.conteudo.LiberacaoRepository;
@@ -30,6 +31,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,9 +45,12 @@ public class CampanhaService {
     private final PersonagemService personagens;
     private final RetratoService retratos;
     private final LiberacaoRepository liberacoes;
+    private final ApplicationEventPublisher eventos;
 
     public CampanhaService(CampanhaRepository campanhas, MembroRepository membros, UsuarioRepository usuarios,
-                           PersonagemService personagens, RetratoService retratos, LiberacaoRepository liberacoes) {
+                           PersonagemService personagens, RetratoService retratos, LiberacaoRepository liberacoes,
+                           ApplicationEventPublisher eventos) {
+        this.eventos = eventos;
         this.personagens = personagens;
         this.retratos = retratos;
         this.liberacoes = liberacoes;
@@ -102,6 +107,7 @@ public class CampanhaService {
         doMestre(campanhaId, usuarioId);
         // O banco apaga junto os membros e tudo que é da campanha
         campanhas.deleteById(campanhaId);
+        eventos.publishEvent(new SaiuDaCampanha(campanhaId, null));
     }
 
     @Transactional
@@ -162,6 +168,7 @@ public class CampanhaService {
         }
         liberacoes.tirarOsDe(campanhaId, alvo.getUsuarioId());
         membros.delete(alvo);
+        eventos.publishEvent(new SaiuDaCampanha(campanhaId, alvo.getUsuarioId()));
     }
 
     /**

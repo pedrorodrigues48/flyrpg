@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import br.com.flyrpg.comum.SaiuDaCampanha;
 import br.com.flyrpg.conta.LoginsDerrubados;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -111,6 +112,24 @@ class MesaHandlerTest {
 
         assertTrue(!ana.ultima().contains("Pedro"), "Pedro saiu mas continua na lista: " + ana.ultima());
         assertTrue(ana.ultima().contains("Caio"), ana.ultima());
+    }
+
+    @Test
+    void quemSaiDaCampanhaParaDeOuvirAMesa() throws Exception {
+        Conexao dePedro = conexao("Pedro", 1, false);
+        Conexao deBia = conexao("Bia", 2, false);
+        mesa.afterConnectionEstablished(dePedro.sessao());
+        mesa.afterConnectionEstablished(deBia.sessao());
+
+        mesa.aoSairDaCampanha(new SaiuDaCampanha(99, null)); // outra campanha acabou: nada aqui
+        verify(dePedro.sessao(), never()).close(any());
+
+        mesa.aoSairDaCampanha(new SaiuDaCampanha(1, 1L));
+        verify(dePedro.sessao()).close(CloseStatus.POLICY_VIOLATION);
+        verify(deBia.sessao(), never()).close(any());
+
+        mesa.aoSairDaCampanha(new SaiuDaCampanha(1, null)); // a campanha acabou: todos
+        verify(deBia.sessao()).close(CloseStatus.POLICY_VIOLATION);
     }
 
     @Test

@@ -1,8 +1,10 @@
 package br.com.flyrpg.mesa;
 
 import br.com.flyrpg.comum.EventoDaMesa;
+import br.com.flyrpg.comum.SaiuDaCampanha;
 import br.com.flyrpg.conta.LoginsDerrubados;
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
@@ -66,7 +68,17 @@ public class MesaHandler extends TextWebSocketHandler {
     /** Trocou a senha ou apagou a conta: quem estava com o login antigo sai da mesa. Fechar já avisa a presença. */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void aoDerrubarLogins(LoginsDerrubados evento) {
-        for (WebSocketSession sessao : sala.conexoesDe(evento.usuarioId())) {
+        fechar(sala.conexoesDe(evento.usuarioId()));
+    }
+
+    /** O mestre tirou alguém, a pessoa saiu ou a campanha acabou: sem isto, ela continuaria ouvindo a mesa. */
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void aoSairDaCampanha(SaiuDaCampanha evento) {
+        fechar(sala.conexoesDe(evento.campanhaId(), evento.usuarioId()));
+    }
+
+    private static void fechar(List<WebSocketSession> conexoes) {
+        for (WebSocketSession sessao : conexoes) {
             try {
                 sessao.close(CloseStatus.POLICY_VIOLATION);
             } catch (IOException | RuntimeException e) {
