@@ -151,3 +151,16 @@ Idiomas: Abissal, Anão, Aquan, Auran, Celestial, Comum, Dracônico, Druídico, 
 - **Raridade "varia"** (varies): a família de um item, com uma versão para cada raridade. Entra no inventário a versão, não a família.
 - **Nomes que aparecem dentro de outros itens:** Bolsa sem Fundo (bag of holding), Mochila Prática (handy haversack), Buraco Portátil (portable hole), Trompa Explosiva (horn of blasting), Óleo Escorregadio (oil of slipperiness), Óleo Etéreo (oil of etherealness), Solvente Universal (universal solvent), Cola Soberana (sovereign glue), Esfera da Aniquilação (sphere of annihilation).
 - **Medidas a mais:** −50 °F = −45 °C; 1 onça líquida = 30 ml; 1 quartilho (pint) = meio litro; 1 pé cúbico = 0,028 m³.
+
+## Classes
+
+| Inglês | Português | Inglês | Português |
+|---|---|---|---|
+| class feature | característica de classe | subclass | subclasse |
+| rage | fúria | sneak attack | ataque furtivo |
+| ki points | pontos de ki | sorcery points | pontos de feitiçaria |
+| fighting style | estilo de luta | expertise | especialização |
+| lay on hands | cura pelas mãos | channel divinity | canalizar divindade |
+| domain spells | magias de domínio | always prepared | sempre preparada |
+
+Na tela, cada característica com limite mostra **usos**: "2 de 3 · descanso longo".

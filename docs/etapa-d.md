@@ -21,7 +21,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 **Parada: fim do bloco 5**
 
 - [x] 6 · Equipamentos que faltam (237 na fonte) e itens mágicos (362 na fonte), com sintonia (máximo 3) e bônus entrando na ficha. Criar item
-- [ ] 7 · Uma subclasse por classe (as 12 do SRD), descrição das características e contador de usos que volta no descanso certo. Criar subclasse
+- [x] 7 · Uma subclasse por classe (as 12 do SRD), descrição das características e contador de usos que volta no descanso certo. Criar subclasse
 - [ ] 8 · Multiclasse, talentos, inspiração, idiomas, ferramentas, XP ou marcos, e desfazer o último nível. Criar talento
 
 **Parada: fim do bloco 8**
@@ -160,7 +160,7 @@ O que uma conversa nova precisa saber.
 - **Não entra na ficha sozinho:** o que depende de cargas, de uma ação ou da situação. Fica na descrição.
 - Correção que veio junto: a CD de magia no Escudo do Mestre agora sai da ficha, com os itens.
 
-### Bloco 7 (em andamento)
+### Bloco 7
 - **Caminho:** `classes.json` e `subclasses.json`, gerados por `scripts/srd/classes.mjs` a partir de `traducao/classes/*.md`. Características que a fonte repete em vários níveis viram uma só.
 - **O que uma característica pode ter:** efeitos por nível, contador de usos, "ativar" (Fúria), dado extra no dano (Ataque Furtivo) e escolhas (estilo de luta, perícias, magias).
 - **A regra fica em `CaracteristicasDoPersonagem`** (Java puro): o que ganhou, escolheu e gastou, pela chave `classe/caracteristica`. Três números da tabela da fonte estão adiantados (metamagia no 16º; invocações no 4º e no 6º): vale o SRD, e o teste diz quais são.
@@ -171,6 +171,10 @@ O que uma conversa nova precisa saber.
 - **O dano a mais** (Ataque Furtivo, Golpe Divino) é marcado antes de atacar e rola separado, com o tipo dele; no crítico, dobra.
 - **O dano do mestre já conta as resistências da ficha do jogador** (Fúria, anel). Antes ele marcava à mão.
 - Quem cria uma subclasse só cita magias que pode ver: senão, daria para ler a magia privada de outra pessoa.
+
+- **Telas:** aba "Características" (texto, escolhas, subclasse, usos). Na ficha ficam o aviso do que falta escolher e os usos a 1 clique. Mudou uma característica, a tela carrega de novo a ficha, o estado e as magias.
+- **Criar subclasse** fica no "Escolher" da classe. O formulário edita o caso simples; o que muda com o nível numa cópia do SRD continua como no original.
+- A caixa de marcar do design system é a `ds-marca`: as telas novas usam ela.
 
 ## Problemas em aberto
 

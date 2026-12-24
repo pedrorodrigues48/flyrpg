@@ -47,6 +47,8 @@ Os monstros ficam em `traducao/monstros`:
 
 No português: `@O`, `d@o`, `n@o`, `a@o`, `pel@o` viram "O lobo", "da harpia"...; `%ele`, `%dele` e `~` seguem o gênero do monstro; `$1m` passa pés para metros, `$1M` milhas para km e `$1in` polegadas para cm; `[fireball]` vira o nome da magia; `¶` é um parágrafo novo. O script para se um número do inglês sumir. Os ataques, a conjuração, os sentidos e os idiomas são montados por `monstros.mjs`, e o que dá para rolar é lido do texto em inglês.
 
+As classes ficam em `traducao/classes`, um arquivo por classe, com a subclasse junto. O que cada característica faz na ficha (efeitos, usos, escolhas, dano a mais) está em `classes-do-texto.mjs`, porque a fonte só diz isso no texto. O script gera `classes.json` e `subclasses.json`.
+
 - **De onde vem:** [5e-bits/5e-database](https://github.com/5e-bits/5e-database), pasta `src/2014/en`, commit `a6212beb4b278917c2cff41c2b04c4ef4f3e0d6f`. O texto é do SRD 5.1 (CC-BY 4.0); a organização em JSON é do projeto deles, com licença MIT ([a cópia está aqui](LICENCA-5e-database.md)).
 - **Os números** (dado, bônus, CD, preço, peso) saem da fonte. Só os textos vêm da tradução.
 - **O script para** se faltar ou sobrar tradução. Os testes conferem a quantidade e os valores com a fonte.
