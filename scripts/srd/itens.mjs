@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { conferir, fonte, gravar, magiasEmPortugues, preco, slug, traducao } from './comum.mjs'
+import { conferir, fonte, gravar, magiasEmPortugues, mesmoQueAFonte, preco, slug, traducao } from './comum.mjs'
 import { ARMA_DIFERENTE, ARMAS_DO_TEXTO, BASE_DA_PROFICIENCIA, EFEITOS, PESOS, TAMBEM_E_ARMA } from './itens-do-texto.mjs'
 import { dadosDaArma } from './armas.mjs'
 import { nomesDeMonstros } from './monstros.mjs'
@@ -38,32 +38,7 @@ function lerTraducao(...arquivos) {
   return Object.fromEntries(Object.entries(itens).map(([index, item]) => [index, { ...item, linhas: linhasDe(index) }]))
 }
 
-// ---------- Conferir contra o inglês ----------
-
-const todos = (texto, exp) => [...texto.matchAll(exp)].map((m) => m[1])
-const emOrdem = (lista) => [...lista].sort().join(' ')
-const decimal = (n) => String(Math.round(n * 10) / 10).replace('.', ',')
-
-/** Para o script se um parágrafo, um dado, uma CD ou uma distância do inglês não estiver no português. */
-function mesmoQueAFonte(index, linhas, originais) {
-  const contadas = linhas.filter((l) => !l.startsWith('+'))
-  if (contadas.length !== originais.length) {
-    throw new Error(`${index}: ${contadas.length} linhas em português e ${originais.length} em inglês`)
-  }
-  const [portugues, ingles] = [linhas.join('\n'), originais.join('\n')]
-  const dados = /(\d+d\d+(?: [+-] \d+)?)/g
-  if (emOrdem(todos(portugues, dados)) !== emOrdem(todos(ingles, dados))) throw new Error(`${index}: os dados não batem`)
-  if (emOrdem(todos(portugues, /CD (\d+)/g)) !== emOrdem(todos(ingles, /DC (?:of )?(\d+)/g))) {
-    throw new Error(`${index}: as CDs não batem`)
-  }
-  for (const pes of todos(ingles, /(?<!d)\b(\d+)[- ](?:feet|foot|ft)\b/g).map(Number)) {
-    const metros = decimal(pes * 0.3)
-    if (!portugues.includes(`${metros} m`) && !portugues.includes(`${pes * 30} cm`) && !portugues.includes(`${metros} ×`)
-      && !portugues.includes(`${metros} a `)) {
-      throw new Error(`${index}: não achei ${pes} pés (${metros} m) no português`)
-    }
-  }
-}
+// ---------- Textos ----------
 
 const magias = magiasEmPortugues()
 const monstros = nomesDeMonstros()
