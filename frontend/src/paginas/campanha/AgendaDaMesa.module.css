@@ -17,9 +17,13 @@
   font-weight: 600;
 }
 
+/* Com table-layout fixed, quem manda na largura da coluna é a primeira linha */
+.grade thead th:first-child {
+  width: 4.5em;
+}
+
 .grade tbody th {
   text-align: left;
-  width: 5em;
 }
 
 .celula input {
@@ -37,6 +41,18 @@
 
 .contagem {
   font-size: 1.25rem;
+}
+
+/* No celular a casa é estreita: a caixa fica em cima do número */
+@media (max-width: 640px) {
+  .grade {
+    font-size: var(--ds-tam-pequeno);
+  }
+
+  .celula label {
+    flex-direction: column;
+    min-height: 3.5rem;
+  }
 }
 
 .melhor {

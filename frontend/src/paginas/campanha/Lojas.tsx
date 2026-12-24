@@ -69,7 +69,7 @@ function ListaDeLojas({ campanhaId, souMestre }: { campanhaId: number; souMestre
       {!souMestre && !personagem && <p>Para comprar, escolha seu personagem na página da campanha.</p>}
       <Erro erro={acao.erro} />
       <p role="status">{recado}</p>
-      {todas.length === 0 && <p>{souMestre ? 'Nenhuma loja ainda. Crie a primeira.' : 'Nenhuma loja aberta agora.'}</p>}
+      {todas.length === 0 && <p>{souMestre ? 'Nenhuma loja ainda. Crie a primeira.' : 'Nenhuma loja aberta agora. Quando o mestre abrir uma, ela aparece aqui.'}</p>}
       {todas.map((l) =>
         souMestre ? (
           <LojaDoMestre key={l.id} campanhaId={campanhaId} loja={l} ocupado={acao.ocupado} mudar={mudar} />

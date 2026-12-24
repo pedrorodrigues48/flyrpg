@@ -41,7 +41,7 @@ export function BauDoGrupo({ campanhaId, souMestre, aoMudar }: Props) {
         <strong>{temMoedas(atual.moedas) ? bolsaEscrita(atual.moedas) : 'Nenhuma moeda'}</strong>
       </p>
       {atual.itens.length === 0 ? (
-        <p>Nenhum item no baú.</p>
+        <p>Nenhum item no baú. O que for guardado aqui fica à mão do grupo todo.</p>
       ) : (
         <ul className={estilo.itens} aria-label="Itens do baú">
           {atual.itens.map((i) => (

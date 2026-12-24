@@ -31,3 +31,13 @@
   flex-wrap: wrap;
   gap: var(--ds-2);
 }
+
+.rotuloDaEscolha {
+  flex: 1 0 100%;
+}
+
+.marcar {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+}

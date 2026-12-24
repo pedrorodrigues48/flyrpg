@@ -92,8 +92,8 @@
 
   .menu a {
     flex: 1 0 auto;
-    padding: 10px 6px;
-    font-size: 0.875rem;
+    padding: 12px 4px;
+    font-size: 0.8125rem;
     text-align: center;
   }
 

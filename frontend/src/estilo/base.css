@@ -38,7 +38,8 @@ h3 {
 }
 
 h1 {
-  font-size: 3rem;
+  /* No celular com a letra maior, uma palavra comprida não pode passar da tela */
+  font-size: min(3rem, 13vw);
 }
 
 h2 {

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'rea
 import type { Modo, Rolagem } from '../api/tipos'
 import { Erro } from '../componentes/Erro'
 import { horario, sinal } from '../util/formato'
+import { useAparencia } from '../tema/aparencia'
+import { useAtalhos } from '../util/usarAtalhos'
 import estilo from './Bandeja.module.css'
 import { modoPara, useBandeja } from './contexto'
 
@@ -14,6 +16,9 @@ const MODOS: { valor: Modo; nome: string }[] = [
   { valor: 'VANTAGEM', nome: 'Vantagem' },
   { valor: 'DESVANTAGEM', nome: 'Desvantagem' },
 ]
+
+/** 1 é o d4, 2 é o d6... na ordem dos botões. */
+const teclaDoDado = (indice: number) => String(indice + 1)
 
 /** A bandeja de dados: rola qualquer expressão e guarda o histórico. */
 export function Bandeja() {
@@ -31,6 +36,17 @@ export function Bandeja() {
     const tempo = setTimeout(() => setJaVista(ultima.id), SEGUNDOS_BOIANDO * 1000)
     return () => clearTimeout(tempo)
   }, [ultima])
+
+  const rolarDado = (faces: number) => {
+    if (!bandeja.ocupado) void bandeja.rolar(`1d${faces}`)
+  }
+  useAtalhos({
+    ...Object.fromEntries(DADOS.map((faces, i) => [teclaDoDado(i), () => rolarDado(faces)])),
+    n: () => bandeja.trocarModo('NORMAL'),
+    v: () => bandeja.trocarModo('VANTAGEM'),
+    d: () => bandeja.trocarModo('DESVANTAGEM'),
+  })
+  const { atalhos } = useAparencia()
 
   const boiando = ultima && ultima.id !== jaVista && !resultadoVisivel ? ultima : null
 
@@ -64,13 +80,14 @@ export function Bandeja() {
       </fieldset>
 
       <div className={estilo.atalhos} role="group" aria-label="Rolar um dado">
-        {DADOS.map((faces) => (
+        {DADOS.map((faces, i) => (
           <button
             key={faces}
             type="button"
             className={estilo.atalho}
             disabled={bandeja.ocupado}
-            onClick={() => void bandeja.rolar(`1d${faces}`)}
+            title={atalhos ? `Tecla ${teclaDoDado(i)}` : undefined}
+            onClick={() => rolarDado(faces)}
           >
             d{faces}
           </button>
@@ -105,6 +122,18 @@ export function Bandeja() {
       </output>
 
       {boiando && <Boiando rolagem={boiando} />}
+      {!boiando && !resultadoVisivel && (
+        <a href="#titulo-dados" className={`ds-botao ${estilo.irParaOsDados}`}>
+          Dados
+        </a>
+      )}
+
+      {atalhos && (
+        <p className={`discreto ${estilo.teclas}`}>
+          Teclado: <kbd>1</kbd> a <kbd>7</kbd> rolam do d4 ao d100; <kbd>N</kbd>, <kbd>V</kbd> e <kbd>D</kbd> trocam para
+          normal, vantagem e desvantagem.
+        </p>
+      )}
 
       {bandeja.historico.length > 0 && (
         <div>

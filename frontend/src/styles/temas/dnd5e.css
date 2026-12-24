@@ -28,7 +28,7 @@
   /* O único acento: vermelho-sangue. O escuro vai no pergaminho; o claro, na mesa. */
   --ds-acento: #9b2a26;
   --ds-acento-forte: #7d1f1b;
-  --ds-acento-claro: #e2665b;
+  --ds-acento-claro: #e66f64;
   --ds-acento-mais-claro: #f08a80;
   --ds-acento-fundo: #3a1d19;
   --ds-sobre-acento: #f7f1e3;
@@ -58,4 +58,34 @@
 
   /* Ícones */
   --ds-icone-traco: 1.75;
+}
+
+/* O modo claro "pergaminho": a mesa vira papel, a folha fica mais clara que ela, e o acento é sempre o escuro */
+[data-theme='dnd5e'][data-modo='claro'] {
+  color-scheme: light;
+
+  --ds-mesa-funda: #f9f4e8;
+  --ds-mesa: #ddd0b3;
+  --ds-mesa-alta: #ebe1ca;
+  --ds-mesa-realce: #d5c6a4;
+  --ds-mesa-borda: #a8946d;
+  --ds-mesa-borda-fraca: #c4b48f;
+  --ds-mesa-texto: #2b221b;
+  --ds-mesa-texto-fraco: #54473a;
+
+  --ds-folha: #f7f0e0;
+  --ds-folha-campo: #fdf9ef;
+  --ds-folha-realce: #e9dec6;
+
+  --ds-acento-claro: #8a231f;
+  --ds-acento-mais-claro: #6f1a17;
+  --ds-acento-fundo: #ecd2c3;
+
+  --ds-pv-cheio: #3f6b2e;
+  --ds-pv-baixo: #82520a;
+  --ds-pv-temporario: #6b5f49;
+  --ds-ouro: #7d5607;
+
+  --ds-sombra: 0 8px 24px rgb(80 58 28 / 0.3);
+  --ds-sombra-faixa: 0 6px 16px rgb(80 58 28 / 0.22);
 }

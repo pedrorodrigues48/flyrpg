@@ -60,13 +60,17 @@
   color: var(--sobre-acao) !important;
 }
 
+/* Cada dado ocupa o que o nome dele pede: o d100 é mais largo que o d4 */
 .atalhos {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .atalho {
+  flex: 1 0 auto;
+  min-width: 2.25em;
+  padding: 0 2px;
   min-height: 40px;
   border: 1px solid var(--linha);
   border-radius: var(--raio);
@@ -207,6 +211,56 @@
 
 .oQue {
   overflow-wrap: anywhere;
+}
+
+/* As teclas só interessam a quem tem teclado e mouse */
+.teclas {
+  display: none;
+  font-size: 0.8125rem;
+}
+
+.teclas kbd {
+  padding: 0 0.35em;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  font: inherit;
+  color: var(--texto);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .teclas {
+    display: block;
+  }
+}
+
+/* Em tela estreita a bandeja fica no fim da página: este botão leva até ela de qualquer ponto */
+.irParaOsDados {
+  display: none;
+}
+
+.titulo {
+  scroll-margin-top: 240px;
+}
+
+@media (max-width: 1080px) {
+  .irParaOsDados {
+    position: fixed;
+    z-index: 6;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    display: inline-flex;
+    box-shadow: var(--sombra);
+  }
+}
+
+@media (pointer: coarse) {
+  .atalho {
+    min-height: 44px;
+  }
+
+  .modos label {
+    padding: 13px 2px;
+  }
 }
 
 /* O resultado boiando no pé da tela, quando a bandeja está fora de vista */

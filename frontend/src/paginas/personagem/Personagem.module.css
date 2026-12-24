@@ -71,11 +71,17 @@
 /* No celular as abas quebram em duas linhas: nenhuma fica escondida */
 @media (max-width: 640px) {
   .abas {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
     overflow-x: visible;
   }
 
   .abas a {
-    padding: var(--ds-2) var(--ds-3);
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: var(--ds-1) var(--ds-2);
+    font-size: var(--ds-tam-pequeno);
+    text-align: center;
   }
 }

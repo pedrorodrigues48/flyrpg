@@ -5,12 +5,13 @@ import type { OQueSome } from '../api/tipos'
 import { Carregando } from '../componentes/Carregando'
 import { Erro } from '../componentes/Erro'
 import { useSessao } from '../sessao/contexto'
+import { mudarAparencia, useAparencia, type Letra, type Modo } from '../tema/aparencia'
 import { baixarJson } from '../util/arquivo'
 import { useInstalar } from '../util/instalar'
 import { useAcao, useCarregar } from '../util/usarDados'
 import estilo from './MinhaConta.module.css'
 
-/** Trocar a senha, instalar, baixar os dados e apagar a conta. */
+/** Aparência, trocar a senha, instalar, baixar os dados e apagar a conta. */
 export function MinhaConta() {
   const { conta } = useSessao()
   return (
@@ -21,10 +22,60 @@ export function MinhaConta() {
           {conta?.nome} · {conta?.email}
         </p>
       </div>
+      <Aparencia />
       <TrocarSenha />
       <Instalar />
       <BaixarDados />
       <ApagarConta />
+    </div>
+  )
+}
+
+const MODOS: { valor: Modo; nome: string }[] = [
+  { valor: 'escuro', nome: 'Escuro' },
+  { valor: 'claro', nome: 'Claro, pergaminho' },
+]
+const LETRAS: { valor: Letra; nome: string }[] = [
+  { valor: 'normal', nome: 'Normal' },
+  { valor: 'grande', nome: 'Grande' },
+  { valor: 'maior', nome: 'Maior' },
+]
+
+function Aparencia() {
+  const { modo, letra, atalhos } = useAparencia()
+  return (
+    <section className={`ds-folha ${estilo.folha}`} aria-labelledby="aparencia">
+      <h2 id="aparencia" className="ds-titulo">
+        Aparência
+      </h2>
+      <p className="ds-rotulo">Vale só neste aparelho.</p>
+      <Escolha rotulo="Cores" opcoes={MODOS} atual={modo} escolher={(novo) => mudarAparencia({ modo: novo })} />
+      <Escolha rotulo="Tamanho da letra" opcoes={LETRAS} atual={letra} escolher={(nova) => mudarAparencia({ letra: nova })} />
+      <label className={estilo.marcar}>
+        <input type="checkbox" className="ds-marca" checked={atalhos} onChange={(e) => mudarAparencia({ atalhos: e.target.checked })} />
+        Atalhos de teclado nos dados e no PV
+      </label>
+    </section>
+  )
+}
+
+function Escolha<T extends string>(props: { rotulo: string; opcoes: { valor: T; nome: string }[]; atual: T; escolher: (valor: T) => void }) {
+  return (
+    <div role="group" aria-label={props.rotulo} className={estilo.botoes}>
+      <span className={`ds-rotulo ${estilo.rotuloDaEscolha}`} aria-hidden="true">
+        {props.rotulo}
+      </span>
+      {props.opcoes.map((o) => (
+        <button
+          key={o.valor}
+          type="button"
+          className={`ds-botao ds-botao--pequeno ${o.valor === props.atual ? '' : 'ds-botao--contorno'}`}
+          aria-pressed={o.valor === props.atual}
+          onClick={() => props.escolher(o.valor)}
+        >
+          {o.nome}
+        </button>
+      ))}
     </div>
   )
 }

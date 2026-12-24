@@ -48,11 +48,14 @@ export const API_FORA_DO_AR = import.meta.env.PROD
   ? 'Não deu para falar com o FlyRPG. Confira a internet e tente de novo.'
   : 'A API não respondeu. Se você acabou de rodar o ./rodar.cmd, espere aparecer "Started FlyRpgApplication" e tente de novo.'
 
+const ERRO_NOSSO = 'Algo deu errado no FlyRPG e nada foi salvo. Tente de novo; se continuar, recarregue a página.'
+
 /** Lê a resposta de erro da API e escolhe as mensagens mais úteis pra mostrar. */
 export function erroDaResposta(status: number, corpo: unknown): ErroDaApi {
   if (corpo === null || typeof corpo !== 'object') {
     return status >= 500 ? new ErroDaApi(status, [API_FORA_DO_AR]) : new ErroDaApi(status, [`Erro ${status}`])
   }
+  if (status >= 500) return new ErroDaApi(status, [ERRO_NOSSO])
   const problema = corpo as Problema
   const campos = problema.campos ?? {}
   let mensagens: string[]

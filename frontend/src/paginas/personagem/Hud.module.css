@@ -340,3 +340,10 @@
     display: inline;
   }
 }
+
+/* Celular deitado: a faixa fixa comeria a tela inteira */
+@media (max-height: 500px) {
+  .vitais {
+    position: static;
+  }
+}

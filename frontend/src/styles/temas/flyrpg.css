@@ -61,3 +61,33 @@
   /* Ícones */
   --ds-icone-traco: 1.75;
 }
+
+/* O modo claro: papel cinza no lugar do grafite */
+[data-theme='flyrpg'][data-modo='claro'] {
+  color-scheme: light;
+
+  --ds-mesa-funda: #f8f7f5;
+  --ds-mesa: #dcdad5;
+  --ds-mesa-alta: #ebeae6;
+  --ds-mesa-realce: #cfccc5;
+  --ds-mesa-borda: #9c988f;
+  --ds-mesa-borda-fraca: #c3c0b8;
+  --ds-mesa-texto: #1d1d1f;
+  --ds-mesa-texto-fraco: #4c4c50;
+
+  --ds-folha: #f6f5f2;
+  --ds-folha-campo: #ffffff;
+  --ds-folha-realce: #e4e2dc;
+
+  --ds-acento-claro: #97261f;
+  --ds-acento-mais-claro: #781c17;
+  --ds-acento-fundo: #efd3cd;
+
+  --ds-pv-cheio: #3f6b2e;
+  --ds-pv-baixo: #82520a;
+  --ds-pv-temporario: #5f5d57;
+  --ds-ouro: #7d5607;
+
+  --ds-sombra: 0 8px 24px rgb(0 0 0 / 0.2);
+  --ds-sombra-faixa: 0 6px 16px rgb(0 0 0 / 0.14);
+}

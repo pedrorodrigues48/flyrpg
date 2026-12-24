@@ -358,3 +358,21 @@ input.ds-marca:focus-visible {
   color: var(--ds-sup-acento);
   font: 600 var(--ds-tam-pequeno) / 1 var(--ds-fonte-dados);
 }
+
+/* ---------- Dedo ----------
+   Em tela de toque, tudo que se aperta tem altura de dedo. No mouse, a ficha continua densa. */
+
+@media (pointer: coarse) {
+  .ds-botao,
+  .ds-campo :is(input:not([type='checkbox'], [type='radio']), select),
+  .ds-bonus,
+  .botao,
+  .botao-texto {
+    min-height: 44px;
+  }
+
+  .ds-botao--pequeno,
+  .botao-pequeno {
+    min-height: 40px;
+  }
+}

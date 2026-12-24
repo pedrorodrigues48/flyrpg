@@ -31,3 +31,12 @@
   --ds-sup-realce: var(--ds-mesa-realce);
   --ds-sup-acento: var(--ds-acento-claro);
 }
+
+/* O tamanho da letra que a pessoa escolheu: todos os tamanhos são em rem, então crescem juntos */
+:root[data-letra='grande'] {
+  font-size: 112.5%;
+}
+
+:root[data-letra='maior'] {
+  font-size: 125%;
+}

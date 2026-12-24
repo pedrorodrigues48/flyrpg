@@ -227,7 +227,7 @@ export function Encontros() {
             Encontros salvos
           </h2>
           {salvos.dados.length === 0 ? (
-            <p>Nenhum encontro salvo ainda.</p>
+            <p>Nenhum encontro salvo ainda. Monte um acima e salve: ele aparece pronto na hora de começar o combate.</p>
           ) : (
             <ul className={folha.linhas}>
               {salvos.dados.map((e) => (
