@@ -18,3 +18,8 @@ O que apareceu no caminho e ficou para depois. Nada daqui é compromisso.
 - **Luta com Arma Grande:** rolar de novo os 1 e 2 do dano sozinho.
 - **Magias Assinatura e Domínio de Magia** (mago 18 e 20) com contador próprio.
 - **Forma Selvagem** abrindo a ficha da fera no lugar da do druida.
+
+## Nível e talentos (bloco 8)
+
+- **O mestre dar XP ou inspiração ao grupo** pela tela da campanha: hoje cada jogador anota na própria ficha.
+- **Talento da raça ou de recompensa**, fora do aumento de atributo. Hoje dá para pôr os efeitos num item ou numa característica própria.

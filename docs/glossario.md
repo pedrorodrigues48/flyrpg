@@ -63,6 +63,12 @@ Os termos que o FlyRPG usa ao traduzir o SRD 5.1. Toda descrição (magia, monst
 | dying, stable | morrendo, estável |
 | challenge rating | nível de desafio (ND) |
 | unattended object | objeto que ninguém veste ou carrega |
+| feat, prerequisite | talento, pré-requisito |
+| multiclassing | multiclasse |
+| Pact Magic slot | espaço de pacto |
+| inspiration | inspiração |
+| experience points (XP) / milestone | pontos de experiência (XP) / marcos |
+| tool proficiency | proficiência com ferramenta |
 | willing creature | criatura voluntária |
 | you can see | que você possa ver |
 | space / unoccupied space | espaço / espaço desocupado |
