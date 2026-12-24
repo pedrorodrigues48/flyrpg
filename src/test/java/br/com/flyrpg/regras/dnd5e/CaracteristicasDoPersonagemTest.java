@@ -30,11 +30,9 @@ class CaracteristicasDoPersonagemTest {
 
     private static CaracteristicasDoPersonagem de(String classe, int nivel, String subclasse, boolean naConta) {
         List<Origem> origens = new ArrayList<>();
-        GuiaDaClasse guia = SrdDeTeste.guias().get(classe);
-        origens.add(new Origem(classe, guia.nome(), classe, nivel, true, guia.caracteristicas()));
+        origens.add(Origem.de(SrdDeTeste.guias().get(classe), nivel));
         if (subclasse != null) {
-            Subclasse s = SrdDeTeste.regra("subclasses", subclasse, Subclasse.class);
-            origens.add(new Origem(s.codigo(), s.nome(), classe, nivel, false, s.caracteristicas()));
+            origens.add(Origem.de(SrdDeTeste.regra("subclasses", subclasse, Subclasse.class), nivel));
         }
         return new CaracteristicasDoPersonagem(origens, Estado.NOVO, naConta);
     }

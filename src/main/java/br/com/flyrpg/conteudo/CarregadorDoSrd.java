@@ -4,6 +4,7 @@ import br.com.flyrpg.regras.dnd5e.Efeito;
 import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.Magia;
 import br.com.flyrpg.regras.dnd5e.Monstro;
+import br.com.flyrpg.regras.dnd5e.Subclasse;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import br.com.flyrpg.regras.dnd5e.srd.Racas;
@@ -67,6 +68,7 @@ public class CarregadorDoSrd {
         doArquivo(TipoDeConteudo.ITEM, "armas", Item.class).forEach(linhas::add);
         doArquivo(TipoDeConteudo.ITEM, "equipamentos", Item.class).forEach(linhas::add);
         doArquivo(TipoDeConteudo.ITEM, "itens-magicos", Item.class).forEach(linhas::add);
+        doArquivo(TipoDeConteudo.SUBCLASSE, "subclasses", Subclasse.class).forEach(linhas::add);
         return linhas;
     }
 

@@ -6,7 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 
 /**
  * @param magia   código da magia
- * @param circulo o espaço gasto (pode ser maior que o círculo da magia). Truque e ritual não gastam.
+ * @param circulo o espaço gasto (pode ser maior que o círculo da magia). Truque e ritual não gastam;
+ *                0 conjura sem espaço o que uma característica deixa à vontade
  * @param modo    a vantagem ou desvantagem do ataque; a das condições o servidor já soma
  * @param ritual  conjurar como ritual: leva mais tempo, mas não gasta espaço
  */

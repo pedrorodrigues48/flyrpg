@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -70,6 +71,7 @@ public class ConteudoService {
     public Conteudo guardar(long usuarioId, TipoDeConteudo tipo, PedidoDeConteudo pedido) {
         Map<String, Object> dados = formato(tipo).conferir(pedido.nome(), pedido.dados());
         conferir(pedido.efeitos());
+        conferirMagias(formato(tipo).magiasCitadas(dados), Set.of(), usuarioId);
         return conteudos.save(new Conteudo(usuarioId, tipo, codigoLivre(tipo, pedido.nome()), pedido.nome(),
                 pedido.fonte(), dados, pedido.efeitos()));
     }
@@ -79,6 +81,8 @@ public class ConteudoService {
         Conteudo conteudo = doDono(id, usuarioId);
         Map<String, Object> dados = formato(conteudo.getTipo()).conferir(pedido.nome(), pedido.dados());
         conferir(pedido.efeitos());
+        FormatoDeConteudo formato = formato(conteudo.getTipo());
+        conferirMagias(formato.magiasCitadas(dados), formato.magiasCitadas(conteudo.getDados()), usuarioId);
         conteudo.reescrever(pedido.nome(), pedido.fonte(), dados, pedido.efeitos());
         return conteudo;
     }
@@ -131,6 +135,16 @@ public class ConteudoService {
         return conteudos.visivelPorCodigo(TipoDeConteudo.ITEM, codigo, usuarioId).map(c -> paraRegra(c, Item.class));
     }
 
+    @Transactional(readOnly = true)
+    public Optional<Conteudo> visivel(TipoDeConteudo tipo, String codigo, long usuarioId) {
+        return conteudos.visivelPorCodigo(tipo, codigo, usuarioId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Magia> magiasVisiveis(long usuarioId) {
+        return conteudos.visiveis(TipoDeConteudo.MAGIA, usuarioId).stream().map(c -> paraRegra(c, Magia.class)).toList();
+    }
+
     /**
      * As magias destes códigos: as que a pessoa pode ver e as que o personagem já sabe,
      * que continuam valendo mesmo apagadas ou fora da campanha.
@@ -181,6 +195,19 @@ public class ConteudoService {
             throw new RegraVioladaException(List.of("Ainda não dá para criar conteúdo do tipo " + tipo));
         }
         return formato;
+    }
+
+    private void conferirMagias(Set<String> citadas, Set<String> jaCitava, long usuarioId) {
+        List<String> novas = citadas.stream().filter(m -> !jaCitava.contains(m)).toList();
+        if (novas.isEmpty()) {
+            return;
+        }
+        Set<String> visiveis = conteudos.visiveisPorCodigo(TipoDeConteudo.MAGIA, novas, usuarioId).stream()
+                .map(Conteudo::getCodigo).collect(Collectors.toSet());
+        List<String> erros = novas.stream().filter(m -> !visiveis.contains(m)).map(m -> "Magia não existe: " + m).toList();
+        if (!erros.isEmpty()) {
+            throw new RegraVioladaException(erros);
+        }
     }
 
     private static void conferir(List<Efeito> efeitos) {

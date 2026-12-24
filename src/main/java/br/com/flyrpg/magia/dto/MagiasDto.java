@@ -12,11 +12,15 @@ import java.util.List;
  *
  * @param cd             CD das salvaguardas contra as magias do personagem
  * @param limiteDeMagias quantas pode preparar (ou conhecer) agora
+ * @param sempre         as que uma característica deixa sempre preparadas; não contam no limite
+ * @param semEspaco      códigos das que dá para conjurar sem gastar espaço (peça com círculo 0)
+ * @param naLista        códigos que a subclasse põe na lista da classe
  * @param dePacto        Bruxo: os espaços voltam no descanso curto
  */
 public record MagiasDto(String classe, Atributo atributo, int cd, int bonusDeAtaque, boolean prepara,
                         int limiteDeTruques, int limiteDeMagias,
                         List<MagiaDto> truques, List<MagiaDto> magias,
+                        List<MagiaDto> sempre, List<String> semEspaco, List<String> naLista,
                         List<EspacoDto> espacos, boolean dePacto, MagiaDto concentrandoEm) {
 
     /** @param formas o que a magia rola em cada círculo que este personagem alcança, já com as contas dele */

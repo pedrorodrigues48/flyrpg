@@ -30,9 +30,29 @@ public final class CaracteristicasDoPersonagem {
      *
      * @param nivel      o nível do personagem nessa classe
      * @param daClasse   se é da própria classe, e não de algo que a pessoa escolheu
+     * @param magias     nível → as magias que a subclasse dá
+     * @param soNaLista  as magias só entram na lista de onde se escolhe
      */
     public record Origem(String codigo, String nome, String classe, int nivel, boolean daClasse,
-                         List<Caracteristica> caracteristicas) {
+                         List<Caracteristica> caracteristicas, Map<Integer, List<String>> magias, boolean soNaLista) {
+
+        public static Origem de(GuiaDaClasse guia, int nivel) {
+            return new Origem(guia.codigo(), guia.nome(), guia.codigo(), nivel, true, guia.caracteristicas(), Map.of(), false);
+        }
+
+        public static Origem de(Subclasse s, int nivel) {
+            return new Origem(s.codigo(), s.nome(), s.classe(), nivel, false, s.caracteristicas(), s.magias(), s.soNaLista());
+        }
+
+        private Set<String> magiasDoNivel() {
+            Set<String> codigos = new LinkedHashSet<>();
+            magias.forEach((minimo, lista) -> {
+                if (minimo <= nivel) {
+                    codigos.addAll(lista);
+                }
+            });
+            return codigos;
+        }
     }
 
     /** O que fica guardado, pela chave da característica. */
@@ -56,8 +76,13 @@ public final class CaracteristicasDoPersonagem {
 
         /** Quantas opções ainda faltam escolher. */
         public int faltam() {
-            return caracteristica.escolha() == null ? 0
-                    : Math.max(0, caracteristica.escolha().quantasNo(origem.nivel()) - escolhidas.size());
+            Escolha escolha = caracteristica.escolha();
+            if (escolha == null) {
+                return 0;
+            }
+            // Uma opção que o criador da subclasse apagou não conta como escolhida
+            int feitas = escolha.tipo() == TipoDeEscolha.OPCAO ? opcoesEscolhidas().size() : escolhidas.size();
+            return Math.max(0, escolha.quantasNo(origem.nivel()) - feitas);
         }
 
         public List<Opcao> opcoesEscolhidas() {
@@ -109,6 +134,10 @@ public final class CaracteristicasDoPersonagem {
                 .toList();
     }
 
+    public List<Origem> origens() {
+        return origens;
+    }
+
     public List<Ganha> ganhas() {
         return ganhas;
     }
@@ -157,7 +186,8 @@ public final class CaracteristicasDoPersonagem {
     /** O que a classe já dá mas ainda não entrou nos números deste personagem antigo. */
     public List<String> foraDaConta() {
         return naConta ? List.of() : partes().filter(p -> !p.ativavel() && !p.escolhida())
-                .filter(p -> p.concede().efeitos().stream().anyMatch(f -> f.nivel() <= p.origem().nivel()))
+                .filter(p -> p.concede().efeitos().stream().anyMatch(f -> f.nivel() <= p.origem().nivel())
+                        || (p.concede().danoExtra() != null && p.concede().danoExtra().sempre()))
                 .map(p -> p.concede().nome()).distinct().toList();
     }
 
@@ -170,6 +200,7 @@ public final class CaracteristicasDoPersonagem {
 
     public List<Extra> danosExtras() {
         return partes().filter(p -> p.concede().danoExtra() != null)
+                .filter(p -> naConta || p.escolhida() || !p.concede().danoExtra().sempre())
                 .flatMap(p -> Caracteristica.naFaixa(p.concede().danoExtra().dados(), p.origem().nivel()).stream()
                         .map(dados -> new Extra(p.chave(), p.concede().nome(), p.concede().danoExtra(), dados)))
                 .toList();
@@ -180,6 +211,7 @@ public final class CaracteristicasDoPersonagem {
     /** As que estão sempre preparadas nesta classe, sem contar no limite. */
     public Set<String> magiasSempre(String classe) {
         Set<String> magias = new LinkedHashSet<>();
+        origens.stream().filter(o -> o.classe().equals(classe) && !o.soNaLista()).forEach(o -> magias.addAll(o.magiasDoNivel()));
         partes().filter(p -> p.origem().classe().equals(classe)).forEach(p -> p.concede().magias().forEach((nivel, codigos) -> {
             if (nivel <= p.origem().nivel()) {
                 magias.addAll(codigos);
@@ -188,6 +220,13 @@ public final class CaracteristicasDoPersonagem {
         escolhasDeMagia(classe).filter(g -> !g.caracteristica().escolha().magia().arcano())
                 .forEach(g -> magias.addAll(g.escolhidas()));
         return magias;
+    }
+
+    /** Tudo isso junto, para o Conjurador. */
+    public MagiasConcedidas magias(String classe) {
+        Set<String> naLista = new LinkedHashSet<>();
+        origens.stream().filter(o -> o.classe().equals(classe) && o.soNaLista()).forEach(o -> naLista.addAll(o.magiasDoNivel()));
+        return new MagiasConcedidas(magiasSempre(classe), magiasSemEspaco(classe), naLista, ocupadasNoLimite(classe));
     }
 
     /** As que se conjuram sem gastar espaço: as invocações à vontade e os arcanos. */
@@ -296,43 +335,57 @@ public final class CaracteristicasDoPersonagem {
     }
 
     private void conferirPericias(Ganha alvo, List<String> opcoes, Set<Pericia> proficientes, List<String> erros) {
-        boolean especializacao = tipoDaEscolha(alvo) == TipoDeEscolha.ESPECIALIZACAO;
         for (String codigo : opcoes) {
-            Optional<Pericia> pericia = pericia(codigo);
-            if (pericia.isEmpty()) {
-                erros.add("Essa perícia não existe: " + codigo);
-            } else if (especializacao && !proficientes.contains(pericia.get())) {
-                erros.add("A especialização pede proficiência em " + pericia.get().nome());
-            } else if (!especializacao && proficientes.contains(pericia.get()) && !alvo.escolhidas().contains(codigo)) {
-                erros.add("Você já tem proficiência em " + pericia.get().nome());
-            }
+            pericia(codigo).ifPresentOrElse(p -> motivoParaNaoPoder(alvo, p, proficientes).ifPresent(erros::add),
+                    () -> erros.add("Essa perícia não existe: " + codigo));
         }
     }
 
-    private static void conferirMagias(Ganha alvo, List<String> opcoes, Map<String, Magia> magias, int circuloMaisAlto,
+    public Optional<String> motivoParaNaoPoder(Ganha alvo, Pericia pericia, Set<Pericia> proficientes) {
+        boolean tem = proficientes.contains(pericia);
+        if (tipoDaEscolha(alvo) == TipoDeEscolha.ESPECIALIZACAO) {
+            boolean jaDobra = ganhas.stream().filter(g -> !g.chave().equals(alvo.chave()))
+                    .anyMatch(g -> tipoDaEscolha(g) == TipoDeEscolha.ESPECIALIZACAO && g.escolhidas().contains(pericia.name()));
+            return !tem ? Optional.of("A especialização pede proficiência em " + pericia.nome())
+                    : jaDobra ? Optional.of("Você já tem especialização em " + pericia.nome()) : Optional.empty();
+        }
+        return tem && !alvo.escolhidas().contains(pericia.name())
+                ? Optional.of("Você já tem proficiência em " + pericia.nome()) : Optional.empty();
+    }
+
+    private void conferirMagias(Ganha alvo, List<String> opcoes, Map<String, Magia> magias, int circuloMaisAlto,
                                        List<String> erros) {
-        FiltroDeMagia filtro = alvo.caracteristica().escolha().magia();
+        boolean arcano = alvo.caracteristica().escolha().magia().arcano();
         Set<Integer> circulos = new HashSet<>();
         for (String codigo : opcoes) {
             Magia magia = magias.get(codigo);
             if (magia == null) {
                 erros.add("Magia não existe: " + codigo);
-            } else if (!filtro.qualquerClasse() && !magia.daClasse(alvo.origem().classe())) {
-                erros.add(magia.nome() + " não está na lista de magias da classe");
-            } else if (filtro.arcano()) {
-                // Regra: 6º círculo no 11º nível, 7º no 13º, 8º no 15º e 9º no 17º, uma magia de cada
-                int maior = 5 + alvo.caracteristica().escolha().quantasNo(alvo.origem().nivel());
-                if (magia.circulo() < 6 || magia.circulo() > maior) {
-                    erros.add(magia.nome() + " é de " + magia.circulo() + "º círculo; o arcano vai do 6º ao " + maior + "º");
-                } else if (!circulos.add(magia.circulo())) {
-                    erros.add("Só dá para ter um arcano de " + magia.circulo() + "º círculo");
-                }
-            } else if (filtro.soTruques() && !magia.truque()) {
-                erros.add(magia.nome() + " não é truque");
-            } else if (magia.circulo() > circuloMaisAlto) {
-                erros.add(magia.nome() + " é de " + magia.circulo() + "º círculo; o máximo é " + circuloMaisAlto + "º");
+                continue;
+            }
+            motivoParaNaoPoder(alvo, magia, circuloMaisAlto).ifPresent(erros::add);
+            if (arcano && !circulos.add(magia.circulo())) {
+                erros.add("Só dá para ter um arcano de " + magia.circulo() + "º círculo");
             }
         }
+    }
+
+    public Optional<String> motivoParaNaoPoder(Ganha alvo, Magia magia, int circuloMaisAlto) {
+        FiltroDeMagia filtro = alvo.caracteristica().escolha().magia();
+        if (!filtro.qualquerClasse() && !magia.daClasse(alvo.origem().classe())) {
+            return Optional.of(magia.nome() + " não está na lista de magias da classe");
+        }
+        if (filtro.arcano()) {
+            // Regra: 6º círculo no 11º nível, 7º no 13º, 8º no 15º e 9º no 17º, uma magia de cada
+            int maior = 5 + alvo.caracteristica().escolha().quantasNo(alvo.origem().nivel());
+            return magia.circulo() >= 6 && magia.circulo() <= maior ? Optional.empty() : Optional.of(
+                    magia.nome() + " é de " + magia.circulo() + "º círculo; o arcano vai do 6º ao " + maior + "º");
+        }
+        if (filtro.soTruques() && !magia.truque()) {
+            return Optional.of(magia.nome() + " não é truque");
+        }
+        return magia.circulo() <= circuloMaisAlto ? Optional.empty() : Optional.of(
+                magia.nome() + " é de " + magia.circulo() + "º círculo; o máximo é " + circuloMaisAlto + "º");
     }
 
     // ---------- Contadores ----------

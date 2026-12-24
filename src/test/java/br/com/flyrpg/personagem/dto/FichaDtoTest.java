@@ -9,12 +9,12 @@ class FichaDtoTest {
 
     @Test
     void noNivelMaximoNaoTemProximoNivel() {
-        assertThat(FichaDto.ProximoNivel.depoisDo(20, Progressoes.GUERREIRO)).isNull();
+        assertThat(FichaDto.ProximoNivel.depoisDo(20, Progressoes.GUERREIRO, null)).isNull();
     }
 
     @Test
     void doNivel18O19DaAumentoDeAtributo() {
-        FichaDto.ProximoNivel proximo = FichaDto.ProximoNivel.depoisDo(18, Progressoes.MAGO);
+        FichaDto.ProximoNivel proximo = FichaDto.ProximoNivel.depoisDo(18, Progressoes.MAGO, null);
 
         assertThat(proximo.nivel()).isEqualTo(19);
         assertThat(proximo.daAumentoDeAtributo()).isTrue();

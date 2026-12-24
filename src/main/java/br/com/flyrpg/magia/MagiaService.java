@@ -1,5 +1,6 @@
 package br.com.flyrpg.magia;
 
+import br.com.flyrpg.caracteristica.CaracteristicaService;
 import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.conteudo.ConteudoService;
 import br.com.flyrpg.dados.Modo;
@@ -11,6 +12,7 @@ import br.com.flyrpg.magia.dto.MagiasDto;
 import br.com.flyrpg.magia.dto.PedidoDeConjuracao;
 import br.com.flyrpg.magia.dto.PedidoDeMagias;
 import br.com.flyrpg.magia.dto.PedidoDeRolagemDaMagia;
+import br.com.flyrpg.personagem.FonteDasCaracteristicas;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.personagem.dto.Referencia;
@@ -21,6 +23,7 @@ import br.com.flyrpg.regras.dnd5e.Dano;
 import br.com.flyrpg.regras.dnd5e.Espacos;
 import br.com.flyrpg.regras.dnd5e.Ficha;
 import br.com.flyrpg.regras.dnd5e.Magia;
+import br.com.flyrpg.regras.dnd5e.MagiasConcedidas;
 import br.com.flyrpg.regras.dnd5e.MagiasDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.ResultadoDaConjuracao;
@@ -38,6 +41,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,14 +55,19 @@ public class MagiaService {
     private final EspacoUsadoRepository espacosUsados;
     private final ConteudoService conteudos;
     private final RolagemService rolagens;
+    private final CaracteristicaService caracteristicas;
+    private final FonteDasCaracteristicas fonte;
 
     public MagiaService(PersonagemService personagens, MagiaConhecidaRepository conhecidas,
-                        EspacoUsadoRepository espacosUsados, ConteudoService conteudos, RolagemService rolagens) {
+                        EspacoUsadoRepository espacosUsados, ConteudoService conteudos, RolagemService rolagens,
+                        CaracteristicaService caracteristicas, FonteDasCaracteristicas fonte) {
         this.personagens = personagens;
         this.conhecidas = conhecidas;
         this.espacosUsados = espacosUsados;
         this.conteudos = conteudos;
         this.rolagens = rolagens;
+        this.caracteristicas = caracteristicas;
+        this.fonte = fonte;
     }
 
     @Transactional(readOnly = true)
@@ -73,17 +82,21 @@ public class MagiaService {
         Conjuracao conjuracao = conjuracaoDe(personagem);
         MagiasDoPersonagem atual = carregar(personagem);
 
+        MagiasConcedidas concedidas = concedidas(personagem);
         List<String> pedidas = Stream.concat(pedido.truques().stream(), pedido.magias().stream()).toList();
-        Map<String, Magia> catalogo = conteudos.magias(pedidas, codigos(atual), usuarioId);
+        Map<String, Magia> catalogo = conteudos.magias(pedidas, codigos(atual, concedidas), usuarioId);
+        // O que já está sempre preparado não ocupa lugar
+        Set<String> semAsDeSempre = pedido.magias().stream().filter(m -> !concedidas.sempre().contains(m))
+                .collect(Collectors.toSet());
         MagiasDoPersonagem escolhidas = conjurador(catalogo).escolher(conjuracao, personagem.getNivel(),
-                personagens.calcularFicha(personagem).valores(), pedido.truques(), pedido.magias());
+                personagens.calcularFicha(personagem).valores(), pedido.truques(), semAsDeSempre, concedidas);
         // Trocar a lista não devolve espaços gastos nem derruba a concentração
         MagiasDoPersonagem depois = escolhidas.comEspacos(atual.espacos());
         if (atual.concentrandoEm() != null) {
             depois = depois.comConcentracaoEm(atual.concentrandoEm());
         }
         guardar(personagem, depois);
-        return mostrar(personagem, conjuracao, depois, catalogo);
+        return mostrar(personagem, conjuracao, depois, concedidas, catalogo);
     }
 
     @Transactional
@@ -93,16 +106,22 @@ public class MagiaService {
 
         exigirQuePodeAgir(personagem);
         MagiasDoPersonagem atual = carregar(personagem);
-        Map<String, Magia> catalogo = conteudos.magias(List.of(pedido.magia()), codigos(atual), usuarioId);
+        MagiasConcedidas concedidas = concedidas(personagem);
+        Map<String, Magia> catalogo = conteudos.magias(List.of(pedido.magia()), codigos(atual, concedidas), usuarioId);
 
         ResultadoDaConjuracao resultado = conjurador(catalogo).conjurar(conjuracao, atual,
-                pedido.magia(), pedido.circulo(), pedido.ritual());
+                pedido.magia(), pedido.circulo(), pedido.ritual(), concedidas);
+        Magia magia = catalogo.get(pedido.magia());
+        // Um arcano, ou a invocação que só dá um uso; quem também conhece a magia gasta só o espaço
+        if (!pedido.ritual() && !atual.magias().contains(magia.codigo())) {
+            fonte.de(personagem).contadorDaMagia(conjuracao.codigoDaClasse(), magia.codigo())
+                    .ifPresent(chave -> caracteristicas.gastarComMagia(personagem, chave));
+        }
         guardar(personagem, resultado.magias());
 
-        Magia magia = catalogo.get(pedido.magia());
         MagiaRoladaDto rolada = magia.temRolagem() && !magia.rolaDepois()
                 ? rolar(personagem, usuarioId, conjuracao, magia, resultado.circuloDoEspaco(), pedido.modo()) : null;
-        return new ConjuracaoDto(mostrar(personagem, conjuracao, resultado.magias(), catalogo), resultado.circuloDoEspaco(),
+        return new ConjuracaoDto(mostrar(personagem, conjuracao, resultado.magias(), concedidas, catalogo), resultado.circuloDoEspaco(),
                 referencia(resultado.concentracaoEncerrada()), rolada);
     }
 
@@ -113,7 +132,7 @@ public class MagiaService {
         Conjuracao conjuracao = conjuracaoDe(personagem);
         exigirQuePodeAgir(personagem);
         MagiasDoPersonagem atual = carregar(personagem);
-        Magia magia = conteudos.magiasEmUso(codigos(atual)).get(codigo);
+        Magia magia = conteudos.magiasEmUso(codigos(atual, concedidas(personagem))).get(codigo);
         if (magia == null) {
             throw new NaoEncontradoException("Essa magia não está na ficha");
         }
@@ -195,9 +214,15 @@ public class MagiaService {
         return new Conjurador(codigo -> Optional.ofNullable(catalogo.get(codigo)));
     }
 
+    private MagiasConcedidas concedidas(Personagem personagem) {
+        return fonte.de(personagem).magias(personagem.getClasse().codigo());
+    }
+
     /** Tudo o que está na ficha, com a magia em que se concentra (pode ter saído da lista). */
-    private static Set<String> codigos(MagiasDoPersonagem magias) {
+    private static Set<String> codigos(MagiasDoPersonagem magias, MagiasConcedidas concedidas) {
         Set<String> todos = new HashSet<>(magias.truques());
+        todos.addAll(concedidas.sempre());
+        todos.addAll(concedidas.semEspaco());
         todos.addAll(magias.magias());
         magias.concentracao().ifPresent(todos::add);
         return todos;
@@ -287,12 +312,12 @@ public class MagiaService {
     }
 
     private MagiasDto mostrar(Personagem personagem, Conjuracao conjuracao, MagiasDoPersonagem magias) {
-        return mostrar(personagem, conjuracao, magias,
-                conteudos.magiasEmUso(codigos(magias)));
+        MagiasConcedidas concedidas = concedidas(personagem);
+        return mostrar(personagem, conjuracao, magias, concedidas, conteudos.magiasEmUso(codigos(magias, concedidas)));
     }
 
     private MagiasDto mostrar(Personagem personagem, Conjuracao conjuracao, MagiasDoPersonagem magias,
-                              Map<String, Magia> catalogo) {
+                              MagiasConcedidas concedidas, Map<String, Magia> catalogo) {
         int nivel = personagem.getNivel();
         Ficha ficha = personagens.calcularFicha(personagem);
 
@@ -305,10 +330,15 @@ public class MagiaService {
         }
         Function<Magia, MagiasDto.MagiaDto> paraDto = magia -> MagiasDto.MagiaDto.de(magia,
                 formas(magia, magias.espacos(), nivel, ficha.modificador(conjuracao.atributo())));
+        Set<String> deCaracteristica = new HashSet<>(concedidas.sempre());
+        concedidas.semEspaco().stream().filter(m -> !magias.magias().contains(m)).forEach(deCaracteristica::add);
         return new MagiasDto(conjuracao.codigoDaClasse(), conjuracao.atributo(),
                 conjuracao.cd(ficha), conjuracao.bonusDeAtaque(ficha), conjuracao.prepara(),
-                conjuracao.truquesNo(nivel), conjuracao.limiteDeMagias(nivel, ficha.valores()),
-                emOrdem(magias.truques(), catalogo, paraDto), emOrdem(magias.magias(), catalogo, paraDto),
+                conjuracao.truquesNo(nivel),
+                Math.max(0, conjuracao.limiteDeMagias(nivel, ficha.valores()) - concedidas.ocupadas()),
+                emOrdem(magias.truques(), catalogo, paraDto), emOrdem(magias.magias().stream().filter(m -> !deCaracteristica.contains(m)).toList(), catalogo, paraDto),
+                emOrdem(deCaracteristica, catalogo, paraDto), concedidas.semEspaco().stream().sorted().toList(),
+                concedidas.naLista().stream().sorted().toList(),
                 espacos, magias.espacos().dePacto(),
                 magias.concentracao().map(catalogo::get).map(paraDto).orElse(null));
     }

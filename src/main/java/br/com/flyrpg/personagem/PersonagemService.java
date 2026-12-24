@@ -31,16 +31,18 @@ public class PersonagemService {
     private final CalculadoraDeFicha calculadora;
     private final FonteAleatoria fonte;
     private final FonteDoEquipamento equipamentos;
+    private final FonteDasCaracteristicas caracteristicas;
 
     public PersonagemService(PersonagemRepository personagens, RolagemDeAtributosRepository rolagensDeAtributos,
                              CriadorDePersonagem criador, CalculadoraDeFicha calculadora, FonteAleatoria fonte,
-                             FonteDoEquipamento equipamentos) {
+                             FonteDoEquipamento equipamentos, FonteDasCaracteristicas caracteristicas) {
         this.personagens = personagens;
         this.rolagensDeAtributos = rolagensDeAtributos;
         this.criador = criador;
         this.calculadora = calculadora;
         this.fonte = fonte;
         this.equipamentos = equipamentos;
+        this.caracteristicas = caracteristicas;
     }
 
     @Transactional
@@ -78,9 +80,15 @@ public class PersonagemService {
 
     @Transactional(readOnly = true)
     public FichaDto ficha(long personagemId, long usuarioId) {
-        Personagem personagem = doDono(personagemId, usuarioId);
+        return fichaDe(doDono(personagemId, usuarioId));
+    }
+
+    /** Quem chama confere que a pessoa pode ver. */
+    @Transactional(readOnly = true)
+    public FichaDto fichaDe(Personagem personagem) {
         return new FichaDto(PersonagemDto.de(personagem), calcularFicha(personagem),
-                FichaDto.ProximoNivel.depoisDo(personagem.getNivel(), Progressoes.da(personagem.getClasse())));
+                FichaDto.ProximoNivel.depoisDo(personagem.getNivel(), Progressoes.da(personagem.getClasse()),
+                        caracteristicas.subclasseDe(personagem).orElse(null)));
     }
 
     @Transactional
@@ -112,9 +120,21 @@ public class PersonagemService {
         return calculadora.calcular(dadosDaFicha(personagem));
     }
 
-    /** As escolhas do personagem com o que ele está usando: a entrada de todas as contas. */
+    /** Faz uma mudança que mexe na ficha e acerta o PV atual com o máximo novo. */
+    @Transactional
+    public void mudarFicha(Personagem personagem, Runnable mudanca) {
+        int antes = pvMaximo(personagem);
+        mudanca.run();
+        personagem.ajustarPv(antes, pvMaximo(personagem));
+    }
+
+    private int pvMaximo(Personagem personagem) {
+        return personagem.getCondicoes().pvMaximoCom(calcularFicha(personagem).pvMaximo());
+    }
+
+    /** As escolhas do personagem com o que ele está usando e o que ganhou das classes: a entrada de todas as contas. */
     public DadosDaFicha dadosDaFicha(Personagem personagem) {
-        return personagem.dadosDaFicha(equipamentos.vestidoPor(personagem.getId()));
+        return personagem.dadosDaFicha(equipamentos.vestidoPor(personagem.getId()), caracteristicas.de(personagem));
     }
 
     private RolagemDeAtributosSalva rolagemParaUsar(long usuarioId, Long rolagemId) {

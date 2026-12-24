@@ -25,8 +25,10 @@ import br.com.flyrpg.regras.dnd5e.DanoNoAlvo.Aplicada;
 import br.com.flyrpg.regras.dnd5e.Defesa;
 import br.com.flyrpg.regras.dnd5e.Habilidade;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.dnd5e.TipoDeDano;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -127,6 +129,12 @@ public class GolpeService {
         Condicoes condicoes = c.ehMonstro() ? c.condicoes() : personagem(c).getCondicoes();
         if (condicoes.tem(Condicao.PETRIFICADO)) { // Regra: petrificado resiste a todo dano
             defesas.add(Defesa.contraTudo(Defesa.Tipo.RESISTENTE));
+        }
+        if (!c.ehMonstro()) {
+            Set<TipoDeDano> daFicha = personagens.calcularFicha(personagem(c)).resistencias();
+            if (!daFicha.isEmpty()) { // um anel, a Fúria...
+                defesas.add(new Defesa(Defesa.Tipo.RESISTENTE, daFicha, Defesa.Quando.SEMPRE));
+            }
         }
         if (ajuste != null) {
             defesas.add(Defesa.contraTudo(ajuste));

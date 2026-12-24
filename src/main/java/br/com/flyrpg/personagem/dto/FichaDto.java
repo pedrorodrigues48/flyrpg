@@ -3,6 +3,7 @@ package br.com.flyrpg.personagem.dto;
 import br.com.flyrpg.regras.dnd5e.Experiencia;
 import br.com.flyrpg.regras.dnd5e.Ficha;
 import br.com.flyrpg.regras.dnd5e.ProgressaoDeClasse;
+import br.com.flyrpg.regras.dnd5e.Subclasse;
 import java.util.List;
 
 /**
@@ -20,12 +21,12 @@ public record FichaDto(PersonagemDto personagem, Ficha ficha, ProximoNivel proxi
     public record ProximoNivel(int nivel, boolean daAumentoDeAtributo, List<String> ganhos) {
 
         /** O próximo nível de quem está em {@code nivelAtual}, ou nulo se já está no máximo. */
-        public static ProximoNivel depoisDo(int nivelAtual, ProgressaoDeClasse progressao) {
+        public static ProximoNivel depoisDo(int nivelAtual, ProgressaoDeClasse progressao, Subclasse subclasse) {
             int nivel = nivelAtual + 1;
             if (nivel > Experiencia.NIVEL_MAXIMO) {
                 return null;
             }
-            return new ProximoNivel(nivel, progressao.daAumentoNo(nivel), progressao.ganhosNo(nivel));
+            return new ProximoNivel(nivel, progressao.daAumentoNo(nivel), progressao.ganhosNo(nivel, subclasse));
         }
     }
 }

@@ -165,6 +165,12 @@ O que uma conversa nova precisa saber.
 - **O que uma característica pode ter:** efeitos por nível, contador de usos, "ativar" (Fúria), dado extra no dano (Ataque Furtivo) e escolhas (estilo de luta, perícias, magias).
 - **A regra fica em `CaracteristicasDoPersonagem`** (Java puro): o que ganhou, escolheu e gastou, pela chave `classe/caracteristica`. Três números da tabela da fonte estão adiantados (metamagia no 16º; invocações no 4º e no 6º): vale o SRD, e o teste diz quais são.
 - **Personagem antigo:** as características automáticas que mudam números (Movimento Rápido, por exemplo) só entram depois que a pessoa aceita num aviso da ficha. O que ela escolhe de propósito entra na hora.
+- **V26 ensaiada numa cópia do banco:** os 43 personagens responderam os mesmos números antes e depois (ficha, estado, inventário, ataques e magias).
+- **API pronta** (`br.com.flyrpg.caracteristica`): ver, escolher subclasse, opções, escolher, usar, devolver, encerrar e aplicar.
+- **Magias das características** (domínio, círculo, segredos mágicos) ficam sempre preparadas e fora do limite. O Ínfero só aumenta a lista de onde se escolhe. Conjurar com círculo 0 não gasta espaço, para as que são à vontade.
+- **O dano a mais** (Ataque Furtivo, Golpe Divino) é marcado antes de atacar e rola separado, com o tipo dele; no crítico, dobra.
+- **O dano do mestre já conta as resistências da ficha do jogador** (Fúria, anel). Antes ele marcava à mão.
+- Quem cria uma subclasse só cita magias que pode ver: senão, daria para ler a magia privada de outra pessoa.
 
 ## Problemas em aberto
 

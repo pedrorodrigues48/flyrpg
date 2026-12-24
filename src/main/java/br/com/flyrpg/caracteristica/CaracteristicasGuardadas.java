@@ -1,0 +1,112 @@
+package br.com.flyrpg.caracteristica;
+
+import br.com.flyrpg.conteudo.ConteudoService;
+import br.com.flyrpg.conteudo.TipoDeConteudo;
+import br.com.flyrpg.personagem.FonteDasCaracteristicas;
+import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem;
+import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Estado;
+import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Origem;
+import br.com.flyrpg.regras.dnd5e.GuiaDaClasse;
+import br.com.flyrpg.regras.dnd5e.Subclasse;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.springframework.stereotype.Component;
+
+/** Lê e grava o que o personagem escolheu, gastou e tem ativo. */
+@Component
+public class CaracteristicasGuardadas implements FonteDasCaracteristicas {
+
+    private final EscolhaGuardadaRepository escolhas;
+    private final UsoGuardadoRepository usos;
+    private final ConteudoService conteudos;
+    private final GuiasDasClasses guias;
+
+    public CaracteristicasGuardadas(EscolhaGuardadaRepository escolhas, UsoGuardadoRepository usos,
+                                    ConteudoService conteudos, GuiasDasClasses guias) {
+        this.escolhas = escolhas;
+        this.usos = usos;
+        this.conteudos = conteudos;
+        this.guias = guias;
+    }
+
+    @Override
+    public CaracteristicasDoPersonagem de(Personagem personagem) {
+        return new CaracteristicasDoPersonagem(origens(personagem), estado(personagem.getId()),
+                personagem.isCaracteristicasNaConta());
+    }
+
+    /** A que ele usa, mesmo se quem criou apagou ou tirou da campanha. */
+    @Override
+    public Optional<Subclasse> subclasseDe(Personagem personagem) {
+        return personagem.getSubclasse() == null ? Optional.empty()
+                : conteudos.emUso(TipoDeConteudo.SUBCLASSE, List.of(personagem.getSubclasse())).stream().findFirst()
+                        .map(c -> conteudos.paraRegra(c, Subclasse.class));
+    }
+
+    private List<Origem> origens(Personagem personagem) {
+        GuiaDaClasse guia = guias.da(personagem.getClasse().codigo());
+        List<Origem> origens = new ArrayList<>();
+        origens.add(Origem.de(guia, personagem.getNivel()));
+        subclasseDe(personagem).ifPresent(s -> origens.add(Origem.de(s, personagem.getNivel())));
+        return origens;
+    }
+
+    private Estado estado(long personagemId) {
+        Map<String, List<String>> porCaracteristica = new HashMap<>();
+        for (EscolhaGuardada e : escolhas.findByChavePersonagemIdOrderByPosicaoAsc(personagemId)) {
+            porCaracteristica.computeIfAbsent(e.getChave().caracteristica(), k -> new ArrayList<>()).add(e.getChave().opcao());
+        }
+        Map<String, Integer> gastos = new HashMap<>();
+        Set<String> ativas = new HashSet<>();
+        for (UsoGuardado uso : usos.findByChavePersonagemId(personagemId)) {
+            if (uso.getGastos() > 0) {
+                gastos.put(uso.getCaracteristica(), uso.getGastos());
+            }
+            if (uso.isAtiva()) {
+                ativas.add(uso.getCaracteristica());
+            }
+        }
+        return new Estado(porCaracteristica, gastos, ativas);
+    }
+
+    /** Deixa o banco igual ao estado novo: só cria, muda ou apaga o que for diferente. */
+    public void guardar(Personagem personagem, CaracteristicasDoPersonagem novas) {
+        long id = personagem.getId();
+        Estado estado = novas.estado();
+
+        Map<EscolhaGuardada.Chave, EscolhaGuardada> antigas = new HashMap<>();
+        escolhas.findByChavePersonagemIdOrderByPosicaoAsc(id).forEach(e -> antigas.put(e.getChave(), e));
+        estado.escolhas().forEach((caracteristica, opcoes) -> {
+            for (int i = 0; i < opcoes.size(); i++) {
+                EscolhaGuardada.Chave chave = new EscolhaGuardada.Chave(id, caracteristica, opcoes.get(i));
+                EscolhaGuardada existente = antigas.remove(chave);
+                if (existente == null) {
+                    escolhas.save(new EscolhaGuardada(chave, i));
+                } else {
+                    existente.setPosicao(i);
+                }
+            }
+        });
+        escolhas.deleteAll(antigas.values());
+
+        Map<String, UsoGuardado> usosAntigos = new HashMap<>();
+        usos.findByChavePersonagemId(id).forEach(u -> usosAntigos.put(u.getCaracteristica(), u));
+        Set<String> comLinha = new HashSet<>(estado.gastos().keySet());
+        comLinha.addAll(estado.ativas());
+        for (String chave : comLinha) {
+            UsoGuardado uso = usosAntigos.remove(chave);
+            if (uso == null) {
+                uso = new UsoGuardado(new UsoGuardado.Chave(id, chave));
+            }
+            uso.mudar(estado.gastos().getOrDefault(chave, 0), estado.ativas().contains(chave));
+            usos.save(uso);
+        }
+        usos.deleteAll(usosAntigos.values());
+    }
+}

@@ -7,12 +7,10 @@ import br.com.flyrpg.conta.UsuarioRepository;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.personagem.dto.FichaDto;
-import br.com.flyrpg.personagem.dto.PersonagemDto;
 import br.com.flyrpg.regras.dnd5e.FaixaDePv;
 import br.com.flyrpg.regras.dnd5e.Ficha;
 import br.com.flyrpg.regras.dnd5e.PontosDeVida;
 import br.com.flyrpg.regras.dnd5e.srd.Conjuracoes;
-import br.com.flyrpg.regras.dnd5e.srd.Progressoes;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -66,8 +64,7 @@ public class EscudoService {
         }
         Personagem personagem = personagens.porIds(List.of(alvo.getPersonagemId())).stream().findFirst()
                 .orElseThrow(() -> new NaoEncontradoException("Personagem não encontrado"));
-        return new FichaDto(PersonagemDto.de(personagem), personagens.calcularFicha(personagem),
-                FichaDto.ProximoNivel.depoisDo(personagem.getNivel(), Progressoes.da(personagem.getClasse())));
+        return personagens.fichaDe(personagem);
     }
 
     private EscudoDto.Linha linha(Membro membro, Personagem p, String jogador) {

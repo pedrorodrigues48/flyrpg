@@ -21,6 +21,11 @@ public record ResultadoDaSubida(DadosDaFicha dados, int pvDoDado,
         ganhos = List.copyOf(ganhos);
     }
 
+    /** Com a ficha inteira refeita: a característica que chegou neste nível também pode dar PV. */
+    public ResultadoDaSubida comPv(int antes, int depois, List<String> novosGanhos) {
+        return new ResultadoDaSubida(dados, pvDoDado, antes, depois, bonusDeProficiencia, proficienciaSubiu, novosGanhos);
+    }
+
     public int nivel() {
         return dados.nivel();
     }

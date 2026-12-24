@@ -1,5 +1,6 @@
 package br.com.flyrpg.condicao;
 
+import br.com.flyrpg.caracteristica.CaracteristicaService;
 import br.com.flyrpg.condicao.dto.DanoDto;
 import br.com.flyrpg.condicao.dto.DescansoCurtoDto;
 import br.com.flyrpg.condicao.dto.EstadoDto;
@@ -15,6 +16,7 @@ import br.com.flyrpg.regras.dnd5e.Concentracao;
 import br.com.flyrpg.regras.dnd5e.Condicao;
 import br.com.flyrpg.regras.dnd5e.Condicoes;
 import br.com.flyrpg.regras.dnd5e.Descanso;
+import br.com.flyrpg.regras.dnd5e.Efeito.DescansoQueDevolve;
 import br.com.flyrpg.regras.dnd5e.Ficha;
 import br.com.flyrpg.regras.dnd5e.MagiasDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.PontosDeVida;
@@ -36,13 +38,15 @@ public class EstadoService {
     private final MagiaService magias;
     private final RolagemService rolagens;
     private final Descanso descanso;
+    private final CaracteristicaService caracteristicas;
 
     public EstadoService(PersonagemService personagens, MagiaService magias, RolagemService rolagens,
-                         Descanso descanso) {
+                         Descanso descanso, CaracteristicaService caracteristicas) {
         this.personagens = personagens;
         this.magias = magias;
         this.rolagens = rolagens;
         this.descanso = descanso;
+        this.caracteristicas = caracteristicas;
     }
 
     @Transactional(readOnly = true)
@@ -62,6 +66,9 @@ public class EstadoService {
         personagem.guardar(depois);
         if (depois.caido() && !depois.morto()) {
             personagem.guardar(personagem.getCondicoes().aplicar(Condicao.INCONSCIENTE));
+        }
+        if (depois.caido() || depois.morto()) {
+            caracteristicas.encerrarTudo(personagem);
         }
 
         RolagemDto salvaguarda = null;
@@ -153,6 +160,7 @@ public class EstadoService {
         Descanso.ResultadoDoCurto resultado = descanso.curto(estadoDasRegras(personagem), ficha.pvMaximo(),
                 ficha.modificador(Atributo.CONSTITUICAO), dadosAGastar);
         guardar(personagem, resultado.estado());
+        caracteristicas.descansar(personagem, DescansoQueDevolve.CURTO);
         return new DescansoCurtoDto(mostrar(personagem), resultado.rolagens(), resultado.pvRecuperados());
     }
 
@@ -161,6 +169,7 @@ public class EstadoService {
         Personagem personagem = personagens.doDono(personagemId, usuarioId);
         Ficha ficha = personagens.calcularFicha(personagem);
         guardar(personagem, descanso.longo(estadoDasRegras(personagem), ficha.pvMaximo()));
+        caracteristicas.descansar(personagem, DescansoQueDevolve.LONGO);
         return mostrar(personagem);
     }
 
@@ -179,6 +188,9 @@ public class EstadoService {
         }
         personagem.guardar(pv);
 
+        if (condicoes.morto() || condicoes.tem(Condicao.INCONSCIENTE)) {
+            caracteristicas.encerrarTudo(personagem);
+        }
         // Incapacitado (ou morto) não mantém concentração
         magias.doPersonagem(personagem).ifPresent(atuais -> magias.guardar(personagem,
                 condicoes.morto() ? atuais.semConcentracao() : Concentracao.aposCondicoes(atuais, condicoes)));

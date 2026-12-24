@@ -3,6 +3,7 @@ package br.com.flyrpg.personagem;
 import br.com.flyrpg.regras.Sistema;
 import br.com.flyrpg.regras.dnd5e.Atributos;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
+import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.Classe;
 import br.com.flyrpg.regras.dnd5e.Condicao;
 import br.com.flyrpg.regras.dnd5e.Condicoes;
@@ -89,6 +90,13 @@ public class Personagem {
     @Column(name = "concentrando_em")
     private String concentrandoEm;
 
+    /** O código da subclasse, do SRD ou criada por alguém; null enquanto não escolheu. */
+    private String subclasse;
+
+    /** Falso só em quem é de antes das características: os números não mudam até a pessoa aceitar. */
+    @Column(name = "caracteristicas_na_conta")
+    private boolean caracteristicasNaConta = true;
+
     @ElementCollection
     @CollectionTable(name = "pericia_do_personagem", joinColumns = @JoinColumn(name = "personagem_id"))
     @Column(name = "pericia")
@@ -138,11 +146,11 @@ public class Personagem {
         this.criadoEm = Instant.now();
     }
 
-    /** O que as regras precisam pra calcular a ficha, com o que ele está usando. */
-    DadosDaFicha dadosDaFicha(Equipamento.Vestido vestido) {
+    /** O que as regras precisam pra calcular a ficha, com o que ele está usando e o que ganhou das classes. */
+    DadosDaFicha dadosDaFicha(Equipamento.Vestido vestido, CaracteristicasDoPersonagem caracteristicas) {
         Classe daClasse = getClasse();
         return new DadosDaFicha(getRaca(), daClasse, nivel, getAtributos(), pericias, Set.of(),
-                daClasse.salvaguardas(), pvBase, null, false).vestindo(vestido);
+                daClasse.salvaguardas(), pvBase, null, false).vestindo(vestido).com(caracteristicas);
     }
 
     public Bolsa getBolsa() {
@@ -203,12 +211,37 @@ public class Personagem {
         this.pvAtual = Math.min(pvAtual, pvMaximo);
     }
 
-    /** Guarda o novo nível. O PV atual sobe junto com o máximo: quem sobe de nível ganha os PV na hora. */
+    /** Ganhar PV máximo dá os PV na hora, a não ser para quem está caído; perder só corta o que sobra. */
+    void ajustarPv(int maximoAntes, int maximoAgora) {
+        int ganho = Math.max(0, maximoAgora - maximoAntes);
+        this.pvAtual = Math.min(maximoAgora, pvAtual == 0 ? 0 : pvAtual + ganho);
+    }
+
+    public String getSubclasse() {
+        return subclasse;
+    }
+
+    public void escolherSubclasse(String codigo) {
+        this.subclasse = codigo;
+    }
+
+    public boolean isCaracteristicasNaConta() {
+        return caracteristicasNaConta;
+    }
+
+    public void porCaracteristicasNaConta() {
+        this.caracteristicasNaConta = true;
+    }
+
+    /** Guarda o novo nível; os PV ganhos entram em {@link #ganharPvDoNivel(int)}. */
     void aplicar(ResultadoDaSubida subida) {
         this.nivel = subida.nivel();
         setAtributos(subida.dados().atributos());
         this.pvBase = subida.dados().pvBase();
-        this.pvAtual += subida.pvGanhos();
+    }
+
+    void ganharPvDoNivel(int ganhos) {
+        this.pvAtual += ganhos;
     }
 
     public boolean ehDe(long usuarioId) {

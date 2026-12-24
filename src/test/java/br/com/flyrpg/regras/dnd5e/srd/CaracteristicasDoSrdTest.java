@@ -43,7 +43,7 @@ class CaracteristicasDoSrdTest {
     }
 
     private static int usos(String classe, String codigo, int nivel) {
-        Origem origem = new Origem(classe, classe, classe, nivel, true, GUIAS.get(classe).caracteristicas());
+        Origem origem = Origem.de(GUIAS.get(classe), nivel);
         return new CaracteristicasDoPersonagem(List.of(origem), Estado.NOVO, true)
                 .contadores(new Atributos(10, 10, 10, 10, 10, 16)).stream()
                 .filter(c -> c.chave().equals(classe + "/" + codigo)).map(Contador::total).findFirst().orElse(0);
