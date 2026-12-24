@@ -27,7 +27,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 **Parada: fim do bloco 8**
 
 ### Parte 3 · Fechar o conteúdo do usuário
-- [ ] 9 · Criar raça e antecedente dentro da criação de personagem, e revisar para todos os tipos funcionarem igual na criação, na ficha, ao subir de nível, no inventário e nos encontros
+- [x] 9 · Criar raça e antecedente dentro da criação de personagem, e revisar para todos os tipos funcionarem igual na criação, na ficha, ao subir de nível, no inventário e nos encontros
 - [ ] 10 · Liberar para uma campanha, com aprovação do mestre. Importar e exportar em JSON a partir das próprias listas, com modelo pronto e erros claros
 
 **Parada: fim do bloco 10**
@@ -190,6 +190,14 @@ O que uma conversa nova precisa saber.
 - Os dados de vida da API viraram uma lista, uma linha por tamanho de dado.
 - **`ListaComCriar`** junta a lista, o formulário e as ações (duplicar, editar, apagar) de um tipo. Tela nova usa ela em vez de repetir a montagem.
 - **Decidi por você:** gastar a inspiração na ficha deixa a bandeja em vantagem para a próxima rolagem. O mestre dar XP ou inspiração pela campanha ficou em `docs/ideias.md`.
+
+### Bloco 9
+- **Raça e antecedente próprios** seguem o caminho dos talentos: o texto, os efeitos e os usos viram uma característica (`raca/...`, `antecedente/...`) e entram na ficha. Quem acha a raça é a `OrigemDoPersonagem`: as do SRD estão no código, as outras na tabela `conteudo`. Não precisou de migração.
+- **O bônus de atributo e as perícias entram na criação** e ficam no personagem. Editar a raça depois muda o texto, o deslocamento, os idiomas e os efeitos de quem já usa, mas não esses dois.
+- **Copiar uma raça do SRD** leva junto o treino com armas e o crítico do meio-orc, que antes dependiam do código da raça.
+- **Decidi por você:** quando a raça e o antecedente já dão quase todas as perícias da lista da classe, dá para escolher qualquer outra (no SRD, quem ganha a mesma proficiência duas vezes troca por outra). Sem isso, alguns antecedentes próprios travariam a criação.
+- **O compêndio do topo tem os 7 tipos** (raças, antecedentes, subclasses e talentos são novos), com a mesma lista e as mesmas ações.
+- O bestiário e os encontros agora dizem de quem é cada monstro (`origem`).
 
 ## Problemas em aberto
 
