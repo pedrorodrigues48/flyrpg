@@ -45,7 +45,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 - [x] 11 · Combate: jogador rola a própria iniciativa, condições com duração em rodadas, aviso de concentração, registro do combate e desfazer
 - [x] 12 · Mapa: imagem de fundo, tamanho da grade, fichas de monstros, névoa que o mestre revela, régua e marcar um ponto para todos
 - [x] 13 · Loja da campanha, baú do grupo e gerador de tesouro
-- [ ] 14 · Preparação: tabelas aleatórias próprias, calendário do mundo e resumo "na última sessão..."
+- [x] 14 · Preparação: tabelas aleatórias próprias, calendário do mundo e resumo "na última sessão..."
 - [ ] 15 · Personagens prontos para começar em 1 minuto, duplicar personagem, exportar e importar em JSON, ficha em PDF
 
 **Parada: fim do bloco 15**
@@ -259,6 +259,12 @@ O que uma conversa nova precisa saber.
 - **Lojas:** nascem fechadas, e fechada o jogador recebe 404. O preço de cada item é o do catálogo ou o que o mestre puser (item mágico quase nunca tem preço no SRD). Dá para encher com um grupo inteiro.
 - **Vender para a loja: decidi por você** que cada loja tem a própria porcentagem (começa em 50%; 0 = não compra). Só compra o que tem preço no catálogo, e o vendido sai do jogo, não vai para a prateleira.
 - São até 20 unidades por compra.
+
+### Bloco 14
+- **Tabelas aleatórias (V33)** são da pessoa, não da campanha: ficam em Ferramentas e valem em qualquer mesa. Um resultado por linha; a faixa do dado na frente ("1-3: nada") é opcional, e o que está entre colchetes é rolado ("[2d4] lobos"). O sorteio só o mestre vê.
+- **Calendário do mundo:** meses de qualquer tamanho e semana de quantos dias o mestre quiser. **Decidi por você** que a sugestão inicial é o nosso ano, sem copiar o de nenhum cenário. Não tem ano bissexto nem fases da lua. Descanso longo não passa o dia sozinho: quem passa é o mestre.
+- Nota do calendário nasce escondida; o jogador só recebe a revelada. Se o mestre encurtar um mês, a nota vai para o último dia que ainda existe.
+- **"Na última sessão..."** abre a página da campanha com o resumo da sessão mais recente que já aconteceu. O botão na edição da sessão junta ao resumo o que o portal registrou no dia (de 2 h antes a 18 h depois da hora marcada): tesouros, handouts e wiki revelados e o tamanho do último combate. Só entra o que a mesa já podia ver, e o mestre edita antes de salvar.
 
 ## Problemas em aberto
 
