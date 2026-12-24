@@ -80,3 +80,9 @@ export function entradaDeItem(item: Conteudo<DadosDeItem>, unidade: UnidadeDePes
     valor: item,
   }
 }
+
+/** Quando as cargas voltam: "1d6+1" vem dos dados do item. */
+export function recargaEscrita(recarga: string | null): string {
+  if (recarga === null) return 'não voltam sozinhas'
+  return recarga === 'TODAS' ? 'todas voltam ao amanhecer' : `${recarga} voltam ao amanhecer`
+}

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Conteudo, DadosDeItem } from '../../api/tipos'
+import { ProvedorDaBandeja } from '../../dados/ProvedorDaBandeja'
 import { apiFalsa, quando } from '../../testes/apiFalsa'
 import { Inventario } from './Inventario'
 import { ProvedorDoSalvamento } from './Salvamento'
@@ -43,11 +44,15 @@ function abrir(inventario: object = VAZIO) {
       return { status: 201, corpo: CONCHA }
     },
     (url, init) => ((init.method ?? 'GET') === 'GET' && url.includes('/conteudos?tipo=ITEM') ? { corpo: guardados } : undefined),
+    quando('GET', '/rolagens', { corpo: [] }),
+    quando('POST', '/pocao/beber', { corpo: { nome: 'Poção de Cura', rolagem: null, pvRecuperados: 7, inventario } }),
+    quando('PUT', '/varinha/cargas', { corpo: inventario }),
     quando('PUT', '/uso', { corpo: inventario }),
     quando('POST', '/personagens/5/inventario/itens', { corpo: VAZIO }),
     quando('GET', '/personagens/5/inventario', { corpo: inventario }),
   )
   render(
+    <ProvedorDaBandeja>
     <ProvedorDoSalvamento>
       <MemoryRouter>
         <Routes>
@@ -56,7 +61,8 @@ function abrir(inventario: object = VAZIO) {
           </Route>
         </Routes>
       </MemoryRouter>
-    </ProvedorDoSalvamento>,
+    </ProvedorDoSalvamento>
+    </ProvedorDaBandeja>,
   )
   return chamadas
 }
@@ -108,5 +114,25 @@ describe('inventário', () => {
 
     await screen.findByText('Ganhou 1 Arma +1.')
     expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ codigo: 'arma-1:tocha', quantidade: 1 })
+  })
+
+  it('bebe a poção e gasta as cargas da varinha', async () => {
+    const chamadas = abrir({
+      ...VAZIO,
+      itens: [
+        { ...ANEL, codigo: 'pocao', nome: 'Poção de Cura', usavel: false, cargas: null, magico: { ...ANEL.magico, tipo: 'POCAO', sintonia: null, cura: '2d4+2' } },
+        { ...ANEL, codigo: 'varinha', nome: 'Varinha', cargas: { restantes: 7, total: 7, recarga: '1d6+1' } },
+      ],
+    })
+    await userEvent.click(await screen.findByRole('button', { name: 'Beber Poção de Cura' }))
+    expect(await screen.findByText('Bebeu Poção de Cura: recuperou 7 PV.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Beber Varinha' })).not.toBeInTheDocument()
+
+    const cargas = screen.getByRole('group', { name: 'Cargas de Varinha' })
+    expect(cargas).toHaveTextContent('7 de 7 cargas')
+    expect(cargas).toHaveTextContent('1d6+1 voltam ao amanhecer')
+    expect(within(cargas).getByRole('button', { name: 'Devolver 1 carga' })).toBeDisabled()
+    await userEvent.click(within(cargas).getByRole('button', { name: 'Gastar 1 carga' }))
+    expect(chamadas.find((c) => c.url.includes('/varinha/cargas'))?.corpo).toEqual({ restantes: 6 })
   })
 })

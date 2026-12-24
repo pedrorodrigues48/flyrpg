@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -21,6 +21,13 @@ function abrir(papel: 'MESTRE' | 'JOGADOR' = 'MESTRE') {
     quando('GET', '/campanhas/3/tesouros', { corpo: [] }),
     quando('GET', '/campanhas/3', { corpo: { ...MINA, meuPapel: papel } }),
     quando('GET', '/conteudos?tipo=ITEM', { corpo: [] }),
+    quando('POST', '/campanhas/3/tesouros/recompensas', {
+      status: 201,
+      corpo: {
+        entregas: [{ id: 1, personagem: 'Thorin', entregue: '200 XP, inspiração', descricao: '', criadoEm: '2026-12-24T12:00:00Z' }],
+        avisos: ['Elara avança por marcos: ficou sem o XP'],
+      },
+    }),
     quando('POST', '/campanhas/3/tesouros', { status: 201, corpo: [] }),
   )
   render(
@@ -38,8 +45,9 @@ afterEach(() => vi.unstubAllGlobals())
 describe('tesouros', () => {
   it('divide as moedas entre quem recebe', async () => {
     const chamadas = abrir()
-    await userEvent.click(await screen.findByLabelText(/Thorin/))
-    await userEvent.click(screen.getByLabelText(/Elara/))
+    const tesouro = within(await screen.findByRole('form', { name: 'Entregar tesouro' }))
+    await userEvent.click(tesouro.getByLabelText(/Thorin/))
+    await userEvent.click(tesouro.getByLabelText(/Elara/))
     await userEvent.type(screen.getByLabelText('Ouro'), '101')
     await userEvent.click(screen.getByRole('button', { name: 'Entregar' }))
 
@@ -52,7 +60,7 @@ describe('tesouros', () => {
     const entregar = await screen.findByRole('button', { name: 'Entregar' })
     expect(entregar).toBeDisabled()
 
-    await userEvent.click(screen.getByLabelText(/Thorin/))
+    await userEvent.click(within(screen.getByRole('form', { name: 'Entregar tesouro' })).getByLabelText(/Thorin/))
     expect(entregar).toBeDisabled()
     await userEvent.type(screen.getByLabelText('Prata'), '5')
     expect(entregar).toBeEnabled()
@@ -63,5 +71,18 @@ describe('tesouros', () => {
 
     expect(await screen.findByText('Nenhum tesouro entregue ainda.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Entregar' })).not.toBeInTheDocument()
+  })
+
+  it('dá XP e inspiração ao grupo e conta quem ficou sem', async () => {
+    const chamadas = abrir()
+    const recompensa = within(await screen.findByRole('form', { name: 'Recompensar o grupo' }))
+    expect(recompensa.getByRole('button', { name: 'Recompensar' })).toBeDisabled()
+    await userEvent.type(recompensa.getByLabelText('XP para cada um'), '200')
+    await userEvent.click(recompensa.getByLabelText('Inspiração'))
+    await userEvent.click(recompensa.getByRole('button', { name: 'Recompensar' }))
+
+    expect(await recompensa.findByText('Thorin: 200 XP, inspiração')).toBeInTheDocument()
+    expect(recompensa.getByText('Elara avança por marcos: ficou sem o XP')).toBeInTheDocument()
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ membros: [2, 3], xp: 200, inspiracao: true, descricao: '' })
   })
 })

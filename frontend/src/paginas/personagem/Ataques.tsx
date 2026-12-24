@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ataques as api, conteudos, inventario } from '../../api/fly'
 import type {
-  Ataque, AtaqueRolado, Caracteristicas, FormaDeAtaque, JeitoDeAtacar, PedidoDeAtaque, PedidoDeConteudo, TipoDeEfeito,
+  Ataque, AtaqueRolado, Ataques as DadosDosAtaques, Caracteristicas, FormaDeAtaque, JeitoDeAtacar, PedidoDeAtaque, PedidoDeConteudo, TipoDeEfeito,
 } from '../../api/tipos'
 import { camposDoItem, rascunhoNovo, type Rascunho } from '../../componentes/conteudo/campos'
 import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
@@ -23,13 +23,13 @@ const MODOS = { NORMAL: null, VANTAGEM: 'Vantagem', DESVANTAGEM: 'Desvantagem' }
 
 /** As armas do inventário prontas para usar: um clique rola o ataque e o dano. */
 export function Ataques() {
-  const { id, estado, caracteristicas } = useDoPersonagem()
+  const { id, estado, caracteristicas, recarregarMagias } = useDoPersonagem()
   const bandeja = useBandeja()
   // As condições mudam a vantagem e uma Fúria muda o dano: quando mudam, os ataques carregam de novo
   const condicoes = [...(estado?.condicoes.map((c) => c.codigo) ?? []), estado?.exaustao].join()
   const lista = useCarregar(() => api.ver(id), `ataques-${id}-${condicoes}-${oQueVale(caracteristicas.dados)}`)
   const acao = useAcao()
-  const [rolado, setRolado] = useState<{ codigo: string; resultado: AtaqueRolado } | null>(null)
+  const [rolado, setRolado] = useState<{ codigo: string; jeito: JeitoDeAtacar; resultado: AtaqueRolado } | null>(null)
   const [criando, setCriando] = useState(false)
   /** Os danos a mais marcados, por arma: "adaga ladino/ataque-furtivo". */
   const [marcados, setMarcados] = useState<string[]>([])
@@ -42,7 +42,7 @@ export function Ataques() {
     const pedido = extras.length ? { ...forma, extras } : forma
     const resultado = await acao.executar(() => api.rolar(id, ataque.codigo, { ...pedido, modo: bandeja.modo }))
     if (!resultado) return
-    setRolado({ codigo: ataque.codigo, resultado })
+    setRolado({ codigo: ataque.codigo, jeito: forma.jeito, resultado })
     // O ataque entra por último: é ele que aparece em destaque, com o 20 dourado
     for (const extra of resultado.extras) if (extra.rolagem) bandeja.registrar(extra.rolagem)
     if (resultado.dano) bandeja.registrar(resultado.dano)
@@ -115,6 +115,23 @@ export function Ataques() {
               </details>
             )}
             <div role="status">{rolado?.codigo === ataque.codigo && <Resultado de={rolado.resultado} />}</div>
+            {rolado?.codigo === ataque.codigo && dados.destruicaoDivina && podeDestruir(rolado) && (
+              <DestruicaoDivina
+                key={rolado.resultado.ataque.id}
+                espacos={dados.destruicaoDivina}
+                gastar={async (escolha) => {
+                  const dano = await acao.executar(() =>
+                    api.destruicaoDivina(id, ataque.codigo, { ...escolha, critico: rolado.resultado.critico, jeito: rolado.jeito }),
+                  )
+                  if (!dano) return null
+                  bandeja.registrar(dano)
+                  lista.recarregar()
+                  recarregarMagias()
+                  return dano.total
+                }}
+                ocupado={acao.ocupado}
+              />
+            )}
           </li>
         ))}
       </ul>
@@ -136,6 +153,61 @@ export function Ataques() {
         </button>
       )}
     </section>
+  )
+}
+
+/** Só golpe corpo a corpo que causou dano; arma arremessada não vale. */
+function podeDestruir({ jeito, resultado }: { jeito: JeitoDeAtacar; resultado: AtaqueRolado }): boolean {
+  return (jeito === 'CORPO_A_CORPO' || jeito === 'DUAS_MAOS') && resultado.danoTotal !== null && !resultado.ataque.umNatural
+}
+
+type PropsDaDestruicao = {
+  espacos: NonNullable<DadosDosAtaques['destruicaoDivina']>
+  /** Devolve o dano, ou null se a API recusou. */
+  gastar: (escolha: { circulo: number; dePacto: boolean; mortoVivoOuInfero: boolean }) => Promise<number | null>
+  ocupado: boolean
+}
+
+/** Aparece depois do golpe: o Paladino decide sabendo que acertou, uma vez por golpe. */
+function DestruicaoDivina({ espacos, gastar, ocupado }: PropsDaDestruicao) {
+  const [mortoVivoOuInfero, setMortoVivoOuInfero] = useState(false)
+  const [dano, setDano] = useState<number | null>(null)
+  if (dano !== null) {
+    return (
+      <p className={estilo.resultado} role="status">
+        Destruição Divina: mais <b>{dano}</b> radiante
+      </p>
+    )
+  }
+  const livres = espacos.filter((e) => e.disponiveis > 0)
+  return (
+    <div className={estilo.destruicao} role="group" aria-label="Destruição Divina">
+      <strong>Destruição Divina</strong>
+      {livres.length === 0 ? (
+        <span>Sem espaços de magia. Voltam no descanso longo.</span>
+      ) : (
+        <>
+          <span>Se acertou, gaste um espaço:</span>
+          <div className={estilo.espacos}>
+            {livres.map((e) => (
+              <button
+                key={`${e.circulo}-${e.dePacto}`}
+                type="button"
+                className="ds-botao ds-botao--pequeno"
+                disabled={ocupado}
+                onClick={() => void gastar({ circulo: e.circulo, dePacto: e.dePacto, mortoVivoOuInfero }).then(setDano)}
+              >
+                {e.circulo}º{e.dePacto && ' de pacto'}: {e.dano} (resta{e.disponiveis > 1 && 'm'} {e.disponiveis})
+              </button>
+            ))}
+          </div>
+          <label>
+            <input type="checkbox" className="ds-marca" checked={mortoVivoOuInfero} onChange={(e) => setMortoVivoOuInfero(e.target.checked)} />
+            O alvo é morto-vivo ou ínfero (+1d8)
+          </label>
+        </>
+      )}
+    </div>
   )
 }
 

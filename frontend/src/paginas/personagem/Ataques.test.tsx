@@ -16,7 +16,7 @@ const MACHADINHA: Ataque = {
   propriedades: ['Arremesso', 'Leve'], especial: null, avisos: [], criticoEm: 20, extras: [],
   formas: [{ ...forma, jeito: 'CORPO_A_CORPO' }, { ...forma, jeito: 'ARREMESSO', alcance: 20, alcanceLongo: 60 }],
 }
-const LISTA: DadosDosAtaques = { porAcao: 2, modo: 'DESVANTAGEM', incapacitado: false, ataques: [MACHADINHA] }
+const LISTA: DadosDosAtaques = { porAcao: 2, modo: 'DESVANTAGEM', incapacitado: false, ataques: [MACHADINHA], destruicaoDivina: null }
 
 const rolagem = (id: number, total: number): Rolagem => ({
   id, personagemId: 5, descricao: 'Ataque: Machadinha', expressao: '1d20+4', modo: 'NORMAL', dados: [], bonus: 4, total,
@@ -29,6 +29,7 @@ function abrir(lista = LISTA) {
       status: 201,
       corpo: { nome: 'Machadinha', ataque: rolagem(2, 24), dano: rolagem(1, 9), danoTotal: 9, tipoDeDano: 'CORTANTE', critico: true, extras: [], soma: 9 },
     }),
+    quando('POST', '/ataques/machadinha/destruicao-divina', { status: 201, corpo: { ...rolagem(3, 31), descricao: 'Destruição Divina' } }),
     quando('GET', '/personagens/5/ataques', { corpo: lista }),
     quando('GET', '/rolagens', { corpo: [] }),
     quando('POST', '/conteudos', { status: 201, corpo: { codigo: 'proprio-gancho' } }),
@@ -38,7 +39,7 @@ function abrir(lista = LISTA) {
     <ProvedorDaBandeja>
       <MemoryRouter>
         <Routes>
-          <Route element={<Outlet context={{ id: 5, estado: undefined, caracteristicas: {} }} />}>
+          <Route element={<Outlet context={{ id: 5, estado: undefined, caracteristicas: {}, recarregarMagias: () => {} }} />}>
             <Route path="/" element={<Ataques />} />
           </Route>
         </Routes>
@@ -51,6 +52,31 @@ function abrir(lista = LISTA) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('ataques na ficha', () => {
+  it('o Paladino gasta o espaço depois de ver o golpe, com o crítico dele', async () => {
+    const chamadas = abrir({
+      ...LISTA,
+      destruicaoDivina: [
+        { circulo: 1, dePacto: false, disponiveis: 2, dano: '2d8' },
+        { circulo: 2, dePacto: false, disponiveis: 0, dano: '3d8' },
+      ],
+    })
+    await userEvent.click(await screen.findByRole('button', { name: 'Atacar com Machadinha, arremessada' }))
+    await screen.findByText('Crítico!')
+    expect(screen.queryByRole('group', { name: 'Destruição Divina' })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Atacar com Machadinha, corpo a corpo' }))
+    const painel = await screen.findByRole('group', { name: 'Destruição Divina' })
+    expect(within(painel).getAllByRole('button')).toHaveLength(1)
+    await userEvent.click(within(painel).getByRole('checkbox'))
+    await userEvent.click(within(painel).getByRole('button', { name: '1º: 2d8 (restam 2)' }))
+
+    expect(await screen.findByText('31')).toBeInTheDocument()
+    expect(chamadas.find((c) => c.url.includes('destruicao-divina'))?.corpo).toEqual({
+      circulo: 1, dePacto: false, mortoVivoOuInfero: true, critico: true, jeito: 'CORPO_A_CORPO',
+    })
+    expect(screen.queryByRole('group', { name: 'Destruição Divina' })).not.toBeInTheDocument()
+  })
+
   it('um clique rola o ataque e o dano e mostra os dois', async () => {
     const chamadas = abrir()
     const botao = await screen.findByRole('button', { name: 'Atacar com Machadinha, corpo a corpo' })

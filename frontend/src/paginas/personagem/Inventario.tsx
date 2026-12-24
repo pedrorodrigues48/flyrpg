@@ -6,12 +6,13 @@ import { AcoesDoConteudo } from '../../componentes/conteudo/AcoesDoConteudo'
 import { camposDoItem } from '../../componentes/conteudo/campos'
 import { DetalheDoItem } from '../../componentes/conteudo/DetalheDoItem'
 import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
-import { ehFamilia, entradaDeItem, GRUPOS, precoDe, TIPOS_MAGICOS } from '../../componentes/conteudo/itens'
+import { ehFamilia, entradaDeItem, GRUPOS, precoDe, recargaEscrita, TIPOS_MAGICOS } from '../../componentes/conteudo/itens'
 import { ImportarEExportar } from '../../componentes/conteudo/ImportarEExportar'
 import { ListaDeConteudo } from '../../componentes/conteudo/ListaDeConteudo'
 import { EscolherBase } from '../../componentes/conteudo/EscolherBase'
 import { useConteudo } from '../../componentes/conteudo/usarConteudo'
 import { Erro } from '../../componentes/Erro'
+import { useBandeja } from '../../dados/contexto'
 import { CARGAS, CATEGORIAS, formatarNumero, metros, MOEDAS } from '../../util/formato'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import { useDoPersonagem } from './contexto'
@@ -31,6 +32,7 @@ export function Inventario() {
   const [detalhe, setDetalhe] = useState<string | null>(null)
   const acao = useAcao()
   const { salvar } = useSalvamento()
+  const bandeja = useBandeja()
 
   const [quantidade, setQuantidade] = useState(1)
   /** A arma ou armadura escolhida para cada item mágico que pede uma. */
@@ -60,6 +62,16 @@ export function Inventario() {
       recarregarEstado()
       recarregarMagias()
     }
+  }
+
+  async function beber(item: LinhaDoInventario) {
+    setRecado(null)
+    const bebida = await acao.executar(() => api.beber(id, item.codigo))
+    if (!bebida) return
+    if (bebida.rolagem) bandeja.registrar(bebida.rolagem)
+    setRecado(`Bebeu ${bebida.nome}: recuperou ${bebida.pvRecuperados} PV.`)
+    inventario.recarregar()
+    recarregarEstado()
   }
 
   const bolsa = moedas ?? atual.bolsa
@@ -145,6 +157,17 @@ export function Inventario() {
                   </span>
                 </button>
                 <div className={secoes.acoes}>
+                  {item.magico?.cura && (
+                    <button
+                      type="button"
+                      className="botao botao-pequeno"
+                      aria-label={`Beber ${item.nome}`}
+                      disabled={acao.ocupado}
+                      onClick={() => void beber(item)}
+                    >
+                      Beber
+                    </button>
+                  )}
                   {item.usavel && (
                     <button
                       type="button"
@@ -199,6 +222,32 @@ export function Inventario() {
                     </button>
                   )}
                 </div>
+                {item.cargas && (
+                  <div className={secoes.cargas} role="group" aria-label={`Cargas de ${item.nome}`}>
+                    <button
+                      type="button"
+                      className="botao botao-contorno botao-pequeno"
+                      aria-label="Gastar 1 carga"
+                      disabled={acao.ocupado || item.cargas.restantes === 0}
+                      onClick={() => void mudar(() => api.mudarCargas(id, item.codigo, item.cargas!.restantes - 1))}
+                    >
+                      −
+                    </button>
+                    <span>
+                      <strong>{item.cargas.restantes}</strong> de {item.cargas.total} cargas
+                    </span>
+                    <button
+                      type="button"
+                      className="botao botao-contorno botao-pequeno"
+                      aria-label="Devolver 1 carga"
+                      disabled={acao.ocupado || item.cargas.restantes === item.cargas.total}
+                      onClick={() => void mudar(() => api.mudarCargas(id, item.codigo, item.cargas!.restantes + 1))}
+                    >
+                      +
+                    </button>
+                    <span className="ds-rotulo">{recargaEscrita(item.cargas.recarga)}</span>
+                  </div>
+                )}
                 {detalhe === item.codigo && (
                   <div className={secoes.detalheDoItem}>
                     {item.descricao || item.efeitos.length > 0 || item.magico ? (

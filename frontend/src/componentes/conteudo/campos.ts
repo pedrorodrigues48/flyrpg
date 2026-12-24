@@ -16,7 +16,7 @@ export type Campo = {
     | 'caracteristicas' | 'magiasPorNivel'
   /** Vazio some do pedido. */
   opcional?: boolean
-  /** Vazio leva junto o grupo inteiro: preço sem quantidade é item sem preço. */
+  /** Vazio leva junto o grupo em que o campo está: preço sem quantidade é item sem preço. */
   levaOGrupo?: boolean
   /** Só aparece (e só vai no pedido) quando isto é verdade. */
   quando?: (valores: Valores) => boolean
@@ -119,6 +119,18 @@ const CAMPOS_MAGICOS: Campo[] = [
     chave: 'magico.sintonia.classes', rotulo: 'Só para estas classes (opcional)', tipo: 'marcas', opcional: true, mais: true,
     opcoes: opcoesDe(QUEM_CONJURA), quando: (v) => ehMagico(v) && v['magico.sintonia'] === 'true',
   },
+  {
+    chave: 'magico.cura', rotulo: 'Cura quem bebe (opcional)', tipo: 'texto', opcional: true, maximoDeLetras: 30, exemplo: '2d4+2', mais: true,
+    quando: (v) => ehMagico(v) && v['magico.tipo'] === 'POCAO',
+  },
+  {
+    chave: 'magico.cargas.total', rotulo: 'Cargas (opcional)', tipo: 'numero', opcional: true, levaOGrupo: true, min: 1, max: 100, mais: true, linha: 'cargas',
+    quando: ehMagico,
+  },
+  {
+    chave: 'magico.cargas.recarga', rotulo: 'Voltam ao amanhecer (TODAS ou dados)', tipo: 'texto', opcional: true, maximoDeLetras: 30, exemplo: '1d6+1',
+    mais: true, linha: 'cargas', quando: (v) => ehMagico(v) && !!v['magico.cargas.total'],
+  },
   oculto('magico.sintonia.raca', (v) => ehMagico(v) && v['magico.sintonia'] === 'true'),
   oculto('magico.bases', nemUmNemOutro),
   oculto('magico.semPenalidades', ehMagico),
@@ -210,11 +222,15 @@ export function pedidoDe(campos: Campo[], { valores, efeitos }: Rascunho): Pedid
       continue
     }
     if (campo.opcional && texto.trim() === '') {
-      if (campo.levaOGrupo) gruposVazios.add(campo.chave.split('.')[0]!)
+      if (campo.levaOGrupo) gruposVazios.add(campo.chave.slice(0, campo.chave.lastIndexOf('.')))
       continue
     }
     guardar(dados, campo.chave.split('.'), converter(campo, texto))
   }
-  for (const grupo of gruposVazios) delete dados[grupo]
+  for (const grupo of gruposVazios) {
+    const partes = grupo.split('.')
+    const dono = partes.length === 1 ? dados : (ler(dados, partes.slice(0, -1).join('.')) as Record<string, unknown> | undefined)
+    if (dono) delete dono[partes.at(-1)!]
+  }
   return { nome: valores.nome ?? '', fonte: valores.fonte ?? '', dados, efeitos }
 }

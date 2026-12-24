@@ -3,7 +3,7 @@ import { formatarNumero, metros, plural } from '../../util/formato'
 import { TextoRico } from '../TextoRico'
 import estilo from './DetalheDaMagia.module.css'
 import { efeitosEscritos } from './efeitos'
-import { armaduraEscrita, RARIDADES, resumoDaArma, sintoniaEscrita, TIPOS_MAGICOS } from './itens'
+import { armaduraEscrita, RARIDADES, recargaEscrita, resumoDaArma, sintoniaEscrita, TIPOS_MAGICOS } from './itens'
 
 type Props = {
   item: Pick<DadosDeItem, 'arma' | 'armadura' | 'magico' | 'transporte' | 'conteudo' | 'descricao'>
@@ -18,6 +18,8 @@ export function DetalheDoItem({ item: d, efeitos, nomes }: Props) {
   const fatos: [string, string | null | undefined | false][] = [
     ['Tipo', d.magico && [d.magico.tipo && TIPOS_MAGICOS[d.magico.tipo], RARIDADES[d.magico.raridade].toLowerCase()].filter(Boolean).join(', ')],
     ['Sintonia', d.magico?.sintonia && sintoniaEscrita(d.magico.sintonia)],
+    ['Cura', d.magico?.cura],
+    ['Cargas', d.magico?.cargas && `${d.magico.cargas.total}, ${recargaEscrita(d.magico.cargas.recarga)}`],
     ['Na ficha', efeitosEscritos(efeitos)],
     ['Armadura', d.armadura && armaduraEscrita(d.armadura)],
     ['Velocidade', !!t && (t.deslocamentoEmPes ? metros(t.deslocamentoEmPes) : !!t.milhasPorHora && `${formatarNumero(t.milhasPorHora * 1.6)} km/h`)],

@@ -137,3 +137,13 @@
     justify-content: flex-start;
   }
 }
+
+.cargas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-2);
+  grid-column: 1 / -1;
+  padding-bottom: var(--ds-1);
+  font-variant-numeric: tabular-nums;
+}

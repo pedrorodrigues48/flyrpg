@@ -150,7 +150,32 @@
   color: var(--ds-acento);
 }
 
+.destruicao {
+  display: grid;
+  gap: var(--ds-2);
+  margin: var(--ds-1) 0;
+  padding: var(--ds-2);
+  border: 1px solid var(--ds-sup-acento);
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-pequeno) / 1.4 var(--ds-fonte-dados);
+}
+
+.espacos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-2);
+}
+
+.destruicao label {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+  min-height: 32px;
+  cursor: pointer;
+}
+
 @media (max-width: 640px) {
+  .destruicao label,
   .danosAMais label,
   .rolar,
   .extras button {

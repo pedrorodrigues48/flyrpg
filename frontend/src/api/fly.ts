@@ -4,7 +4,7 @@ import type {
   Avanco, Caracteristicas, Nivel, OpcoesDaCaracteristica, PedidoDeSubida, Saberes,
   Anotacao, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, Modo, Opcao,
-  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   ArquivoDeConteudo, CampanhaDoConteudo, ConteudoDaCampanha, Importacao,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -102,6 +102,10 @@ export const inventario = {
     }),
   abrirPacote: (id: number, codigo: string) =>
     chamar<Inventario>(`${doPersonagem(id)}/inventario/itens/${encodeURIComponent(codigo)}/abrir`, { metodo: 'POST' }),
+  beber: (id: number, codigo: string) =>
+    chamar<PocaoBebida>(`${doPersonagem(id)}/inventario/itens/${encodeURIComponent(codigo)}/beber`, { metodo: 'POST' }),
+  mudarCargas: (id: number, codigo: string, restantes: number) =>
+    chamar<Inventario>(`${doPersonagem(id)}/inventario/itens/${encodeURIComponent(codigo)}/cargas`, { metodo: 'PUT', corpo: { restantes } }),
 }
 
 export const caracteristicas = {
@@ -122,6 +126,8 @@ export const ataques = {
   ver: (id: number) => chamar<Ataques>(`${doPersonagem(id)}/ataques`),
   rolar: (id: number, codigo: string, pedido: PedidoDeAtaque) =>
     chamar<AtaqueRolado>(`${doPersonagem(id)}/ataques/${encodeURIComponent(codigo)}/rolagens`, { metodo: 'POST', corpo: pedido }),
+  destruicaoDivina: (id: number, codigo: string, pedido: PedidoDeDestruicao) =>
+    chamar<Rolagem>(`${doPersonagem(id)}/ataques/${encodeURIComponent(codigo)}/destruicao-divina`, { metodo: 'POST', corpo: pedido }),
 }
 
 export const magias = {
@@ -321,4 +327,6 @@ export const tesouros = {
   listar: (campanhaId: number) => chamar<EntregaDeTesouro[]>(`/campanhas/${campanhaId}/tesouros`),
   entregar: (campanhaId: number, pedido: PedidoDeTesouro) =>
     chamar<EntregaDeTesouro[]>(`/campanhas/${campanhaId}/tesouros`, { metodo: 'POST', corpo: pedido }),
+  recompensar: (campanhaId: number, pedido: PedidoDeRecompensa) =>
+    chamar<Recompensa>(`/campanhas/${campanhaId}/tesouros/recompensas`, { metodo: 'POST', corpo: pedido }),
 }

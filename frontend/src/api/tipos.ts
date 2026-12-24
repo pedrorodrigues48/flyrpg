@@ -118,6 +118,10 @@ export type ItemMagico = {
   bases: string[]
   /** As versões de uma família de itens. Só as versões entram no inventário. */
   variantes: string[]
+  /** "recarga": o que volta ao amanhecer ("1d6+1"), TODAS, ou null se não volta sozinho. */
+  cargas?: { total: number; recarga: string | null } | null
+  /** O que rola para quem bebe a poção. */
+  cura?: string | null
 }
 export type DadosDeItem = {
   categoria: CategoriaDeItem
@@ -354,7 +358,10 @@ export type Ataque = {
   /** Danos a mais que cabem nesta arma. Os que não são de sempre, a pessoa marca. */
   extras: { chave: string; nome: string; dados: string; tipo: TipoDeDano | null; sempre: boolean; jeitos: JeitoDeAtacar[] }[]
 }
-export type Ataques = { porAcao: number; modo: Modo; incapacitado: boolean; ataques: Ataque[] }
+export type Ataques = { porAcao: number; modo: Modo; incapacitado: boolean; ataques: Ataque[]
+  /** Os espaços que o Paladino ainda tem para gastar depois de acertar; null para quem não tem a característica. */
+  destruicaoDivina: { circulo: number; dePacto: boolean; disponiveis: number; dano: string }[] | null
+}
 export type PedidoDeAtaque = { jeito: JeitoDeAtacar; modo: Modo; segundaMao?: boolean; longe?: boolean; extras?: string[] }
 export type AtaqueRolado = {
   nome: string
@@ -391,7 +398,13 @@ export type LinhaDoInventario = {
   efeitos: Efeito[]
   /** Tem itens dentro, para tirar. */
   pacote: boolean
+  cargas: { restantes: number; total: number; recarga: string | null } | null
 }
+/** "pvRecuperados" pode ser menos do que rolou: o PV não passa do máximo. */
+export type PocaoBebida = { nome: string; rolagem: Rolagem | null; pvRecuperados: number; inventario: Inventario }
+/** "avisos": quem ficou sem alguma parte, e por quê. */
+export type Recompensa = { entregas: EntregaDeTesouro[]; avisos: string[] }
+export type PedidoDeRecompensa = { membros: number[]; xp: number; inspiracao: boolean; descricao: string }
 export type Inventario = {
   itens: LinhaDoInventario[]
   bolsa: Bolsa
@@ -869,4 +882,13 @@ export type Mapa = {
   altura: number
   fichas: FichaNoMapa[]
   foraDoMapa: { personagemId: number; nome: string; dono: string; meu: boolean }[]
+}
+
+/** Gasta um espaço de magia no golpe que acabou de acertar. */
+export type PedidoDeDestruicao = {
+  circulo: number
+  dePacto: boolean
+  mortoVivoOuInfero: boolean
+  critico: boolean
+  jeito: JeitoDeAtacar
 }

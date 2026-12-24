@@ -11,6 +11,7 @@ import { MOEDAS, quando as formatarQuando } from '../../util/formato'
 import { normalizar } from '../../util/monstros'
 import { dividir } from '../../util/tesouro'
 import { useAcao, useCarregar } from '../../util/usarDados'
+import { Recompensar } from './Recompensar'
 import folha from './Campanha.module.css'
 import estilo from './Tesouros.module.css'
 
@@ -113,6 +114,7 @@ export function Tesouros() {
 
       <div className={folha.colunas}>
         {souMestre && (
+          <div className={estilo.doMestre}>
           <form className={`ds-folha ${folha.folha}`} onSubmit={(e) => void entregar(e)} aria-labelledby="entregar">
             <h2 id="entregar" className="ds-titulo">
               Entregar tesouro
@@ -224,6 +226,8 @@ export function Tesouros() {
               Entregar
             </button>
           </form>
+            <Recompensar campanhaId={campanhaId} jogadores={jogadores} aoRecompensar={registro.recarregar} />
+          </div>
         )}
 
         <section className={`ds-folha ${folha.folha}`} aria-labelledby="registro">
