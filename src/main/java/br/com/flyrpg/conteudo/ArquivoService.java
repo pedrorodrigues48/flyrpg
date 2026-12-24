@@ -13,6 +13,7 @@ import jakarta.validation.Validator;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -31,12 +32,15 @@ import tools.jackson.core.StreamReadFeature;
 import tools.jackson.core.TokenStreamLocation;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /** Leva o conteúdo de alguém para um arquivo e traz de volta. Ou entra tudo, ou não entra nada. */
 @Service
 public class ArquivoService {
 
     static final int MAXIMO_DE_PECAS = 300;
+    private static final List<TipoDeConteudo> ORDEM_DE_CHEGADA = List.of(TipoDeConteudo.MAGIA, TipoDeConteudo.ITEM,
+            TipoDeConteudo.RACA, TipoDeConteudo.ANTECEDENTE, TipoDeConteudo.SUBCLASSE, TipoDeConteudo.TALENTO);
     private static final int MAXIMO_DE_LETRAS = 5_000_000;
     private static final int MAXIMO_DE_ERROS = 30;
     private static final Set<String> CAMPOS_DA_PECA = Set.of("tipo", "nome", "fonte", "dados", "efeitos");
@@ -111,9 +115,97 @@ public class ArquivoService {
         return new ImportacaoDto(criados, jaTinha);
     }
 
+    // ---------- O que um personagem usa ----------
+
+    /**
+     * O conteúdo próprio que veio junto de um personagem, com os códigos de quem exportou.
+     *
+     * @param codigos tipo → código no arquivo → código nesta conta
+     */
+    public record Trazido(Map<TipoDeConteudo, Map<String, String>> codigos, ImportacaoDto importacao) {
+
+        /** O código nesta conta; o do SRD é igual em todas. */
+        public String traduzir(TipoDeConteudo tipo, String codigo) {
+            return codigos.getOrDefault(tipo, Map.of()).getOrDefault(codigo, codigo);
+        }
+    }
+
+    /**
+     * Traz as peças citadas por um personagem. Quem já tem uma com o mesmo nome continua com a sua.
+     * As magias e os itens entram antes: as outras peças podem citar os códigos deles.
+     */
+    @Transactional
+    public Trazido trazer(List<JsonNode> pecas, long usuarioId) {
+        if (pecas.size() > MAXIMO_DE_PECAS) {
+            throw erro("O personagem pode trazer até " + MAXIMO_DE_PECAS + " conteúdos, e o arquivo tem " + pecas.size());
+        }
+        List<String> erros = new ArrayList<>();
+        List<ConteudoDto> criados = new ArrayList<>();
+        List<String> jaTinha = new ArrayList<>();
+        Trazido trazido = new Trazido(new EnumMap<>(TipoDeConteudo.class), new ImportacaoDto(criados, jaTinha));
+        for (TipoDeConteudo tipo : ORDEM_DE_CHEGADA) {
+            Map<String, Conteudo> meus = new HashMap<>();
+            repositorio.meus(tipo, usuarioId).forEach(c -> meus.putIfAbsent(c.getNome().toLowerCase(Locale.ROOT), c));
+            Map<String, String> codigos = new HashMap<>();
+            for (JsonNode peca : pecas) {
+                if (!peca.isObject() || !tipo.name().equals(peca.path("tipo").asString(""))) {
+                    continue;
+                }
+                String nome = peca.path("nome").asString("?");
+                try {
+                    ObjectNode semCodigo = ((ObjectNode) peca).deepCopy();
+                    String codigo = semCodigo.path("codigo").asString("");
+                    semCodigo.remove("codigo");
+                    if (!codigo.startsWith(CodigoProprio.PREFIXO)) {
+                        throw erro("falta o código, que começa com " + CodigoProprio.PREFIXO);
+                    }
+                    PedidoDeConteudo pedido = pedido(tipo, semCodigo);
+                    // O mesmo de antes (importar na própria conta, ou alguém da mesma campanha), ou um meu de mesmo nome
+                    Conteudo meu = conteudos.visivel(tipo, codigo, usuarioId)
+                            .filter(c -> c.getNome().equalsIgnoreCase(pedido.nome()))
+                            .orElseGet(() -> meus.get(pedido.nome().toLowerCase(Locale.ROOT)));
+                    if (meu == null) {
+                        PedidoDeConteudo traduzido = comOsMeusCodigos(pedido, trazido);
+                        meu = conteudos.guardar(usuarioId, tipo, traduzido);
+                        ConteudoDto visto = conteudos.mostrar(meu, usuarioId);
+                        conferirCampos("dados", traduzido.dados(), visto.dados());
+                        meus.put(pedido.nome().toLowerCase(Locale.ROOT), meu);
+                        criados.add(visto);
+                    } else {
+                        jaTinha.add(pedido.nome());
+                    }
+                    codigos.put(codigo, meu.getCodigo());
+                } catch (RegraVioladaException e) {
+                    e.erros().forEach(erro -> erros.add(nome + ": " + erro));
+                }
+            }
+            trazido.codigos().put(tipo, codigos);
+        }
+        for (JsonNode peca : pecas) {
+            String tipo = peca.path("tipo").asString("");
+            if (ORDEM_DE_CHEGADA.stream().noneMatch(t -> t.name().equals(tipo))) {
+                erros.add(peca.path("nome").asString("?") + ": um personagem não usa conteúdo do tipo \"" + tipo + "\"");
+            }
+        }
+        if (!erros.isEmpty()) {
+            throw new RegraVioladaException(erros);
+        }
+        return trazido;
+    }
+
+    private static PedidoDeConteudo comOsMeusCodigos(PedidoDeConteudo pedido, Trazido trazido) {
+        @SuppressWarnings("unchecked")
+        Map<String, Object> dados = (Map<String, Object>) trocarTextos(pedido.dados(), texto -> {
+            String magia = trazido.traduzir(TipoDeConteudo.MAGIA, texto);
+            return magia.equals(texto) ? trazido.traduzir(TipoDeConteudo.ITEM, texto) : magia;
+        });
+        return new PedidoDeConteudo(pedido.nome(), pedido.fonte(), dados, pedido.efeitos());
+    }
+
     // ---------- Ler o arquivo ----------
 
-    private JsonNode ler(String texto) {
+    /** O JSON do arquivo, com o erro em português e a linha onde está. */
+    public JsonNode ler(String texto) {
         if (texto == null || texto.isBlank()) {
             throw erro("O arquivo está vazio");
         }
@@ -267,7 +359,7 @@ public class ArquivoService {
     }
 
     /** Sem os campos nulos, o arquivo fica curto para ler e mudar à mão. */
-    private static Map<String, Object> semVazios(Map<String, Object> dados) {
+    public static Map<String, Object> semVazios(Map<String, Object> dados) {
         Map<String, Object> copia = new LinkedHashMap<>(dados);
         copia.values().removeIf(Objects::isNull);
         return copia;

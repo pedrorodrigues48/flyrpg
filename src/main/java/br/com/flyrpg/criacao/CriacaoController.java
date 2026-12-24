@@ -1,11 +1,16 @@
 package br.com.flyrpg.criacao;
 
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
+import br.com.flyrpg.criacao.dto.ArquivoDoPersonagem;
 import br.com.flyrpg.criacao.dto.EquipamentoInicialDto;
+import br.com.flyrpg.criacao.dto.PedidoComNome;
 import br.com.flyrpg.criacao.dto.PedidoDeCriacaoCompleta;
+import br.com.flyrpg.criacao.dto.PersonagemImportadoDto;
+import br.com.flyrpg.criacao.dto.ProntoDto;
 import br.com.flyrpg.personagem.dto.PersonagemDto;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,9 +43,13 @@ public class CriacaoController {
             """;
 
     private final CriacaoService criacao;
+    private final ProntosService prontos;
+    private final ArquivoDoPersonagemService arquivos;
 
-    public CriacaoController(CriacaoService criacao) {
+    public CriacaoController(CriacaoService criacao, ProntosService prontos, ArquivoDoPersonagemService arquivos) {
         this.criacao = criacao;
+        this.prontos = prontos;
+        this.arquivos = arquivos;
     }
 
     /** Sem "equipamento", o personagem começa de mochila vazia. As opções estão em GET /api/compendio/equipamento-inicial. */
@@ -57,5 +66,42 @@ public class CriacaoController {
     @GetMapping("/api/compendio/equipamento-inicial/{codigo}")
     public EquipamentoInicialDto equipamento(@PathVariable String codigo) {
         return criacao.equipamento(codigo);
+    }
+
+    // ---------- Personagens prontos ----------
+
+    /** Um de cada classe, de 1º nível, com equipamento, magias e características já escolhidos. */
+    @GetMapping("/api/compendio/personagens-prontos")
+    public List<ProntoDto> prontos() {
+        return prontos.listar();
+    }
+
+    @PostMapping("/api/personagens/prontos/{codigo}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public PersonagemDto criarPronto(UsuarioLogado eu, @PathVariable String codigo,
+                                     @RequestBody(required = false) PedidoComNome pedido) {
+        return prontos.criar(eu.id(), codigo, pedido == null ? null : pedido.nome());
+    }
+
+    // ---------- Duplicar, exportar e importar ----------
+
+    /** Uma cópia igual, com o diário e o retrato, fora de qualquer campanha. Sem nome, fica "Thorin (cópia)". */
+    @PostMapping("/api/personagens/{id}/copias")
+    @ResponseStatus(HttpStatus.CREATED)
+    public PersonagemDto duplicar(UsuarioLogado eu, @PathVariable long id, @RequestBody(required = false) PedidoComNome pedido) {
+        return arquivos.duplicar(id, eu.id(), pedido == null ? null : pedido.nome());
+    }
+
+    /** O personagem inteiro e o conteúdo próprio que ele usa, para guardar ou levar para outra conta. */
+    @GetMapping("/api/personagens/{id}/exportacao")
+    public ArquivoDoPersonagem exportar(UsuarioLogado eu, @PathVariable long id) {
+        return arquivos.exportar(id, eu.id());
+    }
+
+    /** O corpo é o texto do arquivo. Com erro, nada é criado; o que não serve mais volta em "avisos". */
+    @PostMapping("/api/personagens/importacao")
+    @ResponseStatus(HttpStatus.CREATED)
+    public PersonagemImportadoDto importar(UsuarioLogado eu, @RequestBody(required = false) String arquivo) {
+        return arquivos.importar(arquivo, eu.id());
     }
 }

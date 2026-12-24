@@ -45,7 +45,7 @@ public class ConversorDeDados {
     }
 
     /** As regras explicam o erro em português; um tipo trocado (texto no lugar de número), o Jackson explica mal. */
-    static String motivo(JacksonException erro) {
+    public static String motivo(JacksonException erro) {
         for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
             if (causa instanceof IllegalArgumentException && !(causa instanceof JacksonException)
                     && causa.getMessage() != null) {

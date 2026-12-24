@@ -177,6 +177,12 @@ public class ConteudoService {
         return magias.stream().collect(Collectors.toMap(Conteudo::getCodigo, c -> paraRegra(c, Magia.class)));
     }
 
+    /** As magias que uma raça, subclasse ou item dá, pelos códigos. */
+    public Set<String> magiasCitadas(Conteudo conteudo) {
+        FormatoDeConteudo formato = formatos.get(conteudo.getTipo());
+        return formato == null ? Set.of() : formato.magiasCitadas(conteudo.getDados());
+    }
+
     public <T> T paraRegra(Conteudo conteudo, Class<T> classe) {
         return conversor.paraRegra(conteudo.getCodigo(), conteudo.getNome(), conteudo.getDados(), classe);
     }
