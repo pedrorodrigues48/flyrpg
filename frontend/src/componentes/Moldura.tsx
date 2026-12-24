@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { useSessao } from '../sessao/contexto'
 import { CompendioLateral } from './PainelDoCompendio'
+import { SemConexao } from './SemConexao'
 import estilo from './Moldura.module.css'
 
 /** O topo com o nome do site, o menu e a conta; o conteúdo da página vem no meio. */
@@ -38,6 +39,7 @@ export function Moldura() {
         </div>
       </header>
       <main className={estilo.conteudo}>
+        <SemConexao />
         <Outlet />
       </main>
       <footer className={estilo.rodape}>

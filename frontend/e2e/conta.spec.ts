@@ -10,7 +10,8 @@ test('criar conta, trocar a senha e derrubar o outro aparelho', async ({ page, b
   await page.getByRole('button', { name: 'Criar conta' }).click()
   await expect(page.getByRole('link', { name: 'Lia' })).toBeVisible()
 
-  const celular = await (await browser.newContext()).newPage()
+  const outroAparelho = await browser.newContext()
+  const celular = await outroAparelho.newPage()
   await celular.goto('/entrar')
   await celular.getByLabel('E-mail').fill(email)
   await celular.getByLabel('Senha').fill(SENHA)
@@ -25,6 +26,7 @@ test('criar conta, trocar a senha e derrubar o outro aparelho', async ({ page, b
 
   await celular.getByRole('link', { name: 'Campanhas' }).click()
   await expect(celular.getByText(/Sua sessão expirou/)).toBeVisible()
+  await outroAparelho.close()
   await page.getByRole('link', { name: 'Campanhas' }).click()
   await expect(page.getByRole('heading', { name: 'Campanhas', exact: true })).toBeVisible()
 })

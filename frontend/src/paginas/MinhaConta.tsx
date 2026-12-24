@@ -6,10 +6,11 @@ import { Carregando } from '../componentes/Carregando'
 import { Erro } from '../componentes/Erro'
 import { useSessao } from '../sessao/contexto'
 import { baixarJson } from '../util/arquivo'
+import { useInstalar } from '../util/instalar'
 import { useAcao, useCarregar } from '../util/usarDados'
 import estilo from './MinhaConta.module.css'
 
-/** Trocar a senha, baixar os dados e apagar a conta. */
+/** Trocar a senha, instalar, baixar os dados e apagar a conta. */
 export function MinhaConta() {
   const { conta } = useSessao()
   return (
@@ -21,6 +22,7 @@ export function MinhaConta() {
         </p>
       </div>
       <TrocarSenha />
+      <Instalar />
       <BaixarDados />
       <ApagarConta />
     </div>
@@ -64,6 +66,30 @@ function TrocarSenha() {
           Trocar a senha
         </button>
       </form>
+    </section>
+  )
+}
+
+function Instalar() {
+  const instalar = useInstalar()
+  return (
+    <section className={`ds-folha ${estilo.folha}`} aria-labelledby="instalar">
+      <h2 id="instalar" className="ds-titulo">
+        Usar como app
+      </h2>
+      <p>
+        Instalado, o FlyRPG abre pelo ícone, em tela cheia. As fichas que você já abriu no aparelho continuam lá sem
+        internet, só para ler. Ao sair da conta, elas são apagadas do aparelho.
+      </p>
+      {instalar ? (
+        <button type="button" className={`ds-botao ds-botao--contorno ${estilo.botao}`} onClick={instalar}>
+          Instalar neste aparelho
+        </button>
+      ) : (
+        <p className="ds-rotulo">
+          No menu do navegador, escolha “Instalar app” ou, no iPhone, Compartilhar e “Adicionar à Tela de Início”.
+        </p>
+      )}
     </section>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { guardarToken, SESSAO_EXPIRADA, tokenGuardado } from '../api/cliente'
+import { CHAVE_DO_TOKEN, guardarToken, SESSAO_EXPIRADA, tokenGuardado } from '../api/cliente'
 import { contas } from '../api/fly'
 import type { Conta } from '../api/tipos'
 import { comoErro } from '../util/usarDados'
@@ -12,7 +12,11 @@ export function ProvedorDeSessao({ children }: { children: ReactNode }) {
   const [aviso, setAviso] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!tokenGuardado()) return
+    if (!tokenGuardado()) {
+      // Confere de novo ao abrir: sem login, nenhuma ficha fica no aparelho
+      guardarToken(null)
+      return
+    }
     contas
       .eu()
       .then(setConta, (e: unknown) => {
@@ -32,6 +36,15 @@ export function ProvedorDeSessao({ children }: { children: ReactNode }) {
     }
     window.addEventListener(SESSAO_EXPIRADA, expirou)
     return () => window.removeEventListener(SESSAO_EXPIRADA, expirou)
+  }, [])
+
+  useEffect(() => {
+    // Saiu em outra aba deste navegador: sai aqui também
+    function mudouEmOutraAba(evento: StorageEvent) {
+      if (evento.key === CHAVE_DO_TOKEN && !evento.newValue) setConta(null)
+    }
+    window.addEventListener('storage', mudouEmOutraAba)
+    return () => window.removeEventListener('storage', mudouEmOutraAba)
   }, [])
 
   async function entrar(email: string, senha: string) {

@@ -7,6 +7,12 @@ import './estilo/base.css'
 import './styles/index.css'
 import { App } from './App'
 import { ProvedorDeSessao } from './sessao/ProvedorDeSessao'
+import { esperarConviteParaInstalar } from './util/instalar'
+
+esperarConviteParaInstalar()
+
+// Só no app de verdade (npm run build): no modo de desenvolvimento, telas guardadas atrapalhariam ver as mudanças
+if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js')
 
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>

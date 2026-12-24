@@ -1,6 +1,7 @@
 // Dois ganchos (hooks) que todas as telas usam para falar com a API.
 import { useEffect, useRef, useState } from 'react'
 import { ErroDaApi } from '../api/cliente'
+import { useConexao } from '../api/conexao'
 
 export function comoErro(erro: unknown): ErroDaApi {
   if (erro instanceof ErroDaApi) return erro
@@ -11,14 +12,15 @@ type Resultado<T> = { de: string; dados?: T; erro?: ErroDaApi }
 
 /**
  * Carrega dados quando a tela abre e de novo sempre que a chave muda.
- * Enquanto recarrega, continua mostrando os dados antigos.
+ * Enquanto recarrega, continua mostrando os dados antigos. Se a conexão caiu e voltou, busca de novo.
  */
 export function useCarregar<T>(buscar: () => Promise<T>, chave: string | number) {
   const [versao, setVersao] = useState(0)
   const [resultado, setResultado] = useState<Resultado<T>>({ de: '' })
   const buscarAtual = useRef(buscar)
   const trocas = useRef(0)
-  const alvo = `${chave}#${versao}`
+  const { voltas } = useConexao()
+  const alvo = `${chave}#${versao}.${voltas}`
 
   useEffect(() => {
     buscarAtual.current = buscar

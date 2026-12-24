@@ -1,5 +1,6 @@
 // Um atalho para cada endpoint da API do FlyRPG, agrupados como os pacotes do backend.
 import { chamar, chamarArquivo } from './cliente'
+import { esquecerPersonagem } from './guardado'
 import type {
   Avanco, Caracteristicas, Nivel, OpcoesDaCaracteristica, PedidoDeSubida, Saberes,
   Anotacao, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
@@ -66,7 +67,7 @@ export const personagens = {
   listar: () => chamar<Personagem[]>('/personagens'),
   criar: (pedido: PedidoDePersonagem) => chamar<Personagem>('/personagens', { metodo: 'POST', corpo: pedido }),
   ficha: (id: number) => chamar<FichaCompleta>(`${doPersonagem(id)}/ficha`),
-  apagar: (id: number) => chamar<void>(doPersonagem(id), { metodo: 'DELETE' }),
+  apagar: (id: number) => chamar<void>(doPersonagem(id), { metodo: 'DELETE' }).then(() => esquecerPersonagem(id)),
   prontos: () => chamar<PersonagemPronto[]>('/compendio/personagens-prontos'),
   criarPronto: (codigo: string, nome: string) =>
     chamar<Personagem>(`/personagens/prontos/${codigo}`, { metodo: 'POST', corpo: { nome } }),

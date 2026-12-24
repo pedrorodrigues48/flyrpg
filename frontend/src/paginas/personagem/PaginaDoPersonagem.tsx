@@ -10,6 +10,7 @@ import { temaDoSistema, useTema } from '../../tema/tema'
 import { useCarregar } from '../../util/usarDados'
 import type { DoPersonagem } from './contexto'
 import { Hud } from './Hud'
+import { useFichaGuardada } from './usarFichaGuardada'
 import { ProvedorDoSalvamento } from './Salvamento'
 import estilo from './Personagem.module.css'
 
@@ -28,6 +29,7 @@ const ABAS = [
 export function PaginaDoPersonagem() {
   const id = Number(useParams().id)
   useDestinoDaRolagem(id)
+  useFichaGuardada(id)
   const ficha = useCarregar(() => personagens.ficha(id), `ficha-${id}`)
   const estado = useCarregar(() => apiDoEstado.ver(id), `estado-${id}`)
   const [classeDasMagias, verMagiasDe] = useState<string>()
