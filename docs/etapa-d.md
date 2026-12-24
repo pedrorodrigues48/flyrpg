@@ -33,13 +33,13 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 **Parada: fim do bloco 10**
 
 ### 10b · Lacunas de jogo
-- [ ] Mestre informado: se um conteúdo aprovado for editado, o mestre vê "editado depois da aprovação", com o que mudou, e pode manter ou tirar. No Escudo do Mestre, aparece quem está usando conteúdo próprio não aprovado. Nada disso trava o jogador
-- [ ] Equipamento inicial da classe e do antecedente na criação do personagem, com as escolhas do SRD
-- [ ] Texto dos traços das raças do SRD na ficha, traduzido
-- [ ] Beber poção pelo inventário: rola a cura, aplica e gasta uma
-- [ ] Cargas dos itens mágicos, com recarga ao amanhecer (descanso longo, com botão para ajustar)
-- [ ] Destruição Divina gastando o espaço de magia no ataque
-- [ ] O mestre dá XP ou inspiração ao grupo pela campanha
+- [x] Mestre informado: se um conteúdo aprovado for editado, o mestre vê "editado depois da aprovação", com o que mudou, e pode manter ou tirar. No Escudo do Mestre, aparece quem está usando conteúdo próprio não aprovado. Nada disso trava o jogador
+- [x] Equipamento inicial da classe e do antecedente na criação do personagem, com as escolhas do SRD
+- [x] Texto dos traços das raças do SRD na ficha, traduzido
+- [x] Beber poção pelo inventário: rola a cura, aplica e gasta uma
+- [x] Cargas dos itens mágicos, com recarga ao amanhecer (descanso longo, com botão para ajustar)
+- [x] Destruição Divina gastando o espaço de magia no ataque
+- [x] O mestre dá XP ou inspiração ao grupo pela campanha
 
 ### Parte 4 · Mesa e mestre
 - [ ] 11 · Combate: jogador rola a própria iniciativa, condições com duração em rodadas, aviso de concentração, registro do combate e desfazer
@@ -204,7 +204,7 @@ O que uma conversa nova precisa saber.
 - **Idiomas e ferramentas** (`/saberes`): a ficha avisa quantos faltam, mas deixa aprender mais, porque isso acontece na história.
 - Os dados de vida da API viraram uma lista, uma linha por tamanho de dado.
 - **`ListaComCriar`** junta a lista, o formulário e as ações (duplicar, editar, apagar) de um tipo. Tela nova usa ela em vez de repetir a montagem.
-- **Decidi por você:** gastar a inspiração na ficha deixa a bandeja em vantagem para a próxima rolagem. O mestre dar XP ou inspiração pela campanha ficou em `docs/ideias.md`.
+- **Decidi por você:** gastar a inspiração na ficha deixa a bandeja em vantagem para a próxima rolagem. O mestre dar XP ou inspiração pela campanha veio no bloco 10b.
 
 ### Bloco 9
 - **Raça e antecedente próprios** seguem o caminho dos talentos: o texto, os efeitos e os usos viram uma característica (`raca/...`, `antecedente/...`) e entram na ficha. Quem acha a raça é a `OrigemDoPersonagem`: as do SRD estão no código, as outras na tabela `conteudo`. Não precisou de migração.
@@ -223,6 +223,18 @@ O que uma conversa nova precisa saber.
 - **Importar e exportar** fica embaixo de cada lista (`ImportarEExportar`), e "Exportar" em cada item meu. O arquivo só leva o que a pessoa criou. Os modelos estão em `src/main/resources/modelos`, e um teste importa cada um.
 - **Ou entra tudo, ou nada.** O erro diz a linha (arquivo mal escrito) ou qual conteúdo e campo. Campo que não existe é recusado, em vez de sumir. Nome que a pessoa já tem é pulado e avisado. Até 300 por vez.
 - **Magia própria dentro de uma subclasse:** o código muda de uma conta para outra, então a importação procura pelo nome. É preciso importar a magia antes.
+
+### Bloco 10b
+- **Mestre informado (V28):** ao aprovar, a campanha guarda um retrato do conteúdo. O aviso é a diferença entre o retrato e o de agora: se o jogador desfaz a mudança, o aviso some. "Manter" aprova a versão nova. O que já estava aprovado conta como aprovado do jeito que está.
+- **No Escudo**, item próprio que não muda nada no jogo (uma lembrança, um bilhete) não aparece como "não aprovado".
+- **Equipamento inicial** é opcional e fica no pacote `criacao`. Segue a fonte, que é mais curta que o texto do SRD no Acólito (sem livro de orações, incenso e vestes). Armadura e escudo já vêm vestidos. "Se souber usar" é um lembrete: não trava. Antecedente próprio não tem lista.
+- **Traços das raças** são só texto (`tracos.json`). O Draconato mostra a tabela inteira de ancestrais, sem escolha guardada.
+- **Beber poção** aparece em toda poção com cura, também nas próprias. Funciona com 0 PV, como quando um aliado dá a poção.
+- **Cargas (V29):** itens iguais somam as cargas numa linha só. O descanso longo rola a recarga, e ela entra no histórico. O que a fonte não recarrega todo dia só muda pelo botão. Quando o SRD sorteia o total (Lâmina da Sorte, por exemplo), o item começa no máximo.
+- **Destruição Divina** aparece depois do golpe corpo a corpo, porque a regra deixa decidir sabendo que acertou. Quem diz em quais golpes cabe é a API.
+- **Recompensar o grupo** fica em Tesouros. O XP é para cada um; quem avança por marcos fica sem, e o mestre é avisado. Inspiração não acumula.
+- Os testes da API rodam em dois processos ao mesmo tempo, para o `./testar.cmd` levar pouco mais de um minuto.
+- V28 e V29 ensaiadas na cópia `ensaio_v27_b`, que foi da V22 à V29 com os 43 personagens.
 
 ## Problemas em aberto
 
