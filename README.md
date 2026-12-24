@@ -2,9 +2,9 @@
 
 Portal para jogadores e mestres de RPG de mesa, do preparo da sessão até a mesa ao vivo. Começa com D&D 5e (SRD 5.1) e foi pensado para aceitar outros sistemas depois.
 
-> Em construção. As Etapas A (jogador), B (mestre) e C (mesa ao vivo) estão prontas, com API e telas. A Etapa D (ecossistema) vem depois.
+> As quatro etapas estão construídas, com API e telas: A (jogador), B (mestre), C (mesa ao vivo) e D (ecossistema). Falta hospedar e aceitar outros sistemas além do D&D 5e.
 
-![A ficha do Thorin: PV, CA, iniciativa, roda de atributos, perícias e a bandeja de dados](docs/img/ficha.png)
+![A ficha do Borin: PV, CA, iniciativa, roda de atributos, perícias e a bandeja de dados](docs/img/ficha.png)
 
 ## O que já funciona
 
@@ -21,6 +21,8 @@ Uma API REST com login (JWT) em cima das regras do D&D 5e, que são Java puro. C
 - **Diário do personagem** e **compêndio do SRD** público
 
 E as telas no navegador (React + TypeScript), que usam tudo isso: entrar, criar o personagem passo a passo, a ficha (clique numa perícia para rolar), PV e condições, inventário, magias, diário e a bandeja de dados com histórico. Funcionam no computador e no celular.
+
+![As magias da Elara: CD, ataque e o botão que conjura e rola](docs/img/magias.png)
 
 ### Etapa B · Mestre
 
@@ -46,30 +48,47 @@ Uma conexão WebSocket por campanha (`/ws/mesa`) avisa o que mudou; cada tela bu
 - **Chat** da mesa
 - **Handouts**: cartas, pistas e imagens que o mestre revela (e esconde) na hora
 - **Agenda**: cada um marca quando pode jogar e a mesa vê os melhores horários
-- **Mapa simples**: grade fixa com fichas; o mestre move tudo, cada jogador só o próprio personagem
+- **Mapa**: imagem de fundo, grade, régua, monstros do combate e névoa; o mestre move tudo, cada jogador só o próprio personagem
 
-![O mapa da mesa](docs/img/mapa.png)
+A névoa é cortada no servidor: o que está escondido nunca chega ao navegador do jogador. À esquerda, o mestre; à direita, o jogador.
+
+| Mestre | Jogador |
+|---|---|
+| ![O mapa inteiro, com a parte escondida mais escura](docs/img/mapa.png) | ![Só a parte revelada](docs/img/mapa-jogador.png) |
 
 ![Handouts: o mestre vê o escondido, o jogador só o revelado](docs/img/handouts.png)
 
+### Etapa D · Ecossistema
+
+- **SRD 5.1 completo em português**: 319 magias, 334 monstros, armas, equipamentos e itens mágicos, com as subclasses e características das 12 classes
+- **Conteúdo próprio**: magias, itens, monstros, raças, antecedentes, subclasses e talentos, criados no lugar onde se usa. Nasce privado e pode ser liberado para a campanha, com a aprovação do mestre
+- **Jogar de verdade**: multiclasse, talentos, desfazer nível, dano com resistências, condições com prazo, registro do combate com desfazer
+- **Mesa do mestre**: sorteio de tesouro, baú do grupo, lojas, tabelas aleatórias e calendário do mundo
+- **Personagem**: 12 prontos, duplicar, exportar e importar arquivo, ficha em PDF
+- **Conta**: trocar a senha (derruba os outros logins), limite de tentativas, baixar os próprios dados e apagar a conta
+- **Celular e acessibilidade**: instala como app e abre a ficha sem internet (depois de publicado com HTTPS), modo claro, três tamanhos de letra e atalhos de teclado
+
+<img src="docs/img/celular.png" alt="A ficha no celular" width="300">
+
 Como rodar e testar (navegador, Postman ou `curl`): [docs/como-testar.md](docs/como-testar.md).
 
-## Planejado
+## Etapas
 
 | Etapa | O quê |
 |---|---|
 | A · Jogador | ✅ API REST e telas: login, ficha, inventário, magias, condições, descansos, diário, dados |
 | B · Mestre | ✅ Campanhas, escudo do mestre, sessões, bestiário, encontros, iniciativa, wiki, tesouros, ferramentas |
 | C · Mesa ao vivo | ✅ Sala em tempo real (WebSocket): rolagens, chat, iniciativa, handouts, agenda e mapa |
-| D · Ecossistema | Compêndio do SRD, conteúdo próprio (homebrew), outros sistemas, PDF da ficha |
+| D · Ecossistema | ✅ SRD completo, conteúdo próprio, multiclasse, mapa com névoa, lojas, PDF, conta e app |
+| Depois | Hospedagem e outros sistemas de RPG |
 
 A arquitetura está em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Stack
 
-API: Java 21 · Spring Boot 4 · Spring Data JPA · Spring Security (JWT) · WebSocket · PostgreSQL 18 · Flyway · Swagger (springdoc) · JUnit 5 + Testcontainers.
+API: Java 21 · Spring Boot 4 · Spring Data JPA · Spring Security (JWT) · WebSocket · PostgreSQL 18 · Flyway · Swagger (springdoc) · JUnit + Testcontainers.
 
-Telas: React 19 · TypeScript · Vite · React Router · CSS Modules · Vitest + Testing Library · ESLint.
+Telas: React 19 · TypeScript · Vite · React Router · CSS Modules · Vitest + Testing Library · Playwright · ESLint.
 
 Mesa ao vivo: WebSocket (Spring). Próximo passo da infraestrutura: deploy na AWS.
 
@@ -87,6 +106,7 @@ Depois:
 
 ```bash
 ./testar.cmd           # Windows: roda os testes da API e das telas e diz OK ou QUEBROU
+./ponta-a-ponta.cmd    # Windows: testa no navegador (Edge), com um banco só para isso
 ./rodar.cmd            # Windows: sobe a API e as telas e abre o navegador em http://localhost:5173
 ./mvnw test            # Linux, macOS ou qualquer terminal: testes da API
 ./mvnw clean spring-boot:run  # sobe a API em qualquer terminal
@@ -94,6 +114,7 @@ cd frontend && npm run dev    # sobe as telas em outro terminal
 ```
 
 As telas ficam em http://localhost:5173 e a documentação interativa da API em http://localhost:8080/swagger-ui.html.
+As imagens deste README usam contas e personagens inventados.
 Os testes sobem um PostgreSQL de verdade no Docker (Testcontainers), igual ao de produção.
 
 ## Organização do código
@@ -114,8 +135,8 @@ src/main/java/br/com/flyrpg/
 ├── comum/                 segurança (JWT), erros da API, Swagger, o evento da mesa ao vivo
 ├── conta/                 cadastro, login e token
 ├── dados/                 rolador de dados e histórico de rolagens
-├── personagem/            criação, ficha e subir de nível
-├── inventario/            itens, moedas, carga e armadura vestida
+├── personagem/ criacao/ nivel/   a ficha, os personagens prontos, multiclasse e subir de nível
+├── inventario/ ataque/    itens, moedas, carga, o que está em uso e os ataques
 ├── magia/                 magias escolhidas, espaços e concentração
 ├── condicao/              PV, condições e descansos
 ├── diario/ retrato/       anotações e retrato do personagem
@@ -123,6 +144,8 @@ src/main/java/br/com/flyrpg/
 ├── sessao/ bestiario/ encontro/ combate/ wiki/ tesouro/ ferramentas/   o lado do mestre
 ├── mesa/                  WebSocket da mesa ao vivo: sala, entrada com token e avisos
 ├── chat/ handout/ agenda/ mapa/                                         a mesa ao vivo
+├── tabela/ calendario/ loja/     tabelas aleatórias, calendário do mundo e lojas
+├── conteudo/ caracteristica/ saber/     SRD e conteúdo próprio, características, idiomas e ferramentas
 ├── compendio/             listas públicas do SRD
 └── regras/dnd5e/          regras do D&D 5e, sem framework nem banco
     └── srd/               catálogos do SRD 5.1: raças, classes, armaduras, itens, magias, monstros
