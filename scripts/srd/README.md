@@ -23,6 +23,18 @@ M: O componente material.
 
 O que a fonte só diz no meio do texto (quantos ataques, o que rola depois, áreas trocadas) está em `magias-do-texto.mjs`, com o motivo de cada um.
 
+Os itens ficam em `traducao/itens` (`equipamentos.md` e `magicos-1.md` a `magicos-5.md`), quase no mesmo formato:
+
+| Marca | O que faz |
+|---|---|
+| `## <index> · Nome` | um item; as linhas embaixo são a descrição, na mesma ordem da fonte |
+| `= outro 1-3 \| a → b ; c → d` | copia as linhas 1 a 3 de outro item, trocando os pedaços |
+| `[fireball]`, `{wolf}` | viram o nome da magia e o do monstro |
+| `~` no começo | a fonte partiu a frase em duas linhas: conta como linha, mas não aparece |
+| `+` no começo | a fonte juntou duas linhas em uma: aparece, mas não conta |
+
+O que os itens mudam na ficha (CA, atributos, ataque...) e as armas que servem de base estão em `itens-do-texto.mjs`. O script para se as linhas, os dados, as CDs ou as distâncias não baterem com o inglês.
+
 Os monstros ficam em `traducao/monstros`:
 
 | Arquivo | O que tem |

@@ -183,6 +183,8 @@ function traducoesDosNomes(monstros) {
   return nomes
 }
 
+export const nomesDeMonstros = () => traducoesDosNomes(fonte('Monsters'))
+
 const valorNoTexto = (valor) => (valor.includes('d') ? valor.replace(/ ?([+-]) ?/g, (_, s) => ` ${s === '-' ? '−' : '+'} `) : valor.replace(/,/g, '.'))
 
 /** Põe o nome, os números e as medidas no lugar das marcas (veja o README desta pasta). */
