@@ -26,11 +26,13 @@ public final class Racas {
 
     public static final Raca ANAO_DA_COLINA = new Raca("anao-da-colina", "Anão da Colina",
             Tamanho.MEDIO, 25, Map.of(CONSTITUICAO, 2, SABEDORIA, 1),
-            0, Set.of(), Set.of(), 0, 1, true, new Saberes(Set.of("comum", "anao"), 0, Set.of(), 1, ANAO));
+            0, Set.of(), Set.of(), 0, 1, true, new Saberes(Set.of("comum", "anao"), 0, Set.of(), 1, ANAO))
+            .comArmas("machado-de-batalha", "machadinha", "martelo-leve", "martelo-de-guerra");
 
     public static final Raca ALTO_ELFO = new Raca("alto-elfo", "Alto Elfo",
             Tamanho.MEDIO, 30, Map.of(DESTREZA, 2, INTELIGENCIA, 1),
-            0, Set.of(), Set.of(Pericia.PERCEPCAO), 0, 0, false, Saberes.idiomas(1, "comum", "elfico"));
+            0, Set.of(), Set.of(Pericia.PERCEPCAO), 0, 0, false, Saberes.idiomas(1, "comum", "elfico"))
+            .comArmas("espada-longa", "espada-curta", "arco-curto", "arco-longo");
 
     public static final Raca HALFLING_PES_LEVES = new Raca("halfling-pes-leves", "Halfling Pés-Leves",
             Tamanho.PEQUENO, 25, Map.of(DESTREZA, 2, CARISMA, 1),
@@ -55,7 +57,7 @@ public final class Racas {
 
     public static final Raca MEIO_ORC = new Raca("meio-orc", "Meio-Orc",
             Tamanho.MEDIO, 30, Map.of(FORCA, 2, CONSTITUICAO, 1),
-            0, Set.of(), Set.of(Pericia.INTIMIDACAO), 0, 0, false, Saberes.idiomas(0, "comum", "orc"));
+            0, Set.of(), Set.of(Pericia.INTIMIDACAO), 0, 0, false, Saberes.idiomas(0, "comum", "orc"), Set.of(), true, "", null, false);
 
     public static final Raca TIEFLING = new Raca("tiefling", "Tiefling",
             Tamanho.MEDIO, 30, Map.of(INTELIGENCIA, 1, CARISMA, 2),

@@ -1,5 +1,6 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static br.com.flyrpg.regras.dnd5e.Atributo.CARISMA;
 import static br.com.flyrpg.regras.dnd5e.Atributo.CONSTITUICAO;
 import static br.com.flyrpg.regras.dnd5e.Atributo.DESTREZA;
@@ -16,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -237,5 +239,15 @@ class CriadorDePersonagemTest {
         pedido.nome = "  Thorin  ";
 
         assertEquals("Thorin", criador.criar(pedido.montar()).nome());
+    }
+
+    /** As perícias do guerreiro que sobram são menos que as duas que ele escolhe. */
+    @Test
+    void quemJaSabeQuaseTudoDaClasseEscolheQualquerPericia() {
+        Set<Pericia> daLista = Classes.GUERREIRO.opcoesDePericia();
+        Set<Pericia> quaseTodas = daLista.stream().sorted().skip(1).collect(java.util.stream.Collectors.toSet());
+
+        assertThat(CriadorDePersonagem.opcoesDaClasse(Classes.GUERREIRO, Set.of())).isEqualTo(daLista);
+        assertThat(CriadorDePersonagem.opcoesDaClasse(Classes.GUERREIRO, quaseTodas)).hasSize(Pericia.values().length);
     }
 }

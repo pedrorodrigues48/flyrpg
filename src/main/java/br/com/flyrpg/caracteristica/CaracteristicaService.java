@@ -241,10 +241,17 @@ public class CaracteristicaService {
                     guia.subclasseNoNivel(), subclasse.map(s -> new SubclasseDto(s.codigo(), s.nome(), s.descricao())).orElse(null),
                     podeEscolher, caracteristicas));
         }
-        List<CaracteristicaDto> talentos = atuais.ganhas().stream()
-                .filter(g -> g.origem().codigo().equals(CaracteristicasDoPersonagem.TALENTOS))
+        return new CaracteristicasDto(classes,
+                semClasse(atuais, Set.of(CaracteristicasDoPersonagem.TALENTOS), contadores, nomesDasMagias),
+                semClasse(atuais, Set.of(CaracteristicasDoPersonagem.RACA, CaracteristicasDoPersonagem.ANTECEDENTE),
+                        contadores, nomesDasMagias),
+                pendencias, atuais.foraDaConta());
+    }
+
+    private static List<CaracteristicaDto> semClasse(CaracteristicasDoPersonagem atuais, Set<String> origens,
+                                                     List<Contador> contadores, Map<String, String> nomesDasMagias) {
+        return atuais.ganhas().stream().filter(g -> origens.contains(g.origem().codigo()))
                 .map(g -> mostrar(g, contadores, nomesDasMagias)).toList();
-        return new CaracteristicasDto(classes, talentos, pendencias, atuais.foraDaConta());
     }
 
     private static CaracteristicaDto mostrar(Ganha ganha, List<Contador> contadores, Map<String, String> nomesDasMagias) {

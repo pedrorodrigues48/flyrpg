@@ -12,7 +12,6 @@ import br.com.flyrpg.nivel.dto.SubidaDeNivelDto;
 import br.com.flyrpg.personagem.Avanco;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
-import br.com.flyrpg.personagem.dto.PersonagemDto;
 import br.com.flyrpg.personagem.dto.Referencia;
 import br.com.flyrpg.regras.dnd5e.Atributo;
 import br.com.flyrpg.regras.dnd5e.Atributos;
@@ -114,7 +113,7 @@ public class NivelService {
                 ganhos(personagem, classe, personagem.nivelEm(classe.codigo())));
         personagem.ganharPvDoNivel(subida.pvGanhos());
         desfaziveis.save(new NivelDesfazivel(chave(personagem), retrato));
-        return SubidaDeNivelDto.de(PersonagemDto.de(personagem), subida);
+        return SubidaDeNivelDto.de(personagens.mostrar(personagem), subida);
     }
 
     /** Volta às escolhas de antes do último nível e tira os PV que ele deu. */

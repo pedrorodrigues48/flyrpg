@@ -254,7 +254,7 @@ public class CampanhaService {
                 veOsNumeros ? pv.temporarios() : null);
 
         return new CampanhaDto.PersonagemNaMesaDto(personagem.getId(), personagem.getNome(),
-                personagem.getRaca().nome(), personagem.nomeDasClasses(), personagem.getClasse().codigo(),
+                personagens.racaDe(personagem).nome(), personagem.nomeDasClasses(), personagem.getClasse().codigo(),
                 personagem.getNivel(), ficha.classeDeArmadura(), pvNaMesa, nomesDasCondicoes(condicoes),
                 comRetrato.contains(personagem.getId()));
     }

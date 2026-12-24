@@ -4,6 +4,7 @@ import br.com.flyrpg.conteudo.Conteudo;
 import br.com.flyrpg.conteudo.ConteudoService;
 import br.com.flyrpg.conteudo.TipoDeConteudo;
 import br.com.flyrpg.personagem.FonteDasCaracteristicas;
+import br.com.flyrpg.personagem.OrigemDoPersonagem;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.regras.dnd5e.Caracteristica;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem;
@@ -30,13 +31,15 @@ public class CaracteristicasGuardadas implements FonteDasCaracteristicas {
     private final UsoGuardadoRepository usos;
     private final ConteudoService conteudos;
     private final GuiasDasClasses guias;
+    private final OrigemDoPersonagem origem;
 
     public CaracteristicasGuardadas(EscolhaGuardadaRepository escolhas, UsoGuardadoRepository usos,
-                                    ConteudoService conteudos, GuiasDasClasses guias) {
+                                    ConteudoService conteudos, GuiasDasClasses guias, OrigemDoPersonagem origem) {
         this.escolhas = escolhas;
         this.usos = usos;
         this.conteudos = conteudos;
         this.guias = guias;
+        this.origem = origem;
     }
 
     @Override
@@ -64,8 +67,12 @@ public class CaracteristicasGuardadas implements FonteDasCaracteristicas {
                 .sorted(Comparator.comparing(Conteudo::getNome))
                 .map(c -> conteudos.paraRegra(c, Talento.class).caracteristica(c.getEfeitos())).toList();
         if (!talentos.isEmpty()) {
-            origens.add(Origem.deTalentos(talentos, personagem.getNivel()));
+            origens.add(Origem.semClasse(CaracteristicasDoPersonagem.TALENTOS, talentos, personagem.getNivel()));
         }
+        origem.daRaca(personagem).ifPresent(c -> origens.add(
+                Origem.semClasse(CaracteristicasDoPersonagem.RACA, List.of(c), personagem.getNivel())));
+        origem.doAntecedente(personagem).ifPresent(c -> origens.add(
+                Origem.semClasse(CaracteristicasDoPersonagem.ANTECEDENTE, List.of(c), personagem.getNivel())));
         return origens;
     }
 

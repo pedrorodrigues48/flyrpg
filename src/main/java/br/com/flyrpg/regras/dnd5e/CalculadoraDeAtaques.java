@@ -198,7 +198,7 @@ public final class CalculadoraDeAtaques {
 
     /** Meio-Orc (Ataques Selvagens) e Bárbaro a partir do nível 9 (Crítico Brutal): só corpo a corpo. */
     private static int dadosExtrasNoCritico(DadosDaFicha dados) {
-        int extras = dados.raca().codigo().equals("meio-orc") ? 1 : 0;
+        int extras = dados.raca().criticoExtra() ? 1 : 0;
         int barbaro = dados.nivelEm(BARBARO);
         if (barbaro >= 9) {
             extras += barbaro >= 17 ? 3 : barbaro >= 13 ? 2 : 1;

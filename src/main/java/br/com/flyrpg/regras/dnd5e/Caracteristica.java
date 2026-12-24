@@ -193,6 +193,31 @@ public record Caracteristica(String codigo, String nome, int nivel, String descr
         }
     }
 
+    /** Desde o 1º nível, sem classe: a de um talento, de uma raça ou de um antecedente. Vazio se não faz nem diz nada. */
+    static Optional<Caracteristica> solta(String codigo, String nome, String descricao, List<Efeito> efeitos, Usos usos,
+                                          boolean ativavel) {
+        if (descricao.isEmpty() && efeitos.isEmpty() && usos == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new Caracteristica(codigo, nome, 1, descricao, null,
+                efeitos.isEmpty() ? List.of() : List.of(new Faixa(1, efeitos)), null, usos, ativavel, null, Map.of(),
+                List.of(), null));
+    }
+
+    static List<String> errosDaSolta(String descricao, Usos usos, boolean ativavel) {
+        List<String> erros = new ArrayList<>();
+        if (descricao.length() > MAXIMO_DE_LETRAS) {
+            erros.add("A descrição pode ter até 10 mil letras");
+        }
+        if (usos != null) {
+            erros.addAll(usos.erros());
+        }
+        if (ativavel && usos == null) {
+            erros.add("Para começar e encerrar, precisa de usos");
+        }
+        return erros;
+    }
+
     /** O que está errado, em português; vazio se está certo. */
     public List<String> erros() {
         List<String> erros = new ArrayList<>();

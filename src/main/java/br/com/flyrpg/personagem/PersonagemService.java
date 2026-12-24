@@ -7,12 +7,14 @@ import br.com.flyrpg.personagem.dto.FichaDto;
 import br.com.flyrpg.personagem.dto.PedidoDePersonagem;
 import br.com.flyrpg.personagem.dto.PersonagemDto;
 import br.com.flyrpg.personagem.dto.RolagemDeAtributosDto;
+import br.com.flyrpg.regras.dnd5e.Antecedente;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeFicha;
 import br.com.flyrpg.regras.dnd5e.CriadorDePersonagem;
 import br.com.flyrpg.regras.dnd5e.DadosDaFicha;
 import br.com.flyrpg.regras.dnd5e.Ficha;
 import br.com.flyrpg.regras.dnd5e.MetodoDeAtributos;
 import br.com.flyrpg.regras.dnd5e.PersonagemCriado;
+import br.com.flyrpg.regras.dnd5e.Raca;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.RolagemDeAtributos;
 import br.com.flyrpg.regras.dnd5e.srd.Progressoes;
@@ -32,10 +34,12 @@ public class PersonagemService {
     private final FonteAleatoria fonte;
     private final FonteDoEquipamento equipamentos;
     private final FonteDasCaracteristicas caracteristicas;
+    private final OrigemDoPersonagem origens;
 
     public PersonagemService(PersonagemRepository personagens, RolagemDeAtributosRepository rolagensDeAtributos,
                              CriadorDePersonagem criador, CalculadoraDeFicha calculadora, FonteAleatoria fonte,
-                             FonteDoEquipamento equipamentos, FonteDasCaracteristicas caracteristicas) {
+                             FonteDoEquipamento equipamentos, FonteDasCaracteristicas caracteristicas,
+                             OrigemDoPersonagem origens) {
         this.personagens = personagens;
         this.rolagensDeAtributos = rolagensDeAtributos;
         this.criador = criador;
@@ -43,6 +47,7 @@ public class PersonagemService {
         this.fonte = fonte;
         this.equipamentos = equipamentos;
         this.caracteristicas = caracteristicas;
+        this.origens = origens;
     }
 
     @Transactional
@@ -58,24 +63,27 @@ public class PersonagemService {
                 : null;
         List<Integer> valoresRolados = rolagem == null ? List.of() : rolagem.numeros();
 
-        PersonagemCriado criado = criador.criar(pedido.paraRegras(valoresRolados));
+        PersonagemCriado criado = criador.criar(pedido.paraRegras(valoresRolados),
+                codigo -> origens.racaVisivel(codigo, usuarioId), codigo -> origens.antecedenteVisivel(codigo, usuarioId));
         int pvMaximo = calculadora.calcular(DadosDaFicha.de(criado)).pvMaximo();
         Personagem salvo = personagens.save(new Personagem(usuarioId, criado, pvMaximo));
+        // A raça ou o antecedente que alguém criou pode dar PV
+        salvo.ajustarPv(pvMaximo, pvMaximo(salvo));
 
         if (rolagem != null) {
             rolagem.marcarComoUsada(); // o JPA grava a mudança no fim da transação
         }
-        return PersonagemDto.de(salvo);
+        return mostrar(salvo);
     }
 
     @Transactional(readOnly = true)
     public List<PersonagemDto> meus(long usuarioId) {
-        return personagens.findByDonoIdOrderByNomeAsc(usuarioId).stream().map(PersonagemDto::de).toList();
+        return personagens.findByDonoIdOrderByNomeAsc(usuarioId).stream().map(this::mostrar).toList();
     }
 
     @Transactional(readOnly = true)
     public PersonagemDto buscar(long personagemId, long usuarioId) {
-        return PersonagemDto.de(doDono(personagemId, usuarioId));
+        return mostrar(doDono(personagemId, usuarioId));
     }
 
     @Transactional(readOnly = true)
@@ -86,7 +94,7 @@ public class PersonagemService {
     /** Quem chama confere que a pessoa pode ver. */
     @Transactional(readOnly = true)
     public FichaDto fichaDe(Personagem personagem) {
-        return new FichaDto(PersonagemDto.de(personagem), calcularFicha(personagem),
+        return new FichaDto(mostrar(personagem), calcularFicha(personagem),
                 proximoNivel(personagem));
     }
 
@@ -122,6 +130,18 @@ public class PersonagemService {
         return personagens.findAllById(ids);
     }
 
+    public PersonagemDto mostrar(Personagem personagem) {
+        return PersonagemDto.de(personagem, racaDe(personagem), antecedenteDe(personagem));
+    }
+
+    public Raca racaDe(Personagem personagem) {
+        return origens.raca(personagem);
+    }
+
+    public Antecedente antecedenteDe(Personagem personagem) {
+        return origens.antecedente(personagem);
+    }
+
     public Ficha calcularFicha(Personagem personagem) {
         return calculadora.calcular(dadosDaFicha(personagem));
     }
@@ -140,7 +160,7 @@ public class PersonagemService {
 
     /** As escolhas do personagem com o que ele está usando e o que ganhou das classes: a entrada de todas as contas. */
     public DadosDaFicha dadosDaFicha(Personagem personagem) {
-        return personagem.dadosDaFicha(equipamentos.vestidoPor(personagem.getId()), caracteristicas.de(personagem));
+        return personagem.dadosDaFicha(racaDe(personagem), equipamentos.vestidoPor(personagem.getId()), caracteristicas.de(personagem));
     }
 
     private RolagemDeAtributosSalva rolagemParaUsar(long usuarioId, Long rolagemId) {

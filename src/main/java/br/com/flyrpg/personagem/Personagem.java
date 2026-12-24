@@ -17,10 +17,7 @@ import br.com.flyrpg.regras.dnd5e.PontosDeVida;
 import br.com.flyrpg.regras.dnd5e.Raca;
 import br.com.flyrpg.regras.dnd5e.ReservaDeDados;
 import br.com.flyrpg.regras.dnd5e.ResultadoDaSubida;
-import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
-import br.com.flyrpg.regras.dnd5e.Antecedente;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
-import br.com.flyrpg.regras.dnd5e.srd.Racas;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -186,9 +183,9 @@ public class Personagem {
     }
 
     /** O que as regras precisam pra calcular a ficha, com o que ele está usando e o que ganhou das classes. */
-    DadosDaFicha dadosDaFicha(Equipamento.Vestido vestido, CaracteristicasDoPersonagem caracteristicas) {
+    DadosDaFicha dadosDaFicha(Raca raca, Equipamento.Vestido vestido, CaracteristicasDoPersonagem caracteristicas) {
         // Regra: só a primeira classe dá proficiência em salvaguardas
-        return new DadosDaFicha(getRaca(), getClasses(), getAtributos(), pericias, Set.of(),
+        return new DadosDaFicha(raca, getClasses(), getAtributos(), pericias, Set.of(),
                 getClasse().salvaguardas(), pvBase, null, false, List.of()).vestindo(vestido).com(caracteristicas);
     }
 
@@ -398,8 +395,9 @@ public class Personagem {
         return donoId == usuarioId;
     }
 
-    public Raca getRaca() {
-        return Racas.porCodigo(raca).orElseThrow();
+    /** O código; quem acha a raça é a OrigemDoPersonagem, porque ela pode ser do SRD ou criada por alguém. */
+    public String getCodigoDaRaca() {
+        return raca;
     }
 
     public Classe getClasse() {
@@ -410,8 +408,8 @@ public class Personagem {
         return Classes.porCodigo(codigo).orElseThrow();
     }
 
-    public Antecedente getAntecedente() {
-        return Antecedentes.porCodigo(antecedente).orElseThrow();
+    public String getCodigoDoAntecedente() {
+        return antecedente;
     }
 
     public Atributos getAtributos() {

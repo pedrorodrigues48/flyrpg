@@ -9,10 +9,12 @@ import java.util.List;
 /**
  * O que o personagem ganhou de cada classe.
  *
+ * @param daOrigem    o que a raça e o antecedente criados por alguém fazem
  * @param pendencias  o que falta escolher, em frases prontas
  * @param foraDaConta personagem antigo: o que a classe já dá e ainda não mudou os números dele
  */
 public record CaracteristicasDto(List<DaClasse> classes, List<CaracteristicaDto> talentos,
+                                 List<CaracteristicaDto> daOrigem,
                                  List<String> pendencias, List<String> foraDaConta) {
 
     /**

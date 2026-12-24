@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Confere todas as regras da criação e monta o personagem de nível 1.
@@ -18,20 +19,30 @@ public final class CriadorDePersonagem {
 
     public static final int TAMANHO_MAXIMO_DO_NOME = 60;
 
+    /** Só com o que o SRD traz. */
     public PersonagemCriado criar(PedidoDeCriacao pedido) {
+        return criar(pedido, Racas::porCodigo, Antecedentes::porCodigo);
+    }
+
+    /** @param racas,antecedentes de onde vêm: as do SRD e as que a pessoa pode ver */
+    public PersonagemCriado criar(PedidoDeCriacao pedido, Function<String, Optional<Raca>> racas,
+                                  Function<String, Optional<Antecedente>> antecedentes) {
         List<String> erros = new ArrayList<>();
 
         conferirNome(pedido.nome(), erros);
-        Optional<Raca> raca = buscar(Racas.porCodigo(pedido.raca()), "Raça", pedido.raca(), erros);
+        Optional<Raca> raca = buscar(racas.apply(pedido.raca()), "Raça", pedido.raca(), erros);
         Optional<Classe> classe = buscar(Classes.porCodigo(pedido.classe()), "Classe", pedido.classe(), erros);
         Optional<Antecedente> antecedente = buscar(
-                Antecedentes.porCodigo(pedido.antecedente()), "Antecedente", pedido.antecedente(), erros);
+                antecedentes.apply(pedido.antecedente()), "Antecedente", pedido.antecedente(), erros);
 
         conferirAtributos(pedido, erros);
         raca.ifPresent(r -> conferirEscolhasDaRaca(r, pedido, erros));
-        classe.ifPresent(c -> conferirPericiasDaClasse(c, pedido, erros));
+        Set<Pericia> prontas = EnumSet.noneOf(Pericia.class);
+        raca.ifPresent(r -> prontas.addAll(r.pericias()));
+        antecedente.ifPresent(a -> prontas.addAll(a.pericias()));
+        classe.ifPresent(c -> conferirPericiasDaClasse(c, prontas, pedido, erros));
         if (raca.isPresent() && antecedente.isPresent()) {
-            conferirRepeticoes(raca.get(), antecedente.get(), pedido, erros);
+            conferirRepeticoes(prontas, pedido, erros);
         }
 
         if (!erros.isEmpty()) {
@@ -108,33 +119,35 @@ public final class CriadorDePersonagem {
         return quantidade + " " + (quantidade == 1 ? singular : plural);
     }
 
-    private void conferirPericiasDaClasse(Classe classe, PedidoDeCriacao pedido, List<String> erros) {
+    /** Regra: quem já sabe quase tudo da lista da classe escolhe qualquer outra no lugar. */
+    public static Set<Pericia> opcoesDaClasse(Classe classe, Set<Pericia> jaSabe) {
+        long livres = classe.opcoesDePericia().stream().filter(p -> !jaSabe.contains(p)).count();
+        return livres >= classe.periciasAEscolher() ? classe.opcoesDePericia() : EnumSet.allOf(Pericia.class);
+    }
+
+    private void conferirPericiasDaClasse(Classe classe, Set<Pericia> prontas, PedidoDeCriacao pedido, List<String> erros) {
         Set<Pericia> escolhidas = pedido.periciasDaClasse();
         if (escolhidas.size() != classe.periciasAEscolher()) {
             erros.add(classe.nome() + " escolhe " + classe.periciasAEscolher()
                     + " perícias, vieram " + escolhidas.size());
         }
+        Set<Pericia> opcoes = opcoesDaClasse(classe, prontas);
         for (Pericia pericia : escolhidas) {
-            if (!classe.opcoesDePericia().contains(pericia)) {
+            if (!opcoes.contains(pericia)) {
                 erros.add(pericia.nome() + " não está na lista de perícias de " + classe.nome());
             }
         }
     }
 
     /** Regra: a mesma perícia não pode vir de duas fontes; escolha outra no lugar. */
-    private void conferirRepeticoes(Raca raca, Antecedente antecedente, PedidoDeCriacao pedido,
-                                    List<String> erros) {
-        Set<Pericia> fixas = EnumSet.noneOf(Pericia.class);
-        fixas.addAll(raca.pericias());
-        fixas.addAll(antecedente.pericias());
-
+    private void conferirRepeticoes(Set<Pericia> prontas, PedidoDeCriacao pedido, List<String> erros) {
         for (Pericia pericia : pedido.periciasDaClasse()) {
-            if (fixas.contains(pericia)) {
+            if (prontas.contains(pericia)) {
                 erros.add(pericia.nome() + " já vem da raça ou do antecedente: escolha outra");
             }
         }
         for (Pericia pericia : pedido.periciasDaRaca()) {
-            if (fixas.contains(pericia)) {
+            if (prontas.contains(pericia)) {
                 erros.add(pericia.nome() + " já vem da raça ou do antecedente: escolha outra");
             } else if (pedido.periciasDaClasse().contains(pericia)) {
                 erros.add(pericia.nome() + " foi escolhida duas vezes");

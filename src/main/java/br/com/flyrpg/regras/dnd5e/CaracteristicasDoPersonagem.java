@@ -24,6 +24,9 @@ public final class CaracteristicasDoPersonagem {
 
     /** A origem dos talentos. */
     public static final String TALENTOS = "talento";
+    /** O que a raça e o antecedente criados por alguém fazem. */
+    public static final String RACA = "raca";
+    public static final String ANTECEDENTE = "antecedente";
     /** O ladino pode dobrar a proficiência com elas no lugar de uma perícia. */
     public static final String FERRAMENTAS_DE_LADRAO = "ferramentas-de-ladrao";
 
@@ -49,9 +52,9 @@ public final class CaracteristicasDoPersonagem {
             return new Origem(s.codigo(), s.nome(), s.classe(), nivel, false, s.caracteristicas(), s.magias(), s.soNaLista());
         }
 
-        /** Os talentos: não são de nenhuma classe. */
-        public static Origem deTalentos(List<Caracteristica> talentos, int nivel) {
-            return new Origem(TALENTOS, "Talentos", TALENTOS, nivel, false, talentos, Map.of(), false);
+        /** Os talentos, a raça e o antecedente: não são de nenhuma classe e contam o nível do personagem inteiro. */
+        public static Origem semClasse(String codigo, List<Caracteristica> caracteristicas, int nivel) {
+            return new Origem(codigo, codigo, codigo, nivel, false, caracteristicas, Map.of(), false);
         }
 
         private Set<String> magiasDoNivel() {

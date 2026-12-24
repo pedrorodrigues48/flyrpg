@@ -57,8 +57,8 @@ class TreinosTest {
     @Test
     void oAnaoEOAltoElfo() {
         Map<String, JsonNode> fonte = SrdDeTeste.fonte("Traits");
-        assertThat(Treinos.daRaca("anao-da-colina")).isEqualTo(daFonte(fonte.get("dwarven-combat-training").get("proficiencies")));
-        assertThat(Treinos.daRaca("alto-elfo")).isEqualTo(daFonte(fonte.get("elf-weapon-training").get("proficiencies")));
-        assertThat(Treinos.daRaca("humano")).isEqualTo(TreinoComArmas.NENHUM);
+        assertThat(Treinos.daRaca(Racas.ANAO_DA_COLINA)).isEqualTo(daFonte(fonte.get("dwarven-combat-training").get("proficiencies")));
+        assertThat(Treinos.daRaca(Racas.ALTO_ELFO)).isEqualTo(daFonte(fonte.get("elf-weapon-training").get("proficiencies")));
+        assertThat(Treinos.daRaca(Racas.HUMANO)).isEqualTo(TreinoComArmas.NENHUM);
     }
 }

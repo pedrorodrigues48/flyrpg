@@ -35,15 +35,11 @@ public final class Treinos {
             Map.entry("paladino", TODAS),
             Map.entry("patrulheiro", TODAS));
 
-    private static final Map<String, TreinoComArmas> POR_RACA = Map.of(
-            "anao-da-colina", so("machado-de-batalha", "machadinha", "martelo-leve", "martelo-de-guerra"),
-            "alto-elfo", so("espada-longa", "espada-curta", "arco-curto", "arco-longo"));
-
     private Treinos() {
     }
 
     public static TreinoComArmas de(Classe classe, Raca raca) {
-        return daClasse(classe.codigo()).mais(daRaca(raca.codigo()));
+        return daClasse(classe.codigo()).mais(daRaca(raca));
     }
 
     /** A primeira classe dá o treino inteiro; as outras, só o que a multiclasse dá. */
@@ -59,8 +55,8 @@ public final class Treinos {
         return POR_CLASSE.getOrDefault(codigo, TreinoComArmas.NENHUM);
     }
 
-    static TreinoComArmas daRaca(String codigo) {
-        return POR_RACA.getOrDefault(codigo, TreinoComArmas.NENHUM);
+    static TreinoComArmas daRaca(Raca raca) {
+        return new TreinoComArmas(Set.of(), raca.armas());
     }
 
     private static TreinoComArmas simplesE(String... armas) {

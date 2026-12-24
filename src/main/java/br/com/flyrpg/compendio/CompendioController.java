@@ -15,6 +15,8 @@ import br.com.flyrpg.regras.dnd5e.Raca;
 import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
+import br.com.flyrpg.regras.dnd5e.srd.Ferramentas;
+import br.com.flyrpg.regras.dnd5e.srd.Idiomas;
 import br.com.flyrpg.regras.dnd5e.srd.Racas;
 import java.util.Arrays;
 import java.util.List;
@@ -58,6 +60,16 @@ public class CompendioController {
     @GetMapping("/antecedentes")
     public List<Antecedente> antecedentes() {
         return Antecedentes.todos();
+    }
+
+    @GetMapping("/idiomas")
+    public List<Opcao> idiomas() {
+        return Idiomas.todos().entrySet().stream().map(i -> new Opcao(i.getKey(), i.getValue())).toList();
+    }
+
+    @GetMapping("/ferramentas")
+    public List<Opcao> ferramentas() {
+        return Ferramentas.todas().stream().map(f -> new Opcao(f.codigo(), f.nome())).toList();
     }
 
     @GetMapping("/pericias")

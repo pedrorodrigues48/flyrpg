@@ -48,7 +48,7 @@ public class SaberService {
         if (!erros.isEmpty()) {
             throw new RegraVioladaException(erros.stream().distinct().toList());
         }
-        SaberesDoPersonagem novos = SaberesDoPersonagem.de(personagem.getRaca(), personagem.getAntecedente(),
+        SaberesDoPersonagem novos = SaberesDoPersonagem.de(personagens.racaDe(personagem), personagens.antecedenteDe(personagem),
                 personagem.getClasses(), limpos(pedido.idiomas()), limpos(pedido.ferramentas()));
         personagem.aprender(novos.idiomasEscolhidos(), novos.ferramentasEscolhidas());
         return mostrar(personagem);
@@ -59,7 +59,7 @@ public class SaberService {
     }
 
     private SaberesDto mostrar(Personagem personagem) {
-        SaberesDoPersonagem s = SaberesDoPersonagem.de(personagem.getRaca(), personagem.getAntecedente(),
+        SaberesDoPersonagem s = SaberesDoPersonagem.de(personagens.racaDe(personagem), personagens.antecedenteDe(personagem),
                 personagem.getClasses(), personagem.getIdiomas(), personagem.getFerramentas());
         Ficha ficha = personagens.calcularFicha(personagem);
         boolean dobraAsDeLadrao = caracteristicas.de(personagem).especialistaComFerramentasDeLadrao();

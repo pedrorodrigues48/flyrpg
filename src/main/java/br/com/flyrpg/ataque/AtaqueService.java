@@ -134,7 +134,7 @@ public class AtaqueService {
                 .sorted(Comparator.comparing(ArmaCarregada::nome))
                 .toList();
         return calculadora.calcular(personagens.dadosDaFicha(personagem),
-                Treinos.de(personagem.getClasses(), personagem.getRaca()), armas);
+                Treinos.de(personagem.getClasses(), personagens.racaDe(personagem)), armas);
     }
 
     private static ArmaCarregada carregada(Peca peca) {

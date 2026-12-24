@@ -124,7 +124,7 @@ public class InventarioService {
                 String codigo = peca.item().codigo();
                 boolean veste = peca.item().ehEscudo() ? pedido.escudo() && codigo.equals(ESCUDO)
                         : codigo.equals(pedido.armadura());
-                todas = Equipamento.usar(todas, codigo, veste, peca.sintonizada(), classesDe(personagem), personagem.getRaca());
+                todas = Equipamento.usar(todas, codigo, veste, peca.sintonizada(), classesDe(personagem), personagens.racaDe(personagem));
             }
         }
         return guardarUso(personagem, todas);
@@ -134,7 +134,7 @@ public class InventarioService {
     public InventarioDto usar(long personagemId, long usuarioId, String codigo, PedidoDeUso pedido) {
         Personagem personagem = personagens.doDono(personagemId, usuarioId);
         return guardarUso(personagem, Equipamento.usar(pecas.pecas(personagemId), codigo, pedido.emUso(),
-                pedido.sintonizado(), classesDe(personagem), personagem.getRaca()));
+                pedido.sintonizado(), classesDe(personagem), personagens.racaDe(personagem)));
     }
 
     private InventarioDto guardarUso(Personagem personagem, List<Peca> depois) {
@@ -264,7 +264,7 @@ public class InventarioService {
 
         Ficha ficha = personagens.calcularFicha(personagem);
         int forca = ficha.valores().forca();
-        Carga carga = inventario.carga(forca, personagem.getRaca().tamanho(), regraVariante);
+        Carga carga = inventario.carga(forca, personagens.racaDe(personagem).tamanho(), regraVariante);
         InventarioDto.CargaDto cargaDto = new InventarioDto.CargaDto(carga.estado(),
                 unidade.deLibras(carga.capacidadeEmLibras()), unidade.deLibras(carga.limiteDeEmpurrar()),
                 unidade.deLibras(carga.cabeAinda()), carga.deslocamentoCom(ficha.deslocamento()),
