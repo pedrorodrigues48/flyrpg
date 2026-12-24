@@ -2,7 +2,9 @@ package br.com.flyrpg.tesouro;
 
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import br.com.flyrpg.tesouro.dto.EntregaDto;
+import br.com.flyrpg.tesouro.dto.PedidoDeRecompensa;
 import br.com.flyrpg.tesouro.dto.PedidoDeTesouro;
+import br.com.flyrpg.tesouro.dto.RecompensaDto;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -35,5 +37,13 @@ public class TesouroController {
     public List<EntregaDto> entregar(UsuarioLogado eu, @PathVariable long campanhaId,
                                      @Valid @RequestBody PedidoDeTesouro pedido) {
         return tesouros.entregar(campanhaId, eu.id(), pedido);
+    }
+
+    /** XP e inspiração para quem o mestre escolher. */
+    @PostMapping("/recompensas")
+    @ResponseStatus(HttpStatus.CREATED)
+    public RecompensaDto recompensar(UsuarioLogado eu, @PathVariable long campanhaId,
+                                     @Valid @RequestBody PedidoDeRecompensa pedido) {
+        return tesouros.recompensar(campanhaId, eu.id(), pedido);
     }
 }

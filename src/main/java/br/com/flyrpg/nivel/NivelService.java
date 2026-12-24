@@ -90,6 +90,20 @@ public class NivelService {
         return mostrar(personagem);
     }
 
+    /**
+     * O XP que o mestre dá. Quem chama confere que o personagem está na mesa dele.
+     *
+     * @return falso se ele avança por marcos: aí o XP não serve para nada
+     */
+    @Transactional
+    public boolean receberXp(Personagem personagem, int quantidade) {
+        if (personagem.getAvanco() != Avanco.XP) {
+            return false;
+        }
+        personagem.setXp(Math.clamp((long) personagem.getXp() + quantidade, 0, 1_000_000));
+        return true;
+    }
+
     /** As regras decidem o que muda; aqui só se guarda o resultado e o retrato de antes, para poder desfazer. */
     @Transactional
     public SubidaDeNivelDto subir(long personagemId, long usuarioId, PedidoDeSubidaDeNivel pedido) {

@@ -4,12 +4,15 @@ import br.com.flyrpg.campanha.CampanhaService;
 import br.com.flyrpg.campanha.Membro;
 import br.com.flyrpg.comum.EventoDaMesa;
 import br.com.flyrpg.inventario.InventarioService;
+import br.com.flyrpg.nivel.NivelService;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.tesouro.dto.EntregaDto;
+import br.com.flyrpg.tesouro.dto.PedidoDeRecompensa;
 import br.com.flyrpg.tesouro.dto.PedidoDeTesouro;
+import br.com.flyrpg.tesouro.dto.RecompensaDto;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.context.ApplicationEventPublisher;
@@ -24,14 +27,16 @@ public class TesouroService {
     private final CampanhaService campanhas;
     private final PersonagemService personagens;
     private final InventarioService inventarios;
+    private final NivelService niveis;
     private final ApplicationEventPublisher eventos;
 
     public TesouroService(EntregaRepository entregas, CampanhaService campanhas, PersonagemService personagens,
-                          InventarioService inventarios, ApplicationEventPublisher eventos) {
+                          InventarioService inventarios, NivelService niveis, ApplicationEventPublisher eventos) {
         this.entregas = entregas;
         this.campanhas = campanhas;
         this.personagens = personagens;
         this.inventarios = inventarios;
+        this.niveis = niveis;
         this.eventos = eventos;
     }
 
@@ -50,12 +55,7 @@ public class TesouroService {
         List<EntregaDto> feitas = new ArrayList<>();
 
         for (PedidoDeTesouro.Entrega e : pedido.entregas()) {
-            Membro membro = daMesa.stream().filter(m -> m.getId().equals(e.membroId())).findFirst()
-                    .orElseThrow(() -> new RegraVioladaException(List.of("Essa pessoa não está na campanha")));
-            if (membro.getPersonagemId() == null) {
-                throw new RegraVioladaException(List.of("Um dos jogadores ainda não escolheu personagem"));
-            }
-            Personagem personagem = personagens.porIds(List.of(membro.getPersonagemId())).get(0);
+            Personagem personagem = personagemDe(daMesa, e.membroId());
             String entregue = inventarios.receberTesouro(usuarioId, personagem,
                     new Bolsa(e.pc(), e.pp(), e.pe(), e.po(), e.pl()), e.itens());
             if (entregue.isBlank()) {
@@ -66,5 +66,51 @@ public class TesouroService {
         }
         eventos.publishEvent(EventoDaMesa.de(campanhaId, "tesouro"));
         return feitas;
+    }
+
+    /** XP e inspiração para o grupo. Quem avança por marcos recebe a inspiração e fica sem o XP, com um aviso. */
+    @Transactional
+    public RecompensaDto recompensar(long campanhaId, long usuarioId, PedidoDeRecompensa pedido) {
+        campanhas.doMestre(campanhaId, usuarioId);
+        if (pedido.xp() == 0 && !pedido.inspiracao()) {
+            throw new RegraVioladaException(List.of("Escolha quanto XP dar, ou marque inspiração"));
+        }
+        List<Membro> daMesa = campanhas.membrosDaMesa(campanhaId);
+        List<EntregaDto> feitas = new ArrayList<>();
+        List<String> avisos = new ArrayList<>();
+        for (Long membroId : pedido.membros().stream().sorted().toList()) {
+            Personagem personagem = personagemDe(daMesa, membroId);
+            List<String> ganhou = new ArrayList<>();
+            if (pedido.xp() > 0) {
+                if (niveis.receberXp(personagem, pedido.xp())) {
+                    ganhou.add(pedido.xp() + " XP");
+                } else {
+                    avisos.add(personagem.getNome() + " avança por marcos: ficou sem o XP");
+                }
+            }
+            if (pedido.inspiracao()) {
+                if (personagem.isInspiracao()) {
+                    avisos.add(personagem.getNome() + " já tinha inspiração: ela não acumula");
+                } else {
+                    personagem.setInspiracao(true);
+                    ganhou.add("inspiração");
+                }
+            }
+            if (!ganhou.isEmpty()) {
+                feitas.add(EntregaDto.de(entregas.save(new Entrega(campanhaId, personagem.getId(), personagem.getNome(),
+                        pedido.descricao(), String.join(", ", ganhou)))));
+            }
+        }
+        eventos.publishEvent(EventoDaMesa.de(campanhaId, "tesouro"));
+        return new RecompensaDto(feitas, avisos);
+    }
+
+    private Personagem personagemDe(List<Membro> daMesa, Long membroId) {
+        Membro membro = daMesa.stream().filter(m -> m.getId().equals(membroId)).findFirst()
+                .orElseThrow(() -> new RegraVioladaException(List.of("Essa pessoa não está na campanha")));
+        if (membro.getPersonagemId() == null) {
+            throw new RegraVioladaException(List.of("Um dos jogadores ainda não escolheu personagem"));
+        }
+        return personagens.porIds(List.of(membro.getPersonagemId())).getFirst();
     }
 }
