@@ -58,7 +58,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 - [x] 17 · Instalar no celular como app (PWA), com a ficha abrindo sem internet só para leitura
 - [x] 18 · Item 4 "Qualidade" da Evolução do design (instruções locais do projeto): fazer o que faltar
 - [x] 19 · Testes de ponta a ponta dos fluxos principais (usar o Edge já instalado, sem baixar navegador) e revisão de segurança e de desempenho
-- [ ] 20 · README com prints, `docs/como-testar.md` e `docs/estudo.md` atualizados
+- [x] 20 · README com prints, `docs/como-testar.md` e `docs/estudo.md` atualizados
 
 **Parada: fim do bloco 20**
 
@@ -344,5 +344,14 @@ O que uma conversa nova precisa saber.
   - 3 consultas pequenas por jogador no Escudo e no combate;
   - as telas são um arquivo só, de 173 KB comprimido. Se crescer muito, dá para dividir por tela.
 
+### Bloco 20
+- **Prints** (`docs/img`): tirados no ambiente à parte, com contas e personagens inventados (Marina, Caio e Lia; Borin e Elara). O mapa foi desenhado para isso.
+- **`docs/estudo.md`** começa pelas 4 partes para dominar. As quatro quebras de propósito foram feitas de verdade: cada uma derruba os testes que o roteiro diz. As 17 sessões antigas ficaram depois, como opcionais.
+- **`docs/como-testar.md`**: a seção 3d testa a Etapa D inteira, em 3 partes de até 10 minutos.
+
 ## Problemas em aberto
 
+- **Nada da Etapa D foi testado pelo Pedro ainda**, e o banco dele segue na V22. O roteiro está em `docs/como-testar.md`, seção 3d.
+- **Instalar no celular** só dá para testar depois de publicar com HTTPS (lista no bloco 17).
+- **Antes de hospedar:** a lista está no bloco 19.
+- **Bancos de ensaio antigos** `flyrpg_ensaio_a`, `flyrpg_ensaio_b` e `flyrpg_ensaio_c`: continuam no Docker, porque só `ensaio_v26` e `ensaio_v27_b` podiam ser apagados. O Pedro decide.
