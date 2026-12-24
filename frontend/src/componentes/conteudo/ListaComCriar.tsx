@@ -5,6 +5,7 @@ import { Erro } from '../Erro'
 import { AcoesDoConteudo } from './AcoesDoConteudo'
 import type { Campo } from './campos'
 import { FormularioDeConteudo } from './FormularioDeConteudo'
+import { ImportarEExportar } from './ImportarEExportar'
 import { ListaDeConteudo, type Entrada } from './ListaDeConteudo'
 import estilo from './ListaDeConteudo.module.css'
 import { useConteudo } from './usarConteudo'
@@ -86,7 +87,7 @@ export function ListaComCriar<T extends Tipo>(props: Props<T>) {
             <div className={estilo.acoes}>
               {props.acao?.(item)}
               <AcoesDoConteudo
-                origem={item.origem}
+                item={item}
                 duplicar={() => conteudo.duplicar(item)}
                 editar={() => conteudo.editar(item)}
                 apagar={() => void conteudo.apagar(item)}
@@ -96,6 +97,7 @@ export function ListaComCriar<T extends Tipo>(props: Props<T>) {
           </>
         )}
       />
+      <ImportarEExportar tipo={tipo} singular={singular} aoImportar={conteudo.lista.recarregar} />
     </>
   )
 }

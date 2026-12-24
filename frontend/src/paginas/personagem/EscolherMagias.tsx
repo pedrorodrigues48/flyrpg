@@ -5,6 +5,7 @@ import { Carregando } from '../../componentes/Carregando'
 import { AcoesDoConteudo } from '../../componentes/conteudo/AcoesDoConteudo'
 import { DetalheDaMagia } from '../../componentes/conteudo/DetalheDaMagia'
 import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
+import { ImportarEExportar } from '../../componentes/conteudo/ImportarEExportar'
 import { ListaDeConteudo } from '../../componentes/conteudo/ListaDeConteudo'
 import { camposDaMagia, circuloEscrito, entradaDeMagia, porCirculo, QUEM_CONJURA } from '../../componentes/conteudo/magias'
 import { useConteudo } from '../../componentes/conteudo/usarConteudo'
@@ -144,7 +145,7 @@ export function EscolherMagias(props: { id: number; atual: Magias; aoTerminar: (
             {doCompendio.has(magia.codigo) && (
               <div className={secoes.acoesDoConteudo}>
                 <AcoesDoConteudo
-                  origem={magia.origem}
+                  item={magia}
                   duplicar={() => magias.duplicar(magia)}
                   editar={() => magias.editar(magia)}
                   apagar={() => void magias.apagar(magia)}
@@ -155,6 +156,7 @@ export function EscolherMagias(props: { id: number; atual: Magias; aoTerminar: (
           </>
         )}
       />
+      <ImportarEExportar tipo="MAGIA" singular="magia" aoImportar={magias.lista.recarregar} />
 
       <div className={secoes.acoes}>
         <button type="button" className="botao botao-contorno" onClick={() => props.aoTerminar(null)}>

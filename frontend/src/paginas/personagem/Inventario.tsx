@@ -7,6 +7,7 @@ import { camposDoItem } from '../../componentes/conteudo/campos'
 import { DetalheDoItem } from '../../componentes/conteudo/DetalheDoItem'
 import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
 import { ehFamilia, entradaDeItem, GRUPOS, precoDe, TIPOS_MAGICOS } from '../../componentes/conteudo/itens'
+import { ImportarEExportar } from '../../componentes/conteudo/ImportarEExportar'
 import { ListaDeConteudo } from '../../componentes/conteudo/ListaDeConteudo'
 import { EscolherBase } from '../../componentes/conteudo/EscolherBase'
 import { useConteudo } from '../../componentes/conteudo/usarConteudo'
@@ -281,7 +282,7 @@ export function Inventario() {
                     {item.origem !== 'SRD' && item.fonte && <p className="ds-rotulo">Fonte: {item.fonte}</p>}
                     <div className={secoes.acoesDoConteudo}>
                       <AcoesDoConteudo
-                        origem={item.origem}
+                        item={item}
                         duplicar={() => itens.duplicar(item)}
                         editar={() => itens.editar(item)}
                         apagar={() => void itens.apagar(item)}
@@ -291,6 +292,7 @@ export function Inventario() {
                   </>
                 )}
               />
+              <ImportarEExportar tipo="ITEM" singular="item" aoImportar={itens.lista.recarregar} />
             </>
           )
         )}

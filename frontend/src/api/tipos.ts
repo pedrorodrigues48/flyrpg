@@ -178,6 +178,15 @@ export type Conteudo<D> = {
   dados: D
   efeitos: Efeito[]
 }
+/** PENDENTE: a mesa ainda não vê, falta o mestre aprovar. */
+export type SituacaoNaCampanha = 'PENDENTE' | 'APROVADO'
+/** Uma campanha minha e como está o meu conteúdo nela; null é não liberado. */
+export type CampanhaDoConteudo = { campanhaId: number; campanha: string; souMestre: boolean; situacao: SituacaoNaCampanha | null }
+/** Qualquer conteúdo: o tipo diz o formato dos dados. */
+export type QualquerConteudo = { [T in keyof DadosPorTipo]: Conteudo<DadosPorTipo[T]> & { tipo: T } }[keyof DadosPorTipo]
+export type ConteudoDaCampanha = { conteudo: QualquerConteudo; dono: string; situacao: SituacaoNaCampanha }
+export type ArquivoDeConteudo = { formato: string; versao: number; conteudos: { nome: string }[] }
+export type Importacao = { criados: { id: number; nome: string }[]; jaTinha: string[] }
 export type PedidoDeConteudo = { nome: string; fonte: string; dados: Record<string, unknown>; efeitos: Efeito[] }
 
 // Personagem

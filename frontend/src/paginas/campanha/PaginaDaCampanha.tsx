@@ -92,6 +92,7 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
               <Link to={`/campanhas/${campanha.id}/encontros`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
                 Encontros
               </Link>
+              <LinkDoConteudo campanhaId={campanha.id} />
             </>
           )}
         </div>
@@ -186,6 +187,17 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
         </div>
       )}
     </div>
+  )
+}
+
+/** Diz quantos pedidos esperam o mestre. Se a conta falhar, o link continua. */
+function LinkDoConteudo({ campanhaId }: { campanhaId: number }) {
+  const lista = useCarregar(() => campanhas.conteudos(campanhaId), `conteudo-da-campanha-${campanhaId}`)
+  const pedidos = lista.dados?.filter((c) => c.situacao === 'PENDENTE').length ?? 0
+  return (
+    <Link to={`/campanhas/${campanhaId}/conteudo`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
+      Conteúdo{pedidos > 0 && ` (${pedidos} ${pedidos === 1 ? 'pedido' : 'pedidos'})`}
+    </Link>
   )
 }
 

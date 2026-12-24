@@ -54,12 +54,13 @@ export function erroDaResposta(status: number, corpo: unknown): ErroDaApi {
 }
 
 type Consulta = Record<string, string | number | boolean | undefined>
-type Opcoes = { metodo?: 'GET' | 'POST' | 'PUT' | 'DELETE'; corpo?: unknown; consulta?: Consulta }
+/** "texto" manda o corpo como está: a API lê o arquivo da pessoa e diz a linha do erro. */
+type Opcoes = { metodo?: 'GET' | 'POST' | 'PUT' | 'DELETE'; corpo?: unknown; texto?: string; consulta?: Consulta }
 
-export async function chamar<T>(caminho: string, { metodo = 'GET', corpo, consulta }: Opcoes = {}): Promise<T> {
+export async function chamar<T>(caminho: string, { metodo = 'GET', corpo, texto: cru, consulta }: Opcoes = {}): Promise<T> {
   const token = tokenGuardado()
   const cabecalhos: Record<string, string> = { Accept: 'application/json' }
-  if (corpo !== undefined) cabecalhos['Content-Type'] = 'application/json'
+  if (corpo !== undefined || cru !== undefined) cabecalhos['Content-Type'] = 'application/json'
   if (token) cabecalhos.Authorization = `Bearer ${token}`
 
   let url = '/api' + caminho
@@ -76,7 +77,7 @@ export async function chamar<T>(caminho: string, { metodo = 'GET', corpo, consul
     resposta = await fetch(url, {
       method: metodo,
       headers: cabecalhos,
-      body: corpo === undefined ? undefined : JSON.stringify(corpo),
+      body: corpo === undefined ? cru : JSON.stringify(corpo),
     })
   } catch {
     throw new ErroDaApi(0, [API_FORA_DO_AR])

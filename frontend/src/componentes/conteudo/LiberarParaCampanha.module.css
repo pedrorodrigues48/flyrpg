@@ -1,0 +1,32 @@
+/* Fica embaixo dos botões do item, na largura toda. */
+.larguraToda {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.larguraToda p {
+  margin: 0;
+}
+
+.campanhas {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ds-sup-borda);
+  list-style: none;
+}
+
+.campanhas > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-2) var(--ds-3);
+  padding: var(--ds-2) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.campanha {
+  display: grid;
+  flex: 1 1 10em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

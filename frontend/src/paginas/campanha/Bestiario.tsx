@@ -7,6 +7,7 @@ import { AcoesDoConteudo } from '../../componentes/conteudo/AcoesDoConteudo'
 import { rascunhoDe, rascunhoNovo, type Rascunho } from '../../componentes/conteudo/campos'
 import { FichaDoMonstro } from '../../componentes/conteudo/FichaDoMonstro'
 import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
+import { ImportarEExportar } from '../../componentes/conteudo/ImportarEExportar'
 import { ListaDeConteudo, type Entrada } from '../../componentes/conteudo/ListaDeConteudo'
 import { CAMPOS_DO_MONSTRO, chaveDoMonstro as chaveDe, paraMonstro, resumoDoMonstro } from '../../componentes/conteudo/monstros'
 import { Erro } from '../../componentes/Erro'
@@ -109,6 +110,7 @@ export function Bestiario() {
             }}
             aoCriar={(nome) => comecar(rascunhoNovo(CAMPOS_DO_MONSTRO, nome))}
           />
+          <ImportarEExportar tipo="MONSTRO" singular="monstro" aoImportar={proprios.recarregar} />
         </section>
 
         <div className={folha.pilha}>
@@ -155,7 +157,7 @@ function Ficha({ monstro: m, copiar, editar, apagar }: { monstro: Monstro; copia
       <FichaDoMonstro monstro={m} />
       {m.fonte && <p className="ds-rotulo">Fonte: {m.fonte}</p>}
       <div className={folha.acoes}>
-        <AcoesDoConteudo origem={m.origem} duplicar={copiar} editar={editar} apagar={apagar} />
+        <AcoesDoConteudo key={m.id} item={m} duplicar={copiar} editar={editar} apagar={apagar} />
       </div>
     </section>
   )

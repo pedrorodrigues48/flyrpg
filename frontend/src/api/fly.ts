@@ -5,6 +5,7 @@ import type {
   Anotacao, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, Modo, Opcao,
   Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  ArquivoDeConteudo, CampanhaDoConteudo, ConteudoDaCampanha, Importacao,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -40,6 +41,16 @@ export const conteudos = {
   editar: <T extends keyof DadosPorTipo & TipoDeConteudo>(id: number, pedido: PedidoDeConteudo) =>
     chamar<Conteudo<DadosPorTipo[T]>>(`/conteudos/${id}`, { metodo: 'PUT', corpo: pedido }),
   apagar: (id: number) => chamar<void>(`/conteudos/${id}`, { metodo: 'DELETE' }),
+  campanhas: (id: number) => chamar<CampanhaDoConteudo[]>(`/conteudos/${id}/campanhas`),
+  liberar: (id: number, campanhaId: number) =>
+    chamar<CampanhaDoConteudo[]>(`/conteudos/${id}/campanhas/${campanhaId}`, { metodo: 'PUT' }),
+  retirar: (id: number, campanhaId: number) =>
+    chamar<CampanhaDoConteudo[]>(`/conteudos/${id}/campanhas/${campanhaId}`, { metodo: 'DELETE' }),
+  exportar: (tipo: TipoDeConteudo) => chamar<ArquivoDeConteudo>('/conteudos/exportacao', { consulta: { tipo } }),
+  exportarUm: (id: number) => chamar<ArquivoDeConteudo>(`/conteudos/${id}/exportacao`),
+  modelo: (tipo: TipoDeConteudo) => chamar<ArquivoDeConteudo>('/conteudos/modelo', { consulta: { tipo } }),
+  importar: (tipo: TipoDeConteudo, arquivo: string) =>
+    chamar<Importacao>('/conteudos/importacao', { metodo: 'POST', consulta: { tipo }, texto: arquivo }),
 }
 
 const doPersonagem = (id: number) => `/personagens/${id}`
@@ -191,6 +202,11 @@ export const campanhas = {
     chamar<Campanha>(`/campanhas/${id}/personagem`, { metodo: 'PUT', corpo: { personagemId } }),
   remover: (id: number, membroId: number) =>
     chamar<void>(`/campanhas/${id}/membros/${membroId}`, { metodo: 'DELETE' }),
+  conteudos: (id: number) => chamar<ConteudoDaCampanha[]>(`/campanhas/${id}/conteudos`),
+  aprovarConteudo: (id: number, conteudoId: number) =>
+    chamar<ConteudoDaCampanha[]>(`/campanhas/${id}/conteudos/${conteudoId}`, { metodo: 'PUT' }),
+  tirarConteudo: (id: number, conteudoId: number) =>
+    chamar<ConteudoDaCampanha[]>(`/campanhas/${id}/conteudos/${conteudoId}`, { metodo: 'DELETE' }),
   escudo: (id: number) => chamar<Escudo>(`/campanhas/${id}/escudo`),
   fichaDoMembro: (id: number, membroId: number) => chamar<FichaCompleta>(`/campanhas/${id}/membros/${membroId}/ficha`),
   retratoNaMesa: (id: number, membroId: number) => chamarArquivo(`/campanhas/${id}/membros/${membroId}/retrato`),
