@@ -158,6 +158,15 @@ Idiomas: Abissal, Anão, Aquan, Auran, Celestial, Comum, Dracônico, Druídico, 
 - **Nomes que aparecem dentro de outros itens:** Bolsa sem Fundo (bag of holding), Mochila Prática (handy haversack), Buraco Portátil (portable hole), Trompa Explosiva (horn of blasting), Óleo Escorregadio (oil of slipperiness), Óleo Etéreo (oil of etherealness), Solvente Universal (universal solvent), Cola Soberana (sovereign glue), Esfera da Aniquilação (sphere of annihilation).
 - **Medidas a mais:** −50 °F = −45 °C; 1 onça líquida = 30 ml; 1 quartilho (pint) = meio litro; 1 pé cúbico = 0,028 m³.
 
+## Raças e antecedente
+
+| Inglês | Português | Inglês | Português |
+|---|---|---|---|
+| racial trait | traço (de raça) | draconic ancestry | ancestralidade dracônica |
+| fey ancestry | ancestralidade feérica | breath weapon (draconato) | sopro |
+| trance | transe | clockwork device | mecanismo de corda |
+| resistance to damage | resistência a dano | lifestyle (modest) | estilo de vida (modesto) |
+
 ## Classes
 
 | Inglês | Português | Inglês | Português |

@@ -6,6 +6,7 @@ import { gerarItens } from './itens.mjs'
 import { gerarMagias } from './magias.mjs'
 import { gerarMonstros } from './monstros.mjs'
 import { gerarTalentos } from './talentos.mjs'
+import { gerarTracos } from './tracos.mjs'
 
 gerarArmas()
 gerarItens()
@@ -14,3 +15,4 @@ gerarMonstros()
 gerarClasses()
 gerarTalentos()
 gerarEquipamentoInicial()
+gerarTracos()

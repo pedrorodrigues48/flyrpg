@@ -3,6 +3,7 @@ package br.com.flyrpg.personagem;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -120,9 +121,16 @@ class OrigemPropriaApiTest extends ApiTest {
     }
 
     @Test
-    void aRacaDoSrdNaoGanhaNadaDeNovo() throws Exception {
-        buscar("/api/personagens/" + criarPersonagem(pedro, THORIN) + "/caracteristicas", pedro)
-                .andExpect(jsonPath("$.daOrigem", hasSize(0)));
+    void aRacaDoSrdMostraOTextoDosTracosESemContarDeNovo() throws Exception {
+        String thorin = "/api/personagens/" + criarPersonagem(pedro, THORIN);
+        buscar(thorin + "/caracteristicas", pedro)
+                .andExpect(jsonPath("$.daOrigem[*].nome", contains("Visão no Escuro", "Resiliência Anã", "Conhecimento das Pedras",
+                        "Treinamento de Combate Anão", "Proficiência com Ferramentas", "Tenacidade Anã", "Abrigo dos Fiéis")))
+                .andExpect(jsonPath("$.daOrigem[0].chave").value("raca/anao-da-colina/Visão no Escuro"))
+                .andExpect(jsonPath("$.daOrigem[6].chave").value("antecedente/acolito/Abrigo dos Fiéis"))
+                .andExpect(jsonPath("$.daOrigem[*].contadores[*]", hasSize(0)));
+        // 10 do dado + 3 de CON + 1 da Tenacidade, uma vez só
+        buscar(thorin + "/ficha", pedro).andExpect(jsonPath("$.ficha.pvMaximo").value(14));
     }
 
     @Test

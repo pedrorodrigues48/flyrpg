@@ -60,13 +60,15 @@ public class CaracteristicaService {
     private final CaracteristicasGuardadas guardadas;
     private final GuiasDasClasses guias;
     private final ConteudoService conteudos;
+    private final TracosDaOrigem tracos;
 
     public CaracteristicaService(PersonagemService personagens, CaracteristicasGuardadas guardadas, GuiasDasClasses guias,
-                                 ConteudoService conteudos) {
+                                 ConteudoService conteudos, TracosDaOrigem tracos) {
         this.personagens = personagens;
         this.guardadas = guardadas;
         this.guias = guias;
         this.conteudos = conteudos;
+        this.tracos = tracos;
     }
 
     @Transactional(readOnly = true)
@@ -243,9 +245,17 @@ public class CaracteristicaService {
         }
         return new CaracteristicasDto(classes,
                 semClasse(atuais, Set.of(CaracteristicasDoPersonagem.TALENTOS), contadores, nomesDasMagias),
-                semClasse(atuais, Set.of(CaracteristicasDoPersonagem.RACA, CaracteristicasDoPersonagem.ANTECEDENTE),
-                        contadores, nomesDasMagias),
+                Stream.of(semClasse(atuais, Set.of(CaracteristicasDoPersonagem.RACA), contadores, nomesDasMagias),
+                        doSrd(CaracteristicasDoPersonagem.RACA, personagem.getCodigoDaRaca()),
+                        semClasse(atuais, Set.of(CaracteristicasDoPersonagem.ANTECEDENTE), contadores, nomesDasMagias),
+                        doSrd(CaracteristicasDoPersonagem.ANTECEDENTE, personagem.getCodigoDoAntecedente())).flatMap(List::stream).toList(),
                 pendencias, atuais.foraDaConta());
+    }
+
+    /** Os traços do SRD são só texto: o que eles somam já entrou na ficha pelas regras da raça. */
+    private List<CaracteristicaDto> doSrd(String origem, String codigo) {
+        return tracos.de(codigo).stream().map(t -> new CaracteristicaDto(origem + "/" + codigo + "/" + t.nome(), t.nome(), 1,
+                t.descricao(), false, List.of(), null)).toList();
     }
 
     private static List<CaracteristicaDto> semClasse(CaracteristicasDoPersonagem atuais, Set<String> origens,
