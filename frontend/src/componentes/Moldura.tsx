@@ -29,7 +29,9 @@ export function Moldura() {
         </nav>
         <div className={estilo.conta}>
           <CompendioLateral />
-          <span>{conta?.nome}</span>
+          <NavLink to="/conta" title="Minha conta" className={({ isActive }) => (isActive ? `${estilo.nome} ${estilo.ativo}` : estilo.nome)}>
+            {conta?.nome}
+          </NavLink>
           <button type="button" className="botao-texto" onClick={sair}>
             Sair
           </button>

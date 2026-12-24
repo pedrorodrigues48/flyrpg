@@ -6,7 +6,7 @@ import type {
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, Modo, Opcao,
   Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, PedidoDeNevoa, TabelaAleatoria, Sorteado, Calendario, DataDoMundo, MesDoMundo, NotaDoCalendario, Bau, PedidoDoBau, PedidoDeSorteio, TesouroSorteado, Lojas, PedidoDeLoja, PedidoDePrateleira, GrupoDeItem, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, PersonagemImportado, PersonagemPronto, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   ArquivoDeConteudo, CampanhaDoConteudo, ConteudoDaCampanha, Importacao,
-  TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
+  OQueSome, TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
 export const contas = {
@@ -15,6 +15,11 @@ export const contas = {
   entrar: (email: string, senha: string) =>
     chamar<TokenDeAcesso>('/contas/login', { metodo: 'POST', corpo: { email, senha } }),
   eu: () => chamar<Conta>('/contas/eu'),
+  trocarSenha: (atual: string, nova: string) =>
+    chamar<TokenDeAcesso>('/contas/eu/senha', { metodo: 'PUT', corpo: { atual, nova } }),
+  meusDados: () => chamar<unknown>('/contas/eu/dados'),
+  oQueSome: () => chamar<OQueSome>('/contas/eu/o-que-some'),
+  apagar: (senha: string) => chamar<void>('/contas/eu/apagar', { metodo: 'POST', corpo: { senha } }),
 }
 
 export const ferramentas = {

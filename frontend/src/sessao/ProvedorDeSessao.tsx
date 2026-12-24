@@ -51,8 +51,19 @@ export function ProvedorDeSessao({ children }: { children: ReactNode }) {
     setConta(null)
   }
 
+  async function trocarSenha(atual: string, nova: string) {
+    const acesso = await contas.trocarSenha(atual, nova)
+    guardarToken(acesso.token)
+  }
+
+  async function apagarConta(senha: string) {
+    await contas.apagar(senha)
+    sair()
+    setAviso('Sua conta foi apagada.')
+  }
+
   return (
-    <ContextoDaSessao.Provider value={{ conta, carregando, aviso, entrar, cadastrar, sair }}>
+    <ContextoDaSessao.Provider value={{ conta, carregando, aviso, entrar, cadastrar, sair, trocarSenha, apagarConta }}>
       {children}
     </ContextoDaSessao.Provider>
   )

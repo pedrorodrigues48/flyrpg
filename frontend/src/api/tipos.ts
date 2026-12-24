@@ -31,6 +31,16 @@ export type Atributos = {
 
 // Conta
 export type Conta = { id: number; email: string; nome: string }
+/** O que acontece se a pessoa apagar a conta. */
+export type OQueSome = {
+  personagens: string[]
+  mesasSoMinhas: string[]
+  /** Enquanto houver uma destas, a conta não é apagada. */
+  mesasComOutros: { id: number; nome: string; jogadores: number }[]
+  mesasOndeJogo: string[]
+  conteudos: number
+}
+
 export type TokenDeAcesso = { token: string; tipo: string; expiraEmSegundos: number }
 
 // Compêndio

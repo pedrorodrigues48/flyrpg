@@ -52,6 +52,16 @@
   color: var(--texto-fraco);
 }
 
+.nome {
+  max-width: 12em;
+  overflow: hidden;
+  padding: 6px;
+  border-radius: var(--raio);
+  color: var(--texto);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .conteudo {
   width: 100%;
   max-width: 1240px;

@@ -13,6 +13,7 @@ import { FichaEmLeitura } from './paginas/campanha/FichaEmLeitura'
 import { PaginaDoConvite } from './paginas/campanha/PaginaDoConvite'
 import { PaginaDaCampanha } from './paginas/campanha/PaginaDaCampanha'
 import { Ferramentas } from './paginas/Ferramentas'
+import { MinhaConta } from './paginas/MinhaConta'
 import { PaginaDeDados } from './paginas/PaginaDeDados'
 import { Acesso } from './paginas/acesso/Acesso'
 import { CriarPersonagem } from './paginas/criar/CriarPersonagem'
@@ -45,6 +46,7 @@ export function App() {
           <Route element={<Moldura />}>
             <Route index element={<Personagens />} />
             <Route path="ferramentas" element={<Ferramentas />} />
+            <Route path="conta" element={<MinhaConta />} />
             <Route path="dados" element={<PaginaDeDados />} />
             <Route path="campanhas" element={<Campanhas />} />
             <Route path="campanhas/:id" element={<PaginaDaCampanha />} />

@@ -1,0 +1,33 @@
+.pagina {
+  display: grid;
+  gap: var(--ds-5);
+  max-width: 640px;
+}
+
+.folha {
+  display: grid;
+  gap: var(--ds-3);
+  padding: var(--ds-5);
+}
+
+.folha .botao {
+  justify-self: start;
+}
+
+.lista {
+  display: grid;
+  gap: var(--ds-2);
+  margin: 0;
+  padding-left: var(--ds-4);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--ds-3);
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-2);
+}
