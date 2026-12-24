@@ -11,7 +11,17 @@
 
 Ele confere primeiro as telas (TypeScript, ESLint e os testes do Vitest, em segundos) e depois a API. Diz `OK` ou `QUEBROU`, e mostra qual teste falhou. Os testes da API sobem um PostgreSQL de verdade no Docker (Testcontainers) e apagam tudo no fim.
 
-Na primeira vez, baixe as dependências das telas (uns 35 MB de download): `cd frontend`, `npm install` e `cd ..`.
+Na primeira vez, baixe as dependências das telas (uns 40 MB de download): `cd frontend`, `npm install` e `cd ..`.
+
+### Os testes no navegador
+
+```bash
+./ponta-a-ponta.cmd
+```
+
+O Edge que já vem no Windows abre o FlyRPG sozinho e faz o que uma pessoa faria: cria conta e personagem, entra na mesa com dois navegadores, luta, compra na loja, abre no celular e sem internet. São 16 testes, em uns 2 minutos.
+
+Ele usa um banco próprio, vazio, que some no fim. O seu banco não é lido nem mudado. As portas também são outras (5433, 8090 e 5183).
 
 ## 2. Subir o FlyRPG
 
@@ -74,6 +84,45 @@ Continue com as duas janelas (Ana mestra, Pedro jogador) na página da campanha,
 
 Para ver o WebSocket por dentro: a conexão é `ws://localhost:5173/ws/mesa?campanha=ID&token=...` (o Vite repassa para a API). Sem token válido ou sem ser da campanha, o servidor recusa.
 
+## 3d. Testar a Etapa D inteira, em 3 partes
+
+Cada parte leva até 10 minutos e funciona sozinha. A ordem vai da mais importante para a menos.
+
+### Parte 1 · O que você já tinha e jogar de verdade (10 min)
+
+**Antes de tudo:** `git switch feat/etapa-d`, Docker aberto e `./rodar.cmd`. Nesta primeira vez o seu banco passa da versão 22 para a 34 sozinho: espere o `Started FlyRpgApplication`. Os backups estão em `D:\Projetos\backups-flyrpg`; se algo sair errado, o jeito de voltar está em "Decisões", no [etapa-d.md](etapa-d.md).
+
+1. **Entre de novo.** Os logins antigos deixaram de valer, uma vez só.
+2. **Abra um personagem antigo.** PV, CA, perícias e mochila têm de ser os mesmos de antes. Se aparecer um aviso do que falta escolher (subclasse, por exemplo), é esperado.
+3. **Ataque:** em **Ataques**, clique numa arma. Sai o acerto e o dano de uma vez. Se ele não tiver arma, busque uma no Inventário e clique em **Ganhar**.
+4. **Personagem novo em 10 segundos:** em Personagens, **Usar um pronto**, escolha o Mago. Na aba **Magias**, conjure Raio de Fogo: rola o ataque e o dano.
+5. **Suba o mago para o nível 2**, clique em **Voltar para a ficha** e escolha a subclasse na aba **Características**. Depois abra **XP e nível** e clique em **Desfazer o nível 2**: volta tudo.
+6. **Combate com duas contas** (uma janela normal, uma anônima). O mestre monta um encontro com 2 goblins e começa o combate. O jogador rola a própria iniciativa no topo da campanha.
+7. O mestre abre **Ações** de um goblin, rola a arma dele e aplica o dano no jogador. O PV muda na ficha do jogador sem recarregar.
+8. O mestre abre o registro do combate e clica em **Desfazer**: o PV volta.
+
+### Parte 2 · A mesa do mestre (10 min)
+
+1. **Conteúdo próprio:** com o jogador, abra **Compêndio**, aba Itens, digite um nome que não existe e clique em **Criar "..."**. Salve. Abra o item, clique em **Liberar para a campanha** e peça.
+2. Com o mestre, o botão **Conteúdo** da campanha mostra "1 pedido". Aprove. O item aparece para os dois com a etiqueta "Da campanha".
+3. **Mapa com névoa:** em **Mapa da mesa**, abra **Preparar o mapa** e escolha uma imagem. O jogador vê tudo preto. Clique em **Revelar** e marque uma área: só ela aparece para ele.
+4. **Loja:** em **Lojas**, crie uma, ponha um item e abra para os jogadores. Compre com o jogador: o dinheiro sai e o item entra na mochila.
+5. **Dois cliques rápidos em Comprar:** ou compra dois e paga dois, ou compra um só. Nunca leva dois pagando um.
+6. **Tesouros e baú:** em **Tesouros e baú**, sorteie um tesouro e entregue. Recompense o grupo com XP ou inspiração.
+7. **Calendário** e, em Ferramentas, **Criar tabela** (um resultado por linha) e rolar.
+
+### Parte 3 · Conta, papel e celular (10 min)
+
+1. **PDF:** no fim da ficha, **Ficha em PDF** e depois **Salvar em PDF ou imprimir**.
+2. **Duplicar** e **Exportar arquivo**, no mesmo lugar. Importe o arquivo na lista de personagens.
+3. **Minha conta** (clique no seu nome, no topo): mude para **Claro, pergaminho** e a letra para **Maior**. Volte se preferir.
+4. **Trocar a senha** com a conta aberta em duas janelas: a outra cai ao mudar de tela.
+5. **Baixar meus dados:** abra o arquivo no VS Code. Tem de haver só o que é seu, e nunca a sua senha: a palavra aparece só no aviso do começo.
+6. **Apagar a conta:** use uma conta de teste. Se ela mestra uma campanha com outra pessoa, o FlyRPG avisa e não deixa.
+7. **Teclado,** na ficha: `6` rola um d20, `V` liga a vantagem, `-` tira 1 PV.
+8. **Celular no PC:** aperte F12 e depois Ctrl + Shift + M. Veja a ficha, os dados (com o d100) e a agenda.
+9. **Sem internet:** feche o `./rodar.cmd`. Rode `./ponta-a-ponta.cmd --abrir` (leva 1 a 2 minutos), entre em **http://localhost:5183** e crie uma conta e um personagem: esse banco é outro, vazio, e some no fim. Abra a ficha, pare com Ctrl + C e recarregue a página. A ficha continua lá, só para ler.
+
 ## 4. Testar a API no navegador (Swagger)
 
 Abra **http://localhost:8080/swagger-ui.html**. Cada endpoint tem um botão **Try it out**.
@@ -119,8 +168,10 @@ Os códigos de raças, classes, itens e magias estão no compêndio, que abre se
 | 401 | Sem token, token vencido ou senha errada | Esqueceu o Authorize |
 | 403 | O personagem é de outra pessoa | A Ana tentando ver o Thorin do Pedro |
 | 404 | Não existe | Personagem 999 |
-| 409 | Já existe | Cadastrar o mesmo e-mail duas vezes |
+| 409 | Já existe, ou outra ação chegou junto | Cadastrar o mesmo e-mail duas vezes |
+| 413 | O arquivo é grande demais | Uma imagem de 50 MB |
 | 422 | Quebra uma regra do jogo | Escolher 3 perícias de Guerreiro, conjurar sem espaço |
+| 429 | Muitas senhas erradas | A sexta tentativa em 5 minutos |
 
 Toda resposta de erro tem `title` e `detail`. As de regra do jogo também têm `erros`, com a lista do que está errado.
 
