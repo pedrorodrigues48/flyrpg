@@ -99,6 +99,12 @@ O que uma conversa nova precisa saber.
 - **Push:** a `feat/etapa-d` vai para o GitHub ao fim de cada bloco, para ter cópia e ver o GitHub Actions rodar. Se ele falhar, corrigir. Continua sem merge na `main`.
 - **Blocos 4, 5 e 6: o catálogo do SRD não vai dentro das classes Java** (são mais de 1.000 entradas). Dados e traduções ficam em arquivos JSON em `src/main/resources`, gerados pelo script, e o `CarregadorDoSrd` lê de lá. Os códigos que já existem são mantidos, para não quebrar personagens antigos.
 
+### Ajustes do Pedro para os blocos 7 e 8 (24/12/2026)
+- **Personagem antigo abre com os mesmos números na ficha**, com teste. Se já devia ter escolhido a subclasse, a ficha avisa e deixa escolher.
+- **Antes de mexer nas tabelas de personagem**, ensaiar a migração numa cópia do banco. Não apagar os backups.
+- **Commits pequenos, e este arquivo atualizado durante o bloco**, não só no fim: o limite de uso pode acabar no meio.
+- **Parar no fim do bloco 8**, com o roteiro de teste pendente dos blocos 1 a 8 em até 10 minutos.
+
 ### Bloco 1
 - O `testar.cmd` roda a API e as telas ao mesmo tempo. Nos testes a senha usa BCrypt de custo 4 (`SenhasRapidas`); um teste separado confere o custo 10 de verdade.
 
@@ -153,6 +159,11 @@ O que uma conversa nova precisa saber.
 - A ficha calcula com `PersonagemService.dadosDaFicha`, que junta as escolhas do personagem com o que ele usa (`FonteDoEquipamento`).
 - **Não entra na ficha sozinho:** o que depende de cargas, de uma ação ou da situação. Fica na descrição.
 - Correção que veio junto: a CD de magia no Escudo do Mestre agora sai da ficha, com os itens.
+
+### Bloco 7 (em andamento)
+- **Caminho:** `classes.json` e `subclasses.json`, gerados por `scripts/srd/classes.mjs` a partir de `traducao/classes/*.md`. Características que a fonte repete em vários níveis viram uma só.
+- **O que uma característica pode ter:** efeitos por nível, contador de usos, "ativar" (Fúria), dado extra no dano (Ataque Furtivo) e escolhas (estilo de luta, perícias, magias).
+- **Personagem antigo:** as características automáticas que mudam números (Movimento Rápido, por exemplo) só entram depois que a pessoa aceita num aviso da ficha. O que ela escolhe de propósito entra na hora.
 
 ## Problemas em aberto
 
