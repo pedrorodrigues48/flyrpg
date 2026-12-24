@@ -40,6 +40,9 @@ public interface ConteudoRepository extends JpaRepository<Conteudo, Long> {
     @Query("select c from Conteudo c where c.tipo = :tipo and c.origem = br.com.flyrpg.conteudo.Origem.SRD order by c.nome, c.id")
     List<Conteudo> doSrd(TipoDeConteudo tipo);
 
+    @Query("select c from Conteudo c where c.tipo = :tipo and c.codigo = :codigo and c.origem = br.com.flyrpg.conteudo.Origem.SRD")
+    Optional<Conteudo> doSrd(TipoDeConteudo tipo, String codigo);
+
     String NA_CAMPANHA = """
              c.tipo = :tipo and c.apagadoEm is null and exists (
                select 1 from Liberacao l where l.conteudoId = c.id and l.campanhaId = :campanha

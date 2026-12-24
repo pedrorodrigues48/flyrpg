@@ -1,5 +1,7 @@
 package br.com.flyrpg.combate;
 
+import br.com.flyrpg.regras.dnd5e.Condicao;
+import br.com.flyrpg.regras.dnd5e.Condicoes;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -8,6 +10,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Alguém no combate: um monstro ou um personagem do grupo. */
 @Entity
@@ -36,6 +41,10 @@ public class Combatente {
     @Column(name = "personagem_id")
     private Long personagemId;
 
+    /** Qual monstro é, do SRD ou de alguém; null nos personagens e nos combates de antes da V24. */
+    @Column(name = "conteudo_id", updatable = false)
+    private Long conteudoId;
+
     private Integer iniciativa;
 
     @Column(nullable = false)
@@ -56,8 +65,9 @@ public class Combatente {
     protected Combatente() {
     }
 
-    static Combatente monstro(long combateId, String nome, int modificador, int pv, int ca) {
+    static Combatente monstro(long combateId, long conteudoId, String nome, int modificador, int pv, int ca) {
         Combatente c = new Combatente();
+        c.conteudoId = conteudoId;
         c.combateId = combateId;
         c.tipo = Tipo.MONSTRO;
         c.nome = nome;
@@ -90,6 +100,12 @@ public class Combatente {
         this.condicoes = codigos;
     }
 
+    /** As de um monstro. As do personagem estão na ficha dele. */
+    Condicoes condicoes() {
+        return new Condicoes(condicoes.isBlank() ? Set.of()
+                : Arrays.stream(condicoes.split(",")).map(Condicao::valueOf).collect(Collectors.toSet()), 0);
+    }
+
     public boolean ehMonstro() {
         return tipo == Tipo.MONSTRO;
     }
@@ -104,6 +120,7 @@ public class Combatente {
     public String getNome() { return nome; }
     public Tipo getTipo() { return tipo; }
     public Long getPersonagemId() { return personagemId; }
+    public Long getConteudoId() { return conteudoId; }
     public Integer getIniciativa() { return iniciativa; }
     public int getModificador() { return modificador; }
     public int getPvAtual() { return pvAtual; }

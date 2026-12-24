@@ -1,8 +1,13 @@
 package br.com.flyrpg.combate;
 
+import br.com.flyrpg.bestiario.dto.MonstroDto;
 import br.com.flyrpg.combate.dto.CombateDto;
+import br.com.flyrpg.combate.dto.DanoAplicadoDto;
+import br.com.flyrpg.combate.dto.HabilidadeRoladaDto;
 import br.com.flyrpg.combate.dto.PedidoDeCombate;
 import br.com.flyrpg.combate.dto.PedidoDeCombatente;
+import br.com.flyrpg.combate.dto.PedidoDeDano;
+import br.com.flyrpg.combate.dto.PedidoDeHabilidade;
 import br.com.flyrpg.combate.dto.PedidoDeMonstroNoCombate;
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import jakarta.validation.Valid;
@@ -23,9 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class CombateController {
 
     private final CombateService combate;
+    private final GolpeService golpes;
 
-    public CombateController(CombateService combate) {
+    public CombateController(CombateService combate, GolpeService golpes) {
         this.combate = combate;
+        this.golpes = golpes;
     }
 
     @GetMapping
@@ -65,6 +72,26 @@ public class CombateController {
     public CombateDto mudar(UsuarioLogado eu, @PathVariable long campanhaId, @PathVariable long combatenteId,
                             @Valid @RequestBody PedidoDeCombatente pedido) {
         return combate.mudar(campanhaId, combatenteId, eu.id(), pedido);
+    }
+
+    /** Só o mestre: a ficha do monstro, com as ações e as defesas. */
+    @GetMapping("/combatentes/{combatenteId}/monstro")
+    public MonstroDto monstro(UsuarioLogado eu, @PathVariable long campanhaId, @PathVariable long combatenteId) {
+        return golpes.monstro(campanhaId, combatenteId, eu.id());
+    }
+
+    /** Rola uma ação do monstro: o ataque, se tem, e os danos. Não aplica em ninguém. */
+    @PostMapping("/combatentes/{combatenteId}/habilidades/{posicao}/rolar")
+    public HabilidadeRoladaDto rolar(UsuarioLogado eu, @PathVariable long campanhaId, @PathVariable long combatenteId,
+                                     @PathVariable int posicao, @RequestBody PedidoDeHabilidade pedido) {
+        return golpes.rolar(campanhaId, combatenteId, posicao, eu.id(), pedido);
+    }
+
+    /** Aplica o dano nos alvos, com a resistência, a imunidade e a vulnerabilidade de cada um. */
+    @PostMapping("/dano")
+    public DanoAplicadoDto aplicarDano(UsuarioLogado eu, @PathVariable long campanhaId,
+                                       @Valid @RequestBody PedidoDeDano pedido) {
+        return golpes.aplicar(campanhaId, eu.id(), pedido);
     }
 
     @DeleteMapping("/combatentes/{combatenteId}")

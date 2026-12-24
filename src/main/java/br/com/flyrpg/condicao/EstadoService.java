@@ -52,7 +52,12 @@ public class EstadoService {
 
     @Transactional
     public DanoDto sofrerDano(long personagemId, long usuarioId, int dano, boolean critico) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        return sofrerDanoNaMesa(personagens.doDono(personagemId, usuarioId), dano, critico);
+    }
+
+    /** O mesmo, quando o mestre aplica no combate. Quem chama confere que o personagem está na mesa dele. */
+    @Transactional
+    public DanoDto sofrerDanoNaMesa(Personagem personagem, int dano, boolean critico) {
         PontosDeVida depois = personagem.getPontosDeVida().sofrerDano(dano, pvMaximo(personagem), critico);
         personagem.guardar(depois);
         if (depois.caido() && !depois.morto()) {

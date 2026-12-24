@@ -9,7 +9,6 @@ import br.com.flyrpg.conteudo.ConteudoService;
 import br.com.flyrpg.conteudo.TipoDeConteudo;
 import br.com.flyrpg.regras.dnd5e.Monstro;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
-import br.com.flyrpg.regras.dnd5e.srd.Monstros;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +23,12 @@ public class BestiarioService {
     public BestiarioService(ConteudoService conteudos, CampanhaService campanhas) {
         this.conteudos = conteudos;
         this.campanhas = campanhas;
+    }
+
+    /** Os 334 do SRD, públicos. */
+    @Transactional(readOnly = true)
+    public List<MonstroDto> doSrd() {
+        return conteudos.doSrd(TipoDeConteudo.MONSTRO).stream().map(this::mostrar).toList();
     }
 
     @Transactional(readOnly = true)
@@ -69,12 +74,18 @@ public class BestiarioService {
     /** O monstro de um encontro já salvo: continua valendo mesmo se foi apagado ou saiu da campanha. */
     @Transactional(readOnly = true)
     public MonstroDto monstroEmUso(String codigo, Long id) {
-        return codigo != null ? doSrd(codigo) : conteudos.emUso(id).map(this::mostrar)
+        return codigo != null ? doSrd(codigo) : monstroEmUso(id);
+    }
+
+    /** @param conteudoId um id guardado no banco (num combate, por exemplo), nunca vindo de um pedido */
+    @Transactional(readOnly = true)
+    public MonstroDto monstroEmUso(long conteudoId) {
+        return conteudos.emUso(conteudoId).map(this::mostrar)
                 .orElseThrow(() -> new NaoEncontradoException("Monstro não encontrado"));
     }
 
-    private static MonstroDto doSrd(String codigo) {
-        return Monstros.porCodigo(codigo).map(MonstroDto::doSrd)
+    private MonstroDto doSrd(String codigo) {
+        return conteudos.doSrd(TipoDeConteudo.MONSTRO, codigo).map(this::mostrar)
                 .orElseThrow(() -> new NaoEncontradoException("Monstro do SRD não encontrado: " + codigo));
     }
 
@@ -84,6 +95,6 @@ public class BestiarioService {
     }
 
     private MonstroDto mostrar(Conteudo conteudo) {
-        return MonstroDto.proprio(conteudo.getId(), conteudo.getFonte(), conteudos.paraRegra(conteudo, Monstro.class));
+        return MonstroDto.de(conteudo, conteudos.paraRegra(conteudo, Monstro.class));
     }
 }

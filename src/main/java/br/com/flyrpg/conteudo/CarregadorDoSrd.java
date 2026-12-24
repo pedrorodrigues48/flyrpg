@@ -4,11 +4,11 @@ import br.com.flyrpg.regras.dnd5e.Armadura;
 import br.com.flyrpg.regras.dnd5e.CategoriaDeItem;
 import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.Magia;
+import br.com.flyrpg.regras.dnd5e.Monstro;
 import br.com.flyrpg.regras.dnd5e.srd.Antecedentes;
 import br.com.flyrpg.regras.dnd5e.srd.Armaduras;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import br.com.flyrpg.regras.dnd5e.srd.Equipamentos;
-import br.com.flyrpg.regras.dnd5e.srd.Monstros;
 import br.com.flyrpg.regras.dnd5e.srd.Racas;
 import jakarta.annotation.PostConstruct;
 import java.util.ArrayList;
@@ -21,7 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Copia o catálogo do SRD para a tabela conteudo, toda vez que a API sobe. Raças, classes e antecedentes
- * moram no código; o que é grande (armas, magias...) vem dos arquivos de resources/srd.
+ * moram no código; o que é grande (armas, magias, monstros) vem dos arquivos de resources/srd.
  * Só grava o que é novo ou mudou. Não encosta no que as pessoas criaram.
  */
 @Component
@@ -63,7 +63,7 @@ public class CarregadorDoSrd {
         Classes.todas().forEach(c -> linhas.add(linha(TipoDeConteudo.CLASSE, c.codigo(), c.nome(), c)));
         Antecedentes.todos().forEach(a -> linhas.add(linha(TipoDeConteudo.ANTECEDENTE, a.codigo(), a.nome(), a)));
         doArquivo(TipoDeConteudo.MAGIA, "magias", Magia.class).forEach(linhas::add);
-        Monstros.todos().forEach(m -> linhas.add(linha(TipoDeConteudo.MONSTRO, m.codigo(), m.nome(), m)));
+        doArquivo(TipoDeConteudo.MONSTRO, "monstros", Monstro.class).forEach(linhas::add);
         Equipamentos.todos().forEach(i -> linhas.add(linha(TipoDeConteudo.ITEM, i.codigo(), i.nome(), i)));
         doArquivo(TipoDeConteudo.ITEM, "armas", Item.class).forEach(linhas::add);
         Armaduras.todas().forEach(a -> linhas.add(new Linha(TipoDeConteudo.ITEM, a.codigo(), a.nome(), dadosDa(a))));

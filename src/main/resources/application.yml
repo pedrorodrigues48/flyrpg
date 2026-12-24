@@ -16,6 +16,12 @@ spring:
     # Fecha a conexão com o banco ao fim do service, não da requisição inteira
     open-in-view: false
 
+server:
+  compression:
+    # O bestiário inteiro tem centenas de KB; comprimido, menos de 100
+    enabled: true
+    mime-types: application/json
+
 flyrpg:
   token:
     # Chave que assina os tokens do login, vinda de FLYRPG_TOKEN_SEGREDO (ambiente ou .env).

@@ -70,6 +70,13 @@ public class RolagemService {
         return salvar(usuarioId, personagemId, descricao, expressao, modo, campanhaId, false);
     }
 
+    /** Uma rolagem do mestre na campanha dele. Quem chama confere que é o mestre. */
+    @Transactional
+    public RolagemDto rolarNaCampanha(long usuarioId, long campanhaId, String descricao, String expressao, Modo modo,
+                                      boolean secreta) {
+        return salvar(usuarioId, null, descricao, expressao, modo, campanhaId, secreta);
+    }
+
     private RolagemDto salvar(long usuarioId, Long personagemId, String descricao, String expressao, Modo modo,
                               Long campanhaId, boolean secreta) {
         RolagemSalva salva = new RolagemSalva(usuarioId, personagemId, descricao, rolador.rolar(expressao, modo));

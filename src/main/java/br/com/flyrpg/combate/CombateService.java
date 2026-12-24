@@ -168,7 +168,8 @@ public class CombateService {
             boolean varios = contagem.get(m.nome()) > 1 || antes > 0;
             String nome = varios ? m.nome() + " " + (antes + 1) : m.nome();
             int modificador = Modificadores.de(m.atributos().destreza());
-            combatentes.save(Combatente.monstro(combate.getId(), nome, modificador, m.pv(), m.classeDeArmadura()));
+            combatentes.save(Combatente.monstro(combate.getId(), m.conteudoId(), nome, modificador, m.pv(),
+                    m.classeDeArmadura()));
         }
     }
 
@@ -180,12 +181,12 @@ public class CombateService {
         return campanhas.personagensDaMesa(campanhaId);
     }
 
-    private Combate doCampanha(long campanhaId) {
+    Combate doCampanha(long campanhaId) {
         return combates.findByCampanhaId(campanhaId)
                 .orElseThrow(() -> new NaoEncontradoException("Não há combate em andamento nesta campanha"));
     }
 
-    private Combatente combatente(Combate combate, long id) {
+    Combatente combatente(Combate combate, long id) {
         return combatentes.findByIdAndCombateId(id, combate.getId())
                 .orElseThrow(() -> new NaoEncontradoException("Essa pessoa não está no combate"));
     }
@@ -200,7 +201,7 @@ public class CombateService {
         }).distinct().collect(Collectors.joining(","));
     }
 
-    private CombateDto avisar(Combate combate, Membro eu) {
+    CombateDto avisar(Combate combate, Membro eu) {
         eventos.publishEvent(EventoDaMesa.de(combate.getCampanhaId(), "combate"));
         return mostrar(combate, eu);
     }
@@ -224,13 +225,13 @@ public class CombateService {
         boolean mestre = eu.ehMestre();
         if (c.ehMonstro()) {
             List<String> codigos = c.getCondicoes().isBlank() ? List.of() : Arrays.asList(c.getCondicoes().split(","));
-            return new CombatenteDto(c.getId(), c.getNome(), "MONSTRO", null, c.getIniciativa(),
+            return new CombatenteDto(c.getId(), c.getNome(), "MONSTRO", null, mestre && c.getConteudoId() != null, c.getIniciativa(),
                     mestre ? c.getPvAtual() : null, mestre ? c.getPvMaximo() : null,
                     FaixaDePv.deMonstro(c.getPvAtual(), c.getPvMaximo()), mestre ? c.getClasseDeArmadura() : null,
                     codigos.stream().map(k -> Condicao.valueOf(k).nome()).toList(), codigos);
         }
         if (personagem == null) { // o personagem foi apagado: sobra só o nome
-            return new CombatenteDto(c.getId(), c.getNome(), "PERSONAGEM", null, c.getIniciativa(), null, null,
+            return new CombatenteDto(c.getId(), c.getNome(), "PERSONAGEM", null, false, c.getIniciativa(), null, null,
                     FaixaDePv.CHEIO, null, List.of(), List.of());
         }
         var ficha = personagens.calcularFicha(personagem);
@@ -238,7 +239,7 @@ public class CombateService {
         int maximo = condicoes.pvMaximoCom(ficha.pvMaximo());
         var pv = personagem.getPontosDeVida();
         boolean veOsNumeros = mestre || personagem.ehDe(eu.getUsuarioId());
-        return new CombatenteDto(c.getId(), personagem.getNome(), "PERSONAGEM", personagem.getId(), c.getIniciativa(),
+        return new CombatenteDto(c.getId(), personagem.getNome(), "PERSONAGEM", personagem.getId(), false, c.getIniciativa(),
                 veOsNumeros ? pv.atual() : null, veOsNumeros ? maximo : null, FaixaDePv.de(pv, maximo),
                 mestre ? ficha.classeDeArmadura() : null, CampanhaService.nomesDasCondicoes(condicoes),
                 Arrays.stream(Condicao.values()).filter(condicoes.marcadas()::contains).map(Enum::name).toList());

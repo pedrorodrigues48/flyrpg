@@ -119,6 +119,11 @@ public class ConteudoService {
         return conteudos.doSrd(tipo);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<Conteudo> doSrd(TipoDeConteudo tipo, String codigo) {
+        return conteudos.doSrd(tipo, codigo);
+    }
+
     /** Um item do SRD ou criado por alguém, se esta pessoa pode ver. */
     @Transactional(readOnly = true)
     public Optional<Item> item(String codigo, long usuarioId) {

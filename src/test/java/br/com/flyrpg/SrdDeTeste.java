@@ -9,13 +9,16 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** O catálogo do SRD e a fonte em inglês, para os testes sem Spring compararem um com o outro. */
 public final class SrdDeTeste {
 
-    private static final JsonMapper JSON = JsonMapper.builder().build();
+    /** Como no application.yaml: campo que falta fica com o padrão do Java. */
+    private static final JsonMapper JSON = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).build();
     private static final ConversorDeDados CONVERSOR = new ConversorDeDados(JSON);
 
     private SrdDeTeste() {

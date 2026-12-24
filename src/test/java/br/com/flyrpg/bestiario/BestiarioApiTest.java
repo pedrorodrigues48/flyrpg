@@ -78,4 +78,50 @@ class BestiarioApiTest extends ApiTest {
         trocar(urlDela + "/" + id, outroMestre, GOBLIN_CHEFE).andExpect(status().isNotFound());
         apagar(urlDela + "/" + id, outroMestre).andExpect(status().isNotFound());
     }
+
+    @Test
+    void oBestiarioTemOsMonstrosTodosDoSrdComAsAcoes() throws Exception {
+        api.perform(get("/api/compendio/monstros"))
+                .andExpect(jsonPath("$.length()").value(334))
+                .andExpect(jsonPath("$[?(@.codigo == 'lobo')].habilidades[?(@.nome == 'Mordida')].danos[0].dados").value("2d4+2"))
+                .andExpect(jsonPath("$[?(@.codigo == 'dragao-vermelho-anciao')].voo").value(80));
+    }
+
+    /** Duplicar no bestiário: tudo que o original tem volta igual na cópia. */
+    @Test
+    void osCamposNovosVaoEVoltam() throws Exception {
+        String completo = GOBLIN_CHEFE.replace("\"nd\": \"1\"", """
+                "nd": "1", "armadura": "couro, escudo", "voo": 60, "paira": true, "natacao": 20,
+                "salvaguardas": { "DESTREZA": 4 }, "pericias": { "FURTIVIDADE": 6 },
+                "defesas": [{ "tipo": "RESISTENTE", "danos": ["CORTANTE"], "quando": "SO_NAO_MAGICO" }],
+                "condicoesImunes": ["ENFEITICADO"], "imuneAExaustao": true, "sentidos": "Visão no escuro 18 m",
+                "percepcaoPassiva": 9, "idiomas": "Goblin", "descricao": "Manda nos outros.",
+                "habilidades": [{ "nome": "Sopro", "onde": "ACAO", "uso": "Recarga 5–6", "descricao": "Fumaça.",
+                  "salvaguarda": { "atributo": "CONSTITUICAO", "cd": 11, "aoPassar": "METADE" },
+                  "danos": [{ "dados": "2d6", "tipo": "VENENO", "quando": "SALVAGUARDA" }] }]""");
+        postar(url, mestre, completo).andExpect(status().isCreated());
+
+        buscar(url, mestre).andExpect(jsonPath("$[0].voo").value(60)).andExpect(jsonPath("$[0].paira").value(true))
+                .andExpect(jsonPath("$[0].salvaguardas.DESTREZA").value(4))
+                .andExpect(jsonPath("$[0].pericias.FURTIVIDADE").value(6))
+                .andExpect(jsonPath("$[0].defesas[0].quando").value("SO_NAO_MAGICO"))
+                .andExpect(jsonPath("$[0].condicoesImunes[0]").value("ENFEITICADO"))
+                .andExpect(jsonPath("$[0].habilidades[0].uso").value("Recarga 5–6"))
+                .andExpect(jsonPath("$[0].habilidades[0].salvaguarda.cd").value(11))
+                .andExpect(jsonPath("$[0].habilidades[0].danos[0].dados").value("2d6"));
+        postar(url, mestre, completo.replace("2d6", "muitos")).andExpect(status().is4xxClientError());
+        postar(url, mestre, completo.replace("\"voo\": 60", "\"voo\": 900")).andExpect(status().isUnprocessableEntity());
+    }
+
+    /** O código de um monstro próprio não abre porta para quem não pode ver. */
+    @Test
+    void oCodigoDeUmMonstroProprioNaoServeComoSrd() throws Exception {
+        postar(url, mestre, GOBLIN_CHEFE).andExpect(status().isCreated());
+        String outroMestre = novoJogador("Caio");
+        String dela = "/api/campanhas/" + ler(postar("/api/campanhas", outroMestre, "{ \"nome\": \"Outra\" }"), "$.id");
+
+        postar(dela + "/encontros", outroMestre,
+                "{ \"nome\": \"Espiar\", \"criaturas\": [{ \"codigo\": \"proprio-goblin-chefe\", \"quantidade\": 1 }] }")
+                .andExpect(status().isNotFound());
+    }
 }
