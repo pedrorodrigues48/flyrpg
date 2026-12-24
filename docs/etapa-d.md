@@ -44,7 +44,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 ### Parte 4 · Mesa e mestre
 - [x] 11 · Combate: jogador rola a própria iniciativa, condições com duração em rodadas, aviso de concentração, registro do combate e desfazer
 - [x] 12 · Mapa: imagem de fundo, tamanho da grade, fichas de monstros, névoa que o mestre revela, régua e marcar um ponto para todos
-- [ ] 13 · Loja da campanha, baú do grupo e gerador de tesouro
+- [x] 13 · Loja da campanha, baú do grupo e gerador de tesouro
 - [ ] 14 · Preparação: tabelas aleatórias próprias, calendário do mundo e resumo "na última sessão..."
 - [ ] 15 · Personagens prontos para começar em 1 minuto, duplicar personagem, exportar e importar em JSON, ficha em PDF
 
@@ -252,6 +252,13 @@ O que uma conversa nova precisa saber.
 - **Régua:** cada casa vale 1,5 m e a diagonal conta como uma casa. **Ponto marcado** não fica guardado: só vê quem está com a campanha aberta.
 - O Java não abre WebP: a tela converte a imagem para JPEG antes de mandar (até 2048 px de lado).
 - No celular o mapa rola dentro da própria janela, para a casa ter tamanho de dedo.
+
+### Bloco 13
+- **O SRD não traz as tabelas de tesouro** (são do livro pago, e a fonte não tem). **Decidi por você:** o mestre diz quanto o tesouro vale e quantos itens mágicos quer; o sorteio troca parte do valor por coisas do catálogo e o resto vira moedas, com a soma fechando certinho (`GeradorDeTesouro`). Ele só preenche a entrega: nada é dado até o mestre mandar.
+- **Baú (V32):** o mestre põe, tira e divide as moedas; cada jogador guarda e pega com o próprio personagem, sem pedir licença. Tudo vai para o registro de Tesouros, que a mesa lê. Item com cargas gastas não recarrega ao passar pelo baú.
+- **Lojas:** nascem fechadas, e fechada o jogador recebe 404. O preço de cada item é o do catálogo ou o que o mestre puser (item mágico quase nunca tem preço no SRD). Dá para encher com um grupo inteiro.
+- **Vender para a loja: decidi por você** que cada loja tem a própria porcentagem (começa em 50%; 0 = não compra). Só compra o que tem preço no catálogo, e o vendido sai do jogo, não vai para a prateleira.
+- São até 20 unidades por compra.
 
 ## Problemas em aberto
 
