@@ -57,7 +57,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 - [x] 16 · Conta: trocar senha, limite de tentativas de login, baixar meus dados e apagar conta
 - [x] 17 · Instalar no celular como app (PWA), com a ficha abrindo sem internet só para leitura
 - [x] 18 · Item 4 "Qualidade" da Evolução do design (instruções locais do projeto): fazer o que faltar
-- [ ] 19 · Testes de ponta a ponta dos fluxos principais (usar o Edge já instalado, sem baixar navegador) e revisão de segurança e de desempenho
+- [x] 19 · Testes de ponta a ponta dos fluxos principais (usar o Edge já instalado, sem baixar navegador) e revisão de segurança e de desempenho
 - [ ] 20 · README com prints, `docs/como-testar.md` e `docs/estudo.md` atualizados
 
 **Parada: fim do bloco 20**
@@ -324,6 +324,25 @@ O que uma conversa nova precisa saber.
 - **Toque:** em tela de toque, botões e linhas têm pelo menos 40 a 44 px. No mouse, nada mudou. As abas da ficha ficam em duas linhas de três, e um botão "Dados" leva à bandeja, que no celular fica no fim da página.
 - **d100 e agenda:** corrigidos. Um teste no navegador confere os dois e abre 21 telas no celular, com letra normal e maior, para acusar qualquer uma que role de lado.
 - **Carregando** virou um esqueleto que só aparece se demorar. Se uma tela quebrar, a pessoa vê um aviso e dois botões, não uma página em branco. Erro interno e endereço errado respondem em português.
+
+### Bloco 19
+- **Quem pode o quê:** o `QuemPodeOQueTest` tem uma tabela com as 208 rotas da API e testa cada uma sem login, com alguém de fora, com um jogador da mesa e com o endereço de outra campanha. Nenhuma deixou passar quem não devia. Uma rota nova que não entre na tabela quebra o teste.
+- **Corrigido, com teste:**
+  - quem saía ou era tirado da campanha continuava ouvindo a mesa ao vivo até fechar a tela; agora a conexão cai na hora, e também quando a campanha é apagada;
+  - dois pedidos iguais no mesmo instante (dois cliques em "Criar conta" ou "Começar combate") davam erro 500; agora o segundo recebe um aviso em português;
+  - um pedido gigante era lido inteiro na memória; agora, se passa de 12 MB, é recusado antes;
+  - senha com muitos acentos ou emojis (mais de 72 bytes) dava a mensagem em inglês.
+- **Navegador:** 16 testes, com o Edge que já vem no Windows. Os novos fazem o caminho inteiro: criar personagem, diário, convite, chat, rolagem e handout ao vivo em dois navegadores, combate e loja. Rodar: `node scripts/ponta-a-ponta.mjs`.
+- **Desempenho:** a campanha, o combate e o Escudo do Mestre faziam 7 consultas por jogador. Com `default_batch_fetch_size`, uma mesa de 6 jogadores caiu de 52 para 32 consultas.
+- **Ficou para antes de hospedar** (nada disso é problema com o FlyRPG só no PC):
+  - o token da mesa ao vivo vai no endereço (o navegador não deixa mandar cabeçalho no WebSocket) e apareceria no log de acesso do servidor;
+  - o cadastro diz se um e-mail já existe, e não há limite de contas novas nem de chutes espalhados por várias contas;
+  - o Swagger é público; faltam os cabeçalhos de segurança do servidor das telas; e `FLYRPG_PROXIES` precisa do endereço do proxy.
+- **Ficou, sem pressa:**
+  - o aviso "mudou algo" chega aos jogadores mesmo quando o mestre só mexeu em algo privado (o conteúdo não vai junto);
+  - quem é tirado da campanha com a tela aberta continua vendo o que já estava nela até recarregar;
+  - 3 consultas pequenas por jogador no Escudo e no combate;
+  - as telas são um arquivo só, de 173 KB comprimido. Se crescer muito, dá para dividir por tela.
 
 ## Problemas em aberto
 
