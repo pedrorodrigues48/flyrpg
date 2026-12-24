@@ -56,8 +56,8 @@ public class TesouroService {
                 throw new RegraVioladaException(List.of("Um dos jogadores ainda não escolheu personagem"));
             }
             Personagem personagem = personagens.porIds(List.of(membro.getPersonagemId())).get(0);
-            String entregue = inventarios.receberTesouro(personagem, new Bolsa(e.pc(), e.pp(), e.pe(), e.po(), e.pl()),
-                    e.itens());
+            String entregue = inventarios.receberTesouro(usuarioId, personagem,
+                    new Bolsa(e.pc(), e.pp(), e.pe(), e.po(), e.pl()), e.itens());
             if (entregue.isBlank()) {
                 throw new RegraVioladaException(List.of("A entrega para " + personagem.getNome() + " está vazia"));
             }

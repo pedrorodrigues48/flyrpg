@@ -1,0 +1,163 @@
+package br.com.flyrpg.conteudo;
+
+import br.com.flyrpg.comum.NaoEncontradoException;
+import br.com.flyrpg.comum.ProibidoException;
+import br.com.flyrpg.conteudo.dto.ConteudoDto;
+import br.com.flyrpg.conteudo.dto.PedidoDeConteudo;
+import br.com.flyrpg.regras.dnd5e.CodigoProprio;
+import br.com.flyrpg.regras.dnd5e.Efeito;
+import br.com.flyrpg.regras.dnd5e.Item;
+import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** O conteúdo do SRD e o que cada pessoa cria. Quem não pode ver recebe 404, como se não existisse. */
+@Service
+public class ConteudoService {
+
+    private final ConteudoRepository conteudos;
+    private final LiberacaoRepository liberacoes;
+    private final ConversorDeDados conversor;
+    private final Map<TipoDeConteudo, FormatoDeConteudo> formatos;
+
+    public ConteudoService(ConteudoRepository conteudos, LiberacaoRepository liberacoes, ConversorDeDados conversor,
+                           List<FormatoDeConteudo> formatos) {
+        this.conteudos = conteudos;
+        this.liberacoes = liberacoes;
+        this.conversor = conversor;
+        this.formatos = formatos.stream().collect(Collectors.toMap(FormatoDeConteudo::tipo, Function.identity()));
+    }
+
+    /** O SRD, o que é da pessoa e o que foi aprovado nas campanhas dela, na mesma lista. */
+    @Transactional(readOnly = true)
+    public List<ConteudoDto> listar(long usuarioId, TipoDeConteudo tipo) {
+        return conteudos.visiveis(tipo, usuarioId).stream().map(c -> mostrar(c, usuarioId)).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ConteudoDto ver(long id, long usuarioId) {
+        return mostrar(visivel(id, usuarioId), usuarioId);
+    }
+
+    @Transactional
+    public ConteudoDto criar(long usuarioId, TipoDeConteudo tipo, PedidoDeConteudo pedido) {
+        return mostrar(guardar(usuarioId, tipo, pedido), usuarioId);
+    }
+
+    @Transactional
+    public ConteudoDto editar(long id, long usuarioId, PedidoDeConteudo pedido) {
+        return mostrar(reescrever(id, usuarioId, pedido), usuarioId);
+    }
+
+    /** Some das listas, mas continua no banco: quem já usa não perde nada. */
+    @Transactional
+    public void apagar(long id, long usuarioId) {
+        doDono(id, usuarioId).apagar();
+    }
+
+    // ---------- Para os outros módulos ----------
+
+    @Transactional
+    public Conteudo guardar(long usuarioId, TipoDeConteudo tipo, PedidoDeConteudo pedido) {
+        Map<String, Object> dados = formato(tipo).conferir(pedido.nome(), pedido.dados());
+        conferir(pedido.efeitos());
+        return conteudos.save(new Conteudo(usuarioId, tipo, codigoLivre(tipo, pedido.nome()), pedido.nome(),
+                pedido.fonte(), dados, pedido.efeitos()));
+    }
+
+    @Transactional
+    public Conteudo reescrever(long id, long usuarioId, PedidoDeConteudo pedido) {
+        Conteudo conteudo = doDono(id, usuarioId);
+        Map<String, Object> dados = formato(conteudo.getTipo()).conferir(pedido.nome(), pedido.dados());
+        conferir(pedido.efeitos());
+        conteudo.reescrever(pedido.nome(), pedido.fonte(), dados, pedido.efeitos());
+        return conteudo;
+    }
+
+    /** O mestre pôs direto na campanha dele: já nasce aprovado. Quem chama confere que é o mestre. */
+    @Transactional
+    public void liberarAprovado(Conteudo conteudo, long campanhaId) {
+        liberacoes.save(new Liberacao(conteudo.getId(), campanhaId, Situacao.APROVADO));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Conteudo> daCampanha(long campanhaId, TipoDeConteudo tipo) {
+        return conteudos.daCampanha(campanhaId, tipo);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Conteudo> daCampanha(long campanhaId, TipoDeConteudo tipo, long id) {
+        return conteudos.daCampanha(campanhaId, tipo, id);
+    }
+
+    /**
+     * O que alguém já usa (um encontro salvo, por exemplo), mesmo apagado ou fora da campanha.
+     * Só para ids que vieram do banco, nunca de um pedido.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Conteudo> emUso(long id) {
+        return conteudos.findById(id);
+    }
+
+    /** Um item criado por alguém, se esta pessoa pode ver. */
+    @Transactional(readOnly = true)
+    public Optional<Item> item(String codigo, long usuarioId) {
+        return conteudos.visivelPorCodigo(TipoDeConteudo.ITEM, codigo, usuarioId)
+                .filter(c -> c.getOrigem() == Origem.USUARIO)
+                .map(c -> paraRegra(c, Item.class));
+    }
+
+    public <T> T paraRegra(Conteudo conteudo, Class<T> classe) {
+        return conversor.paraRegra(conteudo.getCodigo(), conteudo.getNome(), conteudo.getDados(), classe);
+    }
+
+    // ---------- Por dentro ----------
+
+    private Conteudo visivel(long id, long usuarioId) {
+        return conteudos.visivel(id, usuarioId).orElseThrow(() -> new NaoEncontradoException("Conteúdo não encontrado"));
+    }
+
+    private Conteudo doDono(long id, long usuarioId) {
+        Conteudo conteudo = visivel(id, usuarioId);
+        if (!conteudo.ehDe(usuarioId)) {
+            throw new ProibidoException("Só quem criou pode mudar. Duplique para fazer a sua versão");
+        }
+        return conteudo;
+    }
+
+    private FormatoDeConteudo formato(TipoDeConteudo tipo) {
+        FormatoDeConteudo formato = formatos.get(tipo);
+        if (formato == null) {
+            throw new RegraVioladaException(List.of("Ainda não dá para criar conteúdo do tipo " + tipo));
+        }
+        return formato;
+    }
+
+    private static void conferir(List<Efeito> efeitos) {
+        List<String> erros = efeitos.stream().flatMap(e -> e.erros().stream()).distinct().toList();
+        if (!erros.isEmpty()) {
+            throw new RegraVioladaException(erros);
+        }
+    }
+
+    /** O código sai do nome. Se já tem dono, ganha um final sorteado, que não conta nada sobre os outros. */
+    private String codigoLivre(TipoDeConteudo tipo, String nome) {
+        String codigo = CodigoProprio.de(nome);
+        return conteudos.existsByTipoAndCodigo(tipo, codigo)
+                ? codigo + "-" + UUID.randomUUID().toString().substring(0, 8) : codigo;
+    }
+
+    private ConteudoDto mostrar(Conteudo c, long usuarioId) {
+        FormatoDeConteudo formato = formatos.get(c.getTipo());
+        ConteudoDto.DeOnde deOnde = c.getOrigem() == Origem.SRD ? ConteudoDto.DeOnde.SRD
+                : c.ehDe(usuarioId) ? ConteudoDto.DeOnde.MEU : ConteudoDto.DeOnde.CAMPANHA;
+        return new ConteudoDto(c.getId(), c.getTipo(), c.getCodigo(), c.getNome(), deOnde, c.getFonte(),
+                formato == null ? c.getDados() : formato.mostrar(c.getDados()), c.getEfeitos());
+    }
+}

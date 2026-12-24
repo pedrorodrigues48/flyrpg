@@ -1,0 +1,45 @@
+package br.com.flyrpg.conteudo;
+
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+/**
+ * Toda leitura feita a pedido de alguém passa por uma consulta "visível": do SRD, da própria pessoa,
+ * ou aprovado numa campanha dela. Monstro de campanha é segredo do mestre: jogador nunca recebe.
+ */
+public interface ConteudoRepository extends JpaRepository<Conteudo, Long> {
+
+    String VISIVEL = """
+             c.apagadoEm is null and (c.origem = br.com.flyrpg.conteudo.Origem.SRD or c.donoId = :usuario or exists (
+               select 1 from Liberacao l join Membro m on m.campanhaId = l.campanhaId
+                where l.conteudoId = c.id and m.usuarioId = :usuario
+                  and l.situacao = br.com.flyrpg.conteudo.Situacao.APROVADO
+                  and (c.tipo <> br.com.flyrpg.conteudo.TipoDeConteudo.MONSTRO
+                       or m.papel = br.com.flyrpg.campanha.Papel.MESTRE)))
+            """;
+
+    @Query("select c from Conteudo c where c.tipo = :tipo and" + VISIVEL + "order by c.nome, c.id")
+    List<Conteudo> visiveis(TipoDeConteudo tipo, long usuario);
+
+    @Query("select c from Conteudo c where c.id = :id and" + VISIVEL)
+    Optional<Conteudo> visivel(long id, long usuario);
+
+    @Query("select c from Conteudo c where c.tipo = :tipo and c.codigo = :codigo and" + VISIVEL)
+    Optional<Conteudo> visivelPorCodigo(TipoDeConteudo tipo, String codigo, long usuario);
+
+    String NA_CAMPANHA = """
+             c.tipo = :tipo and c.apagadoEm is null and exists (
+               select 1 from Liberacao l where l.conteudoId = c.id and l.campanhaId = :campanha
+                  and l.situacao = br.com.flyrpg.conteudo.Situacao.APROVADO)
+            """;
+
+    @Query("select c from Conteudo c where" + NA_CAMPANHA + "order by c.nome, c.id")
+    List<Conteudo> daCampanha(long campanha, TipoDeConteudo tipo);
+
+    @Query("select c from Conteudo c where c.id = :id and" + NA_CAMPANHA)
+    Optional<Conteudo> daCampanha(long campanha, TipoDeConteudo tipo, long id);
+
+    boolean existsByTipoAndCodigo(TipoDeConteudo tipo, String codigo);
+}

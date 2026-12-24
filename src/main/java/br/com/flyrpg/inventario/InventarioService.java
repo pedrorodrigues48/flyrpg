@@ -1,5 +1,9 @@
 package br.com.flyrpg.inventario;
 
+import br.com.flyrpg.conteudo.Conteudo;
+import br.com.flyrpg.conteudo.ConteudoService;
+import br.com.flyrpg.conteudo.TipoDeConteudo;
+import br.com.flyrpg.conteudo.dto.PedidoDeConteudo;
 import br.com.flyrpg.inventario.dto.InventarioDto;
 import br.com.flyrpg.inventario.dto.PedidoDeEquipamento;
 import br.com.flyrpg.inventario.dto.PedidoDeItem;
@@ -35,10 +39,13 @@ public class InventarioService {
 
     private final PersonagemService personagens;
     private final ItemGuardadoRepository itens;
+    private final ConteudoService conteudos;
 
-    public InventarioService(PersonagemService personagens, ItemGuardadoRepository itens) {
+    public InventarioService(PersonagemService personagens, ItemGuardadoRepository itens,
+                             ConteudoService conteudos) {
         this.personagens = personagens;
         this.itens = itens;
+        this.conteudos = conteudos;
     }
 
     @Transactional(readOnly = true)
@@ -49,21 +56,28 @@ public class InventarioService {
 
     @Transactional
     public InventarioDto ganhar(long personagemId, long usuarioId, PedidoDeItem pedido) {
-        ItemNoInventario item = doCatalogo(pedido.codigo(), pedido.quantidade());
+        ItemNoInventario item = doCatalogo(pedido.codigo(), pedido.quantidade(), usuarioId);
         return mudar(personagemId, usuarioId, inventario -> inventario.adicionar(item));
     }
 
+    /** Um item inventado na hora: entra no inventário e fica guardado entre os itens da pessoa. */
     @Transactional
     public InventarioDto ganharProprio(long personagemId, long usuarioId, PedidoDeItemProprio pedido) {
         ItemNoInventario item = ItemNoInventario.proprio(pedido.nome().strip(), pedido.peso(), pedido.unidade(),
                 pedido.quantidade());
-        return mudar(personagemId, usuarioId, inventario -> inventario.adicionar(item));
+        personagens.doDono(personagemId, usuarioId); // antes de criar qualquer coisa
+        Conteudo criado = conteudos.guardar(usuarioId, TipoDeConteudo.ITEM, new PedidoDeConteudo(item.nome(), null,
+                Map.of("pesoEmLibras", item.pesoUnitarioEmLibras()), null));
+        return mudar(personagemId, usuarioId,
+                inventario -> inventario.adicionar(item.comCodigo(criado.getCodigo())));
     }
 
     @Transactional
     public InventarioDto comprar(long personagemId, long usuarioId, PedidoDeItem pedido) {
-        Item item = Equipamentos.porCodigo(pedido.codigo()).orElseThrow(() -> new RegraVioladaException(List.of(
-                "Esse item não está à venda no catálogo: " + pedido.codigo())));
+        Item item = Equipamentos.porCodigo(pedido.codigo())
+                .or(() -> conteudos.item(pedido.codigo(), usuarioId).filter(proprio -> proprio.preco() != null))
+                .orElseThrow(() -> new RegraVioladaException(List.of(
+                        "Esse item não está à venda no catálogo: " + pedido.codigo())));
         return mudar(personagemId, usuarioId, inventario -> inventario.comprar(item, pedido.quantidade()));
     }
 
@@ -104,9 +118,11 @@ public class InventarioService {
     /**
      * O mestre entrega um tesouro a um personagem da mesa. Quem chama já conferiu que o mestre pode.
      * Devolve o que foi entregue, em texto, para o registro do tesouro.
+     *
+     * @param quemEntrega os itens podem ser do SRD ou dos que esta pessoa vê
      */
     @Transactional
-    public String receberTesouro(Personagem personagem, Bolsa moedas, List<PedidoDeItem> pedidos) {
+    public String receberTesouro(long quemEntrega, Personagem personagem, Bolsa moedas, List<PedidoDeItem> pedidos) {
         Inventario inventario = carregar(personagem);
         List<String> partes = new java.util.ArrayList<>();
         for (Moeda moeda : Moeda.values()) {
@@ -116,7 +132,7 @@ public class InventarioService {
             }
         }
         for (PedidoDeItem pedido : pedidos) {
-            ItemNoInventario item = doCatalogo(pedido.codigo(), pedido.quantidade());
+            ItemNoInventario item = doCatalogo(pedido.codigo(), pedido.quantidade(), quemEntrega);
             inventario = inventario.adicionar(item);
             partes.add(pedido.quantidade() + "× " + item.nome());
         }
@@ -162,11 +178,12 @@ public class InventarioService {
         personagem.vestir(aindaTemArmadura ? personagem.getArmaduraVestida() : null, aindaTemEscudo);
     }
 
-    private static ItemNoInventario doCatalogo(String codigo, int quantidade) {
+    private ItemNoInventario doCatalogo(String codigo, int quantidade, long usuarioId) {
         return Equipamentos.porCodigo(codigo)
                 .map(item -> ItemNoInventario.de(item, quantidade))
                 .or(() -> Armaduras.porCodigo(codigo)
                         .map(armadura -> ItemNoInventario.de(armadura).comQuantidade(quantidade)))
+                .or(() -> conteudos.item(codigo, usuarioId).map(item -> ItemNoInventario.de(item, quantidade)))
                 .orElseThrow(() -> new RegraVioladaException(List.of("Item não existe no catálogo: " + codigo)));
     }
 

@@ -1,0 +1,58 @@
+package br.com.flyrpg.conteudo;
+
+import br.com.flyrpg.comum.seguranca.UsuarioLogado;
+import br.com.flyrpg.conteudo.dto.ConteudoDto;
+import br.com.flyrpg.conteudo.dto.PedidoDeConteudo;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** O compêndio de quem está logado: o SRD junto com o que a pessoa criou e o das campanhas dela. */
+@RestController
+@RequestMapping("/api/conteudos")
+public class ConteudoController {
+
+    private final ConteudoService conteudos;
+
+    public ConteudoController(ConteudoService conteudos) {
+        this.conteudos = conteudos;
+    }
+
+    @GetMapping
+    public List<ConteudoDto> listar(UsuarioLogado eu, @RequestParam TipoDeConteudo tipo) {
+        return conteudos.listar(eu.id(), tipo);
+    }
+
+    @GetMapping("/{id}")
+    public ConteudoDto ver(UsuarioLogado eu, @PathVariable long id) {
+        return conteudos.ver(id, eu.id());
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ConteudoDto criar(UsuarioLogado eu, @RequestParam TipoDeConteudo tipo,
+                             @Valid @RequestBody PedidoDeConteudo pedido) {
+        return conteudos.criar(eu.id(), tipo, pedido);
+    }
+
+    @PutMapping("/{id}")
+    public ConteudoDto editar(UsuarioLogado eu, @PathVariable long id, @Valid @RequestBody PedidoDeConteudo pedido) {
+        return conteudos.editar(id, eu.id(), pedido);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void apagar(UsuarioLogado eu, @PathVariable long id) {
+        conteudos.apagar(id, eu.id());
+    }
+}

@@ -43,12 +43,19 @@ public abstract class ApiTest {
     @BeforeEach
     void comecarDoZero() {
         dados.esquecer();
+        // O SRD entrou quando a API subiu: fica uma cópia fora do "public" para voltar depois da limpeza
+        banco.execute("create schema if not exists copia");
+        banco.execute("create table if not exists copia.srd as select * from conteudo where origem = 'SRD'");
         List<String> tabelas = banco.queryForList(
                 "select tablename from pg_tables where schemaname = 'public' and tablename <> 'flyway_schema_history'",
                 String.class);
         if (!tabelas.isEmpty()) {
             banco.execute("truncate " + String.join(", ", tabelas) + " restart identity cascade");
         }
+        banco.execute("""
+                insert into conteudo (tipo, codigo, nome, origem, fonte, dados)
+                select tipo, codigo, nome, origem, fonte, dados from copia.srd order by id
+                """);
     }
 
     /** Cadastra "nome@flyrpg.dev", faz login e devolve o token pronto pro cabeçalho. */

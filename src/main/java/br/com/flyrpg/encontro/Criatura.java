@@ -10,8 +10,8 @@ public class Criatura {
     @Column(name = "codigo_srd")
     private String codigoSrd;
 
-    @Column(name = "monstro_proprio_id")
-    private Long monstroProprioId;
+    @Column(name = "conteudo_id")
+    private Long conteudoId;
 
     @Column(nullable = false)
     private int quantidade;
@@ -19,9 +19,9 @@ public class Criatura {
     protected Criatura() {
     }
 
-    public Criatura(String codigoSrd, Long monstroProprioId, int quantidade) {
+    public Criatura(String codigoSrd, Long conteudoId, int quantidade) {
         this.codigoSrd = codigoSrd;
-        this.monstroProprioId = monstroProprioId;
+        this.conteudoId = conteudoId;
         this.quantidade = quantidade;
     }
 
@@ -29,8 +29,8 @@ public class Criatura {
         return codigoSrd;
     }
 
-    public Long getMonstroProprioId() {
-        return monstroProprioId;
+    public Long getConteudoId() {
+        return conteudoId;
     }
 
     public int getQuantidade() {

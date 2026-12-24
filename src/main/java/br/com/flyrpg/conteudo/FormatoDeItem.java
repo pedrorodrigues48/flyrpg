@@ -1,0 +1,49 @@
+package br.com.flyrpg.conteudo;
+
+import br.com.flyrpg.regras.dnd5e.CategoriaDeItem;
+import br.com.flyrpg.regras.dnd5e.Item;
+import br.com.flyrpg.regras.dnd5e.ItemNoInventario;
+import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.stereotype.Component;
+
+/** O peso fica guardado em libras; quem cria pode mandar "pesoEmQuilos" no lugar de "pesoEmLibras". */
+@Component
+public class FormatoDeItem implements FormatoDeConteudo {
+
+    private final ConversorDeDados conversor;
+
+    public FormatoDeItem(ConversorDeDados conversor) {
+        this.conversor = conversor;
+    }
+
+    @Override
+    public TipoDeConteudo tipo() {
+        return TipoDeConteudo.ITEM;
+    }
+
+    @Override
+    public Map<String, Object> conferir(String nome, Map<String, Object> dados) {
+        if (nome.length() > ItemNoInventario.TAMANHO_MAXIMO_DO_NOME) {
+            throw new RegraVioladaException(List.of(
+                    "O nome do item pode ter até " + ItemNoInventario.TAMANHO_MAXIMO_DO_NOME + " letras"));
+        }
+        Map<String, Object> completo = new LinkedHashMap<>(dados);
+        if (completo.get("pesoEmLibras") == null && completo.get("pesoEmQuilos") instanceof Number quilos) {
+            completo.put("pesoEmLibras", UnidadeDePeso.KG.paraLibras(quilos.doubleValue()));
+        }
+        // Armas e armaduras próprias precisam de campos que ainda não existem aqui
+        completo.put("categoria", CategoriaDeItem.PROPRIO.name());
+        return conversor.paraDados(conversor.paraRegra("item", nome, completo, Item.class));
+    }
+
+    @Override
+    public Map<String, Object> mostrar(Map<String, Object> dados) {
+        Map<String, Object> visao = new LinkedHashMap<>(dados);
+        visao.put("pesoEmQuilos", UnidadeDePeso.KG.deLibras(((Number) dados.get("pesoEmLibras")).doubleValue()));
+        return visao;
+    }
+}

@@ -1,11 +1,15 @@
 package br.com.flyrpg.bestiario.dto;
 
+import br.com.flyrpg.conteudo.dto.PedidoDeConteudo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public record PedidoDeMonstro(
         @NotBlank(message = "Dê um nome ao monstro") @Size(max = 80, message = "O nome pode ter até 80 caracteres")
@@ -44,12 +48,33 @@ public record PedidoDeMonstro(
         String nd,
 
         @Size(max = 20_000, message = "Ações e traços podem ter até 20 mil caracteres")
-        String acoes) {
+        String acoes,
+
+        @Size(max = 120, message = "A fonte pode ter até 120 caracteres")
+        @Schema(description = "Opcional: o livro e a página")
+        String fonte) {
 
     public PedidoDeMonstro {
         nome = nome == null ? null : nome.strip();
         alinhamento = alinhamento == null ? "" : alinhamento.strip();
         dadosDeVida = dadosDeVida == null ? "" : dadosDeVida.strip();
         acoes = acoes == null ? "" : acoes;
+    }
+
+    /** O mesmo pedido no formato da tabela conteudo, que guarda qualquer tipo. */
+    public PedidoDeConteudo paraConteudo() {
+        Map<String, Object> dados = new LinkedHashMap<>();
+        dados.put("tamanho", tamanho);
+        dados.put("tipo", tipo);
+        dados.put("alinhamento", alinhamento);
+        dados.put("classeDeArmadura", classeDeArmadura);
+        dados.put("pv", pv);
+        dados.put("dadosDeVida", dadosDeVida);
+        dados.put("deslocamento", deslocamento);
+        dados.put("atributos", Map.of("forca", forca, "destreza", destreza, "constituicao", constituicao,
+                "inteligencia", inteligencia, "sabedoria", sabedoria, "carisma", carisma));
+        dados.put("nd", nd);
+        dados.put("acoes", acoes);
+        return new PedidoDeConteudo(nome, fonte, dados, List.of());
     }
 }

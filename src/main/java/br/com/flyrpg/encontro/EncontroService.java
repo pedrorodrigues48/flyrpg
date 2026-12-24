@@ -37,15 +37,15 @@ public class EncontroService {
     @Transactional
     public EncontroDto criar(long campanhaId, long usuarioId, PedidoDeEncontro pedido) {
         campanhas.doMestre(campanhaId, usuarioId);
-        List<Criatura> criaturas = conferir(campanhaId, pedido.criaturas());
+        List<Criatura> criaturas = conferir(campanhaId, pedido.criaturas(), List.of());
         return mostrar(encontros.save(new Encontro(campanhaId, pedido.nome(), criaturas)));
     }
 
     @Transactional
     public EncontroDto editar(long campanhaId, long encontroId, long usuarioId, PedidoDeEncontro pedido) {
         campanhas.doMestre(campanhaId, usuarioId);
-        List<Criatura> criaturas = conferir(campanhaId, pedido.criaturas());
         Encontro encontro = daCampanha(campanhaId, encontroId);
+        List<Criatura> criaturas = conferir(campanhaId, pedido.criaturas(), encontro.getCriaturas());
         encontro.reescrever(pedido.nome(), criaturas);
         return mostrar(encontro);
     }
@@ -60,7 +60,7 @@ public class EncontroService {
     @Transactional(readOnly = true)
     public EncontroDto avaliar(long campanhaId, long usuarioId, List<PedidoDeCriatura> pedidas) {
         campanhas.doMestre(campanhaId, usuarioId);
-        return montar(campanhaId, null, "", conferir(campanhaId, pedidas));
+        return montar(campanhaId, null, "", conferir(campanhaId, pedidas, List.of()));
     }
 
     /** As criaturas do encontro já resolvidas em monstros, para o rastreador de iniciativa. */
@@ -69,13 +69,17 @@ public class EncontroService {
         Encontro encontro = daCampanha(campanhaId, encontroId);
         return encontro.getCriaturas().stream()
                 .flatMap(c -> java.util.Collections.nCopies(c.getQuantidade(),
-                        bestiario.monstro(campanhaId, c.getCodigoSrd(), c.getMonstroProprioId())).stream())
+                        bestiario.monstroEmUso(c.getCodigoSrd(), c.getConteudoId())).stream())
                 .toList();
     }
 
-    private List<Criatura> conferir(long campanhaId, List<PedidoDeCriatura> pedidas) {
+    /** 404 se um monstro não existe ou não é da campanha, a não ser que já estivesse no encontro. */
+    private List<Criatura> conferir(long campanhaId, List<PedidoDeCriatura> pedidas, List<Criatura> jaNoEncontro) {
         return pedidas.stream().map(p -> {
-            MonstroDto monstro = bestiario.monstro(campanhaId, p.codigo(), p.monstroId()); // 404 se não existe
+            boolean jaEstava = p.codigo() == null && p.monstroId() != null
+                    && jaNoEncontro.stream().anyMatch(c -> p.monstroId().equals(c.getConteudoId()));
+            MonstroDto monstro = jaEstava ? bestiario.monstroEmUso(null, p.monstroId())
+                    : bestiario.monstro(campanhaId, p.codigo(), p.monstroId());
             return p.codigo() != null
                     ? new Criatura(monstro.codigo(), null, p.quantidade())
                     : new Criatura(null, monstro.id(), p.quantidade());
@@ -93,8 +97,8 @@ public class EncontroService {
 
     private EncontroDto montar(long campanhaId, Long id, String nome, List<Criatura> criaturas) {
         List<CriaturaDto> linhas = criaturas.stream().map(c -> {
-            MonstroDto m = bestiario.monstro(campanhaId, c.getCodigoSrd(), c.getMonstroProprioId());
-            return new CriaturaDto(c.getCodigoSrd(), c.getMonstroProprioId(), m.nome(), m.nd(), m.xp(), c.getQuantidade());
+            MonstroDto m = bestiario.monstroEmUso(c.getCodigoSrd(), c.getConteudoId());
+            return new CriaturaDto(c.getCodigoSrd(), c.getConteudoId(), m.nome(), m.nd(), m.xp(), c.getQuantidade());
         }).toList();
         int xpTotal = linhas.stream().mapToInt(l -> l.xp() * l.quantidade()).sum();
         List<Integer> niveis = campanhas.niveisDoGrupo(campanhaId);
