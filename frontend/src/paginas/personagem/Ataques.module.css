@@ -120,13 +120,6 @@
   cursor: pointer;
 }
 
-.danosAMais input {
-  width: 18px;
-  height: 18px;
-  min-height: 0;
-  accent-color: var(--ds-sup-acento);
-}
-
 .detalhe,
 .aviso {
   margin: 0;

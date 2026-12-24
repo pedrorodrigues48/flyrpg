@@ -59,6 +59,7 @@ function Lista({ de, fechar }: { de: OpcoesDaCaracteristica; fechar: () => void 
               <label className={estilo.opcao}>
                 <input
                   type="checkbox"
+                  className="ds-marca"
                   checked={marcada}
                   disabled={!marcada && (!cabe || o.motivo !== null)}
                   onChange={() => alternar(o.codigo)}

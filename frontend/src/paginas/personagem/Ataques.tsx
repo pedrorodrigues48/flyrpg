@@ -83,6 +83,7 @@ export function Ataques() {
                     <label key={e.chave}>
                       <input
                         type="checkbox"
+                        className="ds-marca"
                         checked={marcados.includes(marca(ataque, e.chave))}
                         onChange={(evento) => {
                           const { checked } = evento.target

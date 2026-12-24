@@ -309,6 +309,43 @@ fieldset {
   text-align: right;
 }
 
+/* ---------- Marca (caixa de marcar) ---------- */
+
+input.ds-marca[type='checkbox'] {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: var(--ds-traco) solid var(--ds-sup-texto);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-campo);
+  appearance: none;
+  cursor: pointer;
+}
+
+input.ds-marca:checked::before {
+  width: 10px;
+  height: 10px;
+  background: var(--ds-sup-acento);
+  content: '';
+}
+
+input.ds-marca[type='checkbox']:disabled {
+  border-style: dashed;
+  border-color: var(--ds-sup-borda);
+  background: none;
+  cursor: default;
+}
+
+input.ds-marca:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: 2px;
+}
+
 /* ---------- Etiqueta (condição) ---------- */
 
 .ds-etiqueta {

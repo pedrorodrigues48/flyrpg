@@ -1,4 +1,5 @@
 .folha {
+  padding: var(--ds-5);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-4);
@@ -197,14 +198,6 @@
   cursor: pointer;
 }
 
-.opcao input {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  min-height: 0;
-  accent-color: var(--ds-sup-acento);
-}
-
 .opcao small {
   color: var(--ds-sup-fraco);
   font-weight: 500;
@@ -215,6 +208,15 @@
 }
 
 @media (max-width: 640px) {
+  .folha {
+    padding: var(--ds-3);
+  }
+
+  .subclasse > button {
+    justify-self: start;
+    min-height: 44px;
+  }
+
   .contador,
   .subclasse {
     grid-template-columns: minmax(0, 1fr);
