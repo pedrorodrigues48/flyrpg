@@ -46,7 +46,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 - [x] 12 · Mapa: imagem de fundo, tamanho da grade, fichas de monstros, névoa que o mestre revela, régua e marcar um ponto para todos
 - [x] 13 · Loja da campanha, baú do grupo e gerador de tesouro
 - [x] 14 · Preparação: tabelas aleatórias próprias, calendário do mundo e resumo "na última sessão..."
-- [ ] 15 · Personagens prontos para começar em 1 minuto, duplicar personagem, exportar e importar em JSON, ficha em PDF
+- [x] 15 · Personagens prontos para começar em 1 minuto, duplicar personagem, exportar e importar em JSON, ficha em PDF
 
 **Parada: fim do bloco 15**
 
@@ -265,6 +265,16 @@ O que uma conversa nova precisa saber.
 - **Calendário do mundo:** meses de qualquer tamanho e semana de quantos dias o mestre quiser. **Decidi por você** que a sugestão inicial é o nosso ano, sem copiar o de nenhum cenário. Não tem ano bissexto nem fases da lua. Descanso longo não passa o dia sozinho: quem passa é o mestre.
 - Nota do calendário nasce escondida; o jogador só recebe a revelada. Se o mestre encurtar um mês, a nota vai para o último dia que ainda existe.
 - **"Na última sessão..."** abre a página da campanha com o resumo da sessão mais recente que já aconteceu. O botão na edição da sessão junta ao resumo o que o portal registrou no dia (de 2 h antes a 18 h depois da hora marcada): tesouros, handouts e wiki revelados e o tamanho do último combate. Só entra o que a mesa já podia ver, e o mestre edita antes de salvar.
+
+### Bloco 15
+- **Sem migração.** Tudo fica no pacote `criacao`.
+- **Personagens prontos:** 12, um por classe, de 1º nível (`src/main/resources/prontos.json`), com nomes inventados. Cada um é criado pelas mesmas regras da tela, e um teste confere que nenhum fica com escolha pendente. Todos são acólitos, o único antecedente do SRD.
+- **Duplicar** copia tudo, também o diário, o retrato e o desfazer de nível. A cópia começa fora das campanhas. O `ArquivoDoPersonagemApiTest` compara tabela por tabela: uma tabela nova do personagem que ficar de fora faz o teste falhar.
+- **O arquivo** leva o personagem e o conteúdo próprio que ele usa, mesmo o que outra pessoa criou e ele já recebeu. Não leva a campanha, as rolagens nem o desfazer de nível.
+- **Importar:** arquivo errado não cria nada e diz o que arrumar. O que a regra não aceita (uma magia de outra classe, um item que não existe) fica de fora e vira aviso. Um código próprio que a pessoa não pode ver não puxa o conteúdo dos outros.
+- **Decidi por você:** a importação confere limites (atributo de 1 a 30, nível até 20, PV possível), mas não de onde cada número veio. Quem mudar o arquivo à mão consegue um personagem forte demais, como já dava na mesa de papel; o mestre vê a ficha.
+- **Ficha em PDF:** é uma página A4 que o navegador salva como PDF. **Decidi por você** não usar biblioteca: nada para baixar, e o texto sai selecionável. Os textos das características e das magias são opcionais.
+- **Corrigido no caminho:** a ficha que o mestre lê na campanha mostrava o deslocamento em pés com "m" do lado ("30 m" no lugar de "9 m").
 
 ## Problemas em aberto
 
