@@ -171,6 +171,27 @@ class ConjurarRolandoApiTest extends ApiTest {
     }
 
     @Test
+    void sairDaCampanhaNaoTiraAMagiaDeQuemJaSabe() throws Exception {
+        String ana = novoJogador("Ana");
+        ResultActions campanha = postar("/api/campanhas", ana, "{ \"nome\": \"A Mina Perdida\" }");
+        postar("/api/convites/" + ler(campanha, "$.codigoDeConvite"), pedro, "{}").andExpect(status().isOk());
+        int magia = ler(postar("/api/conteudos?tipo=MAGIA", ana, FAGULHA), "$.id");
+        banco.update("insert into conteudo_na_campanha (conteudo_id, campanha_id, situacao) values (?, ?, 'APROVADO')",
+                magia, (int) ler(campanha, "$.id"));
+        escolher("", "\"proprio-fagulha-da-vo-zilda\"").andExpect(status().isOk());
+
+        long membro = banco.queryForObject("select id from membro_campanha where papel = 'JOGADOR'", Long.class);
+        apagar("/api/campanhas/" + ler(campanha, "$.id") + "/membros/" + membro, pedro).andExpect(status().isNoContent());
+
+        buscar("/api/conteudos/" + magia, pedro).andExpect(status().isNotFound());
+        conjurar("proprio-fagulha-da-vo-zilda", 1).andExpect(status().isOk());
+        escolher("\"luz\"", "\"proprio-fagulha-da-vo-zilda\"").andExpect(status().isOk());
+        // Mas quem tira da ficha não aprende de novo: não é mais da mesa dele
+        escolher("", "").andExpect(status().isOk());
+        escolher("", "\"proprio-fagulha-da-vo-zilda\"").andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
     void aMagiaMalFeitaVoltaComTudoOQueFalta() throws Exception {
         postar("/api/conteudos?tipo=MAGIA", pedro, """
                 { "nome": "Vazia", "dados": { "circulo": 1, "classes": ["guerreiro"] } }
