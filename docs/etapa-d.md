@@ -56,7 +56,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 ### Parte 5 · Acabamento
 - [x] 16 · Conta: trocar senha, limite de tentativas de login, baixar meus dados e apagar conta
 - [x] 17 · Instalar no celular como app (PWA), com a ficha abrindo sem internet só para leitura
-- [ ] 18 · Item 4 "Qualidade" da Evolução do design (instruções locais do projeto): fazer o que faltar
+- [x] 18 · Item 4 "Qualidade" da Evolução do design (instruções locais do projeto): fazer o que faltar
 - [ ] 19 · Testes de ponta a ponta dos fluxos principais (usar o Edge já instalado, sem baixar navegador) e revisão de segurança e de desempenho
 - [ ] 20 · README com prints, `docs/como-testar.md` e `docs/estudo.md` atualizados
 
@@ -317,7 +317,13 @@ O que uma conversa nova precisa saber.
 - **Só dá para testar no celular depois de publicar com HTTPS:** instalar no Android e no iPhone, abrir em modo avião, o ícone na tela de início e a tela cheia, e se o iPhone apaga a cópia depois de semanas sem abrir.
 - **Para a hospedagem:** servir `/sw.js` e `/` sem cache, e mandar qualquer endereço de tela para o `index.html`.
 
+### Bloco 18
+- **Aparência** fica em Minha conta e vale só naquele aparelho: escuro (padrão) ou claro "pergaminho", e três tamanhos de letra (100%, 112,5% e 125%).
+- **Modo claro:** troca só as cores nos arquivos de tema (`styles/temas`); nenhuma tela mudou. O `contraste.test.ts` mede as cores dos dois temas, no escuro e no claro: 4,5 para texto e 3 para barras. Ele achou um vermelho fraco no tema escuro do D&D, que ficou um pouco mais claro.
+- **Teclado:** `1` a `7` rolam do d4 ao d100; `N`, `V` e `D` trocam o modo; `-` e `+` mudam 1 PV; `[` e `]` mudam 5. Não valem escrevendo, com diálogo aberto nem segurando a tecla. Dá para desligar em Minha conta.
+- **Toque:** em tela de toque, botões e linhas têm pelo menos 40 a 44 px. No mouse, nada mudou. As abas da ficha ficam em duas linhas de três, e um botão "Dados" leva à bandeja, que no celular fica no fim da página.
+- **d100 e agenda:** corrigidos. Um teste no navegador confere os dois e abre 21 telas no celular, com letra normal e maior, para acusar qualquer uma que role de lado.
+- **Carregando** virou um esqueleto que só aparece se demorar. Se uma tela quebrar, a pessoa vê um aviso e dois botões, não uma página em branco. Erro interno e endereço errado respondem em português.
+
 ## Problemas em aberto
 
-- No computador, o texto do botão d100 passa um pouco da borda na bandeja de dados. Já era assim antes da Etapa D; fica para o bloco 18.
-- No celular, na agenda da mesa, "Manhã" e "Tarde" encostam na primeira coluna. Já era assim antes da Etapa D; fica para o bloco 18.
