@@ -64,7 +64,7 @@ public record Monstro(String codigo, String nome, String tamanho, String tipo, S
         }
         for (Integer valor : java.util.Arrays.asList(deslocamento, voo, natacao, escalada, escavacao)) {
             if (valor != null && (valor < 0 || valor > 500)) {
-                erros.add("O deslocamento vai de 0 a 500 pés");
+                erros.add("O deslocamento vai de 0 a 150 m");
                 break;
             }
         }

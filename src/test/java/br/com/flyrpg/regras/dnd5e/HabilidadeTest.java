@@ -48,7 +48,7 @@ class HabilidadeTest {
     @Test
     void oMonstroConfereOsProprios() {
         assertThat(monstro(Map.of()).erros()).isEmpty();
-        assertThat(monstro(Map.of("voo", 900)).erros()).containsExactly("O deslocamento vai de 0 a 500 pés");
+        assertThat(monstro(Map.of("voo", 900)).erros()).containsExactly("O deslocamento vai de 0 a 150 m");
         assertThat(monstro(Map.of("salvaguardas", Map.of("FORCA", 99))).erros()).hasSize(1);
         assertThat(monstro(Map.of("habilidades", Collections.nCopies(41, Map.of("nome", "Mordida")))).erros()).hasSize(1);
         assertThat(monstro(Map.of("habilidades", List.of(Map.of("nome", " ")))).erros()).hasSize(1);

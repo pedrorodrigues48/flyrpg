@@ -5,7 +5,7 @@ import type {
 } from '../../api/tipos'
 import { ATRIBUTOS, CONDICOES, danoEscrito, infoDoAtributo, metros, PERICIAS, sinal, TIPOS_DE_DANO } from '../../util/formato'
 import { NDS } from '../../util/monstros'
-import { emMetros, opcoesDe, type Campo } from './campos'
+import { distancia, opcoesDe, type Campo } from './campos'
 
 export const ONDE: Record<Habilidade['onde'], string> = { TRACO: 'Traço', ACAO: 'Ação', REACAO: 'Reação', LENDARIA: 'Ação lendária' }
 
@@ -97,7 +97,7 @@ export const chaveDoMonstro = (m: Monstro) => m.codigo ?? `p${m.id}`
 const iguais = (nomes: string[]) => nomes.map((n) => ({ valor: n, nome: n }))
 const SIM_NAO = [{ valor: 'false', nome: 'Não' }, { valor: 'true', nome: 'Sim' }]
 const movimento = (chave: string, rotulo: string): Campo => ({
-  chave, rotulo: `${rotulo} (pés)`, tipo: 'numero', min: 0, max: 500, opcional: true, mais: true, linha: 'movimento', dica: emMetros,
+  ...distancia(chave, rotulo, 500, 0), opcional: true, mais: true, linha: 'movimento',
 })
 
 export const CAMPOS_DO_MONSTRO: Campo[] = [
@@ -106,7 +106,7 @@ export const CAMPOS_DO_MONSTRO: Campo[] = [
   { chave: 'nd', rotulo: 'Nível de desafio', tipo: 'selecao', padrao: '1/4', linha: 'a', opcoes: iguais(NDS) },
   { chave: 'classeDeArmadura', rotulo: 'CA', tipo: 'numero', min: 1, max: 40, padrao: '10', linha: 'b' },
   { chave: 'pv', rotulo: 'PV', tipo: 'numero', min: 1, max: 9999, padrao: '10', linha: 'b' },
-  { chave: 'deslocamento', rotulo: 'Deslocamento (pés)', tipo: 'numero', min: 0, max: 500, padrao: '30', linha: 'b', dica: emMetros },
+  { ...distancia('deslocamento', 'Deslocamento', 500, 0), padrao: '9', linha: 'b' },
   { chave: 'habilidades', rotulo: 'Traços e ações', tipo: 'habilidades', opcional: true },
   ...ATRIBUTOS.map((a): Campo => ({
     chave: `atributos.${a.chave}`, rotulo: a.sigla, tipo: 'numero', min: 1, max: 30, padrao: '10', mais: true, linha: 'atributos',

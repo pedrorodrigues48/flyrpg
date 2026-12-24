@@ -1,7 +1,7 @@
 // Como as magias aparecem nas telas. Os números já vêm prontos da API.
 import type { Conteudo, DadosDeMagia, EscolaDeMagia, OQueRola, Salvaguarda, TextoDeMagia, TipoDeDano } from '../../api/tipos'
 import { ATRIBUTOS, danoEscrito, infoDoAtributo, metros, TIPOS_DE_DANO } from '../../util/formato'
-import { emMetros, opcoesDe, type Campo, type Valores } from './campos'
+import { distancia, opcoesDe, type Campo, type Valores } from './campos'
 import type { Entrada } from './ListaDeConteudo'
 
 export const ESCOLAS: Record<EscolaDeMagia, string> = {
@@ -140,10 +140,7 @@ export function camposDaMagia(classe = ''): Campo[] {
       chave: 'area.forma', rotulo: 'Área', tipo: 'selecao', opcional: true, mais: true, linha: 'area',
       opcoes: [NENHUM('Nenhuma'), ...opcoesDe(FORMAS).map((o) => ({ ...o, nome: o.nome[0]!.toUpperCase() + o.nome.slice(1) }))],
     },
-    {
-      chave: 'area.tamanho', rotulo: 'Tamanho (pés)', tipo: 'numero', min: 1, max: 5000, padrao: '20', mais: true, linha: 'area',
-      dica: emMetros, quando: (v) => !!v['area.forma'],
-    },
+    { ...distancia('area.tamanho', 'Tamanho', 5000), padrao: '6', mais: true, linha: 'area', quando: (v) => !!v['area.forma'] },
     { chave: 'projeteis.base', rotulo: 'Ataques (vazio é um)', tipo: 'numero', min: 1, max: 10, opcional: true, mais: true, linha: 'proj', quando: ataca },
     {
       chave: 'projeteis.aMais', rotulo: 'Ataques a mais por círculo', tipo: 'numero', min: 0, max: 5, padrao: '0', mais: true, linha: 'proj',

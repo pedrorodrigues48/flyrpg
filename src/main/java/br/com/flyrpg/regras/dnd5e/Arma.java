@@ -38,7 +38,7 @@ public record Arma(CategoriaDeArma categoria, boolean aDistancia, String dano, S
             alcance = null;
             alcanceLongo = null;
         }
-        exigir(alcance == null || (alcance > 0 && alcance <= ALCANCE_MAXIMO), "O alcance vai de 1 a 5000 pés");
+        exigir(alcance == null || (alcance > 0 && alcance <= ALCANCE_MAXIMO), "O alcance vai de 0,3 a 1500 m");
         exigir(alcanceLongo == null || (alcanceLongo >= alcance && alcanceLongo <= ALCANCE_MAXIMO),
                 "O alcance longo não pode ser menor que o normal");
         exigir(especial == null || especial.length() <= 2_000, "A regra especial pode ter até 2 mil caracteres");

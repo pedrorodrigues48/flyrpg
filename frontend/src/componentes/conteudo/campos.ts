@@ -1,6 +1,6 @@
 // O que cada tipo de conteúdo pergunta no formulário. A API confere tudo; aqui é só o que aparece.
 import type { Efeito, PedidoDeConteudo, PropriedadeDeArma, TipoDeEfeito, UnidadeDePeso } from '../../api/tipos'
-import { metros, MOEDAS, PROPRIEDADES, TIPOS_DE_DANO } from '../../util/formato'
+import { MOEDAS, PROPRIEDADES, TIPOS_DE_DANO } from '../../util/formato'
 
 export type Campo = {
   /** Onde fica em "dados"; com ponto, dentro de um grupo ("atributos.forca") ou de uma lista ("rolagens.0.dados"). */
@@ -21,6 +21,8 @@ export type Campo = {
   min?: number
   max?: number
   passo?: number
+  /** As regras guardam em pés; na tela tudo é em metros. min, max e padrao ficam em metros também. */
+  emPes?: boolean
   maximoDeLetras?: number
   exemplo?: string
   padrao?: string
@@ -28,7 +30,7 @@ export type Campo = {
   mais?: boolean
   /** Campos seguidos com a mesma linha ficam lado a lado. */
   linha?: string
-  /** Completa o rótulo conforme o valor: "Deslocamento (pés), 9 m". */
+  /** Completa o rótulo conforme o valor: "Círculo (truque)". */
   dica?: (valor: string) => string
 }
 
@@ -45,7 +47,18 @@ export const marcados = (valor: string | undefined): string[] => (valor ? valor.
 const ehArma = (v: Valores) => v.categoria === 'ARMA'
 const temPropriedade = (v: Valores, p: PropriedadeDeArma) => marcados(v['arma.propriedades']).includes(p)
 const vaiLonge = (v: Valores) => ehArma(v) && (v['arma.aDistancia'] === 'true' || temPropriedade(v, 'ARREMESSO'))
-export const emMetros = (v: string) => (Number(v) > 0 ? `, ${metros(Number(v))}` : '')
+const METROS_POR_PE = 0.3
+const paraMetros = (pes: number) => Number((pes * METROS_POR_PE).toFixed(1))
+const paraPes = (metros: number) => Math.round(metros / METROS_POR_PE)
+
+/** Uma distância escrita em metros, de pé em pé (0,3 m). O limite vem em pés, como nas regras. */
+export function distancia(chave: string, rotulo: string, maximoEmPes: number, minimoEmPes = 1): Campo {
+  return {
+    chave, rotulo: `${rotulo} (m)`, tipo: 'numero', emPes: true, passo: METROS_POR_PE,
+    min: paraMetros(minimoEmPes), max: paraMetros(maximoEmPes),
+  }
+}
+
 /** "Especial" não é escolha: quem escreve a regra própria já diz que ela existe. */
 const PROPRIEDADES_PARA_ESCOLHER = opcoesDe(PROPRIEDADES).filter((o) => o.valor !== 'ESPECIAL')
 
@@ -65,11 +78,8 @@ const SO_DA_ARMA: Campo[] = [
     chave: 'arma.danoVersatil', rotulo: 'Dano com as duas mãos', tipo: 'texto', padrao: '1d8', maximoDeLetras: 30,
     quando: (v) => temPropriedade(v, 'VERSATIL'),
   },
-  { chave: 'arma.alcance', rotulo: 'Alcance (pés)', tipo: 'numero', min: 1, max: 5000, padrao: '20', linha: 'alcance', quando: vaiLonge, dica: emMetros },
-  {
-    chave: 'arma.alcanceLongo', rotulo: 'Alcance longo (pés)', tipo: 'numero', min: 1, max: 5000, opcional: true, padrao: '60',
-    linha: 'alcance', quando: vaiLonge, dica: emMetros,
-  },
+  { ...distancia('arma.alcance', 'Alcance', 5000), padrao: '6', linha: 'alcance', quando: vaiLonge },
+  { ...distancia('arma.alcanceLongo', 'Alcance longo', 5000), opcional: true, padrao: '18', linha: 'alcance', quando: vaiLonge },
   { chave: 'arma.especial', rotulo: 'Regra especial (opcional)', tipo: 'area', opcional: true, maximoDeLetras: 2000, mais: true },
   { chave: 'efeitos', rotulo: 'Efeitos', tipo: 'efeitos', efeitos: ['ATAQUE', 'DANO'], mais: true },
 ]
@@ -107,7 +117,7 @@ export function rascunhoDe(campos: Campo[], existente: Existente, id: number | n
     // Um equipamento do SRD duplicado vira "item comum": a categoria dele não está entre as opções
     if (c.tipo === 'selecao' && !c.opcoes!.some((o) => o.valor === valor)) return [c.chave, c.padrao ?? '']
     if (ehLista(c.tipo)) return [c.chave, emLista(valor as unknown[])]
-    return [c.chave, String(valor)]
+    return [c.chave, String(c.emPes ? paraMetros(Number(valor)) : valor)]
   })
   return {
     id,
@@ -121,7 +131,8 @@ const ehLista = (tipo: Campo['tipo']) => tipo === 'habilidades' || tipo === 'def
 export const emLista = (lista: unknown[]) => (lista.length === 0 ? '' : JSON.stringify(lista))
 export const daLista = <T,>(valor: string): T[] => (valor ? (JSON.parse(valor) as T[]) : [])
 
-function converter(tipo: Campo['tipo'], texto: string): unknown {
+function converter({ tipo, emPes }: Campo, texto: string): unknown {
+  if (emPes) return paraPes(Number(texto))
   if (tipo === 'numero') return Number(texto)
   if (tipo === 'marcas') return marcados(texto)
   if (tipo === 'simNao') return texto === 'true'
@@ -149,7 +160,7 @@ export function pedidoDe(campos: Campo[], { valores, efeitos }: Rascunho): Pedid
       if (campo.levaOGrupo) gruposVazios.add(campo.chave.split('.')[0]!)
       continue
     }
-    guardar(dados, campo.chave.split('.'), converter(campo.tipo, texto))
+    guardar(dados, campo.chave.split('.'), converter(campo, texto))
   }
   for (const grupo of gruposVazios) delete dados[grupo]
   return { nome: valores.nome ?? '', fonte: valores.fonte ?? '', dados, efeitos }

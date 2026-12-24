@@ -49,7 +49,7 @@ public record Magia(String codigo, String nome, int circulo, EscolaDeMagia escol
 
         public Area {
             if (forma == null || tamanho < 1 || tamanho > 5_000) {
-                throw new IllegalArgumentException("A área precisa da forma e de um tamanho de 1 a 5000 pés");
+                throw new IllegalArgumentException("A área precisa da forma e de um tamanho de 0,3 a 1500 m");
             }
         }
     }

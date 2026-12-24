@@ -39,7 +39,7 @@ public record PedidoDeMonstro(
         @Size(max = 30) @Schema(example = "2d6+2") String dadosDeVida,
 
         @Min(value = 0, message = "O deslocamento não pode ser negativo")
-        @Max(value = 500, message = "O deslocamento vai até 500 pés")
+        @Max(value = 500, message = "O deslocamento vai até 150 m")
         @Schema(description = "Em pés", example = "30")
         int deslocamento,
 
