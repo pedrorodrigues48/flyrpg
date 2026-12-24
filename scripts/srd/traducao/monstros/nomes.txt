@@ -1,0 +1,294 @@
+aboleth|Aboleth|o aboleth
+acolyte|Acólito|o acólito
+air-elemental|Elemental do Ar|o elemental
+androsphinx|Androesfinge|a esfinge
+animated-armor|Armadura Animada|a armadura
+ankheg|Ankheg|o ankheg
+ape|Macaco|o macaco
+archmage|Arquimago|o arquimago
+assassin|Assassino|o assassino
+awakened-shrub|Arbusto Desperto|o arbusto
+awakened-tree|Árvore Desperta|a árvore
+axe-beak|Bico-de-Machado|o bico-de-machado
+azer|Azer|o azer
+baboon|Babuíno|o babuíno
+badger|Texugo|o texugo
+balor|Balor|o balor
+bandit|Bandido|o bandido
+bandit-captain|Capitão dos Bandidos|o capitão
+barbed-devil|Diabo Farpado|o diabo
+basilisk|Basilisco|o basilisco
+bat|Morcego|o morcego
+bearded-devil|Diabo Barbudo|o diabo
+behir|Behir|o behir
+berserker|Berserker|o berserker
+black-bear|Urso-Negro|o urso
+black-pudding|Pudim Negro|o pudim
+blink-dog|Cão Teleportador|o cão
+blood-hawk|Falcão-Sangrento|o falcão
+boar|Javali|o javali
+bone-devil|Diabo dos Ossos|o diabo
+brown-bear|Urso-Pardo|o urso
+bugbear|Bugbear|o bugbear
+bulette|Bulette|o bulette
+camel|Camelo|o camelo
+cat|Gato|o gato
+centaur|Centauro|o centauro
+chain-devil|Diabo das Correntes|o diabo
+chimera|Quimera|a quimera
+chuul|Chuul|o chuul
+clay-golem|Golem de Argila|o golem
+cloaker|Manto Vivo|o manto
+cloud-giant|Gigante das Nuvens|o gigante
+cockatrice|Cocatriz|a cocatriz
+commoner|Plebeu|o plebeu
+constrictor-snake|Cobra Constritora|a cobra
+couatl|Couatl|o couatl
+crab|Caranguejo|o caranguejo
+crocodile|Crocodilo|o crocodilo
+cult-fanatic|Fanático do Culto|o fanático
+cultist|Cultista|o cultista
+darkmantle|Manto Sombrio|o manto
+death-dog|Cão da Morte|o cão
+deep-gnome-svirfneblin|Gnomo das Profundezas (Svirfneblin)|o gnomo
+deer|Cervo|o cervo
+deva|Deva|o deva
+dire-wolf|Lobo Atroz|o lobo
+djinni|Djinni|o djinni
+doppelganger|Doppelganger|o doppelganger
+draft-horse|Cavalo de Tração|o cavalo
+dragon-turtle|Dragão-Tartaruga|o dragão-tartaruga
+dretch|Dretch|o dretch
+drider|Drider|o drider
+drow|Drow|o drow
+druid|Druida|o druida
+dryad|Dríade|a dríade
+duergar|Duergar|o duergar
+dust-mephit|Mephit da Poeira|o mephit
+eagle|Águia|a águia
+earth-elemental|Elemental da Terra|o elemental
+efreeti|Efreeti|o efreeti
+elephant|Elefante|o elefante
+elk|Alce|o alce
+erinyes|Erínia|a erínia
+ettercap|Ettercap|o ettercap
+ettin|Ettin|o ettin
+fire-elemental|Elemental do Fogo|o elemental
+fire-giant|Gigante do Fogo|o gigante
+flesh-golem|Golem de Carne|o golem
+flying-snake|Cobra Voadora|a cobra
+flying-sword|Espada Voadora|a espada
+frog|Sapo|o sapo
+frost-giant|Gigante do Gelo|o gigante
+gargoyle|Gárgula|a gárgula
+gelatinous-cube|Cubo Gelatinoso|o cubo
+ghast|Ghast|o ghast
+ghost|Fantasma|o fantasma
+ghoul|Ghoul|o ghoul
+giant-ape|Macaco Gigante|o macaco
+giant-badger|Texugo Gigante|o texugo
+giant-bat|Morcego Gigante|o morcego
+giant-boar|Javali Gigante|o javali
+giant-centipede|Centopeia Gigante|a centopeia
+giant-constrictor-snake|Cobra Constritora Gigante|a cobra
+giant-crab|Caranguejo Gigante|o caranguejo
+giant-crocodile|Crocodilo Gigante|o crocodilo
+giant-eagle|Águia Gigante|a águia
+giant-elk|Alce Gigante|o alce
+giant-fire-beetle|Besouro de Fogo Gigante|o besouro
+giant-frog|Sapo Gigante|o sapo
+giant-goat|Bode Gigante|o bode
+giant-hyena|Hiena Gigante|a hiena
+giant-lizard|Lagarto Gigante|o lagarto
+giant-octopus|Polvo Gigante|o polvo
+giant-owl|Coruja Gigante|a coruja
+giant-poisonous-snake|Cobra Venenosa Gigante|a cobra
+giant-rat|Rato Gigante|o rato
+giant-rat-diseased|Rato Gigante (Doente)|o rato
+giant-scorpion|Escorpião Gigante|o escorpião
+giant-sea-horse|Cavalo-Marinho Gigante|o cavalo-marinho
+giant-shark|Tubarão Gigante|o tubarão
+giant-spider|Aranha Gigante|a aranha
+giant-toad|Sapo-Boi Gigante|o sapo-boi
+giant-vulture|Abutre Gigante|o abutre
+giant-wasp|Vespa Gigante|a vespa
+giant-weasel|Doninha Gigante|a doninha
+giant-wolf-spider|Aranha-Lobo Gigante|a aranha
+gibbering-mouther|Massa Balbuciante|a massa
+glabrezu|Glabrezu|o glabrezu
+gladiator|Gladiador|o gladiador
+gnoll|Gnoll|o gnoll
+goat|Bode|o bode
+goblin|Goblin|o goblin
+gorgon|Górgon|o górgon
+gray-ooze|Limo Cinzento|o limo
+green-hag|Bruxa Verde|a bruxa
+grick|Grick|o grick
+griffon|Grifo|o grifo
+grimlock|Grimlock|o grimlock
+guard|Guarda|o guarda
+guardian-naga|Naga Guardiã|a naga
+gynosphinx|Ginoesfinge|a esfinge
+half-red-dragon-veteran|Veterano Meio-Dragão Vermelho|o veterano
+harpy|Harpia|a harpia
+hawk|Falcão|o falcão
+hell-hound|Cão Infernal|o cão
+hezrou|Hezrou|o hezrou
+hill-giant|Gigante da Colina|o gigante
+hippogriff|Hipogrifo|o hipogrifo
+hobgoblin|Hobgoblin|o hobgoblin
+homunculus|Homúnculo|o homúnculo
+horned-devil|Diabo Chifrudo|o diabo
+hunter-shark|Tubarão Caçador|o tubarão
+hydra|Hidra|a hidra
+hyena|Hiena|a hiena
+ice-devil|Diabo do Gelo|o diabo
+ice-mephit|Mephit do Gelo|o mephit
+imp|Diabrete|o diabrete
+invisible-stalker|Perseguidor Invisível|o perseguidor
+iron-golem|Golem de Ferro|o golem
+jackal|Chacal|o chacal
+killer-whale|Orca|a orca
+knight|Cavaleiro|o cavaleiro
+kobold|Kobold|o kobold
+kraken|Kraken|o kraken
+lamia|Lâmia|a lâmia
+lemure|Lêmure|o lêmure
+lich|Lich|o lich
+lion|Leão|o leão
+lizard|Lagarto|o lagarto
+lizardfolk|Homem-Lagarto|o homem-lagarto
+mage|Mago|o mago
+magma-mephit|Mephit do Magma|o mephit
+magmin|Magmin|o magmin
+mammoth|Mamute|o mamute
+manticore|Mantícora|a mantícora
+marilith|Marilith|a marilith
+mastiff|Mastim|o mastim
+medusa|Medusa|a medusa
+merfolk|Povo do Mar|o tritão
+merrow|Merrow|o merrow
+mimic|Mímico|o mímico
+minotaur|Minotauro|o minotauro
+minotaur-skeleton|Esqueleto de Minotauro|o esqueleto
+mule|Mula|a mula
+mummy|Múmia|a múmia
+mummy-lord|Senhor das Múmias|o senhor das múmias
+nalfeshnee|Nalfeshnee|o nalfeshnee
+night-hag|Bruxa da Noite|a bruxa
+nightmare|Corcel do Pesadelo|o corcel
+noble|Nobre|o nobre
+ochre-jelly|Geleia Ocre|a geleia
+octopus|Polvo|o polvo
+ogre|Ogro|o ogro
+ogre-zombie|Zumbi de Ogro|o zumbi
+oni|Oni|o oni
+orc|Orc|o orc
+otyugh|Otyugh|o otyugh
+owl|Coruja|a coruja
+owlbear|Urso-Coruja|o urso-coruja
+panther|Pantera|a pantera
+pegasus|Pégaso|o pégaso
+phase-spider|Aranha Etérea|a aranha
+pit-fiend|Senhor do Fosso|o senhor do fosso
+planetar|Planetar|o planetar
+plesiosaurus|Plesiossauro|o plesiossauro
+poisonous-snake|Cobra Venenosa|a cobra
+polar-bear|Urso-Polar|o urso
+pony|Pônei|o pônei
+priest|Sacerdote|o sacerdote
+pseudodragon|Pseudodragão|o pseudodragão
+purple-worm|Verme Púrpura|o verme
+quasit|Quasit|o quasit
+quipper|Piranha|a piranha
+rakshasa|Rakshasa|o rakshasa
+rat|Rato|o rato
+raven|Corvo|o corvo
+reef-shark|Tubarão de Recife|o tubarão
+remorhaz|Remorhaz|o remorhaz
+rhinoceros|Rinoceronte|o rinoceronte
+riding-horse|Cavalo de Montaria|o cavalo
+roc|Roca|a roca
+roper|Roper|o roper
+rug-of-smothering|Tapete Sufocante|o tapete
+rust-monster|Monstro da Ferrugem|o monstro da ferrugem
+saber-toothed-tiger|Tigre-Dentes-de-Sabre|o tigre
+sahuagin|Sahuagin|o sahuagin
+salamander|Salamandra|a salamandra
+satyr|Sátiro|o sátiro
+scorpion|Escorpião|o escorpião
+scout|Batedor|o batedor
+sea-hag|Bruxa do Mar|a bruxa
+sea-horse|Cavalo-Marinho|o cavalo-marinho
+shadow|Sombra|a sombra
+shambling-mound|Monte Errante|o monte
+shield-guardian|Guardião Escudeiro|o guardião
+shrieker|Fungo Guinchador|o fungo
+skeleton|Esqueleto|o esqueleto
+solar|Solar|o solar
+specter|Espectro|o espectro
+spider|Aranha|a aranha
+spirit-naga|Naga Espiritual|a naga
+sprite|Sprite|o sprite
+spy|Espião|o espião
+steam-mephit|Mephit do Vapor|o mephit
+stirge|Stirge|o stirge
+stone-giant|Gigante de Pedra|o gigante
+stone-golem|Golem de Pedra|o golem
+storm-giant|Gigante da Tempestade|o gigante
+succubus-incubus|Súcubo/Íncubo|o ínfero
+swarm-of-bats|Enxame de Morcegos|o enxame
+swarm-of-beetles|Enxame de Besouros|o enxame
+swarm-of-centipedes|Enxame de Centopeias|o enxame
+swarm-of-insects|Enxame de Insetos|o enxame
+swarm-of-poisonous-snakes|Enxame de Cobras Venenosas|o enxame
+swarm-of-quippers|Enxame de Piranhas|o enxame
+swarm-of-rats|Enxame de Ratos|o enxame
+swarm-of-ravens|Enxame de Corvos|o enxame
+swarm-of-spiders|Enxame de Aranhas|o enxame
+swarm-of-wasps|Enxame de Vespas|o enxame
+tarrasque|Tarrasque|o tarrasque
+thug|Capanga|o capanga
+tiger|Tigre|o tigre
+treant|Ente|o ente
+tribal-warrior|Guerreiro Tribal|o guerreiro
+triceratops|Tricerátopo|o tricerátopo
+troll|Troll|o troll
+tyrannosaurus-rex|Tiranossauro Rex|o tiranossauro
+unicorn|Unicórnio|o unicórnio
+vampire-vampire|Vampiro (Forma de Vampiro)|o vampiro
+vampire-bat|Vampiro (Forma de Morcego)|o vampiro
+vampire-mist|Vampiro (Forma de Névoa)|o vampiro
+vampire-spawn|Cria Vampírica|a cria vampírica
+veteran|Veterano|o veterano
+violet-fungus|Fungo Violeta|o fungo
+vrock|Vrock|o vrock
+vulture|Abutre|o abutre
+warhorse|Cavalo de Guerra|o cavalo
+warhorse-skeleton|Esqueleto de Cavalo de Guerra|o esqueleto
+water-elemental|Elemental da Água|o elemental
+weasel|Doninha|a doninha
+werebear-bear|Homem-Urso (Forma de Urso)|o homem-urso
+werebear-human|Homem-Urso (Forma Humana)|o homem-urso
+werebear-hybrid|Homem-Urso (Forma Híbrida)|o homem-urso
+wereboar-boar|Homem-Javali (Forma de Javali)|o homem-javali
+wereboar-human|Homem-Javali (Forma Humana)|o homem-javali
+wereboar-hybrid|Homem-Javali (Forma Híbrida)|o homem-javali
+wererat-human|Homem-Rato (Forma Humana)|o homem-rato
+wererat-hybrid|Homem-Rato (Forma Híbrida)|o homem-rato
+wererat-rat|Homem-Rato (Forma de Rato)|o homem-rato
+weretiger-human|Homem-Tigre (Forma Humana)|o homem-tigre
+weretiger-hybrid|Homem-Tigre (Forma Híbrida)|o homem-tigre
+weretiger-tiger|Homem-Tigre (Forma de Tigre)|o homem-tigre
+werewolf-human|Lobisomem (Forma Humana)|o lobisomem
+werewolf-hybrid|Lobisomem (Forma Híbrida)|o lobisomem
+werewolf-wolf|Lobisomem (Forma de Lobo)|o lobisomem
+wight|Wight|o wight
+will-o-wisp|Fogo-Fátuo|o fogo-fátuo
+winter-wolf|Lobo do Inverno|o lobo
+wolf|Lobo|o lobo
+worg|Worg|o worg
+wraith|Aparição|a aparição
+wyvern|Wyvern|o wyvern
+xorn|Xorn|o xorn
+zombie|Zumbi|o zumbi

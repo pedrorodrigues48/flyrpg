@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { conferir, fonte, gravar, TIPOS_DE_DANO } from './comum.mjs'
+import { conferir, fonte, gravar, magiasEmPortugues, TIPOS_DE_DANO } from './comum.mjs'
 import {
   A_MAIS, AREAS, ATAQUES, CLASSES_A_MAIS, CURAS, PROJETEIS, ROLA_DEPOIS, ROLAGENS, SALVAGUARDAS,
 } from './magias-do-texto.mjs'
@@ -42,24 +41,6 @@ function duracao(magia) {
   if (magia.concentration) return `Concentração, ${texto}`
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
-
-/** O português de um círculo: o formato está no README desta pasta. */
-function traducaoDoCirculo(circulo) {
-  const texto = readFileSync(new URL(`traducao/magias/circulo-${circulo}.md`, import.meta.url), 'utf8')
-  return Object.fromEntries(texto.split(/^## /m).slice(1).map((bloco) => {
-    const [titulo, ...linhas] = bloco.trimEnd().split(/\r?\n/)
-    const [index, nome] = titulo.split(' · ')
-    const comeca = (marca) => linhas.find((l) => l.startsWith(marca))?.slice(marca.length) ?? null
-    return [index, {
-      codigo: slug(nome),
-      nome,
-      descricao: linhas.filter((l) => !l.startsWith('+ ') && !l.startsWith('M: ')).join('\n').trim(),
-      emCirculosMaiores: comeca('+ '),
-      material: comeca('M: '),
-    }]
-  }))
-}
-const slug = (nome) => nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 // ---------- Dados que crescem ----------
 
@@ -138,7 +119,7 @@ function area({ index, area_of_effect: campo }) {
 
 export function gerarMagias() {
   const magias = fonte('Spells')
-  const emPortugues = Object.assign({}, ...Array.from({ length: 10 }, (_, circulo) => traducaoDoCirculo(circulo)))
+  const emPortugues = magiasEmPortugues()
   conferir('magias', magias, emPortugues)
 
   gravar('magias', magias.map((magia) => {

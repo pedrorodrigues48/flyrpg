@@ -101,7 +101,7 @@ cone, cubo, cilindro, linha, esfera; "a 20-foot-radius sphere" = esfera de 6 m d
 | fiend | ínfero | giant | gigante |
 
 Tamanhos: Miúdo, Pequeno, Médio, Grande, Enorme, Imenso.
-Alinhamentos: leal, neutro, caótico; bom, neutro, mau; imparcial (unaligned).
+Alinhamentos: leal, neutro, caótico; bom, neutro, mau; sem alinhamento (unaligned).
 
 ## Planos
 
@@ -112,3 +112,23 @@ Plano Material, Plano Etéreo (Fronteira Etérea), Plano Astral, Planos Elementa
 Multiataque, Faro Aguçado (Keen Smell), Audição e Faro Aguçados (Keen Hearing and Smell), Visão Aguçada (Keen Sight), Táticas de Matilha (Pack Tactics), Resistência à Magia (Magic Resistance), Resistência Lendária (Legendary Resistance), Armas Mágicas (Magic Weapons), Sensibilidade à Luz do Sol (Sunlight Sensitivity), Sopro (Breath Weapon), Presença Aterradora (Frightful Presence), Anfíbio (Amphibious), Escalada de Aranha (Spider Climb), Conjuração (Spellcasting), Conjuração Inata (Innate Spellcasting), Regeneração, Ações Lendárias (Legendary Actions), Recarga 5–6 (Recharge 5–6), Mordida (Bite), Garra (Claw), Cauda (Tail), Pancada (Slam), Chifres (Horns), Cascos (Hooves).
 
 Ataque de monstro: "Ataque corpo a corpo: +4 para acertar, alcance 1,5 m, um alvo. Acerto: 5 (1d6 + 2) de dano cortante."
+
+Nas opções do ataque: "Ataque de magia corpo a corpo", "alcance 1,5 m ou 9/36 m" (corpo a corpo ou à distância), "5 (1d8 + 1) de dano cortante mais 3 (1d6) de dano de fogo".
+
+O resto dos traços e ações (340 nomes) está em [`scripts/srd/traducao/monstros/trechos.txt`](../scripts/srd/traducao/monstros/trechos.txt), e os 334 nomes de monstro em `nomes.txt`, na mesma pasta.
+
+## Monstros
+
+- **Ficam em inglês** os nomes próprios de criatura sem tradução consagrada em conteúdo aberto: Aboleth, Ankheg, Behir, Bugbear, Bulette, Chuul, Couatl, Drider, Drow, Duergar, Ettercap, Ettin, Ghast, Ghoul, Gnoll, Goblin, Grick, Hobgoblin, Kobold, Kraken, Lich, Magmin, Merrow, Mephit, Naga, Oni, Orc, Otyugh, Remorhaz, Roper, Stirge, Troll, Wight, Worg, Wyvern, Xorn...
+- **Dragões:** Filhote de Dragão (wyrmling), Jovem, Adulto, Ancião; de Latão (brass), de Bronze, de Cobre, de Ouro, de Prata, Azul, Branco, Negro, Verde, Vermelho.
+- Aparição (wraith), Cão Teleportador (blink dog), Corcel do Pesadelo (nightmare), Cria Vampírica (vampire spawn), Diabrete (imp), Ente (treant), Lobo Atroz (dire wolf), Monte Errante (shambling mound), Piranha (quipper), Senhor das Múmias (mummy lord), Senhor do Fosso (pit fiend).
+
+| Inglês | Português | Inglês | Português |
+|---|---|---|---|
+| grapple, grappled (escape DC 14) | agarrar, agarrado (CD 14 para escapar) | swallowed | engolido |
+| polymorph into | se transformar em | true form | forma verdadeira |
+| hover | pairar | reach | alcance |
+| Costs 2 Actions | Custa 2 Ações | 3/Day | 3/dia |
+| silvered / adamantine weapon | arma de prata / de adamante | any alignment | qualquer alinhamento |
+
+Idiomas: Abissal, Anão, Aquan, Auran, Celestial, Comum, Dracônico, Druídico, Élfico, Fala Profunda (Deep Speech), Gigante, Gnômico, Goblin, Ignan, Infernal, Orc, Primordial, Silvestre (Sylvan), Subcomum (Undercommon), Terran.

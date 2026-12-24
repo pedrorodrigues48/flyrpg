@@ -19,7 +19,7 @@ export function conferir(oQue, originais, traduzidas) {
   if (faltam.length || sobram.length) {
     throw new Error(`${oQue}: faltam ${JSON.stringify(faltam)}, sobram ${JSON.stringify(sobram)}`)
   }
-  const codigos = Object.values(traduzidas).map((t) => t.codigo)
+  const codigos = Object.values(traduzidas).map((t) => t.codigo).filter(Boolean)
   const repetidos = codigos.filter((c, i) => codigos.indexOf(c) !== i)
   if (repetidos.length) throw new Error(`${oQue}: códigos repetidos ${JSON.stringify(repetidos)}`)
 }
@@ -40,3 +40,23 @@ export const TIPOS_DE_DANO = {
 
 const MOEDAS = { cp: 'PC', sp: 'PP', ep: 'PE', gp: 'PO', pp: 'PL' }
 export const preco = (custo) => ({ quantidade: custo.quantity, moeda: MOEDAS[custo.unit] })
+
+/** O português de um círculo: o formato está no README desta pasta. */
+function traducaoDoCirculo(circulo) {
+  const texto = readFileSync(new URL(`traducao/magias/circulo-${circulo}.md`, import.meta.url), 'utf8')
+  return Object.fromEntries(texto.split(/^## /m).slice(1).map((bloco) => {
+    const [titulo, ...linhas] = bloco.trimEnd().split(/\r?\n/)
+    const [index, nome] = titulo.split(' · ')
+    const comeca = (marca) => linhas.find((l) => l.startsWith(marca))?.slice(marca.length) ?? null
+    return [index, {
+      codigo: slug(nome),
+      nome,
+      descricao: linhas.filter((l) => !l.startsWith('+ ') && !l.startsWith('M: ')).join('\n').trim(),
+      emCirculosMaiores: comeca('+ '),
+      material: comeca('M: '),
+    }]
+  }))
+}
+export const slug = (nome) => nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+export const magiasEmPortugues = () => Object.assign({}, ...Array.from({ length: 10 }, (_, circulo) => traducaoDoCirculo(circulo)))
