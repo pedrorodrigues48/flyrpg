@@ -12,7 +12,6 @@ import br.com.flyrpg.inventario.dto.PedidoDeUso;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
-import br.com.flyrpg.regras.dnd5e.Moeda;
 import br.com.flyrpg.regras.dnd5e.Carga;
 import br.com.flyrpg.regras.dnd5e.Equipamento;
 import br.com.flyrpg.regras.dnd5e.Equipamento.Peca;
@@ -193,11 +192,9 @@ public class InventarioService {
     public String receberTesouro(long quemEntrega, Personagem personagem, Bolsa moedas, List<PedidoDeItem> pedidos) {
         Inventario inventario = carregar(personagem);
         List<String> partes = new java.util.ArrayList<>();
-        for (Moeda moeda : Moeda.values()) {
-            if (moedas.quantidade(moeda) > 0) {
-                inventario = inventario.comBolsa(inventario.bolsa().adicionar(moeda, moedas.quantidade(moeda)));
-                partes.add(moedas.quantidade(moeda) + " " + moeda.name().toLowerCase());
-            }
+        if (moedas.totalDeMoedas() > 0) {
+            inventario = inventario.comBolsa(inventario.bolsa().mais(moedas));
+            partes.add(moedas.escrita());
         }
         for (PedidoDeItem pedido : pedidos) {
             ItemNoInventario item = doCatalogo(pedido.codigo(), pedido.quantidade(), quemEntrega);
@@ -206,6 +203,36 @@ public class InventarioService {
         }
         guardar(personagem, inventario);
         return String.join(", ", partes);
+    }
+
+    /** Itens saindo ou chegando de fora do inventário. As cargas já gastas vão junto. */
+    public record Lote(ItemNoInventario item, int cargasGastas) {
+    }
+
+    /** Tira do personagem para pôr em outro lugar (o baú, a loja). Quem chama já conferiu que a pessoa pode. */
+    @Transactional
+    public Lote entregar(Personagem personagem, String codigo, int quantidade) {
+        ItemGuardado guardado = itens.findByPersonagemIdOrderByIdAsc(personagem.getId()).stream()
+                .filter(i -> i.getCodigo().equals(codigo)).findFirst().orElse(null);
+        Inventario antes = carregar(personagem);
+        Inventario depois = antes.remover(codigo, quantidade); // confere se tem
+        int vao = parteDasCargas(guardado.getCargasGastas(), quantidade, guardado.getQuantidade());
+        guardado.passarCargas(-vao);
+        guardar(personagem, depois);
+        return new Lote(antes.item(codigo).orElseThrow().comQuantidade(quantidade), vao);
+    }
+
+    @Transactional
+    public void receber(Personagem personagem, Lote lote) {
+        guardar(personagem, carregar(personagem).adicionar(lote.item()));
+        itens.flush();
+        itens.findByPersonagemIdOrderByIdAsc(personagem.getId()).stream()
+                .filter(i -> i.getCodigo().equals(lote.item().codigo())).forEach(i -> i.passarCargas(lote.cargasGastas()));
+    }
+
+    /** Quando só uma parte das unidades sai, as cargas gastas saem na mesma proporção, com o resto indo junto. */
+    public static int parteDasCargas(int gastas, int saem, int tinha) {
+        return Math.ceilDiv(gastas * saem, tinha);
     }
 
     /** O que o personagem carrega. Quem chama já conferiu que a pessoa pode ver. */

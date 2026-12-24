@@ -207,6 +207,20 @@ public class CampanhaService {
         return personagens.porIds(ids);
     }
 
+    /** O personagem que esta pessoa pôs na mesa; vazio para o mestre e para quem ainda não escolheu. */
+    @Transactional(readOnly = true)
+    public Optional<Personagem> meuPersonagem(long campanhaId, long usuarioId) {
+        Long id = membroDe(campanhaId, usuarioId).getPersonagemId();
+        return id == null ? Optional.empty() : personagens.porIds(List.of(id)).stream().findFirst();
+    }
+
+    /** Para o que só faz sentido com um personagem: comprar, pegar do baú. */
+    @Transactional(readOnly = true)
+    public Personagem meuPersonagemObrigatorio(long campanhaId, long usuarioId) {
+        return meuPersonagem(campanhaId, usuarioId).orElseThrow(() -> new RegraVioladaException(
+                List.of("Escolha primeiro o seu personagem nesta campanha")));
+    }
+
     /** Os níveis dos personagens que estão na mesa, para medir a dificuldade dos encontros. */
     @Transactional(readOnly = true)
     public List<Integer> niveisDoGrupo(long campanhaId) {

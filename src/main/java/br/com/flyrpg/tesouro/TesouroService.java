@@ -105,6 +105,19 @@ public class TesouroService {
         return new RecompensaDto(feitas, avisos);
     }
 
+    /** Uma linha no registro, para o que não passa pela entrega do mestre (o baú e a loja). */
+    @Transactional
+    public void registrar(long campanhaId, Personagem personagem, String descricao, String oQue) {
+        entregas.save(new Entrega(campanhaId, personagem.getId(), personagem.getNome(), descricao, oQue));
+        eventos.publishEvent(EventoDaMesa.de(campanhaId, "tesouro"));
+    }
+
+    @Transactional
+    public void registrarNoBau(long campanhaId, String descricao, String oQue) {
+        entregas.save(new Entrega(campanhaId, null, "Baú do grupo", descricao, oQue));
+        eventos.publishEvent(EventoDaMesa.de(campanhaId, "tesouro"));
+    }
+
     private Personagem personagemDe(List<Membro> daMesa, Long membroId) {
         Membro membro = daMesa.stream().filter(m -> m.getId().equals(membroId)).findFirst()
                 .orElseThrow(() -> new RegraVioladaException(List.of("Essa pessoa não está na campanha")));

@@ -5,11 +5,14 @@ import static br.com.flyrpg.regras.dnd5e.Moeda.PE;
 import static br.com.flyrpg.regras.dnd5e.Moeda.PL;
 import static br.com.flyrpg.regras.dnd5e.Moeda.PO;
 import static br.com.flyrpg.regras.dnd5e.Moeda.PP;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 
+import br.com.flyrpg.SrdDeTeste;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -152,5 +155,35 @@ class BolsaTest {
                 }
             }
         }
+    }
+
+    @Test
+    void divideMoedaPorMoedaEOQueSobraFicaDeFora() {
+        Bolsa bau = new Bolsa(7, 0, 0, 100, 2);
+        assertThat(bau.parteDe(3)).isEqualTo(new Bolsa(2, 0, 0, 33, 0));
+        assertThat(bau.menos(bau.parteDe(3).vezes(3))).isEqualTo(new Bolsa(1, 0, 0, 1, 2));
+        assertThatThrownBy(() -> bau.parteDe(0)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void tirarMoedasNaoDaTroco() {
+        assertThatThrownBy(() -> new Bolsa(0, 0, 0, 10, 0).menos(new Bolsa(0, 1, 0, 0, 0)))
+                .isInstanceOf(RegraVioladaException.class);
+    }
+
+    @Test
+    void umValorViraOuroPrataECobre() {
+        assertThat(Bolsa.comValor(757)).isEqualTo(new Bolsa(7, 5, 0, 7, 0));
+        assertThat(Bolsa.comValor(757).escrita()).isEqualTo("7 pc, 5 pp, 7 po");
+        assertThat(Bolsa.VAZIA.escrita()).isEmpty();
+    }
+
+    @Test
+    void aLojaPagaUmaParteDoPreco() {
+        Item espada = SrdDeTeste.regra("armas", "espada-longa", Item.class); // 15 PO
+        assertThat(Revenda.paga(espada, 50)).isEqualTo(new Bolsa(0, 5, 0, 7, 0));
+        assertThat(Revenda.paga(espada, 0)).isEqualTo(Bolsa.VAZIA);
+        Item adagaVenenosa = SrdDeTeste.regra("itens-magicos", "adaga-venenosa", Item.class); // sem preço no SRD
+        assertThat(Revenda.paga(adagaVenenosa, 50)).isEqualTo(Bolsa.VAZIA);
     }
 }

@@ -86,6 +86,10 @@ public class ItemGuardado {
         this.cargasGastas = Math.clamp(gastas, 0, total);
     }
 
+    void passarCargas(int quantas) {
+        this.cargasGastas = Math.max(0, cargasGastas + quantas);
+    }
+
     int getCargasGastas() {
         return cargasGastas;
     }

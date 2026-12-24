@@ -3,8 +3,10 @@ package br.com.flyrpg.tesouro;
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import br.com.flyrpg.tesouro.dto.EntregaDto;
 import br.com.flyrpg.tesouro.dto.PedidoDeRecompensa;
+import br.com.flyrpg.tesouro.dto.PedidoDeSorteio;
 import br.com.flyrpg.tesouro.dto.PedidoDeTesouro;
 import br.com.flyrpg.tesouro.dto.RecompensaDto;
+import br.com.flyrpg.tesouro.dto.SorteioDto;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -22,9 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class TesouroController {
 
     private final TesouroService tesouros;
+    private final SorteioService sorteios;
 
-    public TesouroController(TesouroService tesouros) {
+    public TesouroController(TesouroService tesouros, SorteioService sorteios) {
         this.tesouros = tesouros;
+        this.sorteios = sorteios;
     }
 
     @GetMapping
@@ -37,6 +41,12 @@ public class TesouroController {
     public List<EntregaDto> entregar(UsuarioLogado eu, @PathVariable long campanhaId,
                                      @Valid @RequestBody PedidoDeTesouro pedido) {
         return tesouros.entregar(campanhaId, eu.id(), pedido);
+    }
+
+    /** Uma sugestão de tesouro. Não entrega nada: o mestre decide o que fazer com ela. */
+    @PostMapping("/sortear")
+    public SorteioDto sortear(UsuarioLogado eu, @PathVariable long campanhaId, @RequestBody PedidoDeSorteio pedido) {
+        return sorteios.sortear(campanhaId, eu.id(), pedido);
     }
 
     /** XP e inspiração para quem o mestre escolher. */
