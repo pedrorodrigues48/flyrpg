@@ -15,6 +15,9 @@ spring:
       ddl-auto: validate
     # Fecha a conexão com o banco ao fim do service, não da requisição inteira
     open-in-view: false
+    properties:
+      # Busca as listas (perícias, condições...) de vários personagens numa consulta só, e não numa por personagem
+      hibernate.default_batch_fetch_size: 50
 
 server:
   # Atrás de um proxy (o Vite no PC, um dia o da hospedagem), o endereço de quem chama vem num cabeçalho.
