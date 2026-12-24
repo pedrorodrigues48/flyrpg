@@ -6,6 +6,7 @@ import { Bestiario } from './paginas/campanha/Bestiario'
 import { ConteudoDaMesa } from './paginas/campanha/ConteudoDaMesa'
 import { Encontros } from './paginas/campanha/Encontros'
 import { Wiki } from './paginas/campanha/Wiki'
+import { CalendarioDoMundo } from './paginas/campanha/CalendarioDoMundo'
 import { Lojas } from './paginas/campanha/Lojas'
 import { Tesouros } from './paginas/campanha/Tesouros'
 import { FichaEmLeitura } from './paginas/campanha/FichaEmLeitura'
@@ -49,6 +50,7 @@ export function App() {
             <Route path="campanhas/:id/conteudo" element={<ConteudoDaMesa />} />
             <Route path="campanhas/:id/wiki" element={<Wiki />} />
             <Route path="campanhas/:id/tesouros" element={<Tesouros />} />
+            <Route path="campanhas/:id/calendario" element={<CalendarioDoMundo />} />
             <Route path="campanhas/:id/lojas" element={<Lojas />} />
             <Route path="campanhas/:id/membros/:membroId" element={<FichaEmLeitura />} />
             <Route path="convite/:codigo" element={<PaginaDoConvite />} />

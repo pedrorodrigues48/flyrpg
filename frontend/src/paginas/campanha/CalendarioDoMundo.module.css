@@ -1,0 +1,106 @@
+.navegar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-2);
+}
+
+@media (max-width: 500px) {
+  .navegar h2 {
+    flex-basis: 100%;
+    order: -1;
+  }
+}
+
+.mes {
+  display: grid;
+  gap: 2px;
+}
+
+.semana {
+  overflow: hidden;
+  padding: var(--ds-1);
+  color: var(--ds-sup-texto);
+  font: 600 var(--ds-tam-mini) / 1.2 var(--ds-fonte-dados);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dia {
+  position: relative;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--ds-1);
+  border: 1px solid var(--ds-sup-borda);
+  background: var(--ds-sup-campo);
+  color: inherit;
+  font: var(--ds-tam-texto) / 1 var(--ds-fonte-dados);
+  cursor: pointer;
+}
+
+.dia:hover {
+  background: var(--ds-sup-realce);
+}
+
+.dia[aria-pressed='true'] {
+  outline: 2px solid var(--ds-sup-texto);
+  outline-offset: -2px;
+}
+
+.dia[data-hoje] {
+  border-color: var(--ds-acento);
+  background: var(--ds-acento);
+  color: var(--ds-sobre-acento);
+  font-weight: 700;
+}
+
+.marca {
+  position: absolute;
+  right: 0;
+  bottom: 5px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.passar,
+.hoje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.passar input,
+.hoje input {
+  width: 7rem;
+}
+
+.doDia {
+  display: grid;
+  gap: var(--ds-2);
+}
+
+.marcar {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+}
+
+.duas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--ds-3);
+}
+
+.aEsquerda {
+  justify-self: start;
+}

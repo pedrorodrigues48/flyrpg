@@ -54,3 +54,36 @@
   color: var(--ds-sup-fraco);
   text-transform: uppercase;
 }
+
+.minhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.minhas > li {
+  padding: var(--ds-2) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.minhas strong {
+  overflow-wrap: anywhere;
+}
+
+.minhas .botoes {
+  align-items: center;
+}
+
+.minhas .botoes strong {
+  flex: 1;
+  min-width: 10em;
+}
+
+.formulario {
+  display: grid;
+  gap: var(--ds-3);
+}
+
+.nova {
+  justify-self: start;
+}

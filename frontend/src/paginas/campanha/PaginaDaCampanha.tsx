@@ -15,6 +15,7 @@ import { EscudoDoMestre } from './EscudoDoMestre'
 import { EscolhaDePersonagem } from './EscolhaDePersonagem'
 import { SessoesDaMesa } from './SessoesDaMesa'
 import { RastreadorDeIniciativa } from './RastreadorDeIniciativa'
+import { NaUltimaSessao } from './NaUltimaSessao'
 import { MapaDaMesa } from './MapaDaMesa'
 import { AgendaDaMesa } from './AgendaDaMesa'
 import { HandoutsDaMesa } from './HandoutsDaMesa'
@@ -81,6 +82,9 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
           <Link to={`/campanhas/${campanha.id}/wiki`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
             Wiki
           </Link>
+          <Link to={`/campanhas/${campanha.id}/calendario`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
+            Calendário
+          </Link>
           <Link to={`/campanhas/${campanha.id}/tesouros`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
             Tesouros e baú
           </Link>
@@ -102,6 +106,7 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
       </div>
       {campanha.descricao && <p className={estilo.texto}>{campanha.descricao}</p>}
       <NaMesaAgora />
+      <NaUltimaSessao campanhaId={campanha.id} />
       <Erro erro={acao.erro} />
 
       {souMestre ? (

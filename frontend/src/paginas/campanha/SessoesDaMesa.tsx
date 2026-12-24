@@ -27,6 +27,7 @@ export function SessoesDaMesa({ campanhaId, souMestre }: { campanhaId: number; s
   useAoVivo(['sessao', 'reconectou'], lista.recarregar)
   const acao = useAcao()
   const [rascunho, setRascunho] = useState<Rascunho | null>(null)
+  const [recado, setRecado] = useState<string | null>(null)
 
   async function salvar(evento: FormEvent) {
     evento.preventDefault()
@@ -46,6 +47,15 @@ export function SessoesDaMesa({ campanhaId, souMestre }: { campanhaId: number; s
     }
   }
 
+  /** Tesouros, handouts, wiki e combate do dia viram linhas do resumo, para o mestre só ajeitar. */
+  async function juntar(id: number) {
+    setRecado(null)
+    const pronto = await acao.executar(() => sessoes.rascunho(campanhaId, id))
+    if (!pronto) return
+    if (!pronto.texto) return setRecado('O portal não registrou nada no dia desta sessão.')
+    setRascunho((r) => r && { ...r, resumo: [r.resumo.trimEnd(), pronto.texto].filter(Boolean).join('\n') })
+  }
+
   async function apagar(sessao: Sessao) {
     if (!window.confirm(`Apagar "${sessao.titulo}"? O resumo e as notas somem.`)) return
     const feito = await acao.executar(async () => {
@@ -56,6 +66,7 @@ export function SessoesDaMesa({ campanhaId, souMestre }: { campanhaId: number; s
   }
 
   function editar(s: Sessao) {
+    setRecado(null)
     setRascunho({ id: s.id, titulo: s.titulo, quando: paraCampo(s.agendadaPara), resumo: s.resumo, notas: s.notasDoMestre ?? '' })
   }
 
@@ -101,6 +112,12 @@ export function SessoesDaMesa({ campanhaId, souMestre }: { campanhaId: number; s
               onChange={(e) => setRascunho({ ...rascunho, resumo: e.target.value })}
             />
           </label>
+          {rascunho.id !== null && (
+            <button type="button" className={`ds-botao ds-botao--contorno ds-botao--pequeno ${estilo.juntar}`} disabled={acao.ocupado} onClick={() => void juntar(rascunho.id!)}>
+              Pôr no resumo o que o portal registrou no dia
+            </button>
+          )}
+          {recado && <p role="status">{recado}</p>}
           <label className="ds-campo">
             <span>Notas privadas (só você lê)</span>
             <textarea

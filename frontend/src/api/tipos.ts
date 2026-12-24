@@ -952,3 +952,24 @@ export type Loja = {
 export type Lojas = { lojas: Loja[]; personagem: string | null; bolsa: Bolsa | null }
 export type PedidoDeLoja = { nome: string; descricao: string; aberta: boolean; compraPor: number }
 export type PedidoDePrateleira = { codigo: string; preco?: Preco; estoque: number | null }
+
+// ---------- Preparação ----------
+
+/** Uma tabela aleatória de quem está logado. "faces" é o dado dela: 8 = d8. */
+export type TabelaAleatoria = { id: number; nome: string; texto: string; faces: number }
+export type Sorteado = { dado: number; faces: number; texto: string }
+
+export type DataDoMundo = { ano: number; mes: number; dia: number }
+export type MesDoMundo = { nome: string; dias: number }
+export type NotaDoCalendario = { id: number; data: DataDoMundo; texto: string; revelada: boolean }
+export type Calendario = {
+  /** Falso enquanto o mestre não montou: os meses e a semana são só uma sugestão. */
+  montado: boolean
+  meses: MesDoMundo[]
+  semana: string[]
+  hoje: DataDoMundo
+  hojeEscrito: string
+  /** "comecaEm" é o dia da semana do dia 1, a partir de 0; −1 sem semana. */
+  vendo: { ano: number; mes: number; nome: string; dias: number; comecaEm: number; anterior: DataDoMundo | null; proximo: DataDoMundo | null }
+  notas: NotaDoCalendario[]
+}

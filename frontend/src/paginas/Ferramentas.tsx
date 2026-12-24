@@ -4,6 +4,7 @@ import { Carregando } from '../componentes/Carregando'
 import { Erro } from '../componentes/Erro'
 import { useTema, temaDoSistema } from '../tema/tema'
 import { useAcao, useCarregar } from '../util/usarDados'
+import { MinhasTabelas } from './MinhasTabelas'
 import estilo from './Ferramentas.module.css'
 
 /** Ferramentas rápidas do mestre: geradores para improvisar e tabelas para consultar na mesa. */
@@ -53,6 +54,8 @@ export function Ferramentas() {
           <p>Escolha um gerador para sortear nomes, tavernas ou ganchos de aventura.</p>
         )}
       </section>
+
+      <MinhasTabelas />
 
       <section className={`ds-folha ${estilo.folha}`} aria-labelledby="tabelas">
         <h2 id="tabelas" className="ds-titulo">

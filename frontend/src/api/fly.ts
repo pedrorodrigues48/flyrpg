@@ -4,7 +4,7 @@ import type {
   Avanco, Caracteristicas, Nivel, OpcoesDaCaracteristica, PedidoDeSubida, Saberes,
   Anotacao, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, Modo, Opcao,
-  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, PedidoDeNevoa, Bau, PedidoDoBau, PedidoDeSorteio, TesouroSorteado, Lojas, PedidoDeLoja, PedidoDePrateleira, GrupoDeItem, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, PedidoDeNevoa, TabelaAleatoria, Sorteado, Calendario, DataDoMundo, MesDoMundo, NotaDoCalendario, Bau, PedidoDoBau, PedidoDeSorteio, TesouroSorteado, Lojas, PedidoDeLoja, PedidoDePrateleira, GrupoDeItem, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   ArquivoDeConteudo, CampanhaDoConteudo, ConteudoDaCampanha, Importacao,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -224,6 +224,9 @@ export const campanhas = {
 }
 
 export const sessoes = {
+  /** A última que já aconteceu e tem resumo; null quando não há. */
+  ultima: (campanhaId: number) => chamar<Sessao | null>(`/campanhas/${campanhaId}/sessoes/ultima`),
+  rascunho: (campanhaId: number, id: number) => chamar<{ texto: string }>(`/campanhas/${campanhaId}/sessoes/${id}/rascunho`),
   listar: (campanhaId: number) => chamar<Sessao[]>(`/campanhas/${campanhaId}/sessoes`),
   criar: (campanhaId: number, pedido: PedidoDeSessao) =>
     chamar<Sessao>(`/campanhas/${campanhaId}/sessoes`, { metodo: 'POST', corpo: pedido }),
@@ -375,4 +378,30 @@ export const lojas = {
     chamar<Lojas>(`/campanhas/${campanhaId}/lojas/${lojaId}/itens/${itemId}`, { metodo: 'DELETE' }),
   negociar: (campanhaId: number, lojaId: number, acao: 'compras' | 'vendas', codigo: string, quantidade: number) =>
     chamar<Lojas>(`/campanhas/${campanhaId}/lojas/${lojaId}/${acao}`, { metodo: 'POST', corpo: { codigo, quantidade } }),
+}
+
+export const tabelas = {
+  listar: () => chamar<TabelaAleatoria[]>('/tabelas'),
+  criar: (nome: string, texto: string) => chamar<TabelaAleatoria>('/tabelas', { metodo: 'POST', corpo: { nome, texto } }),
+  editar: (id: number, nome: string, texto: string) => chamar<TabelaAleatoria>(`/tabelas/${id}`, { metodo: 'PUT', corpo: { nome, texto } }),
+  apagar: (id: number) => chamar<void>(`/tabelas/${id}`, { metodo: 'DELETE' }),
+  sortear: (id: number) => chamar<Sorteado>(`/tabelas/${id}/sorteio`, { metodo: 'POST' }),
+}
+
+type PedidoDeNota = Omit<NotaDoCalendario, 'id'>
+
+export const calendario = {
+  /** Sem data, o mês de hoje no mundo. */
+  ver: (campanhaId: number, mes?: DataDoMundo | null) =>
+    chamar<Calendario>(`/campanhas/${campanhaId}/calendario${mes ? `?ano=${mes.ano}&mes=${mes.mes}` : ''}`),
+  montar: (campanhaId: number, pedido: { meses: MesDoMundo[]; semana: string[]; hoje: DataDoMundo }) =>
+    chamar<Calendario>(`/campanhas/${campanhaId}/calendario`, { metodo: 'PUT', corpo: pedido }),
+  avancar: (campanhaId: number, dias: number) =>
+    chamar<Calendario>(`/campanhas/${campanhaId}/calendario/avanco`, { metodo: 'POST', corpo: { dias } }),
+  anotar: (campanhaId: number, pedido: PedidoDeNota) =>
+    chamar<void>(`/campanhas/${campanhaId}/calendario/notas`, { metodo: 'POST', corpo: pedido }),
+  mudarNota: (campanhaId: number, id: number, pedido: PedidoDeNota) =>
+    chamar<void>(`/campanhas/${campanhaId}/calendario/notas/${id}`, { metodo: 'PUT', corpo: pedido }),
+  apagarNota: (campanhaId: number, id: number) =>
+    chamar<void>(`/campanhas/${campanhaId}/calendario/notas/${id}`, { metodo: 'DELETE' }),
 }
