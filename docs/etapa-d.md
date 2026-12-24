@@ -15,7 +15,7 @@ Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testa
 
 ### Parte 2 · Jogar de verdade (cada bloco já entrega o "Criar" do seu tipo)
 - [x] 3 · Ataques na ficha: dano e propriedades das armas, bônus calculado, 1 clique rola ataque e dano, crítico, vantagem ou desvantagem vinda das condições. Criar arma
-- [ ] 4 · Todas as magias do SRD 5.1 (319) com descrição; conjurar já rola ataque, dano ou cura e mostra a CD. Criar magia
+- [x] 4 · Todas as magias do SRD 5.1 (319) com descrição; conjurar já rola ataque, dano ou cura e mostra a CD. Criar magia
 - [ ] 5 · Todos os monstros do SRD 5.1 (334) com ações; o mestre rola pelo rastreador e aplica o dano no alvo, com resistência, imunidade e vulnerabilidade. Criar monstro
 
 **Parada: fim do bloco 5**
@@ -109,7 +109,7 @@ O que uma conversa nova precisa saber.
 - Código do que o usuário cria: `proprio-<nome>`, com um número se repetir.
 - **Tipo novo no "Criar":** na API, um `FormatoDeConteudo` (diz como ler e conferir os `dados`); tipo sem formato responde 422. Na tela, uma lista de campos em `componentes/conteudo/campos.ts`. A lista e o formulário são os mesmos para todos.
 - Os efeitos já são conferidos e guardados. O campo deles no formulário e a conta na ficha entram com os blocos que os usam.
-- Os monstros são criados no bestiário da campanha; no painel do compêndio são só consulta até o bloco 5. Magias continuam em `/compendio/magias` até o bloco 4. A tela de liberar para a campanha é do bloco 10.
+- Os monstros são criados no bestiário da campanha; no painel do compêndio são só consulta até o bloco 5. Desde o bloco 4 as telas de magia usam `/api/conteudos?tipo=MAGIA`. A tela de liberar para a campanha é do bloco 10.
 - Nos testes, o `ApiTest` limpa o banco e devolve o SRD de uma cópia (`copia.srd`), em vez de carregar tudo de novo.
 - A migração V23 foi ensaiada numa cópia do banco local antes de valer.
 
@@ -120,6 +120,15 @@ O que uma conversa nova precisa saber.
 - Um pedido só rola o ataque e o dano. 1 natural não rola dano. A vantagem das condições se junta com a da bandeja; uma de cada se anulam.
 - Dos efeitos, a ficha já aplica ATAQUE e DANO da própria arma. Estilo de luta, fúria e ataque furtivo ficam para o bloco 7.
 - No formulário, um campo pode aparecer só em certos casos (`quando`), e o `EditorDeEfeitos` é o mesmo para todos os tipos.
+
+### Bloco 4
+- **As traduções das magias são Markdown**, um arquivo por círculo em `scripts/srd/traducao/magias` (formato em `scripts/srd/README.md`). O catálogo `srd/Magias.java` não existe mais.
+- **O que a fonte só diz no texto** (quem rola depois, quantos ataques, áreas erradas) está em `scripts/srd/magias-do-texto.mjs`, com o motivo. Os 46 códigos antigos continuam. Fogo das Fadas segue também com o bardo, como já era; Revivificar passou para Conjuração, que é o que a fonte diz.
+- **`rolaDepois`**: a magia que só causa dano mais tarde não rola ao conjurar. "Só rolar" rola de novo sem gastar espaço e aparece nas magias que duram.
+- A resposta de conjurar traz a CD, o ataque, os valores e a metade de quem passa. A tela não faz conta: `formas` já traz os dados de cada círculo.
+- Uma magia tem uma lista de rolagens; o formulário edita até duas, que é o máximo do SRD.
+- Quem já sabe uma magia continua com ela se for apagada ou se sair da campanha, mas não aprende de novo. Na escolha ela aparece como "Só na sua ficha".
+- `TextoRico` mostra os textos do compêndio (parágrafos, listas, tabelas e negrito) e serve também para os monstros.
 
 ## Problemas em aberto
 

@@ -14,7 +14,7 @@ Uma API REST com login (JWT) em cima das regras do D&D 5e, que são Java puro. C
 - **Ficha que calcula sozinha**: modificadores, perícias, salvaguardas, CA (com a armadura vestida), PV, iniciativa, deslocamento
 - **Subir de nível**: PV pela média ou rolagem, aumento de atributo, características de cada classe
 - **Inventário**: itens do SRD e próprios, moedas com troco, peso em kg ou lb, capacidade de carga
-- **Magias**: espaços de magia, preparadas e conhecidas, rituais, concentração (com a salvaguarda ao sofrer dano)
+- **Magias**: as 319 do SRD com descrição em português e as próprias; conjurar rola ataque, dano ou cura e mostra a CD; espaços de magia, preparadas e conhecidas, rituais, concentração (com a salvaguarda ao sofrer dano)
 - **PV, condições e descansos**: PV temporários, testes contra a morte, 14 condições e exaustão, descanso curto e longo
 - **Rolador de dados com histórico**: `2d6+3`, vantagem e desvantagem
 - **Ataques**: as 37 armas do SRD e as próprias, bônus e dano calculados, um clique rola os dois, com crítico e vantagem vinda das condições
