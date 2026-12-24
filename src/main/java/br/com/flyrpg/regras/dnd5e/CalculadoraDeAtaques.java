@@ -88,7 +88,8 @@ public final class CalculadoraDeAtaques {
         if (arma.tem(DUAS_MAOS) && dados.escudo()) {
             avisos.add("Precisa das duas mãos: tire o escudo para usar");
         }
-        return new Ataque(carregada.codigo(), carregada.nome(), proficiente, podeNaSegundaMao(arma), pesadaDemais,
+        return new Ataque(carregada.codigo(), carregada.nome(), proficiente, podeNaSegundaMao(arma), arma.aDistancia(),
+                pesadaDemais, criticoEm(dados),
                 List.copyOf(arma.propriedades()), arma.especial(), avisos, formas);
     }
 
@@ -97,7 +98,7 @@ public final class CalculadoraDeAtaques {
         Atributo atributo = atributoDoAtaque(dados, arma, deMonge);
         int modificador = dados.atributosComEfeitos().modificador(atributo);
         int bonus = modificador + (proficiente ? dados.bonusDeProficiencia() : 0)
-                + carregada.bonusDeAtaque() + dosEfeitos(dados, TipoDeEfeito.ATAQUE, carregada, jeito);
+                + carregada.bonusDeAtaque() + dosEfeitos(dados, TipoDeEfeito.ATAQUE, carregada, jeito, atributo, false);
         boolean longe = jeito == Jeito.ARREMESSO || jeito == Jeito.DISPARO;
         int alcance = longe ? arma.alcance() : arma.tem(ALCANCE) ? 2 * DE_PERTO : DE_PERTO;
         Integer alcanceLongo = longe ? arma.alcanceLongo() : null;
@@ -110,12 +111,14 @@ public final class CalculadoraDeAtaques {
             dado = oMaior(dado, dadoDeMonge(dados.nivel()));
         }
         int extrasNoCritico = arma.aDistancia() ? 0 : dadosExtrasNoCritico(dados);
-        int bonusDeDano = carregada.bonusDeDano() + dosEfeitos(dados, TipoDeEfeito.DANO, carregada, jeito);
+        int bonusDeDano = carregada.bonusDeDano() + dosEfeitos(dados, TipoDeEfeito.DANO, carregada, jeito, atributo, false);
         String naSegundaMao = null;
         String criticoNaSegundaMao = null;
         if (podeNaSegundaMao(arma) && jeito != Jeito.DUAS_MAOS) {
             // Regra: o ataque bônus não soma o modificador ao dano, a não ser que seja negativo
-            int bonusDoDano = Math.min(0, modificador) + bonusDeDano;
+            boolean soma = dados.efeitos().stream().anyMatch(e -> e.tipo() == TipoDeEfeito.MODIFICADOR_NA_SEGUNDA_MAO);
+            int bonusDoDano = (soma ? modificador : Math.min(0, modificador)) + carregada.bonusDeDano()
+                    + dosEfeitos(dados, TipoDeEfeito.DANO, carregada, jeito, atributo, true);
             naSegundaMao = Dano.somar(dado, bonusDoDano);
             criticoNaSegundaMao = critico(dado, extrasNoCritico, bonusDoDano);
         }
@@ -124,18 +127,25 @@ public final class CalculadoraDeAtaques {
                 naSegundaMao, criticoNaSegundaMao, arma.tipoDeDano(), alcance, alcanceLongo);
     }
 
-    /** O que os outros itens em uso somam aos ataques com esta arma. */
-    private static int dosEfeitos(DadosDaFicha dados, TipoDeEfeito tipo, ArmaCarregada carregada, Jeito jeito) {
+    /** O que os itens em uso e as características somam aos ataques com esta arma. */
+    private static int dosEfeitos(DadosDaFicha dados, TipoDeEfeito tipo, ArmaCarregada carregada, Jeito jeito,
+                                  Atributo atributo, boolean segundaMao) {
         return dados.efeitos().stream().filter(e -> e.tipo() == tipo && (e.alvo() == null
-                        || valeNo(GrupoDeArmas.valueOf(e.alvo()), carregada, jeito)))
+                        || valeNo(GrupoDeArmas.valueOf(e.alvo()), carregada, jeito, atributo, segundaMao)))
                 .mapToInt(Efeito::valor).sum();
     }
 
-    private static boolean valeNo(GrupoDeArmas grupo, ArmaCarregada carregada, Jeito jeito) {
+    private static boolean valeNo(GrupoDeArmas grupo, ArmaCarregada carregada, Jeito jeito, Atributo atributo,
+                                  boolean segundaMao) {
         return switch (grupo) {
             case CORPO_A_CORPO -> jeito == Jeito.CORPO_A_CORPO || jeito == Jeito.DUAS_MAOS;
             case A_DISTANCIA -> carregada.arma().aDistancia();
             case ARCOS -> ARCOS.contains(carregada.base());
+            case CORPO_A_CORPO_COM_FORCA -> atributo == Atributo.FORCA
+                    && (jeito == Jeito.CORPO_A_CORPO || jeito == Jeito.DUAS_MAOS);
+            // Regra do Duelo: uma arma corpo a corpo em uma mão e nenhuma outra arma
+            case UMA_MAO -> !carregada.arma().aDistancia() && !carregada.arma().tem(DUAS_MAOS)
+                    && jeito != Jeito.DUAS_MAOS && !segundaMao;
         };
     }
 
@@ -145,10 +155,13 @@ public final class CalculadoraDeAtaques {
         Atributo atributo = monge ? oMelhor(dados, Atributo.FORCA, Atributo.DESTREZA) : Atributo.FORCA;
         int modificador = dados.atributosComEfeitos().modificador(atributo);
         String dado = monge ? dadoDeMonge(dados.nivel()) : "1";
+        int bonusDoDano = modificador + (atributo != Atributo.FORCA ? 0 : dados.efeitos().stream()
+                .filter(e -> e.tipo() == TipoDeEfeito.DANO && GrupoDeArmas.CORPO_A_CORPO_COM_FORCA.name().equals(e.alvo()))
+                .mapToInt(Efeito::valor).sum());
         Forma golpe = new Forma(Jeito.CORPO_A_CORPO, atributo, modificador + dados.bonusDeProficiencia(),
-                Dano.somar(dado, modificador), critico(dado, dadosExtrasNoCritico(dados), modificador), null, null,
+                Dano.somar(dado, bonusDoDano), critico(dado, dadosExtrasNoCritico(dados), bonusDoDano), null, null,
                 TipoDeDano.CONCUSSAO, DE_PERTO, null);
-        return new Ataque(DESARMADO, "Golpe desarmado", true, false, false, List.of(), null, List.of(), List.of(golpe));
+        return new Ataque(DESARMADO, "Golpe desarmado", true, false, false, false, criticoEm(dados), List.of(), null, List.of(), List.of(golpe));
     }
 
     private static Atributo atributoDoAtaque(DadosDaFicha dados, Arma arma, boolean deMonge) {
@@ -160,6 +173,22 @@ public final class CalculadoraDeAtaques {
 
     private static Atributo oMelhor(DadosDaFicha dados, Atributo um, Atributo outro) {
         return dados.atributosComEfeitos().modificador(outro) > dados.atributosComEfeitos().modificador(um) ? outro : um;
+    }
+
+    /** Regra: só o 20 natural, a não ser que algo aumente a margem (Crítico Aprimorado). */
+    private static int criticoEm(DadosDaFicha dados) {
+        return dados.efeitos().stream().filter(e -> e.tipo() == TipoDeEfeito.CRITICO).mapToInt(Efeito::valor).min().orElse(20);
+    }
+
+    /** Se os dados a mais desta característica cabem num ataque com esta arma. */
+    public static boolean serve(Caracteristica.QuandoDoExtra quando, Ataque ataque, Forma forma) {
+        boolean desarmado = ataque.codigo().equals(DESARMADO);
+        boolean dePerto = forma.jeito() == Jeito.CORPO_A_CORPO || forma.jeito() == Jeito.DUAS_MAOS;
+        return forma.dano() != null && !desarmado && switch (quando) {
+            case ARMA -> true;
+            case CORPO_A_CORPO -> dePerto;
+            case FURTIVO -> ataque.propriedades().contains(ACUIDADE) || ataque.aDistancia();
+        };
     }
 
     private static String critico(String dado, int dadosExtras, int bonus) {

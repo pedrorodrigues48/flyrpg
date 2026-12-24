@@ -17,13 +17,15 @@ public final class CalculadoraDeFicha {
 
         Map<Atributo, ValorDeAtributo> valores = new EnumMap<>(Atributo.class);
         Map<Atributo, Bonus> salvaguardas = new EnumMap<>(Atributo.class);
+        int emTodasAsSalvaguardas = comModificadorDeAtributo(dados, atributos);
         for (Atributo atributo : Atributo.values()) {
             int modificador = atributos.modificador(atributo);
-            valores.put(atributo, new ValorDeAtributo(atributos.valor(atributo), modificador));
+            valores.put(atributo, new ValorDeAtributo(atributos.valor(atributo), modificador,
+                    modificador + dados.meiaProficiencia(atributo)));
             // Regra: salvaguarda = modificador + proficiência, se a classe der proficiência nela.
-            boolean proficiente = dados.salvaguardas().contains(atributo);
+            boolean proficiente = dados.proficiente(atributo);
             salvaguardas.put(atributo, new Bonus(modificador + (proficiente ? proficiencia : 0)
-                    + dados.soma(TipoDeEfeito.SALVAGUARDA, atributo), proficiente, false));
+                    + dados.soma(TipoDeEfeito.SALVAGUARDA, atributo) + emTodasAsSalvaguardas, proficiente, false));
         }
 
         Map<Pericia, Bonus> pericias = new EnumMap<>(Pericia.class);
@@ -38,7 +40,7 @@ public final class CalculadoraDeFicha {
                 salvaguardas,
                 pericias,
                 10 + pericias.get(Pericia.PERCEPCAO).valor(),
-                atributos.modificador(Atributo.DESTREZA) + dados.soma(TipoDeEfeito.INICIATIVA, null),
+                valores.get(Atributo.DESTREZA).teste() + dados.soma(TipoDeEfeito.INICIATIVA, null),
                 classeDeArmadura(dados),
                 pvMaximo(dados),
                 deslocamento(dados),
@@ -46,6 +48,12 @@ public final class CalculadoraDeFicha {
                 resistencias(dados),
                 dados.soma(TipoDeEfeito.ATAQUE_DE_MAGIA, null),
                 dados.soma(TipoDeEfeito.CD_DE_MAGIA, null));
+    }
+
+    /** Regra: a Aura de Proteção soma o modificador de CAR, no mínimo +1. */
+    private static int comModificadorDeAtributo(DadosDaFicha dados, Atributos atributos) {
+        return dados.efeitos().stream().filter(e -> e.tipo() == TipoDeEfeito.SALVAGUARDAS_COM_ATRIBUTO)
+                .mapToInt(e -> Math.max(1, atributos.modificador(Atributo.valueOf(e.alvo())))).max().orElse(0);
     }
 
     private static Set<TipoDeDano> resistencias(DadosDaFicha dados) {
@@ -57,12 +65,10 @@ public final class CalculadoraDeFicha {
 
     /** Regra: perícia = modificador + proficiência; com especialização, a proficiência conta duas vezes. */
     private Bonus bonusDePericia(DadosDaFicha dados, Atributos atributos, Pericia pericia, int proficiencia) {
-        boolean proficiente = dados.pericias().contains(pericia);
+        boolean proficiente = dados.proficiente(pericia);
         boolean especialista = dados.especialidades().contains(pericia);
         int valor = atributos.modificador(pericia.atributo()) + dados.soma(TipoDeEfeito.PERICIA, pericia);
-        if (proficiente) {
-            valor += proficiencia;
-        }
+        valor += proficiente ? proficiencia : dados.meiaProficiencia(pericia.atributo());
         if (especialista) {
             valor += proficiencia;
         }

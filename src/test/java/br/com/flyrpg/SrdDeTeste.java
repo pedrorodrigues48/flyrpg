@@ -2,6 +2,7 @@ package br.com.flyrpg;
 
 import br.com.flyrpg.conteudo.ArquivoDoSrd;
 import br.com.flyrpg.conteudo.ConversorDeDados;
+import br.com.flyrpg.regras.dnd5e.GuiaDaClasse;
 import br.com.flyrpg.regras.dnd5e.Magia;
 import java.io.InputStream;
 import java.util.List;
@@ -41,6 +42,16 @@ public final class SrdDeTeste {
     /** Para montar um Conjurador sem banco: new Conjurador(SrdDeTeste::magia). */
     public static Optional<Magia> magia(String codigo) {
         return Optional.ofNullable(Magias.TODAS.get(codigo));
+    }
+
+    /** As características de cada classe, pelo código dela. */
+    public static Map<String, GuiaDaClasse> guias() {
+        return Guias.TODOS;
+    }
+
+    private static final class Guias {
+        static final Map<String, GuiaDaClasse> TODOS = catalogo("classes").stream()
+                .collect(Collectors.toMap(ArquivoDoSrd.Entrada::codigo, e -> regra(e, GuiaDaClasse.class)));
     }
 
     /** Só lê o arquivo quando algum teste pede uma magia. */

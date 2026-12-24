@@ -19,8 +19,8 @@ public record Ficha(int nivel, int bonusDeProficiencia,
                     int pvMaximo, int deslocamento, boolean desvantagemEmFurtividade,
                     Set<TipoDeDano> resistencias, int bonusNoAtaqueDeMagia, int bonusNaCdDeMagia) {
 
-    /** Um atributo: o valor e o modificador. */
-    public record ValorDeAtributo(int valor, int modificador) {
+    /** @param teste o que soma num teste deste atributo: o modificador e, para alguns, metade da proficiência */
+    public record ValorDeAtributo(int valor, int modificador, int teste) {
     }
 
     /** Um bônus de rolagem (perícia ou salvaguarda) e de onde ele vem. */

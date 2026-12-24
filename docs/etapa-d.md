@@ -163,6 +163,7 @@ O que uma conversa nova precisa saber.
 ### Bloco 7 (em andamento)
 - **Caminho:** `classes.json` e `subclasses.json`, gerados por `scripts/srd/classes.mjs` a partir de `traducao/classes/*.md`. Características que a fonte repete em vários níveis viram uma só.
 - **O que uma característica pode ter:** efeitos por nível, contador de usos, "ativar" (Fúria), dado extra no dano (Ataque Furtivo) e escolhas (estilo de luta, perícias, magias).
+- **A regra fica em `CaracteristicasDoPersonagem`** (Java puro): o que ganhou, escolheu e gastou, pela chave `classe/caracteristica`. Três números da tabela da fonte estão adiantados (metamagia no 16º; invocações no 4º e no 6º): vale o SRD, e o teste diz quais são.
 - **Personagem antigo:** as características automáticas que mudam números (Movimento Rápido, por exemplo) só entram depois que a pessoa aceita num aviso da ficha. O que ela escolhe de propósito entra na hora.
 
 ## Problemas em aberto

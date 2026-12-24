@@ -7,7 +7,7 @@ import java.util.List;
  * Um efeito escolhido na lista fechada, ex.: ATRIBUTO / FORCA / +2.
  *
  * @param alvo  o que o efeito muda, quando o tipo pede um (ver TipoDeEfeito); senão, null
- * @param valor quanto soma ou quantos usos; null em RESISTENCIA e MAGIA_CONCEDIDA
+ * @param valor quanto soma ou quantos usos; null em RESISTENCIA, MAGIA_CONCEDIDA, proficiências e afins
  */
 public record Efeito(TipoDeEfeito tipo, String alvo, Integer valor) {
 
@@ -43,9 +43,16 @@ public record Efeito(TipoDeEfeito tipo, String alvo, Integer valor) {
                             ? "O valor do atributo vai de 1 a " + Modificadores.VALOR_MAXIMO : null);
             case PV -> juntar(semAlvo(), soma(PV_MAXIMO));
             case DESLOCAMENTO -> juntar(semAlvo(), soma(DESLOCAMENTO_MAXIMO));
-            case ATRIBUTO -> juntar(alvoEm(Atributo.class, "um atributo"), soma(BONUS_MAXIMO));
+            case ATRIBUTO, ATRIBUTO_ATE_24 -> juntar(alvoEm(Atributo.class, "um atributo"), soma(BONUS_MAXIMO));
             case PERICIA -> juntar(alvo == null ? null : alvoEm(Pericia.class, "uma perícia"), soma(BONUS_MAXIMO));
             case SALVAGUARDA -> juntar(alvo == null ? null : alvoEm(Atributo.class, "um atributo"), soma(BONUS_MAXIMO));
+            case PROFICIENCIA_EM_PERICIA -> juntar(alvoEm(Pericia.class, "uma perícia"), semValor());
+            case PROFICIENCIA_EM_SALVAGUARDA, MEIA_PROFICIENCIA -> juntar(
+                    alvo == null ? null : alvoEm(Atributo.class, "um atributo"), semValor());
+            case SALVAGUARDAS_COM_ATRIBUTO -> juntar(alvoEm(Atributo.class, "um atributo"), semValor());
+            case CRITICO -> juntar(semAlvo(), valor == null || valor < 15 || valor > 19
+                    ? "O crítico pode começar do 15 ao 19" : null);
+            case MODIFICADOR_NA_SEGUNDA_MAO -> juntar(semAlvo(), semValor());
             case RESISTENCIA -> juntar(alvoEm(TipoDeDano.class, "um tipo de dano"), semValor());
             case MAGIA_CONCEDIDA -> juntar(alvo == null ? "Escolha a magia concedida" : null, semValor());
             case USOS_POR_DESCANSO -> juntar(alvoEm(DescansoQueDevolve.class, "o descanso (curto ou longo)"),
@@ -55,7 +62,15 @@ public record Efeito(TipoDeEfeito tipo, String alvo, Integer valor) {
     }
 
     /** Em quais armas um bônus de ataque ou de dano vale. */
-    public enum GrupoDeArmas { CORPO_A_CORPO, A_DISTANCIA, ARCOS }
+    public enum GrupoDeArmas {
+        CORPO_A_CORPO,
+        A_DISTANCIA,
+        ARCOS,
+        /** Ataques corpo a corpo que usam a Força, até o desarmado (Fúria). */
+        CORPO_A_CORPO_COM_FORCA,
+        /** Arma corpo a corpo segurada com uma mão só (Duelo). */
+        UMA_MAO
+    }
 
     /** Qual descanso devolve os usos. */
     public enum DescansoQueDevolve { CURTO, LONGO }

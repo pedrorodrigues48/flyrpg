@@ -6,6 +6,23 @@ public enum TipoDeEfeito {
     ATRIBUTO,
     /** O atributo passa a ser este valor, se for menor. Alvo: o atributo. */
     ATRIBUTO_MINIMO,
+    /** Soma em um atributo que pode chegar a 24 (Campeão Primitivo). Alvo: o atributo. */
+    ATRIBUTO_ATE_24,
+    /** Dá proficiência em uma perícia. Alvo: a perícia. */
+    PROFICIENCIA_EM_PERICIA,
+    /** Dá proficiência em uma salvaguarda, ou em todas se não tiver alvo. Alvo: o atributo. */
+    PROFICIENCIA_EM_SALVAGUARDA,
+    /**
+     * Metade da proficiência nos testes em que ela não entra. Sem alvo, vale para todos e arredonda para baixo;
+     * com um atributo de alvo, só para os testes dele, e arredonda para cima.
+     */
+    MEIA_PROFICIENCIA,
+    /** Soma o modificador de um atributo a todas as salvaguardas, no mínimo +1. Alvo: o atributo. */
+    SALVAGUARDAS_COM_ATRIBUTO,
+    /** O ataque com arma é crítico a partir deste número no d20. */
+    CRITICO,
+    /** O ataque da segunda mão soma o modificador do atributo ao dano. */
+    MODIFICADOR_NA_SEGUNDA_MAO,
     /** Soma na CA. Alvo: SEM_ARMADURA quando só vale sem armadura e sem escudo. */
     CA,
     /** A CA sem armadura passa a ser este valor + DES. */

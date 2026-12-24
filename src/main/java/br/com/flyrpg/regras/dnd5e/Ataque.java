@@ -8,10 +8,12 @@ import java.util.Optional;
  *
  * @param codigo      o código da arma, ou "desarmado"
  * @param segundaMao  se dá para fazer o ataque bônus de quem luta com duas armas
+ * @param aDistancia  se a arma é feita para longe (arco, dardo), mesmo que o ataque seja de perto
  * @param desvantagem se a própria arma atrapalha (pesada demais para alguém Pequeno)
+ * @param criticoEm   a partir de que número no d20 o acerto é crítico
  * @param avisos      o que a pessoa precisa saber: sem proficiência, pesada demais...
  */
-public record Ataque(String codigo, String nome, boolean proficiente, boolean segundaMao, boolean desvantagem,
+public record Ataque(String codigo, String nome, boolean proficiente, boolean segundaMao, boolean aDistancia, boolean desvantagem, int criticoEm,
                      List<PropriedadeDeArma> propriedades, String especial, List<String> avisos, List<Forma> formas) {
 
     /** De que jeito a arma está sendo usada. */
