@@ -113,7 +113,8 @@ class MulticlasseApiTest extends ApiTest {
     void oBruxoComOutraClasseGastaOEspacoQueEscolher() throws Exception {
         subir(classe("bruxo")).andExpect(status().isOk());
         trocar(de("/magias"), pedro, "{ \"truques\": [], \"magias\": [\"misseis-magicos\"] }").andExpect(status().isOk())
-                .andExpect(jsonPath("$.pacto.maximo").value(1));
+                .andExpect(jsonPath("$.pacto.maximo").value(1))
+                .andExpect(jsonPath("$.circuloMaximo").value(1));
 
         postar(de("/magias/conjuracoes"), pedro, "{ \"magia\": \"misseis-magicos\", \"circulo\": 1, \"dePacto\": true }")
                 .andExpect(status().isOk());

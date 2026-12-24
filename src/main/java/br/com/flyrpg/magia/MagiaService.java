@@ -390,6 +390,7 @@ public class MagiaService {
                 emOrdem(deCaracteristica, catalogo, paraDto), concedidas.semEspaco().stream().sorted().toList(),
                 concedidas.naLista().stream().sorted().toList(),
                 espacos, magias.espacos().dePacto(), pacto(magias.pacto()),
+                conjuracao.espacosNo(nivelNaClasse).circuloMaisAlto(),
                 magias.concentracao().map(catalogo::get).map(paraDto).orElse(null));
     }
 

@@ -13,6 +13,7 @@ import java.util.List;
  *
  * @param classes        as classes dele que conjuram; esta resposta é a de uma delas
  * @param pacto          os espaços de pacto de quem também tem os comuns; senão, null
+ * @param circuloMaximo  o maior círculo que pode aprender nesta classe; os espaços podem ir além disso
  * @param cd             CD das salvaguardas contra as magias do personagem
  * @param limiteDeMagias quantas pode preparar (ou conhecer) agora
  * @param sempre         as que uma característica deixa sempre preparadas; não contam no limite
@@ -24,7 +25,7 @@ public record MagiasDto(List<Referencia> classes, String classe, Atributo atribu
                         int limiteDeTruques, int limiteDeMagias,
                         List<MagiaDto> truques, List<MagiaDto> magias,
                         List<MagiaDto> sempre, List<String> semEspaco, List<String> naLista,
-                        List<EspacoDto> espacos, boolean dePacto, EspacoDto pacto, MagiaDto concentrandoEm) {
+                        List<EspacoDto> espacos, boolean dePacto, EspacoDto pacto, int circuloMaximo, MagiaDto concentrandoEm) {
 
     /** @param formas o que a magia rola em cada círculo que este personagem alcança, já com as contas dele */
     public record MagiaDto(String codigo, String nome, int circulo, EscolaDeMagia escola, boolean concentracao,
