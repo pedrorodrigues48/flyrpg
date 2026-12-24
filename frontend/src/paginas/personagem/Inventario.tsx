@@ -5,7 +5,7 @@ import { Carregando } from '../../componentes/Carregando'
 import { AcoesDoConteudo } from '../../componentes/conteudo/AcoesDoConteudo'
 import { camposDoItem } from '../../componentes/conteudo/campos'
 import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
-import { entradaDeItem, precoDe } from '../../componentes/conteudo/itens'
+import { entradaDeItem, precoDe, resumoDaArma } from '../../componentes/conteudo/itens'
 import { ListaDeConteudo } from '../../componentes/conteudo/ListaDeConteudo'
 import { useConteudo } from '../../componentes/conteudo/usarConteudo'
 import { Erro } from '../../componentes/Erro'
@@ -214,6 +214,7 @@ export function Inventario() {
                         </button>
                       )}
                     </form>
+                    {item.dados.arma && <p>{resumoDaArma(item.dados.arma)}</p>}
                     {item.origem !== 'SRD' && item.fonte && <p className="ds-rotulo">Fonte: {item.fonte}</p>}
                     <div className={secoes.acoesDoConteudo}>
                       <AcoesDoConteudo

@@ -84,7 +84,30 @@ export type TipoDeEfeito =
   | 'ATRIBUTO' | 'CA' | 'ATAQUE' | 'DANO' | 'SALVAGUARDA' | 'PERICIA' | 'PV' | 'DESLOCAMENTO' | 'RESISTENCIA'
   | 'USOS_POR_DESCANSO' | 'MAGIA_CONCEDIDA'
 export type Efeito = { tipo: TipoDeEfeito; alvo: string | null; valor: number | null }
-export type DadosDeItem = { categoria: CategoriaDeItem; pesoEmLibras: number; pesoEmQuilos: number; preco: Preco | null }
+export type PropriedadeDeArma =
+  | 'ACUIDADE' | 'ALCANCE' | 'ARREMESSO' | 'DUAS_MAOS' | 'ESPECIAL' | 'LEVE' | 'MUNICAO' | 'PESADA' | 'RECARGA' | 'VERSATIL'
+export type TipoDeDano =
+  | 'ACIDO' | 'CONCUSSAO' | 'CORTANTE' | 'ELETRICO' | 'ENERGIA' | 'FOGO' | 'FRIO' | 'NECROTICO' | 'PERFURANTE' | 'PSIQUICO'
+  | 'RADIANTE' | 'TROVEJANTE' | 'VENENO'
+/** A parte de arma de um item. Alcances em pés. */
+export type Arma = {
+  categoria: 'SIMPLES' | 'MARCIAL'
+  aDistancia: boolean
+  dano: string | null
+  danoVersatil: string | null
+  tipoDeDano: TipoDeDano | null
+  propriedades: PropriedadeDeArma[]
+  alcance: number | null
+  alcanceLongo: number | null
+  especial: string | null
+}
+export type DadosDeItem = {
+  categoria: CategoriaDeItem
+  pesoEmLibras: number
+  pesoEmQuilos: number
+  preco: Preco | null
+  arma?: Arma | null
+}
 export type DadosDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'proprio' | 'nome' | 'fonte'>
 /** O formato de "dados" de cada tipo que as telas já usam. */
 export type DadosPorTipo = { ITEM: DadosDeItem; MONSTRO: DadosDeMonstro }
@@ -173,6 +196,43 @@ export type Rolagem = {
   vinteNatural: boolean
   umNatural: boolean
   criadoEm: string
+}
+
+// Ataques
+export type JeitoDeAtacar = 'CORPO_A_CORPO' | 'DUAS_MAOS' | 'ARREMESSO' | 'DISPARO'
+export type FormaDeAtaque = {
+  jeito: JeitoDeAtacar
+  atributo: Atributo
+  bonus: number
+  /** Já com o bônus: "1d8+3". null se a arma não causa dano. */
+  dano: string | null
+  danoCritico: string | null
+  danoSegundaMao: string | null
+  danoCriticoSegundaMao: string | null
+  tipoDeDano: TipoDeDano | null
+  alcance: number
+  alcanceLongo: number | null
+}
+export type Ataque = {
+  codigo: string
+  nome: string
+  proficiente: boolean
+  modo: Modo
+  segundaMao: boolean
+  propriedades: string[]
+  especial: string | null
+  avisos: string[]
+  formas: FormaDeAtaque[]
+}
+export type Ataques = { porAcao: number; modo: Modo; incapacitado: boolean; ataques: Ataque[] }
+export type PedidoDeAtaque = { jeito: JeitoDeAtacar; modo: Modo; segundaMao?: boolean; longe?: boolean }
+export type AtaqueRolado = {
+  nome: string
+  ataque: Rolagem
+  dano: Rolagem | null
+  danoTotal: number | null
+  tipoDeDano: TipoDeDano | null
+  critico: boolean
 }
 
 /** Uma linha do histórico compartilhado da campanha. */

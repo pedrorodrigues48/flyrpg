@@ -2,7 +2,7 @@
 import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
-  Escudo, Estado, FichaCompleta, Inventario, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
+  Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaDoCompendio, Magias, MetodoDePv, Modo, Opcao,
   Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -74,6 +74,12 @@ export const inventario = {
     chamar<Inventario>(`${doPersonagem(id)}/inventario/pagamentos`, { metodo: 'POST', corpo: preco }),
   vestir: (id: number, armadura: string | null, escudo: boolean) =>
     chamar<Inventario>(`${doPersonagem(id)}/inventario/equipamento`, { metodo: 'PUT', corpo: { armadura, escudo } }),
+}
+
+export const ataques = {
+  ver: (id: number) => chamar<Ataques>(`${doPersonagem(id)}/ataques`),
+  rolar: (id: number, codigo: string, pedido: PedidoDeAtaque) =>
+    chamar<AtaqueRolado>(`${doPersonagem(id)}/ataques/${encodeURIComponent(codigo)}/rolagens`, { metodo: 'POST', corpo: pedido }),
 }
 
 export const magias = {

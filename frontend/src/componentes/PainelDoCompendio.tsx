@@ -6,7 +6,7 @@ import { useCarregar } from '../util/usarDados'
 import { AcoesDoConteudo } from './conteudo/AcoesDoConteudo'
 import { camposDoItem } from './conteudo/campos'
 import { FormularioDeConteudo } from './conteudo/FormularioDeConteudo'
-import { entradaDeItem } from './conteudo/itens'
+import { entradaDeItem, resumoDaArma } from './conteudo/itens'
 import { ListaDeConteudo } from './conteudo/ListaDeConteudo'
 import { useConteudo } from './conteudo/usarConteudo'
 import { Erro } from './Erro'
@@ -175,6 +175,7 @@ function Itens({ busca, aoBuscar, campo }: DaAba) {
         aoCriar={itens.criar}
         detalhe={(item) => (
           <>
+            {item.dados.arma && <p>{resumoDaArma(item.dados.arma)}</p>}
             {!item.dados.preco && <p>Sem preço no catálogo.</p>}
             {item.origem !== 'SRD' && item.fonte && <p>Fonte: {item.fonte}</p>}
             <div className={estilo.acoes}>

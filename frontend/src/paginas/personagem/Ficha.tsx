@@ -7,6 +7,7 @@ import { IconeD20 } from '../../componentes/icones/Icones'
 import { useBandeja } from '../../dados/contexto'
 import { ATRIBUTOS, PERICIAS, infoDoAtributo, sinal } from '../../util/formato'
 import { useAcao } from '../../util/usarDados'
+import { Ataques } from './Ataques'
 import { useDoPersonagem } from './contexto'
 import estilo from './Ficha.module.css'
 import secoes from './Secoes.module.css'
@@ -84,7 +85,7 @@ export function Ficha() {
           })}
         </section>
 
-        <section aria-labelledby="titulo-pericias">
+        <section className={estilo.pericias} aria-labelledby="titulo-pericias">
           <h2 id="titulo-pericias" className={`ds-titulo ${estilo.tituloDaLista}`}>
             Perícias
           </h2>
@@ -104,6 +105,10 @@ export function Ficha() {
             <span className="ds-bonus__marca" data-proficiente data-especialista aria-hidden="true" /> especialista
           </p>
         </section>
+
+        <div className={estilo.ataques}>
+          <Ataques />
+        </div>
       </div>
 
       <ApagarPersonagem id={id} nome={personagem.nome} />

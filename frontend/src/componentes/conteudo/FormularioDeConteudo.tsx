@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 import type { ErroDaApi } from '../../api/cliente'
 import type { PedidoDeConteudo } from '../../api/tipos'
 import { Erro } from '../Erro'
-import { pedidoDe, type Campo, type Rascunho } from './campos'
+import { EditorDeEfeitos } from './EditorDeEfeitos'
+import { marcados, pedidoDe, type Campo, type Rascunho } from './campos'
 import estilo from './FormularioDeConteudo.module.css'
 
 type Props = {
@@ -25,7 +26,8 @@ const FONTE: Campo = {
 export function FormularioDeConteudo({ singular, campos, inicial, aoSalvar, cancelar, ocupado, erro }: Props) {
   const [rascunho, setRascunho] = useState(inicial)
   const [maisAberto, setMaisAberto] = useState(false)
-  const escondidos = [...campos.filter((c) => c.mais), FONTE]
+  const visiveis = campos.filter((c) => !c.quando || c.quando(rascunho.valores))
+  const escondidos = [...visiveis.filter((c) => c.mais), FONTE]
 
   function enviar(evento: FormEvent) {
     evento.preventDefault()
@@ -35,7 +37,15 @@ export function FormularioDeConteudo({ singular, campos, inicial, aoSalvar, canc
   const desenhar = (lista: Campo[]) =>
     emLinhas(lista).map((linha) => (
       <div key={linha[0]!.chave} className={linha.length > 1 ? estilo.linha : undefined} data-linha={linha[0]!.linha}>
-        {linha.map((c) => (
+        {linha.map((c) =>
+          c.tipo === 'efeitos' ? (
+            <EditorDeEfeitos
+              key={c.chave}
+              tipos={c.efeitos!}
+              efeitos={rascunho.efeitos}
+              aoMudar={(efeitos) => setRascunho((r) => ({ ...r, efeitos }))}
+            />
+          ) : (
           <Entrada
             key={c.chave}
             campo={c}
@@ -43,7 +53,8 @@ export function FormularioDeConteudo({ singular, campos, inicial, aoSalvar, canc
             foco={c === NOME}
             aoMudar={(valor) => setRascunho((r) => ({ ...r, valores: { ...r.valores, [c.chave]: valor } }))}
           />
-        ))}
+          ),
+        )}
       </div>
     ))
 
@@ -52,7 +63,7 @@ export function FormularioDeConteudo({ singular, campos, inicial, aoSalvar, canc
       <h2 className="ds-titulo">
         {inicial.id === null ? 'Criar' : 'Editar'} {singular}
       </h2>
-      {desenhar([NOME, ...campos.filter((c) => !c.mais)])}
+      {desenhar([NOME, ...visiveis.filter((c) => !c.mais)])}
       <details
         className={estilo.mais}
         open={maisAberto}
@@ -87,6 +98,24 @@ function emLinhas(campos: Campo[]): Campo[][] {
 }
 
 function Entrada({ campo: c, valor, foco, aoMudar }: { campo: Campo; valor: string; foco: boolean; aoMudar: (v: string) => void }) {
+  if (c.tipo === 'marcas') {
+    const atuais = marcados(valor)
+    return (
+      <fieldset className={estilo.marcas}>
+        <legend>{c.rotulo}</legend>
+        {c.opcoes!.map((o) => (
+          <label key={o.valor}>
+            <input
+              type="checkbox"
+              checked={atuais.includes(o.valor)}
+              onChange={(e) => aoMudar((e.target.checked ? [...atuais, o.valor] : atuais.filter((a) => a !== o.valor)).join(','))}
+            />
+            {o.nome}
+          </label>
+        ))}
+      </fieldset>
+    )
+  }
   const comum = { value: valor, required: !c.opcional, maxLength: c.maximoDeLetras, placeholder: c.exemplo }
   return (
     <label className="ds-campo">
@@ -94,7 +123,7 @@ function Entrada({ campo: c, valor, foco, aoMudar }: { campo: Campo; valor: stri
         {c.rotulo}
         {c.dica?.(valor)}
       </span>
-      {c.tipo === 'selecao' && (
+      {(c.tipo === 'selecao' || c.tipo === 'simNao') && (
         <select value={valor} onChange={(e) => aoMudar(e.target.value)}>
           {c.opcoes!.map((o) => (
             <option key={o.valor} value={o.valor}>

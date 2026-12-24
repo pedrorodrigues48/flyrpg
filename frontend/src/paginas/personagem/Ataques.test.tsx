@@ -1,0 +1,106 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Ataque, Ataques as DadosDosAtaques, Rolagem } from '../../api/tipos'
+import { ProvedorDaBandeja } from '../../dados/ProvedorDaBandeja'
+import { apiFalsa, quando } from '../../testes/apiFalsa'
+import { Ataques } from './Ataques'
+
+const forma = {
+  atributo: 'FORCA', bonus: 4, danoCritico: '2d6+2', danoSegundaMao: '1d6', danoCriticoSegundaMao: '2d6', tipoDeDano: 'CORTANTE',
+  dano: '1d6+2', alcance: 5, alcanceLongo: null,
+} as const
+const MACHADINHA: Ataque = {
+  codigo: 'machadinha', nome: 'Machadinha', proficiente: true, modo: 'DESVANTAGEM', segundaMao: true,
+  propriedades: ['Arremesso', 'Leve'], especial: null, avisos: [],
+  formas: [{ ...forma, jeito: 'CORPO_A_CORPO' }, { ...forma, jeito: 'ARREMESSO', alcance: 20, alcanceLongo: 60 }],
+}
+const LISTA: DadosDosAtaques = { porAcao: 2, modo: 'DESVANTAGEM', incapacitado: false, ataques: [MACHADINHA] }
+
+const rolagem = (id: number, total: number): Rolagem => ({
+  id, personagemId: 5, descricao: 'Ataque: Machadinha', expressao: '1d20+4', modo: 'NORMAL', dados: [], bonus: 4, total,
+  vinteNatural: false, umNatural: false, criadoEm: '2026-12-24T12:00:00Z',
+})
+
+function abrir(lista = LISTA) {
+  const chamadas = apiFalsa(
+    quando('POST', '/ataques/machadinha/rolagens', {
+      status: 201,
+      corpo: { nome: 'Machadinha', ataque: rolagem(2, 24), dano: rolagem(1, 9), danoTotal: 9, tipoDeDano: 'CORTANTE', critico: true },
+    }),
+    quando('GET', '/personagens/5/ataques', { corpo: lista }),
+    quando('GET', '/rolagens', { corpo: [] }),
+    quando('POST', '/conteudos', { status: 201, corpo: { codigo: 'proprio-gancho' } }),
+    quando('POST', '/personagens/5/inventario/itens', { corpo: {} }),
+  )
+  render(
+    <ProvedorDaBandeja>
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Outlet context={{ id: 5, estado: undefined }} />}>
+            <Route path="/" element={<Ataques />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </ProvedorDaBandeja>,
+  )
+  return chamadas
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('ataques na ficha', () => {
+  it('um clique rola o ataque e o dano e mostra os dois', async () => {
+    const chamadas = abrir()
+    const botao = await screen.findByRole('button', { name: 'Atacar com Machadinha, corpo a corpo' })
+    expect(botao).toHaveTextContent('+4')
+    expect(botao).toHaveTextContent('1d6+2 cortante')
+    expect(screen.getByText('2 por ação')).toBeInTheDocument()
+    expect(screen.getByText('Desvantagem.')).toBeInTheDocument()
+
+    await userEvent.click(botao)
+    expect(await screen.findByText('Crítico!')).toBeInTheDocument()
+    expect(screen.getByText('24')).toBeInTheDocument()
+    expect(screen.getByText('9')).toBeInTheDocument()
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ jeito: 'CORPO_A_CORPO', modo: 'NORMAL' })
+  })
+
+  it('a segunda mão e o alcance longo vão no pedido', async () => {
+    const chamadas = abrir()
+    await userEvent.click(await screen.findByRole('button', { name: 'Segunda mão' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Longe, até 18 m' }))
+
+    expect(chamadas.filter((c) => c.metodo === 'POST').map((c) => c.corpo)).toEqual([
+      { jeito: 'CORPO_A_CORPO', modo: 'NORMAL', segundaMao: true },
+      { jeito: 'ARREMESSO', modo: 'NORMAL', longe: true },
+    ])
+  })
+
+  it('incapacitado não ataca', async () => {
+    abrir({ ...LISTA, incapacitado: true })
+    expect(await screen.findByRole('button', { name: /corpo a corpo/ })).toBeDisabled()
+  })
+
+  it('cria uma arma ali mesmo e ela já vai para o inventário', async () => {
+    const chamadas = abrir()
+    await userEvent.click(await screen.findByRole('button', { name: 'Criar arma' }))
+    const formulario = within(screen.getByRole('form', { name: 'Criar arma' }))
+    await userEvent.type(formulario.getByLabelText('Nome'), 'Gancho')
+    expect(formulario.queryByLabelText(/^Alcance \(/)).not.toBeInTheDocument()
+    await userEvent.click(formulario.getByLabelText('Arremesso'))
+    expect(formulario.getByLabelText(/^Alcance \(/)).toHaveValue(20)
+    await userEvent.click(formulario.getByText('Mais opções'))
+    await userEvent.click(formulario.getByRole('button', { name: 'Somar um efeito' }))
+    await userEvent.click(formulario.getByRole('button', { name: 'Salvar arma' }))
+
+    expect(await screen.findByRole('button', { name: 'Criar arma' })).toBeInTheDocument()
+    const [criada, ganha] = chamadas.filter((c) => c.metodo === 'POST')
+    expect(criada?.corpo).toMatchObject({
+      nome: 'Gancho',
+      dados: { arma: { dano: '1d6', tipoDeDano: 'CORTANTE', categoria: 'SIMPLES', aDistancia: false, propriedades: ['ARREMESSO'], alcance: 20, alcanceLongo: 60 } },
+      efeitos: [{ tipo: 'ATAQUE', alvo: null, valor: 1 }],
+    })
+    expect(ganha?.corpo).toEqual({ codigo: 'proprio-gancho', quantidade: 1 })
+  })
+})

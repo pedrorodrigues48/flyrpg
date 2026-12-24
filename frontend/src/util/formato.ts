@@ -1,5 +1,7 @@
 // Nomes e formatos que as telas mostram. Só apresentação: as contas de verdade vêm da API.
-import type { Atributo, Atributos, CategoriaDeItem, EstadoDeCarga, Moeda, Pericia } from '../api/tipos'
+import type {
+  Atributo, Atributos, CategoriaDeItem, EstadoDeCarga, Moeda, Pericia, PropriedadeDeArma, TipoDeDano,
+} from '../api/tipos'
 
 export type InfoDeAtributo = { codigo: Atributo; chave: keyof Atributos; nome: string; sigla: string }
 
@@ -72,6 +74,40 @@ export const CATEGORIAS: Record<CategoriaDeItem, string> = {
   MUNICAO: 'Munição',
   EQUIPAMENTO: 'Equipamento',
   PROPRIO: 'Item próprio',
+}
+
+export const TIPOS_DE_DANO: Record<TipoDeDano, string> = {
+  ACIDO: 'Ácido',
+  CONCUSSAO: 'Concussão',
+  CORTANTE: 'Cortante',
+  ELETRICO: 'Elétrico',
+  ENERGIA: 'Energia',
+  FOGO: 'Fogo',
+  FRIO: 'Frio',
+  NECROTICO: 'Necrótico',
+  PERFURANTE: 'Perfurante',
+  PSIQUICO: 'Psíquico',
+  RADIANTE: 'Radiante',
+  TROVEJANTE: 'Trovejante',
+  VENENO: 'Veneno',
+}
+
+export const PROPRIEDADES: Record<PropriedadeDeArma, string> = {
+  ACUIDADE: 'Acuidade',
+  ALCANCE: 'Alcance',
+  ARREMESSO: 'Arremesso',
+  DUAS_MAOS: 'Duas mãos',
+  ESPECIAL: 'Especial',
+  LEVE: 'Leve',
+  MUNICAO: 'Munição',
+  PESADA: 'Pesada',
+  RECARGA: 'Recarga',
+  VERSATIL: 'Versátil',
+}
+
+/** "1d8+3" com o sinal de menos tipográfico, e "1d8 cortante" quando vem o tipo. */
+export function danoEscrito(dano: string, tipo: TipoDeDano | null): string {
+  return `${dano.replace('-', '−')}${tipo ? ` ${TIPOS_DE_DANO[tipo].toLowerCase()}` : ''}`
 }
 
 export const CARGAS: Record<EstadoDeCarga, string> = {

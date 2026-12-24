@@ -7,19 +7,19 @@ describe('campos do conteúdo', () => {
   it('um item sem preço não manda o preço pela metade', () => {
     const pedido = pedidoDe(ITEM, rascunhoNovo(ITEM, 'Pedra lisa'))
 
-    expect(pedido).toEqual({ nome: 'Pedra lisa', fonte: '', dados: { pesoEmQuilos: 0 }, efeitos: [] })
+    expect(pedido).toEqual({ nome: 'Pedra lisa', fonte: '', dados: { categoria: 'PROPRIO', pesoEmQuilos: 0 }, efeitos: [] })
   })
 
   it('os campos de um grupo vão juntos, como número', () => {
     const rascunho = rascunhoNovo(ITEM, 'Pedra lisa')
     rascunho.valores['preco.quantidade'] = '3'
 
-    expect(pedidoDe(ITEM, rascunho).dados).toEqual({ pesoEmQuilos: 0, preco: { quantidade: 3, moeda: 'PO' } })
+    expect(pedidoDe(ITEM, rascunho).dados).toEqual({ categoria: 'PROPRIO', pesoEmQuilos: 0, preco: { quantidade: 3, moeda: 'PO' } })
   })
 
   it('em libras, o peso vai em libras', () => {
     const campos = camposDoItem('LB')
-    expect(pedidoDe(campos, rascunhoNovo(campos, 'Pedra')).dados).toEqual({ pesoEmLibras: 0 })
+    expect(pedidoDe(campos, rascunhoNovo(campos, 'Pedra')).dados).toEqual({ categoria: 'PROPRIO', pesoEmLibras: 0 })
   })
 
   it('duplicar copia os números e solta o id e a fonte; editar mantém os dois', () => {
