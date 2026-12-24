@@ -149,6 +149,22 @@ class DuasAcoesAoMesmoTempoTest extends ApiTest {
         confere(elara, "pv_atual", 0);
     }
 
+    @Test
+    void doisCliquesEmCriarContaFazemUmaSo() {
+        String conta = "{ \"email\": \"nova@flyrpg.dev\", \"senha\": \"dado-de-vinte\", \"nome\": \"Nova\" }";
+        aoMesmoTempo(() -> certo(postar("/api/contas", null, conta)),
+                () -> postar("/api/contas", null, conta).andExpect(status().isConflict()));
+        assertThat(banco.queryForObject("select count(*) from usuario where email = 'nova@flyrpg.dev'", Integer.class))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void doisCliquesEmComecarCombateComecamUmSo() {
+        aoMesmoTempo(() -> certo(postar(campanha + "/combate", mestre, "{ \"incluirGrupo\": true }")),
+                () -> postar(campanha + "/combate", mestre, "{ \"incluirGrupo\": true }").andExpect(status().isConflict()));
+        assertThat(banco.queryForObject("select count(*) from combate", Integer.class)).isEqualTo(1);
+    }
+
     private CompletableFuture<Void> entregarEm(long primeiro, long segundo) {
         return CompletableFuture.runAsync(() -> rodar(() -> certo(postar(campanha + "/tesouros", mestre, """
                 { "descricao": "Moedas", "entregas": [{ "membroId": %d, "po": 1 }, { "membroId": %d, "po": 1 }] }

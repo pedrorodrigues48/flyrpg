@@ -3,6 +3,8 @@ package br.com.flyrpg.comum;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -51,6 +53,22 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "Outra pessoa mudou a mesma coisa neste instante. Nada foi gravado: tente de novo");
         problema.setTitle("Ao mesmo tempo");
+        return problema;
+    }
+
+    /**
+     * 409: dois pedidos iguais no mesmo instante (dois cliques em "Criar conta" ou em "Começar combate").
+     * Os dois viram que ainda não existia, e o banco só deixou o primeiro. Qualquer outra recusa do banco é erro nosso.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail repetido(DataIntegrityViolationException erro) {
+        if (!(erro.getCause() instanceof ConstraintViolationException recusa)
+                || recusa.getKind() != ConstraintViolationException.ConstraintKind.UNIQUE) {
+            throw erro;
+        }
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Isso acabou de ser feito por outro pedido. Atualize a página");
+        problema.setTitle("Já existe");
         return problema;
     }
 
