@@ -13,7 +13,7 @@ const forma = {
 } as const
 const MACHADINHA: Ataque = {
   codigo: 'machadinha', nome: 'Machadinha', proficiente: true, modo: 'DESVANTAGEM', segundaMao: true,
-  propriedades: ['Arremesso', 'Leve'], especial: null, avisos: [], criticoEm: 20, extras: [],
+  propriedades: ['Arremesso', 'Leve'], especial: null, avisos: [], criticoEm: 20, extras: [], jeitosDaDestruicao: ['CORPO_A_CORPO'],
   formas: [{ ...forma, jeito: 'CORPO_A_CORPO' }, { ...forma, jeito: 'ARREMESSO', alcance: 20, alcanceLongo: 60 }],
 }
 const LISTA: DadosDosAtaques = { porAcao: 2, modo: 'DESVANTAGEM', incapacitado: false, ataques: [MACHADINHA], destruicaoDivina: null }

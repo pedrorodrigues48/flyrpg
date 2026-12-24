@@ -242,7 +242,7 @@ export function Tesouros() {
                 <li key={e.id}>
                   <div className={folha.principal}>
                     <strong>{e.personagem}</strong>
-                    <span>{e.entregue}</span>
+                    <span>{e.entregue}</span>{' '}
                     <span className="ds-rotulo">
                       {e.descricao && `${e.descricao} · `}
                       {formatarQuando(e.criadoEm)}

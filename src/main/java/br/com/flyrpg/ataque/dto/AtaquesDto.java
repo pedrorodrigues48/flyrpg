@@ -31,15 +31,17 @@ public record AtaquesDto(int porAcao, Modo modo, boolean incapacitado, List<Ataq
     /**
      * @param modo      o das condições junto com o da própria arma
      * @param criticoEm a partir de que número no d20 é crítico
+     * @param jeitosDaDestruicao em quais jeitos de atacar cabe a Destruição Divina
      */
     public record AtaqueDto(String codigo, String nome, boolean proficiente, Modo modo, boolean segundaMao,
                             List<String> propriedades, String especial, List<String> avisos,
-                            List<Ataque.Forma> formas, int criticoEm, List<ExtraDto> extras) {
+                            List<Ataque.Forma> formas, int criticoEm, List<ExtraDto> extras,
+                            List<Ataque.Jeito> jeitosDaDestruicao) {
 
-        public static AtaqueDto de(Ataque a, Modo modo, List<ExtraDto> extras) {
+        public static AtaqueDto de(Ataque a, Modo modo, List<ExtraDto> extras, List<Ataque.Jeito> jeitosDaDestruicao) {
             return new AtaqueDto(a.codigo(), a.nome(), a.proficiente(), modo, a.segundaMao(),
                     a.propriedades().stream().map(PropriedadeDeArma::nome).toList(), a.especial(), a.avisos(), a.formas(),
-                    a.criticoEm(), extras);
+                    a.criticoEm(), extras, jeitosDaDestruicao);
         }
     }
 }

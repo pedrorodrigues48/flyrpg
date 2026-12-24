@@ -63,7 +63,7 @@ public class AtaqueService {
         Condicoes condicoes = personagem.getCondicoes();
         List<Extra> extras = caracteristicas.de(personagem).danosExtras();
         List<AtaquesDto.AtaqueDto> ataques = calcular(personagem).stream()
-                .map(a -> AtaquesDto.AtaqueDto.de(a, modo(condicoes, a, Modo.NORMAL, false), extrasDe(a, extras)))
+                .map(a -> AtaquesDto.AtaqueDto.de(a, modo(condicoes, a, Modo.NORMAL, false), extrasDe(a, extras), jeitosDaDestruicao(a)))
                 .toList();
         return new AtaquesDto(calculadora.ataquesPorAcao(personagens.dadosDaFicha(personagem)), condicoes.modoDeAtaque(),
                 condicoes.incapacitado(), ataques, espacosDaDestruicao(personagem));
@@ -75,6 +75,11 @@ public class AtaqueService {
             return null;
         }
         return Stream.concat(espacos(dele.espacos(), false), espacos(dele.pacto(), true)).toList();
+    }
+
+    private static List<Ataque.Jeito> jeitosDaDestruicao(Ataque ataque) {
+        return ataque.formas().stream().filter(f -> CalculadoraDeAtaques.serve(QuandoDoExtra.CORPO_A_CORPO, ataque, f))
+                .map(Ataque.Forma::jeito).toList();
     }
 
     private static Stream<AtaquesDto.EspacoDaDestruicao> espacos(Espacos espacos, boolean dePacto) {
@@ -98,7 +103,7 @@ public class AtaqueService {
             throw new RegraVioladaException(List.of("Quem está incapacitado não pode atacar"));
         }
         Ataque ataque = achar(personagem, codigo);
-        if (!CalculadoraDeAtaques.serve(QuandoDoExtra.CORPO_A_CORPO, ataque, forma(ataque, pedido.jeito()))) {
+        if (!jeitosDaDestruicao(ataque).contains(forma(ataque, pedido.jeito()).jeito())) {
             throw new RegraVioladaException(List.of("Destruição Divina pede um acerto com arma corpo a corpo"));
         }
         MagiasDoPersonagem dele = magias.doPersonagem(personagem).orElseThrow();

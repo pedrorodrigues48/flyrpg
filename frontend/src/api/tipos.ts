@@ -357,6 +357,8 @@ export type Ataque = {
   criticoEm: number
   /** Danos a mais que cabem nesta arma. Os que não são de sempre, a pessoa marca. */
   extras: { chave: string; nome: string; dados: string; tipo: TipoDeDano | null; sempre: boolean; jeitos: JeitoDeAtacar[] }[]
+  /** Em quais jeitos de atacar cabe a Destruição Divina. */
+  jeitosDaDestruicao: JeitoDeAtacar[]
 }
 export type Ataques = { porAcao: number; modo: Modo; incapacitado: boolean; ataques: Ataque[]
   /** Os espaços que o Paladino ainda tem para gastar depois de acertar; null para quem não tem a característica. */

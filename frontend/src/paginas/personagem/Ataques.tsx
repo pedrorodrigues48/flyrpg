@@ -115,7 +115,7 @@ export function Ataques() {
               </details>
             )}
             <div role="status">{rolado?.codigo === ataque.codigo && <Resultado de={rolado.resultado} />}</div>
-            {rolado?.codigo === ataque.codigo && dados.destruicaoDivina && podeDestruir(rolado) && (
+            {rolado?.codigo === ataque.codigo && dados.destruicaoDivina && podeDestruir(ataque, rolado) && (
               <DestruicaoDivina
                 key={rolado.resultado.ataque.id}
                 espacos={dados.destruicaoDivina}
@@ -156,9 +156,9 @@ export function Ataques() {
   )
 }
 
-/** Só golpe corpo a corpo que causou dano; arma arremessada não vale. */
-function podeDestruir({ jeito, resultado }: { jeito: JeitoDeAtacar; resultado: AtaqueRolado }): boolean {
-  return (jeito === 'CORPO_A_CORPO' || jeito === 'DUAS_MAOS') && resultado.danoTotal !== null && !resultado.ataque.umNatural
+/** A API diz em quais golpes cabe; o 1 natural sempre erra. */
+function podeDestruir(ataque: Ataque, { jeito, resultado }: { jeito: JeitoDeAtacar; resultado: AtaqueRolado }): boolean {
+  return ataque.jeitosDaDestruicao.includes(jeito) && !resultado.ataque.umNatural
 }
 
 type PropsDaDestruicao = {

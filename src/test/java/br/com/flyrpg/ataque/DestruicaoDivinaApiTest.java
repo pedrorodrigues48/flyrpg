@@ -59,6 +59,9 @@ class DestruicaoDivinaApiTest extends ApiTest {
         String erro = "Destruição Divina pede um acerto com arma corpo a corpo";
         destruir("arco-longo", "{ \"circulo\": 1 }").andExpect(jsonPath("$.erros", contains(erro)));
         destruir("machadinha", "{ \"circulo\": 1, \"jeito\": \"ARREMESSO\" }").andExpect(jsonPath("$.erros", contains(erro)));
+        buscar(paladino + "/ataques", pedro)
+                .andExpect(jsonPath("$.ataques[?(@.codigo == 'machadinha')].jeitosDaDestruicao[*]").value("CORPO_A_CORPO"))
+                .andExpect(jsonPath("$.ataques[?(@.codigo == 'desarmado')].jeitosDaDestruicao[*]").isEmpty());
         destruir("desarmado", "{ \"circulo\": 1 }").andExpect(jsonPath("$.erros", contains(erro)));
         buscar(paladino + "/ataques", pedro).andExpect(jsonPath("$.destruicaoDivina[0].disponiveis").value(2));
     }
