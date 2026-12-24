@@ -31,12 +31,14 @@ import br.com.flyrpg.regras.dnd5e.Monstro;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Turnos.Participante;
 import br.com.flyrpg.regras.dnd5e.Turnos;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
@@ -457,5 +459,11 @@ public class CombateService {
 
     private static List<Integer> rodadas(Combatente c, List<String> codigos) {
         return codigos.stream().map(k -> c.duracoes().rodadas().get(Condicao.valueOf(k))).toList();
+    }
+
+    /** Quantas rodadas teve o combate destas horas, se houve um. Só o último fica registrado. */
+    @Transactional(readOnly = true)
+    public Optional<Integer> rodadasEntre(long campanhaId, Instant de, Instant ate) {
+        return historico.rodadasEntre(campanhaId, de, ate);
     }
 }

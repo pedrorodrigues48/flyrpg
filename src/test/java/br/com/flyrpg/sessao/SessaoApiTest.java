@@ -88,4 +88,30 @@ class SessaoApiTest extends ApiTest {
         org.junit.jupiter.api.Assertions.assertEquals(0,
                 banco.queryForObject("select count(*) from sessao", Integer.class));
     }
+
+    @Test
+    void naUltimaSessaoMostraAMaisRecenteQueJaFoiETemResumo() throws Exception {
+        buscar(url + "/ultima", pedro).andExpect(status().isNoContent());
+        postar(url, mestre, "{ \"titulo\": \"Antiga\", \"agendadaPara\": \"2020-01-10T20:00:00Z\", \"resumo\": \"Partiram.\" }");
+        postar(url, mestre, "{ \"titulo\": \"Recente\", \"agendadaPara\": \"2021-01-10T20:00:00Z\", \"resumo\": \"Chegaram.\", \"notasDoMestre\": \"segredo\" }");
+        postar(url, mestre, "{ \"titulo\": \"Sem resumo\", \"agendadaPara\": \"2022-01-10T20:00:00Z\" }");
+        postar(url, mestre, "{ \"titulo\": \"Futura\", \"agendadaPara\": \"2099-01-10T20:00:00Z\", \"resumo\": \"Plano.\" }");
+        buscar(url + "/ultima", pedro).andExpect(jsonPath("$.titulo").value("Recente"))
+                .andExpect(jsonPath("$.notasDoMestre").doesNotExist());
+    }
+
+    @Test
+    void oRascunhoSoTrazOQueAMesaJaViuNaqueleDia() throws Exception {
+        String mesa = "/api/campanhas/" + campanha;
+        postar(mesa + "/wiki", mestre, "{ \"tipo\": \"NPC\", \"titulo\": \"Osk, o ferreiro\", \"revelada\": true }").andExpect(status().isCreated());
+        postar(mesa + "/wiki", mestre, "{ \"tipo\": \"NPC\", \"titulo\": \"O traidor\", \"revelada\": false }").andExpect(status().isCreated());
+        postar(mesa + "/bau/colocar", mestre, "{ \"descricao\": \"Covil\", \"po\": 30 }").andExpect(status().isOk());
+        int hoje = ler(postar(url, mestre, "{ \"titulo\": \"Hoje\" }"), "$.id");
+        int antiga = ler(postar(url, mestre, "{ \"titulo\": \"Antiga\", \"agendadaPara\": \"2020-01-10T20:00:00Z\" }"), "$.id");
+
+        buscar(url + "/" + hoje + "/rascunho", mestre).andExpect(jsonPath("$.texto")
+                .value("Na wiki: Osk, o ferreiro.\nBaú do grupo: 30 po (Covil)."));
+        buscar(url + "/" + antiga + "/rascunho", mestre).andExpect(jsonPath("$.texto").value(""));
+        buscar(url + "/" + hoje + "/rascunho", pedro).andExpect(status().isForbidden());
+    }
 }

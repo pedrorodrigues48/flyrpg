@@ -1,5 +1,6 @@
 package br.com.flyrpg.combate;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Limit;
@@ -14,4 +15,6 @@ public interface RegistroDoCombateRepository extends JpaRepository<RegistroDoCom
     Optional<RegistroDoCombate> findFirstByCombateIdOrderByIdDesc(long combateId);
 
     void deleteByCampanhaId(long campanhaId);
+
+    Optional<RegistroDoCombate> findFirstByCampanhaIdAndCriadoEmBetweenOrderByRodadaDesc(long campanhaId, Instant de, Instant ate);
 }

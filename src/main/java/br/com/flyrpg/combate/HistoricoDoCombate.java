@@ -8,10 +8,12 @@ import br.com.flyrpg.condicao.RetratoDoEstado;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -114,6 +116,11 @@ class HistoricoDoCombate {
         }
         registros.delete(ultimo);
         return new Desfeito(ultimo.getTextoDoMestre(), avisos);
+    }
+
+    Optional<Integer> rodadasEntre(long campanhaId, Instant de, Instant ate) {
+        return registros.findFirstByCampanhaIdAndCriadoEmBetweenOrderByRodadaDesc(campanhaId, de, ate)
+                .map(RegistroDoCombate::getRodada);
     }
 
     List<LinhaDoRegistroDto> ver(long campanhaId, boolean mestre) {
