@@ -2,6 +2,7 @@ package br.com.flyrpg.combate;
 
 import br.com.flyrpg.regras.dnd5e.Condicao;
 import br.com.flyrpg.regras.dnd5e.Condicoes;
+import br.com.flyrpg.regras.dnd5e.DuracaoDasCondicoes;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -10,7 +11,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -62,6 +66,17 @@ public class Combatente {
     @Column(nullable = false)
     private String condicoes = "";
 
+    /** Quantas rodadas faltam, só para as que têm prazo. Vale para monstro e para personagem. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(nullable = false)
+    private Map<Condicao, Integer> duracoes = Map.of();
+
+    /** A magia em que o monstro se concentra, escrita pelo mestre. */
+    private String concentracao;
+
+    /** O mestre tirou do combate. Fica guardado para o desfazer. */
+    private boolean fora;
+
     protected Combatente() {
     }
 
@@ -94,10 +109,43 @@ public class Combatente {
 
     void definirPv(int atual) {
         this.pvAtual = Math.max(0, Math.min(pvMaximo, atual));
+        if (pvAtual == 0) {
+            this.concentracao = null;
+        }
     }
 
-    void definirCondicoes(String codigos) {
-        this.condicoes = codigos;
+    /** De um monstro. Quem fica sem poder agir para de se concentrar. */
+    void definirCondicoes(Condicoes novas) {
+        this.condicoes = Arrays.stream(Condicao.values()).filter(novas.marcadas()::contains).map(Enum::name)
+                .collect(Collectors.joining(","));
+        if (novas.incapacitado()) {
+            this.concentracao = null;
+        }
+    }
+
+    DuracaoDasCondicoes duracoes() {
+        return new DuracaoDasCondicoes(duracoes);
+    }
+
+    void definir(DuracaoDasCondicoes novas) {
+        this.duracoes = novas.rodadas();
+    }
+
+    void concentrarEm(String magia) {
+        this.concentracao = magia == null || magia.isBlank() ? null : magia.strip();
+    }
+
+    void sair() {
+        this.fora = true;
+    }
+
+    void voltarA(RetratoDoCombate.DoCombatente retrato) {
+        this.iniciativa = retrato.iniciativa();
+        this.pvAtual = retrato.pvAtual();
+        this.condicoes = retrato.condicoes();
+        this.concentracao = retrato.concentracao();
+        this.duracoes = retrato.duracoes();
+        this.fora = retrato.fora();
     }
 
     /** As de um monstro. As do personagem estão na ficha dele. */
@@ -127,4 +175,6 @@ public class Combatente {
     public int getPvMaximo() { return pvMaximo; }
     public int getClasseDeArmadura() { return classeDeArmadura; }
     public String getCondicoes() { return condicoes; }
+    public String getConcentracao() { return concentracao; }
+    public boolean isFora() { return fora; }
 }

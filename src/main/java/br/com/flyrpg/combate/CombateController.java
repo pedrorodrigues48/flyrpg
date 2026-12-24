@@ -3,14 +3,19 @@ package br.com.flyrpg.combate;
 import br.com.flyrpg.bestiario.dto.MonstroDto;
 import br.com.flyrpg.combate.dto.CombateDto;
 import br.com.flyrpg.combate.dto.DanoAplicadoDto;
+import br.com.flyrpg.combate.dto.DesfeitoDto;
 import br.com.flyrpg.combate.dto.HabilidadeRoladaDto;
+import br.com.flyrpg.combate.dto.LinhaDoRegistroDto;
 import br.com.flyrpg.combate.dto.PedidoDeCombate;
 import br.com.flyrpg.combate.dto.PedidoDeCombatente;
+import br.com.flyrpg.combate.dto.PedidoDeCondicao;
 import br.com.flyrpg.combate.dto.PedidoDeDano;
 import br.com.flyrpg.combate.dto.PedidoDeHabilidade;
+import br.com.flyrpg.combate.dto.PedidoDeIniciativa;
 import br.com.flyrpg.combate.dto.PedidoDeMonstroNoCombate;
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -61,6 +66,35 @@ public class CombateController {
     @PostMapping("/rolar-iniciativa")
     public CombateDto rolarIniciativa(UsuarioLogado eu, @PathVariable long campanhaId) {
         return combate.rolarIniciativa(campanhaId, eu.id());
+    }
+
+    /** O jogador rola a do próprio personagem. */
+    @PostMapping("/minha-iniciativa")
+    public CombateDto rolarMinhaIniciativa(UsuarioLogado eu, @PathVariable long campanhaId, @RequestBody PedidoDeIniciativa pedido) {
+        return combate.rolarMinhaIniciativa(campanhaId, eu.id(), pedido.modo());
+    }
+
+    /** O que aconteceu, do mais novo para o mais antigo. Continua aqui depois que o combate acaba, até o próximo. */
+    @GetMapping("/registro")
+    public List<LinhaDoRegistroDto> registro(UsuarioLogado eu, @PathVariable long campanhaId) {
+        return combate.registro(campanhaId, eu.id());
+    }
+
+    @PostMapping("/desfazer")
+    public DesfeitoDto desfazer(UsuarioLogado eu, @PathVariable long campanhaId) {
+        return combate.desfazer(campanhaId, eu.id());
+    }
+
+    @PutMapping("/combatentes/{combatenteId}/condicoes/{condicao}")
+    public CombateDto darCondicao(UsuarioLogado eu, @PathVariable long campanhaId, @PathVariable long combatenteId,
+                                  @PathVariable String condicao, @Valid @RequestBody PedidoDeCondicao pedido) {
+        return combate.darCondicao(campanhaId, combatenteId, condicao, eu.id(), pedido.rodadas());
+    }
+
+    @DeleteMapping("/combatentes/{combatenteId}/condicoes/{condicao}")
+    public CombateDto tirarCondicao(UsuarioLogado eu, @PathVariable long campanhaId, @PathVariable long combatenteId,
+                                    @PathVariable String condicao) {
+        return combate.tirarCondicao(campanhaId, combatenteId, condicao, eu.id());
     }
 
     @PostMapping("/proximo-turno")

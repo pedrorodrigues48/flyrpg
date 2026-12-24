@@ -192,6 +192,20 @@ public class CaracteristicaService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public Set<String> ativas(Personagem personagem) {
+        return guardadas.de(personagem).estado().ativas();
+    }
+
+    /** Desfazer: liga de novo o que tinha parado, sem gastar outro uso. */
+    @Transactional
+    public void voltarAtivas(Personagem personagem, Set<String> ativas) {
+        CaracteristicasDoPersonagem atuais = guardadas.de(personagem);
+        if (!atuais.estado().ativas().equals(ativas)) {
+            guardadas.guardar(personagem, atuais.comAtivas(ativas));
+        }
+    }
+
     @Transactional
     public void gastarComMagia(Personagem personagem, String chave) {
         guardadas.guardar(personagem, guardadas.de(personagem).usar(chave, 1, valores(personagem)));

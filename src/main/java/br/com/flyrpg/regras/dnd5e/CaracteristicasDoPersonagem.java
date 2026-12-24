@@ -492,7 +492,11 @@ public final class CaracteristicasDoPersonagem {
 
     /** Ficar inconsciente ou descansar encerra o que estava ativo. */
     public CaracteristicasDoPersonagem encerrarTudo() {
-        return com(new Estado(estado.escolhas(), estado.gastos(), Set.of()));
+        return comAtivas(Set.of());
+    }
+
+    public CaracteristicasDoPersonagem comAtivas(Set<String> ativas) {
+        return com(new Estado(estado.escolhas(), estado.gastos(), ativas));
     }
 
     /** O descanso longo devolve tudo; o curto, só o que volta nele. */

@@ -182,6 +182,18 @@ public class EstadoService {
 
     private EstadoDto mudarCondicoes(long personagemId, long usuarioId, UnaryOperator<Condicoes> mudanca) {
         Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        mudarCondicoesNaMesa(personagem, mudanca);
+        return mostrar(personagem);
+    }
+
+    /**
+     * O mesmo, quando o mestre muda no combate. Quem chama confere que o personagem está na mesa dele.
+     *
+     * @return o nome da magia que ele parou de manter, ou null
+     */
+    @Transactional
+    public String mudarCondicoesNaMesa(Personagem personagem, UnaryOperator<Condicoes> mudanca) {
+        String mantinha = personagem.getConcentrandoEm();
         Condicoes condicoes = mudanca.apply(personagem.getCondicoes());
         personagem.guardar(condicoes);
 
@@ -201,7 +213,39 @@ public class EstadoService {
         // Incapacitado (ou morto) não mantém concentração
         magias.doPersonagem(personagem).ifPresent(atuais -> magias.guardarGastos(personagem,
                 condicoes.morto() ? atuais.semConcentracao() : Concentracao.aposCondicoes(atuais, condicoes)));
-        return mostrar(personagem);
+        return mantinha == null || personagem.getConcentrandoEm() != null ? null : magias.referencia(mantinha).nome();
+    }
+
+    /** O nome da magia que o personagem mantém agora, ou null. */
+    @Transactional(readOnly = true)
+    public String concentracaoDe(Personagem personagem) {
+        var magia = magias.referencia(personagem.getConcentrandoEm());
+        return magia == null ? null : magia.nome();
+    }
+
+    @Transactional(readOnly = true)
+    public RetratoDoEstado retratar(Personagem personagem) {
+        Condicoes condicoes = personagem.getCondicoes();
+        return new RetratoDoEstado(personagem.getPontosDeVida(), condicoes.marcadas(), condicoes.exaustao(),
+                personagem.getConcentrandoEm(), caracteristicas.ativas(personagem));
+    }
+
+    /**
+     * Desfaz uma mudança do combate.
+     *
+     * @param deveEstar como o personagem ficou depois dela
+     * @return false, sem mexer em nada, se ele já não está assim: o jogador mudou a ficha depois
+     */
+    @Transactional
+    public boolean voltarA(Personagem personagem, RetratoDoEstado deveEstar, RetratoDoEstado antes) {
+        if (!retratar(personagem).equals(deveEstar)) {
+            return false;
+        }
+        personagem.guardar(antes.pv());
+        personagem.guardar(new Condicoes(antes.condicoes(), antes.exaustao()));
+        personagem.concentrarEm(antes.concentrandoEm());
+        caracteristicas.voltarAtivas(personagem, antes.ativas());
+        return true;
     }
 
     private void acordarSeVoltouDoZero(Personagem personagem, PontosDeVida antes, PontosDeVida depois) {
