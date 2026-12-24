@@ -261,6 +261,11 @@ function Conta({ alvos }: { alvos: DanoNoAlvo[] }) {
               {a.concentracaoEncerrada ? `Perdeu ${a.concentracaoEncerrada}.` : 'Manteve a magia.'}
             </p>
           )}
+          {a.concentracaoDoMonstro && (
+            <p>
+              Concentrado em {a.concentracaoDoMonstro.magia}: salvaguarda de Constituição CD {a.concentracaoDoMonstro.cd}, ou perde a magia.
+            </p>
+          )}
           {!a.salvaguardaDeConcentracao && a.concentracaoEncerrada && <p>Perdeu a concentração em {a.concentracaoEncerrada}.</p>}
         </li>
       ))}

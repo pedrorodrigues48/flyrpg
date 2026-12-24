@@ -1,0 +1,36 @@
+.registro {
+  display: grid;
+  gap: var(--ds-2);
+  font: 500 var(--ds-tam-pequeno) / 1.4 var(--ds-fonte-dados);
+}
+
+.registro summary {
+  min-height: 32px;
+  line-height: 32px;
+  cursor: pointer;
+}
+
+.ultima {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-3);
+  padding: var(--ds-2);
+  background: var(--ds-sup-realce);
+}
+
+.linhas {
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.linhas li {
+  display: grid;
+  grid-template-columns: 8ch minmax(0, 1fr);
+  gap: var(--ds-2);
+  padding: var(--ds-1) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}

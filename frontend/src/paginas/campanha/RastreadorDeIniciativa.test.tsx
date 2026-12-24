@@ -10,8 +10,8 @@ const COMBATE: Combate = {
   rodada: 2,
   turnoAtualId: 2,
   combatentes: [
-    { id: 1, nome: 'Thorin', tipo: 'PERSONAGEM', personagemId: 5, iniciativa: 15, pvAtual: 14, pvMaximo: 14, faixa: 'CHEIO', classeDeArmadura: 10, condicoes: [], codigosDasCondicoes: [] },
-    { id: 2, nome: 'Goblin 1', tipo: 'MONSTRO', personagemId: null, iniciativa: 12, pvAtual: 7, pvMaximo: 7, faixa: 'CHEIO', classeDeArmadura: 15, condicoes: ['Envenenado'], codigosDasCondicoes: ['ENVENENADO'] },
+    { id: 1, nome: 'Thorin', tipo: 'PERSONAGEM', personagemId: 5, iniciativa: 15, pvAtual: 14, pvMaximo: 14, faixa: 'CHEIO', classeDeArmadura: 10, condicoes: [], codigosDasCondicoes: [], rodadasDasCondicoes: [], concentracao: null, meu: false },
+    { id: 2, nome: 'Goblin 1', tipo: 'MONSTRO', personagemId: null, iniciativa: 12, pvAtual: 7, pvMaximo: 7, faixa: 'CHEIO', classeDeArmadura: 15, condicoes: ['Envenenado'], codigosDasCondicoes: ['ENVENENADO'], rodadasDasCondicoes: [3], concentracao: null, meu: false },
   ],
 }
 const VISTO_PELO_JOGADOR: Combate = {
@@ -21,6 +21,7 @@ const VISTO_PELO_JOGADOR: Combate = {
     { ...COMBATE.combatentes[1]!, pvAtual: null, pvMaximo: null, classeDeArmadura: null, faixa: 'BAIXO' },
   ],
 }
+const SEM_REGISTRO = quando('GET', '/combate/registro', { corpo: [] })
 const CONDICOES = quando('GET', '/compendio/condicoes', { corpo: [{ codigo: 'CEGO', nome: 'Cego' }] })
 
 afterEach(() => vi.unstubAllGlobals())
@@ -55,7 +56,7 @@ function comMonstro(rolou: HabilidadeRolada) {
       corpo: {
         combate: COM_FICHA,
         alvos: [{
-          combatenteId: 1, nome: 'Thorin', total: 6, salvaguardaDeConcentracao: null, concentracaoEncerrada: null,
+          combatenteId: 1, nome: 'Thorin', total: 6, salvaguardaDeConcentracao: null, concentracaoEncerrada: null, concentracaoDoMonstro: null,
           danos: [
             { valor: 6, tipo: 'PERFURANTE', sofrido: 6, defesas: [] },
             { valor: 3, tipo: 'VENENO', sofrido: 0, defesas: ['IMUNE'] },
@@ -63,6 +64,7 @@ function comMonstro(rolou: HabilidadeRolada) {
         }],
       },
     }),
+    SEM_REGISTRO,
     quando('GET', '/campanhas/3/combate', { corpo: COM_FICHA }),
     CONDICOES,
   )
@@ -152,8 +154,51 @@ describe('ações dos monstros no rastreador', () => {
 })
 
 describe('rastreador de iniciativa', () => {
+  it('o mestre põe uma condição com prazo, tira outra e desfaz a última ação', async () => {
+    const linha = { id: 9, rodada: 2, texto: 'Goblin 1 sofreu 4 (PV 3)', secreta: false, desfazivel: true, criadoEm: '2026-12-24T12:00:00Z' }
+    const chamadas = apiFalsa(
+      quando('GET', '/combate/registro', { corpo: [linha, { ...linha, id: 8, texto: 'Goblin 1: concentrando em Teia', secreta: true }] }),
+      quando('POST', '/combate/desfazer', { corpo: { combate: COMBATE, texto: linha.texto, avisos: ['Thorin mudou a ficha depois disso'] } }),
+      quando('PUT', '/combatentes/1/condicoes/CEGO', { corpo: COMBATE }),
+      quando('DELETE', '/combatentes/2/condicoes/ENVENENADO', { corpo: COMBATE }),
+      quando('GET', '/campanhas/3/combate', { corpo: COMBATE }),
+      CONDICOES,
+    )
+    render(<RastreadorDeIniciativa campanhaId={3} souMestre />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Condição em Thorin' }))
+    const form = within(screen.getByRole('form', { name: 'Condição em Thorin' }))
+    await form.findByRole('option', { name: 'Cego' })
+    await userEvent.selectOptions(form.getByLabelText('Condição'), 'CEGO')
+    await userEvent.type(form.getByLabelText('Rodadas'), '2')
+    await userEvent.click(form.getByRole('button', { name: 'Pôr' }))
+    expect(chamadas.find((c) => c.metodo === 'PUT')?.corpo).toEqual({ rodadas: 2 })
+
+    const tirar = screen.getByRole('button', { name: 'Tirar Envenenado de Goblin 1' })
+    expect(tirar).toHaveTextContent('Envenenado (3)')
+    await userEvent.click(tirar)
+    expect(chamadas.some((c) => c.metodo === 'DELETE')).toBe(true)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    expect(await screen.findByText('Thorin mudou a ficha depois disso')).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Registro do combate' })).getByText(/só você vê/)).toBeInTheDocument()
+  })
+
+  it('o jogador rola a própria iniciativa', async () => {
+    const semIniciativa = { ...COMBATE, combatentes: [{ ...COMBATE.combatentes[0]!, iniciativa: null, meu: true }, COMBATE.combatentes[1]!] }
+    const chamadas = apiFalsa(
+      quando('GET', '/combate/registro', { corpo: [] }),
+      quando('POST', '/combate/minha-iniciativa', { corpo: COMBATE }),
+      quando('GET', '/campanhas/3/combate', { corpo: semIniciativa }),
+    )
+    render(<RastreadorDeIniciativa campanhaId={3} souMestre={false} />)
+    await userEvent.selectOptions(await screen.findByLabelText('Como'), 'VANTAGEM')
+    await userEvent.click(screen.getByRole('button', { name: 'Rolar iniciativa' }))
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ modo: 'VANTAGEM' })
+  })
+
   it('o mestre vê PV e CA dos monstros e ajusta o PV', async () => {
     const chamadas = apiFalsa(
+      SEM_REGISTRO,
       quando('GET', '/campanhas/3/combate', { corpo: COMBATE }),
       quando('PUT', '/campanhas/3/combate/combatentes/2', { corpo: COMBATE }),
       CONDICOES,
@@ -169,7 +214,7 @@ describe('rastreador de iniciativa', () => {
   })
 
   it('o jogador vê só a faixa do monstro, sem botões', async () => {
-    apiFalsa(quando('GET', '/campanhas/3/combate', { corpo: VISTO_PELO_JOGADOR }), CONDICOES)
+    apiFalsa(quando('GET', '/campanhas/3/combate', { corpo: VISTO_PELO_JOGADOR }), SEM_REGISTRO, CONDICOES)
     render(<RastreadorDeIniciativa campanhaId={3} souMestre={false} />)
 
     expect(await screen.findByText('Ferido')).toBeInTheDocument()
@@ -178,7 +223,7 @@ describe('rastreador de iniciativa', () => {
   })
 
   it('marca de quem é a vez', async () => {
-    apiFalsa(quando('GET', '/campanhas/3/combate', { corpo: COMBATE }), CONDICOES)
+    apiFalsa(quando('GET', '/campanhas/3/combate', { corpo: COMBATE }), SEM_REGISTRO, CONDICOES)
     render(<RastreadorDeIniciativa campanhaId={3} souMestre={false} />)
 
     const itens = await screen.findAllByRole('listitem')
@@ -189,11 +234,11 @@ describe('rastreador de iniciativa', () => {
 
   it('sem combate, o jogador não vê nada e o mestre pode começar um', async () => {
     const nenhum = quando('GET', '/campanhas/3/combate', { corpo: { ativo: false, rodada: 0, turnoAtualId: null, combatentes: [] } })
-    apiFalsa(nenhum)
+    apiFalsa(nenhum, SEM_REGISTRO)
     const { container } = render(<RastreadorDeIniciativa campanhaId={3} souMestre={false} />)
     await vi.waitFor(() => expect(container).toBeEmptyDOMElement())
 
-    const chamadas = apiFalsa(nenhum, quando('GET', '/campanhas/3/encontros', { corpo: [] }), quando('POST', '/campanhas/3/combate', { status: 201, corpo: COMBATE }))
+    const chamadas = apiFalsa(nenhum, SEM_REGISTRO, quando('GET', '/campanhas/3/encontros', { corpo: [] }), quando('POST', '/campanhas/3/combate', { status: 201, corpo: COMBATE }))
     render(<RastreadorDeIniciativa campanhaId={3} souMestre />)
     await userEvent.click(await screen.findByRole('button', { name: 'Começar combate' }))
     expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ encontroId: null, incluirGrupo: true })

@@ -762,6 +762,12 @@ export type Combatente = {
   classeDeArmadura: number | null
   condicoes: string[]
   codigosDasCondicoes: string[]
+  /** Na ordem das condições: quantos turnos faltam; null se não tem prazo. */
+  rodadasDasCondicoes: (number | null)[]
+  /** O nome da magia. A do monstro só o mestre recebe. */
+  concentracao: string | null
+  /** O personagem é de quem está vendo: é ele quem rola a iniciativa. */
+  meu: boolean
   /** Só o mestre recebe: o monstro tem ficha para abrir e ações para rolar. */
   temFicha?: boolean
 }
@@ -790,10 +796,16 @@ export type DanoNoAlvo = {
   total: number
   salvaguardaDeConcentracao: Rolagem | null
   concentracaoEncerrada: string | null
+  /** O monstro se concentrava: o mestre rola a salvaguarda de Constituição dele. */
+  concentracaoDoMonstro: { magia: string; cd: number } | null
 }
 export type DanoAplicado = { combate: Combate; alvos: DanoNoAlvo[] }
 export type Combate = { ativo: boolean; rodada: number; turnoAtualId: number | null; combatentes: Combatente[] }
-export type MudancaDeCombatente = { iniciativa?: number; pvAtual?: number; condicoes?: string[] }
+export type MudancaDeCombatente = { iniciativa?: number; pvAtual?: number; concentracao?: string }
+/** Uma linha do registro. "secreta" só o mestre vê; "desfazivel" vale quando ela é a última. */
+export type LinhaDoRegistro = { id: number; rodada: number; texto: string; secreta: boolean; desfazivel: boolean; criadoEm: string }
+/** "avisos": quem não voltou, porque a ficha mudou depois. */
+export type CombateDesfeito = { combate: Combate; texto: string; avisos: string[] }
 export type TipoDeEntrada = 'NPC' | 'LUGAR' | 'FACCAO' | 'EVENTO'
 /** Uma página da wiki. As notas do mestre só chegam para o mestre. */
 export type EntradaDaWiki = {

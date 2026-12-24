@@ -4,7 +4,7 @@ import type {
   Avanco, Caracteristicas, Nivel, OpcoesDaCaracteristica, PedidoDeSubida, Saberes,
   Anotacao, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, Modo, Opcao,
-  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   ArquivoDeConteudo, CampanhaDoConteudo, ConteudoDaCampanha, Importacao,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -298,6 +298,15 @@ export const combate = {
     chamar<Combate>(`/campanhas/${campanhaId}/combate/rolar-iniciativa`, { metodo: 'POST' }),
   proximoTurno: (campanhaId: number) =>
     chamar<Combate>(`/campanhas/${campanhaId}/combate/proximo-turno`, { metodo: 'POST' }),
+  minhaIniciativa: (campanhaId: number, modo: Modo) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/minha-iniciativa`, { metodo: 'POST', corpo: { modo } }),
+  registro: (campanhaId: number) => chamar<LinhaDoRegistro[]>(`/campanhas/${campanhaId}/combate/registro`),
+  desfazer: (campanhaId: number) => chamar<CombateDesfeito>(`/campanhas/${campanhaId}/combate/desfazer`, { metodo: 'POST' }),
+  /** @param rodadas null para durar até alguém tirar */
+  darCondicao: (campanhaId: number, combatenteId: number, condicao: string, rodadas: number | null) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}/condicoes/${condicao}`, { metodo: 'PUT', corpo: { rodadas } }),
+  tirarCondicao: (campanhaId: number, combatenteId: number, condicao: string) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}/condicoes/${condicao}`, { metodo: 'DELETE' }),
   mudar: (campanhaId: number, combatenteId: number, mudanca: MudancaDeCombatente) =>
     chamar<Combate>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}`, { metodo: 'PUT', corpo: mudanca }),
   /** A ficha do monstro que está no combate: vale mesmo se ele saiu do bestiário. */

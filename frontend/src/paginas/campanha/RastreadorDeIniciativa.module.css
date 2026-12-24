@@ -157,3 +157,37 @@
   min-width: 0;
   padding: var(--ds-3) 0;
 }
+
+.minha,
+.condicionar {
+  display: grid;
+  gap: var(--ds-2);
+}
+
+.minha {
+  padding: var(--ds-3);
+  border: 1px solid var(--ds-sup-acento);
+}
+
+.emLinha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-2);
+}
+
+.emLinha > label {
+  flex: 0 1 220px;
+}
+
+.emLinha > .curto {
+  flex-basis: 120px;
+}
+
+.suaVez {
+  margin: 0;
+  padding: var(--ds-2) var(--ds-3);
+  border-left: 4px solid var(--ds-acento);
+  background: var(--ds-sup-realce);
+  font-weight: 700;
+}

@@ -12,7 +12,7 @@ const COMBATE: Combate = {
   rodada: 1,
   turnoAtualId: 1,
   combatentes: [
-    { id: 1, nome: 'Thorin', tipo: 'PERSONAGEM', personagemId: 5, iniciativa: 15, pvAtual: 14, pvMaximo: 14, faixa: 'CHEIO', classeDeArmadura: 10, condicoes: [], codigosDasCondicoes: [] },
+    { id: 1, nome: 'Thorin', tipo: 'PERSONAGEM', personagemId: 5, iniciativa: 15, pvAtual: 14, pvMaximo: 14, faixa: 'CHEIO', classeDeArmadura: 10, condicoes: [], codigosDasCondicoes: [], rodadasDasCondicoes: [], concentracao: null, meu: false },
   ],
 }
 
@@ -38,7 +38,7 @@ describe('iniciativa ao vivo', () => {
     let atual = SEM_COMBATE
     apiFalsa((url, init) =>
       (init.method ?? 'GET') === 'GET' && url.includes('/campanhas/3/combate') ? { corpo: atual } : undefined,
-    quando('GET', '/compendio/condicoes', { corpo: [] }))
+    quando('GET', '/combate/registro', { corpo: [] }), quando('GET', '/compendio/condicoes', { corpo: [] }))
     render(
       <ProvedorDaMesa campanhaId={3}>
         <RastreadorDeIniciativa campanhaId={3} souMestre={false} emFolha />
