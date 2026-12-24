@@ -3,7 +3,7 @@ import { chamar, chamarArquivo } from './cliente'
 import type {
   Anotacao, Antecedente, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Armadura, Atributo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, MetodoDePv, Modo, Opcao,
-  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, Preco, Raca, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
@@ -239,6 +239,16 @@ export const combate = {
     chamar<Combate>(`/campanhas/${campanhaId}/combate/proximo-turno`, { metodo: 'POST' }),
   mudar: (campanhaId: number, combatenteId: number, mudanca: MudancaDeCombatente) =>
     chamar<Combate>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}`, { metodo: 'PUT', corpo: mudanca }),
+  /** A ficha do monstro que está no combate: vale mesmo se ele saiu do bestiário. */
+  monstro: (campanhaId: number, combatenteId: number) =>
+    chamar<Monstro>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}/monstro`),
+  /** @param posicao o lugar da habilidade na ficha, a partir de 0 */
+  rolar: (campanhaId: number, combatenteId: number, posicao: number, modo: Modo, naVistaDaMesa: boolean) =>
+    chamar<HabilidadeRolada>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}/habilidades/${posicao}/rolar`, {
+      metodo: 'POST', corpo: { modo, naVistaDaMesa },
+    }),
+  aplicarDano: (campanhaId: number, pedido: PedidoDeDano) =>
+    chamar<DanoAplicado>(`/campanhas/${campanhaId}/combate/dano`, { metodo: 'POST', corpo: pedido }),
   tirar: (campanhaId: number, combatenteId: number) =>
     chamar<Combate>(`/campanhas/${campanhaId}/combate/combatentes/${combatenteId}`, { metodo: 'DELETE' }),
 }

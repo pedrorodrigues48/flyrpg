@@ -17,6 +17,7 @@ export function useCarregar<T>(buscar: () => Promise<T>, chave: string | number)
   const [versao, setVersao] = useState(0)
   const [resultado, setResultado] = useState<Resultado<T>>({ de: '' })
   const buscarAtual = useRef(buscar)
+  const trocas = useRef(0)
   const alvo = `${chave}#${versao}`
 
   useEffect(() => {
@@ -25,21 +26,30 @@ export function useCarregar<T>(buscar: () => Promise<T>, chave: string | number)
 
   useEffect(() => {
     let valeAinda = true
+    // Se a tela trocou os dados enquanto a busca ia e voltava, o que chegou já é velho
+    const antes = trocas.current
     buscarAtual.current().then(
-      (dados) => valeAinda && setResultado({ de: alvo, dados }),
-      (erro: unknown) => valeAinda && setResultado({ de: alvo, erro: comoErro(erro) }),
+      (dados) => valeAinda && trocas.current === antes && setResultado({ de: alvo, dados }),
+      (erro: unknown) =>
+        valeAinda &&
+        trocas.current === antes &&
+        // Uma falha ao buscar de novo não apaga o que já estava na tela
+        setResultado((r) => ({ de: alvo, dados: r.de.startsWith(`${chave}#`) ? r.dados : undefined, erro: comoErro(erro) })),
     )
     return () => {
       valeAinda = false
     }
-  }, [alvo])
+  }, [alvo, chave])
 
   return {
     dados: resultado.dados,
     erro: resultado.de === alvo ? resultado.erro : undefined,
     carregando: resultado.de !== alvo,
     recarregar: () => setVersao((v) => v + 1),
-    trocar: (dados: T) => setResultado({ de: alvo, dados }),
+    trocar: (dados: T) => {
+      trocas.current++
+      setResultado({ de: alvo, dados })
+    },
   }
 }
 

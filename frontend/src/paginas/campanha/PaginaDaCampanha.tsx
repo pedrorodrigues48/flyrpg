@@ -8,6 +8,7 @@ import { temaDoSistema, useTema } from '../../tema/tema'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './Campanha.module.css'
 import { CartaoNaMesa } from './CartaoNaMesa'
+import { useAoVivo } from '../../mesa/contextoDaMesa'
 import { NaMesaAgora } from '../../mesa/NaMesaAgora'
 import { ProvedorDaMesa } from '../../mesa/ProvedorDaMesa'
 import { EscudoDoMestre } from './EscudoDoMestre'
@@ -39,6 +40,8 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
   const navegar = useNavigate()
   const acao = useAcao()
   const souMestre = campanha.meuPapel === 'MESTRE'
+  // O dano do combate muda o PV dos cartões
+  useAoVivo(['combate', 'reconectou'], recarregar)
 
   const eu = campanha.membros.find((m) => m.souEu)
   const mestre = campanha.membros.find((m) => m.papel === 'MESTRE')

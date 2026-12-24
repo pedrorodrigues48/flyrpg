@@ -99,7 +99,7 @@ export type DadosDeItem = {
   preco: Preco | null
   arma?: Arma | null
 }
-export type DadosDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'proprio' | 'nome' | 'fonte'>
+export type DadosDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'conteudoId' | 'proprio' | 'nome' | 'fonte'>
 /** O formato de "dados" de cada tipo que as telas já usam. */
 export type DadosPorTipo = { ITEM: DadosDeItem; MONSTRO: DadosDeMonstro; MAGIA: DadosDeMagia }
 export type Conteudo<D> = {
@@ -428,9 +428,31 @@ export type Sessao = {
 }
 export type PedidoDeSessao = { titulo: string; agendadaPara: string | null; resumo: string; notasDoMestre: string }
 /** Um monstro do SRD (codigo) ou da campanha (id). O deslocamento vem em pés. */
+export type TipoDeDefesa = 'VULNERAVEL' | 'RESISTENTE' | 'IMUNE'
+export type QuandoDefende =
+  | 'SEMPRE' | 'SO_NAO_MAGICO' | 'SO_NAO_MAGICO_NEM_DE_PRATA' | 'SO_NAO_MAGICO_NEM_DE_ADAMANTE' | 'SO_DE_MAGIA'
+  | 'SO_MAGICO_DE_CRIATURA_BOA'
+export type Defesa = { tipo: TipoDeDefesa; danos: TipoDeDano[]; quando: QuandoDefende }
+/** SEMPRE soma; SALVAGUARDA é só para quem falha; ALTERNATIVA troca o primeiro (duas mãos); EXTRA só em certos casos. */
+export type QuandoDoDano = 'SEMPRE' | 'SALVAGUARDA' | 'ALTERNATIVA' | 'EXTRA'
+/** Tipo null: o mesmo da arma. */
+export type DanoDaHabilidade = { dados: string; tipo: TipoDeDano | null; quando: QuandoDoDano }
+export type SalvaguardaDaHabilidade = { atributo: Atributo; cd: number; aoPassar: 'METADE' | 'NADA' }
+/** Um traço ou uma ação de monstro. */
+export type Habilidade = {
+  nome: string
+  onde: 'TRACO' | 'ACAO' | 'REACAO' | 'LENDARIA'
+  uso: string | null
+  descricao: string
+  ataque: number | null
+  salvaguarda: SalvaguardaDaHabilidade | null
+  danos: DanoDaHabilidade[]
+}
 export type Monstro = {
   codigo: string | null
   id: number | null
+  /** O id na tabela de conteúdo, que todos têm. */
+  conteudoId?: number
   proprio: boolean
   nome: string
   tamanho: string
@@ -443,29 +465,33 @@ export type Monstro = {
   atributos: Atributos
   nd: string
   xp: number
-  acoes: string
+  /** Texto livre: só nos monstros de quem não separou as ações. */
+  acoes?: string | null
+  /** De onde vem a CA: "couro, escudo". */
+  armadura?: string | null
+  /** Em pés, como o deslocamento; sem isto, o monstro não voa, não nada... */
+  voo?: number | null
+  paira?: boolean
+  natacao?: number | null
+  escalada?: number | null
+  escavacao?: number | null
+  /** Só as que têm bônus próprio. */
+  salvaguardas?: Partial<Record<Atributo, number>> | null
+  pericias?: Partial<Record<Pericia, number>> | null
+  defesas?: Defesa[] | null
+  /** Códigos das condições. */
+  condicoesImunes?: string[] | null
+  imuneAExaustao?: boolean
+  sentidos?: string | null
+  percepcaoPassiva?: number | null
+  idiomas?: string | null
+  descricao?: string | null
+  habilidades?: Habilidade[] | null
   /** "SRD 5.1", ou de onde o mestre tirou (pode ser vazia). */
   fonte: string
 }
-export type PedidoDeMonstro = {
-  nome: string
-  tamanho: string
-  tipo: string
-  alinhamento: string
-  classeDeArmadura: number
-  pv: number
-  dadosDeVida: string
-  deslocamento: number
-  forca: number
-  destreza: number
-  constituicao: number
-  inteligencia: number
-  sabedoria: number
-  carisma: number
-  nd: string
-  acoes: string
-  fonte: string
-}
+/** Os mesmos campos da ficha, com os atributos soltos. */
+export type PedidoDeMonstro = Omit<Monstro, 'codigo' | 'id' | 'conteudoId' | 'proprio' | 'xp' | 'atributos'> & Atributos
 export type Dificuldade = 'FACIL' | 'BAIXA' | 'MODERADA' | 'ALTA'
 export type Avaliacao = {
   xpTotal: number
@@ -504,7 +530,36 @@ export type Combatente = {
   classeDeArmadura: number | null
   condicoes: string[]
   codigosDasCondicoes: string[]
+  /** Só o mestre recebe: o monstro tem ficha para abrir e ações para rolar. */
+  temFicha?: boolean
 }
+export type HabilidadeRolada = {
+  combatenteId: number
+  nome: string
+  ataque: Rolagem | null
+  critico: boolean
+  /** 1 natural: o dano nem é rolado. */
+  errou: boolean
+  salvaguarda: SalvaguardaDaHabilidade | null
+  danos: { tipo: TipoDeDano | null; quando: QuandoDoDano; expressao: string; valor: number; rolagem: Rolagem | null }[]
+}
+export type QualidadeDoGolpe = 'MAGICO' | 'PRATA' | 'ADAMANTE' | 'DE_MAGIA' | 'DE_CRIATURA_BOA'
+export type PedidoDeDano = {
+  alvos: { combatenteId: number; metade: boolean; ajuste: TipoDeDefesa | null }[]
+  danos: { valor: number; tipo: TipoDeDano | null; metade: boolean }[]
+  golpe: QualidadeDoGolpe[]
+  critico: boolean
+}
+/** A conta de cada alvo, para a mesa entender o número. */
+export type DanoNoAlvo = {
+  combatenteId: number
+  nome: string
+  danos: { valor: number; tipo: TipoDeDano | null; sofrido: number; defesas: TipoDeDefesa[] }[]
+  total: number
+  salvaguardaDeConcentracao: Rolagem | null
+  concentracaoEncerrada: string | null
+}
+export type DanoAplicado = { combate: Combate; alvos: DanoNoAlvo[] }
 export type Combate = { ativo: boolean; rodada: number; turnoAtualId: number | null; combatentes: Combatente[] }
 export type MudancaDeCombatente = { iniciativa?: number; pvAtual?: number; condicoes?: string[] }
 export type TipoDeEntrada = 'NPC' | 'LUGAR' | 'FACCAO' | 'EVENTO'

@@ -1,36 +1,30 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { campanhas, compendio, monstrosDaCampanha } from '../../api/fly'
-import type { Atributos, Monstro, PedidoDeConteudo, PedidoDeMonstro } from '../../api/tipos'
+import type { Monstro, PedidoDeConteudo } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
-import { CAMPOS_DO_MONSTRO, rascunhoDe, rascunhoNovo, type Rascunho } from '../../componentes/conteudo/campos'
+import { AcoesDoConteudo } from '../../componentes/conteudo/AcoesDoConteudo'
+import { rascunhoDe, rascunhoNovo, type Rascunho } from '../../componentes/conteudo/campos'
+import { FichaDoMonstro } from '../../componentes/conteudo/FichaDoMonstro'
 import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
 import { ListaDeConteudo, type Entrada } from '../../componentes/conteudo/ListaDeConteudo'
+import { CAMPOS_DO_MONSTRO, chaveDoMonstro as chaveDe, paraMonstro, resumoDoMonstro } from '../../componentes/conteudo/monstros'
 import { Erro } from '../../componentes/Erro'
 import { temaDoSistema, useTema } from '../../tema/tema'
-import { ATRIBUTOS, formatarNumero, metros, sinal } from '../../util/formato'
 import { NDS } from '../../util/monstros'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './Bestiario.module.css'
 import folha from './Campanha.module.css'
-
-const chaveDe = (m: Monstro) => m.codigo ?? `p${m.id}`
 
 const entradaDe = (m: Monstro): Entrada<Monstro> => ({
   chave: chaveDe(m),
   nome: m.nome,
   origem: m.proprio ? 'MEU' : 'SRD',
   fonte: m.fonte,
-  resumo: `${m.tipo} · ${m.tamanho}`,
+  resumo: resumoDoMonstro(m),
   destaque: `ND ${m.nd}`,
   valor: m,
 })
-
-/** Os monstros da campanha têm uma rota própria, com os atributos soltos. */
-function paraMonstro({ nome, fonte, dados }: PedidoDeConteudo): PedidoDeMonstro {
-  const { atributos, ...resto } = dados as { atributos: Atributos } & Omit<PedidoDeMonstro, keyof Atributos | 'nome' | 'fonte'>
-  return { ...resto, ...atributos, nome, fonte }
-}
 
 /** O bestiário da campanha: monstros do SRD e os do mestre, com busca. */
 export function Bestiario() {
@@ -58,7 +52,7 @@ export function Bestiario() {
     setRascunho(novo)
   }
 
-  const copiaDe = (m: Monstro) => rascunhoDe(CAMPOS_DO_MONSTRO, { nome: m.nome, fonte: m.fonte, dados: m }, null, `${m.nome} (variação)`)
+  const copiaDe = (m: Monstro) => rascunhoDe(CAMPOS_DO_MONSTRO, { nome: m.nome, fonte: m.fonte, dados: m }, null, `${m.nome} (cópia)`)
   const edicaoDe = (m: Monstro) => rascunhoDe(CAMPOS_DO_MONSTRO, { nome: m.nome, fonte: m.fonte, dados: m }, m.id)
 
   async function salvar(pedido: PedidoDeConteudo) {
@@ -155,62 +149,13 @@ export function Bestiario() {
 function Ficha({ monstro: m, copiar, editar, apagar }: { monstro: Monstro; copiar: () => void; editar: () => void; apagar: () => void }) {
   return (
     <section className={`ds-folha ${folha.folha}`} aria-labelledby="ficha-monstro">
-      <div>
-        <h2 id="ficha-monstro" className="ds-titulo">
-          {m.nome}
-        </h2>
-        <p className="ds-rotulo">
-          {m.tamanho} {m.tipo.toLowerCase()}
-          {m.alinhamento && `, ${m.alinhamento.toLowerCase()}`}
-        </p>
-      </div>
-      <dl className={estilo.destaques}>
-        <div>
-          <dd className="ds-numero">{m.classeDeArmadura}</dd>
-          <dt className="ds-rotulo">CA</dt>
-        </div>
-        <div>
-          <dd className="ds-numero">{m.pv}</dd>
-          <dt className="ds-rotulo">PV {m.dadosDeVida && `(${m.dadosDeVida})`}</dt>
-        </div>
-        <div>
-          <dd className="ds-numero">{metros(m.deslocamento)}</dd>
-          <dt className="ds-rotulo">Deslocamento</dt>
-        </div>
-        <div>
-          <dd className="ds-numero">{m.nd}</dd>
-          <dt className="ds-rotulo">ND ({formatarNumero(m.xp)} XP)</dt>
-        </div>
-      </dl>
-      <ul className={estilo.atributos} aria-label="Atributos">
-        {ATRIBUTOS.map((a) => (
-          <li key={a.codigo}>
-            <span className="ds-rotulo">{a.sigla}</span>
-            <span className="ds-numero">{m.atributos[a.chave]}</span>
-            <span className="ds-rotulo">{sinal(Math.floor((m.atributos[a.chave] - 10) / 2))}</span>
-          </li>
-        ))}
-      </ul>
-      <div className={estilo.acoes}>
-        {m.acoes.split('\n\n').map((trecho, i) => (
-          <p key={i}>{trecho}</p>
-        ))}
-      </div>
+      <h2 id="ficha-monstro" className="ds-titulo">
+        {m.nome}
+      </h2>
+      <FichaDoMonstro monstro={m} />
       {m.fonte && <p className="ds-rotulo">Fonte: {m.fonte}</p>}
       <div className={folha.acoes}>
-        <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" onClick={copiar}>
-          Criar variação
-        </button>
-        {m.proprio && (
-          <>
-            <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" onClick={editar}>
-              Editar
-            </button>
-            <button type="button" className="ds-botao ds-botao--perigo ds-botao--pequeno" onClick={apagar}>
-              Apagar
-            </button>
-          </>
-        )}
+        <AcoesDoConteudo origem={m.proprio ? 'MEU' : 'SRD'} duplicar={copiar} editar={editar} apagar={apagar} />
       </div>
     </section>
   )

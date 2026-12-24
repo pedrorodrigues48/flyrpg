@@ -26,6 +26,7 @@ function abrir(medido: Encontro = MEDIDO) {
     quando('GET', '/campanhas/3/encontros', { corpo: [] }),
     quando('GET', '/campanhas/3', { corpo: CAMPANHA }),
     quando('GET', '/compendio/monstros', { corpo: [GOBLIN] }),
+    quando('POST', '/campanhas/3/monstros', { status: 201, corpo: { ...GOBLIN, codigo: null, id: 9, proprio: true, nome: 'Sapo' } }),
     quando('POST', '/campanhas/3/encontros/avaliar', { corpo: medido }),
     quando('POST', '/campanhas/3/encontros', { status: 201, corpo: { ...medido, id: 1, nome: 'Emboscada' } }),
   )
@@ -51,6 +52,19 @@ describe('construtor de encontros', () => {
     expect(await screen.findByText('Dificuldade: Alta')).toBeInTheDocument()
     const ultima = chamadas.filter((c) => c.metodo === 'POST').at(-1)?.corpo
     expect(ultima).toEqual([{ codigo: 'goblin', monstroId: null, quantidade: 2 }])
+  })
+
+  it('criar um monstro que a busca não achou já põe ele no encontro', async () => {
+    const chamadas = abrir()
+    await userEvent.type(await screen.findByLabelText('Adicionar monstro'), 'Sapo')
+    await userEvent.click(screen.getByRole('button', { name: 'Criar "Sapo"' }))
+    expect(screen.getByLabelText('Nome')).toHaveValue('Sapo')
+    await userEvent.type(screen.getByLabelText('Tipo'), 'Fera')
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar monstro' }))
+
+    expect(await screen.findByLabelText('Quantidade de Sapo')).toHaveTextContent('1')
+    const medida = chamadas.filter((c) => c.url.endsWith('/avaliar')).at(-1)?.corpo
+    expect(medida).toEqual([{ codigo: null, monstroId: 9, quantidade: 1 }])
   })
 
   it('sem personagens na mesa, avisa que não dá para medir', async () => {

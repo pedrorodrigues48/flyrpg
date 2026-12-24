@@ -85,3 +85,14 @@
 .salvar > label {
   justify-self: stretch;
 }
+
+.busca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-3);
+}
+
+.busca > label {
+  flex: 1 1 200px;
+}

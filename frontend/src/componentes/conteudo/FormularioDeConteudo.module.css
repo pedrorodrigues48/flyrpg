@@ -100,3 +100,72 @@
   gap: var(--ds-2);
   margin-bottom: var(--ds-2);
 }
+
+.linha[data-linha='pericias'] {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+
+.linha[data-linha='salvaguardas'] {
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+}
+
+/* As listas de dentro do formulário: ações e defesas do monstro */
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--ds-3);
+}
+
+.editor > * {
+  justify-self: stretch;
+}
+
+.editor > button {
+  justify-self: start;
+}
+
+.rotulo {
+  color: var(--ds-sup-fraco);
+  font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+}
+
+.parte {
+  display: grid;
+  gap: var(--ds-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--ds-2) var(--ds-3);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+}
+
+/* Recolhida, a grade deixaria um espaço vazio embaixo */
+details.parte {
+  display: block;
+}
+
+details.parte[open] {
+  padding-bottom: var(--ds-3);
+}
+
+.parte > summary {
+  min-height: 38px;
+  padding: var(--ds-2) 0;
+  color: var(--ds-sup-texto);
+  font: 400 var(--ds-tam-texto) / 1.4 var(--ds-fonte-dados);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.parte > summary:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: 2px;
+}
+
+.dano {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  align-items: end;
+  gap: var(--ds-2);
+}

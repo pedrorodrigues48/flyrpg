@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CAMPOS_DO_MONSTRO, camposDoItem, pedidoDe, rascunhoDe, rascunhoNovo } from './campos'
+import { camposDoItem, pedidoDe, rascunhoDe, rascunhoNovo } from './campos'
+import { CAMPOS_DO_MONSTRO } from './monstros'
 
 const ITEM = camposDoItem('KG')
 

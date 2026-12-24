@@ -1,15 +1,13 @@
 import { useCallback, useRef, useState, type Ref } from 'react'
-import { conteudos } from '../api/fly'
-import type { DadosDeMonstro } from '../api/tipos'
-import { formatarNumero, metros } from '../util/formato'
-import { useCarregar } from '../util/usarDados'
 import { AcoesDoConteudo } from './conteudo/AcoesDoConteudo'
 import { camposDoItem } from './conteudo/campos'
+import { FichaDoMonstro } from './conteudo/FichaDoMonstro'
 import { FormularioDeConteudo } from './conteudo/FormularioDeConteudo'
 import { DetalheDaMagia } from './conteudo/DetalheDaMagia'
 import { entradaDeItem, resumoDaArma } from './conteudo/itens'
 import { ListaDeConteudo } from './conteudo/ListaDeConteudo'
 import { camposDaMagia, entradaDeMagia } from './conteudo/magias'
+import { CAMPOS_DO_MONSTRO, resumoDoMonstro } from './conteudo/monstros'
 import { useConteudo } from './conteudo/usarConteudo'
 import { Erro } from './Erro'
 import estilo from './PainelDoCompendio.module.css'
@@ -207,41 +205,62 @@ function Itens({ busca, aoBuscar, campo }: DaAba) {
   )
 }
 
-/** Aqui os monstros são só para consulta: criar é no bestiário da campanha. */
+/** Os que cada mestre cria aqui já aparecem no bestiário das campanhas dele. */
 function Monstros({ busca, aoBuscar, campo }: DaAba) {
-  const dados = useCarregar(() => conteudos.listar('MONSTRO'), 'conteudos-MONSTRO')
-  const [aberta, setAberta] = useState<string | null>(null)
-  if (dados.erro) return <Erro erro={dados.erro} />
-  if (!dados.dados) return <p className="discreto">Carregando...</p>
+  const monstros = useConteudo('MONSTRO', CAMPOS_DO_MONSTRO)
+  if (monstros.rascunho) {
+    return (
+      <FormularioDeConteudo
+        key={`${monstros.rascunho.id}-${monstros.rascunho.valores.nome}`}
+        singular="monstro"
+        campos={CAMPOS_DO_MONSTRO}
+        inicial={monstros.rascunho}
+        aoSalvar={(pedido) => void monstros.salvar(pedido).then((salvo) => salvo && aoBuscar(salvo.nome))}
+        cancelar={monstros.cancelar}
+        ocupado={monstros.ocupado}
+        erro={monstros.erro}
+      />
+    )
+  }
+  if (monstros.lista.erro) return <Erro erro={monstros.lista.erro} />
+  if (!monstros.lista.dados) return <p className="discreto">Carregando...</p>
   return (
-    <ListaDeConteudo<DadosDeMonstro>
-      singular="monstro"
-      entradas={dados.dados.map((m) => ({
-        chave: m.codigo,
-        nome: m.nome,
-        origem: m.origem,
-        fonte: m.fonte,
-        resumo: m.dados.tipo,
-        destaque: `ND ${m.dados.nd}`,
-        valor: m.dados,
-      }))}
-      busca={busca}
-      aoBuscar={aoBuscar}
-      campoDeBusca={campo}
-      exemplo="goblin, morto-vivo..."
-      aberta={aberta}
-      aoAbrir={setAberta}
-      detalhe={(m) => (
-        <>
-          <p>
-            CA {m.classeDeArmadura} · PV {m.pv}
-            {m.dadosDeVida && ` (${m.dadosDeVida})`} · {metros(m.deslocamento)} · {formatarNumero(m.xp)} XP
-          </p>
-          {m.acoes.split('\n\n').map((trecho, i) => (
-            <p key={i}>{trecho}</p>
-          ))}
-        </>
-      )}
-    />
+    <>
+      <Erro erro={monstros.erro} />
+      <ListaDeConteudo
+        singular="monstro"
+        entradas={monstros.lista.dados.map((m) => ({
+          chave: m.codigo,
+          nome: m.nome,
+          origem: m.origem,
+          fonte: m.fonte,
+          resumo: resumoDoMonstro(m.dados),
+          destaque: `ND ${m.dados.nd}`,
+          valor: m,
+        }))}
+        busca={busca}
+        aoBuscar={aoBuscar}
+        campoDeBusca={campo}
+        exemplo="goblin, morto-vivo..."
+        aberta={monstros.aberta}
+        aoAbrir={monstros.abrir}
+        aoCriar={monstros.criar}
+        detalhe={(monstro) => (
+          <>
+            <FichaDoMonstro monstro={monstro.dados} />
+            {monstro.origem !== 'SRD' && monstro.fonte && <p>Fonte: {monstro.fonte}</p>}
+            <div className={estilo.acoes}>
+              <AcoesDoConteudo
+                origem={monstro.origem}
+                duplicar={() => monstros.duplicar(monstro)}
+                editar={() => monstros.editar(monstro)}
+                apagar={() => void monstros.apagar(monstro)}
+                ocupado={monstros.ocupado}
+              />
+            </div>
+          </>
+        )}
+      />
+    </>
   )
 }

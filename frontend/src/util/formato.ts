@@ -92,6 +92,24 @@ export const TIPOS_DE_DANO: Record<TipoDeDano, string> = {
   VENENO: 'Veneno',
 }
 
+/** Os nomes das condições pelo código. Os efeitos delas vêm da API. */
+export const CONDICOES: Record<string, string> = {
+  AGARRADO: 'Agarrado',
+  AMEDRONTADO: 'Amedrontado',
+  ATORDOADO: 'Atordoado',
+  CAIDO: 'Caído',
+  CEGO: 'Cego',
+  CONTIDO: 'Contido',
+  ENFEITICADO: 'Enfeitiçado',
+  ENVENENADO: 'Envenenado',
+  INCAPACITADO: 'Incapacitado',
+  INCONSCIENTE: 'Inconsciente',
+  INVISIVEL: 'Invisível',
+  PARALISADO: 'Paralisado',
+  PETRIFICADO: 'Petrificado',
+  SURDO: 'Surdo',
+}
+
 export const PROPRIEDADES: Record<PropriedadeDeArma, string> = {
   ACUIDADE: 'Acuidade',
   ALCANCE: 'Alcance',

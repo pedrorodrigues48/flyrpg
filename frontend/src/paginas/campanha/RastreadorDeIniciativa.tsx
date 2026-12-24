@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { combate as api, compendio, encontros } from '../../api/fly'
 import type { Combatente, FaixaDePv } from '../../api/tipos'
 import { Erro } from '../../componentes/Erro'
+import { AplicarDano } from './AplicarDano'
+import { FichaNoCombate } from './FichaNoCombate'
 import { useAoVivo, useBuscaDeReserva } from '../../mesa/contextoDaMesa'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './RastreadorDeIniciativa.module.css'
@@ -30,6 +32,7 @@ export function RastreadorDeIniciativa({
 }) {
   const atual = useCarregar(() => api.ver(campanhaId), `combate-${campanhaId}`)
   const acao = useAcao()
+  const [aplicando, setAplicando] = useState(false)
 
   const recarregar = useRef(atual.recarregar)
   useEffect(() => {
@@ -64,6 +67,9 @@ export function RastreadorDeIniciativa({
             <button type="button" className="ds-botao ds-botao--pequeno" onClick={() => void executar(() => api.proximoTurno(campanhaId))}>
               Próximo turno
             </button>
+            <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" aria-expanded={aplicando} onClick={() => setAplicando((a) => !a)}>
+              Aplicar dano
+            </button>
             <button
               type="button"
               className="ds-botao ds-botao--perigo ds-botao--pequeno"
@@ -77,12 +83,18 @@ export function RastreadorDeIniciativa({
         )}
       </div>
       <Erro erro={acao.erro} />
+      {souMestre && aplicando && (
+        <AplicarDano campanhaId={campanhaId} combatentes={combate.combatentes} depois={atual.recarregar} fechar={() => setAplicando(false)} />
+      )}
 
       <ol className={estilo.ordem} aria-label="Ordem de iniciativa">
         {combate.combatentes.map((c) => (
           <Linha
             key={c.id}
+            campanhaId={campanhaId}
             combatente={c}
+            todos={combate.combatentes}
+            recarregar={atual.recarregar}
             daVez={c.id === combate.turnoAtualId}
             souMestre={souMestre}
             mudar={(mudanca) => void executar(() => api.mudar(campanhaId, c.id, mudanca))}
@@ -137,6 +149,9 @@ function NovoCombate({ campanhaId, depois }: { campanhaId: number; depois: () =>
 }
 
 type LinhaProps = {
+  campanhaId: number
+  todos: Combatente[]
+  recarregar: () => void
   combatente: Combatente
   daVez: boolean
   souMestre: boolean
@@ -144,7 +159,8 @@ type LinhaProps = {
   tirar: () => void
 }
 
-function Linha({ combatente: c, daVez, souMestre, mudar, tirar }: LinhaProps) {
+function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre, mudar, tirar }: LinhaProps) {
+  const [ficha, setFicha] = useState(false)
   const condicoes = useCarregar(compendio.condicoes, 'condicoes')
   const monstro = c.tipo === 'MONSTRO'
   const comNumeros = c.pvAtual !== null && c.pvMaximo !== null
@@ -219,6 +235,17 @@ function Linha({ combatente: c, daVez, souMestre, mudar, tirar }: LinhaProps) {
 
       {souMestre && (
         <div className={estilo.acoes}>
+          {c.temFicha && (
+            <button
+              type="button"
+              className="ds-botao ds-botao--contorno ds-botao--pequeno"
+              aria-expanded={ficha}
+              aria-label={`Ações de ${c.nome}`}
+              onClick={() => setFicha((f) => !f)}
+            >
+              Ações
+            </button>
+          )}
           {monstro && (
             <select
               aria-label={`Adicionar condição a ${c.nome}`}
@@ -238,6 +265,11 @@ function Linha({ combatente: c, daVez, souMestre, mudar, tirar }: LinhaProps) {
           <button type="button" className="ds-botao ds-botao--perigo ds-botao--pequeno" onClick={tirar} aria-label={`Tirar ${c.nome} do combate`}>
             Tirar
           </button>
+        </div>
+      )}
+      {souMestre && ficha && c.temFicha && (
+        <div className={estilo.aberta}>
+          <FichaNoCombate campanhaId={campanhaId} combatente={c} todos={todos} recarregar={recarregar} />
         </div>
       )}
     </li>

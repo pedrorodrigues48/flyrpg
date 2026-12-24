@@ -1,14 +1,14 @@
 // O que cada tipo de conteúdo pergunta no formulário. A API confere tudo; aqui é só o que aparece.
 import type { Efeito, PedidoDeConteudo, PropriedadeDeArma, TipoDeEfeito, UnidadeDePeso } from '../../api/tipos'
-import { ATRIBUTOS, metros, MOEDAS, PROPRIEDADES, TIPOS_DE_DANO } from '../../util/formato'
-import { NDS } from '../../util/monstros'
+import { metros, MOEDAS, PROPRIEDADES, TIPOS_DE_DANO } from '../../util/formato'
 
 export type Campo = {
   /** Onde fica em "dados"; com ponto, dentro de um grupo ("atributos.forca") ou de uma lista ("rolagens.0.dados"). */
   chave: string
   rotulo: string
-  /** "marcas" escolhe várias opções; "simNao" é uma seleção entre "true" e "false"; "efeitos" é o editor de efeitos. */
-  tipo: 'texto' | 'numero' | 'selecao' | 'area' | 'marcas' | 'simNao' | 'efeitos'
+  /** "marcas" escolhe várias opções; "simNao" é uma seleção entre "true" e "false"; "efeitos" é o editor de efeitos;
+   * "habilidades" e "defesas" são listas, guardadas como JSON no valor. */
+  tipo: 'texto' | 'numero' | 'selecao' | 'area' | 'marcas' | 'simNao' | 'efeitos' | 'habilidades' | 'defesas'
   /** Vazio some do pedido. */
   opcional?: boolean
   /** Vazio leva junto o grupo inteiro: preço sem quantidade é item sem preço. */
@@ -38,25 +38,6 @@ export type Rascunho = { id: number | null; valores: Valores; efeitos: Efeito[] 
 type Existente = { nome: string; fonte: string; dados: object; efeitos?: Efeito[] }
 
 export const opcoesDe = (nomes: Record<string, string>) => Object.entries(nomes).map(([valor, nome]) => ({ valor, nome }))
-const iguais = (nomes: string[]) => nomes.map((n) => ({ valor: n, nome: n }))
-
-export const CAMPOS_DO_MONSTRO: Campo[] = [
-  { chave: 'tamanho', rotulo: 'Tamanho', tipo: 'selecao', padrao: 'Médio', linha: 'a', opcoes: iguais(['Miúdo', 'Pequeno', 'Médio', 'Grande', 'Enorme', 'Imenso']) },
-  { chave: 'tipo', rotulo: 'Tipo', tipo: 'texto', maximoDeLetras: 60, exemplo: 'Fera, morto-vivo...', linha: 'a' },
-  { chave: 'nd', rotulo: 'Nível de desafio', tipo: 'selecao', padrao: '1/4', linha: 'a', opcoes: iguais(NDS) },
-  { chave: 'classeDeArmadura', rotulo: 'CA', tipo: 'numero', min: 1, max: 40, padrao: '10', linha: 'b' },
-  { chave: 'pv', rotulo: 'PV', tipo: 'numero', min: 1, max: 9999, padrao: '10', linha: 'b' },
-  {
-    chave: 'deslocamento', rotulo: 'Deslocamento (pés)', tipo: 'numero', min: 0, max: 500, padrao: '30', linha: 'b',
-    dica: (v) => (Number(v) > 0 ? `, ${metros(Number(v))}` : ''),
-  },
-  { chave: 'acoes', rotulo: 'Traços e ações (separe com uma linha em branco)', tipo: 'area', opcional: true, maximoDeLetras: 20000 },
-  { chave: 'alinhamento', rotulo: 'Alinhamento', tipo: 'texto', opcional: true, maximoDeLetras: 60, mais: true, linha: 'c' },
-  { chave: 'dadosDeVida', rotulo: 'Dados de vida', tipo: 'texto', opcional: true, maximoDeLetras: 30, exemplo: '2d8+4', mais: true, linha: 'c' },
-  ...ATRIBUTOS.map((a): Campo => ({
-    chave: `atributos.${a.chave}`, rotulo: a.sigla, tipo: 'numero', min: 1, max: 30, padrao: '10', mais: true, linha: 'atributos',
-  })),
-]
 
 /** As marcas ficam guardadas em um texto só: "LEVE,ACUIDADE". */
 export const marcados = (valor: string | undefined): string[] => (valor ? valor.split(',') : [])
@@ -125,6 +106,7 @@ export function rascunhoDe(campos: Campo[], existente: Existente, id: number | n
     if (valor === null || valor === undefined) return [c.chave, c.opcional ? '' : (c.padrao ?? '')]
     // Um equipamento do SRD duplicado vira "item comum": a categoria dele não está entre as opções
     if (c.tipo === 'selecao' && !c.opcoes!.some((o) => o.valor === valor)) return [c.chave, c.padrao ?? '']
+    if (ehLista(c.tipo)) return [c.chave, emLista(valor as unknown[])]
     return [c.chave, String(valor)]
   })
   return {
@@ -134,10 +116,16 @@ export function rascunhoDe(campos: Campo[], existente: Existente, id: number | n
   }
 }
 
+const ehLista = (tipo: Campo['tipo']) => tipo === 'habilidades' || tipo === 'defesas'
+/** Lista vazia é valor vazio, como nos outros campos. */
+export const emLista = (lista: unknown[]) => (lista.length === 0 ? '' : JSON.stringify(lista))
+export const daLista = <T,>(valor: string): T[] => (valor ? (JSON.parse(valor) as T[]) : [])
+
 function converter(tipo: Campo['tipo'], texto: string): unknown {
   if (tipo === 'numero') return Number(texto)
   if (tipo === 'marcas') return marcados(texto)
   if (tipo === 'simNao') return texto === 'true'
+  if (ehLista(tipo)) return daLista(texto)
   return texto
 }
 

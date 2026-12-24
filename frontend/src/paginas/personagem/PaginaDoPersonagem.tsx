@@ -4,12 +4,16 @@ import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { Bandeja } from '../../dados/Bandeja'
 import { useDestinoDaRolagem } from '../../dados/contexto'
+import { useBuscaDeReserva } from '../../mesa/contextoDaMesa'
 import { temaDoSistema, useTema } from '../../tema/tema'
 import { useCarregar } from '../../util/usarDados'
 import type { DoPersonagem } from './contexto'
 import { Hud } from './Hud'
 import { ProvedorDoSalvamento } from './Salvamento'
 import estilo from './Personagem.module.css'
+
+/** O mestre aplica dano direto na ficha: o PV precisa aparecer sem o jogador recarregar a página. */
+const SEGUNDOS_ENTRE_BUSCAS = 5
 
 const ABAS = [
   { caminho: '', nome: 'Ficha' },
@@ -25,6 +29,7 @@ export function PaginaDoPersonagem() {
   const ficha = useCarregar(() => personagens.ficha(id), `ficha-${id}`)
   const estado = useCarregar(() => apiDoEstado.ver(id), `estado-${id}`)
   const magias = useCarregar(() => apiDeMagias.ver(id), `magias-${id}`)
+  useBuscaDeReserva(estado.recarregar, SEGUNDOS_ENTRE_BUSCAS)
   // A ficha usa o tema do sistema do personagem (D&D 5e: pergaminho e serifa)
   useTema(temaDoSistema(ficha.dados?.personagem.sistema))
 

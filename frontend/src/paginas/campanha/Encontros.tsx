@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { campanhas, compendio, encontros, monstrosDaCampanha } from '../../api/fly'
-import type { Dificuldade, Encontro, Monstro } from '../../api/tipos'
+import type { Dificuldade, Encontro, Monstro, PedidoDeConteudo } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
+import { rascunhoNovo, type Rascunho } from '../../componentes/conteudo/campos'
+import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
+import { CAMPOS_DO_MONSTRO, chaveDoMonstro as chaveDe, paraMonstro } from '../../componentes/conteudo/monstros'
 import { Erro } from '../../componentes/Erro'
 import { temaDoSistema, useTema } from '../../tema/tema'
 import { formatarNumero } from '../../util/formato'
@@ -21,7 +24,6 @@ const DIFICULDADES: Record<Dificuldade, string> = {
 
 type Linha = { monstro: Monstro; quantidade: number }
 
-const chaveDe = (m: Monstro) => m.codigo ?? `p${m.id}`
 const pedidoDe = (l: Linha) => ({ codigo: l.monstro.codigo, monstroId: l.monstro.id, quantidade: l.quantidade })
 
 /** O construtor de encontros: escolha os monstros e veja a dificuldade para o grupo da mesa. */
@@ -37,6 +39,8 @@ export function Encontros() {
   const [busca, setBusca] = useState('')
   const [nome, setNome] = useState('')
   const [linhas, setLinhas] = useState<Linha[]>([])
+  const [novo, setNovo] = useState<Rascunho | null>(null)
+  const criacao = useAcao()
   const [medido, setMedido] = useState<Encontro | null>(null)
   const [erroDaMedida, setErroDaMedida] = useState<ErroDaApi | null>(null)
 
@@ -75,6 +79,20 @@ export function Encontros() {
         : [...atual, { monstro: m, quantidade: 1 }]
     })
     setBusca('')
+  }
+
+  /** O monstro novo já entra no encontro que estava sendo montado. */
+  async function criar(pedido: PedidoDeConteudo) {
+    const criado = await criacao.executar(() => monstrosDaCampanha.criar(campanhaId, paraMonstro(pedido)))
+    if (!criado) return
+    setNovo(null)
+    adicionar(criado)
+    proprios.recarregar()
+  }
+
+  function comecarACriar(nomeDele: string) {
+    criacao.limparErro()
+    setNovo(rascunhoNovo(CAMPOS_DO_MONSTRO, nomeDele))
   }
 
   function mudar(alvo: Linha, quantidade: number) {
@@ -119,12 +137,30 @@ export function Encontros() {
           <h2 id="montar" className="ds-titulo">
             Montar um encontro
           </h2>
-          <label className="ds-campo">
-            <span>Adicionar monstro</span>
-            <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Digite o nome: goblin, lobo..." autoComplete="off" />
-          </label>
-          {termo && candidatos.length === 0 && <p className="ds-rotulo">Nenhum monstro com esse nome.</p>}
-          {candidatos.length > 0 && (
+          {novo ? (
+            <FormularioDeConteudo
+              key={novo.valores.nome}
+              singular="monstro"
+              campos={CAMPOS_DO_MONSTRO}
+              inicial={novo}
+              aoSalvar={(pedido) => void criar(pedido)}
+              cancelar={() => setNovo(null)}
+              ocupado={criacao.ocupado}
+              erro={criacao.erro}
+            />
+          ) : (
+            <div className={estilo.busca}>
+              <label className="ds-campo">
+                <span>Adicionar monstro</span>
+                <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Digite o nome: goblin, lobo..." autoComplete="off" />
+              </label>
+              <button type="button" className="ds-botao ds-botao--contorno" onClick={() => comecarACriar(candidatos.length === 0 ? busca.trim() : '')}>
+                {termo && candidatos.length === 0 ? `Criar "${busca.trim()}"` : 'Criar monstro'}
+              </button>
+            </div>
+          )}
+          {!novo && termo && candidatos.length === 0 && <p className="ds-rotulo">Nenhum monstro com esse nome.</p>}
+          {!novo && candidatos.length > 0 && (
             <ul className={estilo.candidatos} aria-label="Resultados">
               {candidatos.map((m) => (
                 <li key={chaveDe(m)}>
@@ -139,7 +175,7 @@ export function Encontros() {
             </ul>
           )}
 
-          {linhas.length === 0 ? (
+          {linhas.length === 0 ? !novo && (
             <p>Busque um monstro acima para começar. A dificuldade aparece conforme você adiciona.</p>
           ) : (
             <ul className={estilo.linhas} aria-label="Criaturas do encontro">

@@ -12,6 +12,12 @@ const GOBLIN: Monstro = {
   codigo: 'goblin', id: null, proprio: false, nome: 'Goblin', tamanho: 'Pequeno', tipo: 'Humanoide (goblinoide)',
   alinhamento: 'Neutro e mau', classeDeArmadura: 15, pv: 7, dadosDeVida: '2d6', deslocamento: 30,
   atributos: ATRIBUTOS, nd: '1/4', xp: 50, acoes: 'Cimitarra. +4, 1d6+2.', fonte: 'SRD 5.1',
+  armadura: 'couro, escudo', voo: null, salvaguardas: {}, pericias: { FURTIVIDADE: 6 }, condicoesImunes: ['CEGO'],
+  defesas: [{ tipo: 'RESISTENTE', danos: ['CORTANTE'], quando: 'SO_NAO_MAGICO' }], sentidos: 'Visão no escuro 18 m', percepcaoPassiva: 9,
+  habilidades: [{
+    nome: 'Cimitarra', onde: 'ACAO', uso: null, descricao: 'Ataque corpo a corpo.', ataque: 4, salvaguarda: null,
+    danos: [{ dados: '1d6+2', tipo: 'CORTANTE', quando: 'SEMPRE' }],
+  }],
 }
 const CARNICAL: Monstro = { ...GOBLIN, codigo: 'ghoul', nome: 'Carniçal', tipo: 'Morto-vivo', nd: '1', xp: 200 }
 const MEU: Monstro = { ...GOBLIN, codigo: null, id: 9, proprio: true, nome: 'Goblin Chefe', nd: '1', xp: 200, fonte: '' }
@@ -57,6 +63,11 @@ describe('bestiário', () => {
 
     const ficha = screen.getByRole('region', { name: 'Goblin' })
     expect(within(ficha).getByText('9 m')).toBeInTheDocument()
+    expect(within(ficha).getByText('Furtividade +6')).toBeInTheDocument()
+    expect(within(ficha).getByText('cortante (só de golpes não mágicos)')).toBeInTheDocument()
+    expect(within(ficha).getByRole('region', { name: 'Ações' })).toHaveTextContent('Cimitarra. Ataque corpo a corpo.')
+    // No bestiário é só leitura: rolar é no combate
+    expect(within(ficha).queryByRole('button', { name: /Rolar/ })).not.toBeInTheDocument()
     expect(within(ficha).getByText(/50 XP/)).toBeInTheDocument()
     expect(within(ficha).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
   })
@@ -70,16 +81,41 @@ describe('bestiário', () => {
     expect(screen.getByRole('button', { name: 'Apagar' })).toBeInTheDocument()
   })
 
-  it('criar uma variação de um monstro do SRD abre o formulário já preenchido', async () => {
+  it('duplicar um monstro do SRD abre o formulário já preenchido, sem perder as ações', async () => {
     const chamadas = abrir()
 
     await userEvent.click(await screen.findByRole('button', { name: /Goblin/ }))
-    await userEvent.click(screen.getByRole('button', { name: 'Criar variação' }))
-    expect(screen.getByLabelText('Nome')).toHaveValue('Goblin (variação)')
+    await userEvent.click(screen.getByRole('button', { name: 'Duplicar' }))
+    expect(screen.getByLabelText('Nome')).toHaveValue('Goblin (cópia)')
     await userEvent.click(screen.getByRole('button', { name: 'Salvar monstro' }))
 
     const envio = chamadas.find((c) => c.metodo === 'POST')?.corpo as { nome: string; pv: number; nd: string }
-    expect(envio).toMatchObject({ nome: 'Goblin (variação)', pv: 7, nd: '1/4', destreza: 14, deslocamento: 30, fonte: '' })
+    expect(envio).toMatchObject({ nome: 'Goblin (cópia)', pv: 7, nd: '1/4', destreza: 14, deslocamento: 30, fonte: '' })
+    expect(envio).toMatchObject({
+      acoes: 'Cimitarra. +4, 1d6+2.', armadura: 'couro, escudo', habilidades: GOBLIN.habilidades, defesas: GOBLIN.defesas,
+      pericias: { FURTIVIDADE: 6 }, condicoesImunes: ['CEGO'], sentidos: 'Visão no escuro 18 m', percepcaoPassiva: 9,
+    })
+  })
+
+  it('cria um monstro com uma ação que dá para rolar', async () => {
+    const chamadas = abrir()
+    await userEvent.click(await screen.findByRole('button', { name: 'Criar monstro' }))
+    await userEvent.type(screen.getByLabelText('Nome'), 'Sapo de Brasa')
+    await userEvent.type(screen.getByLabelText('Tipo'), 'Fera')
+    await userEvent.click(screen.getByRole('button', { name: 'Somar traço ou ação' }))
+    await userEvent.type(screen.getByLabelText('Nome da ação'), 'Cuspe')
+    await userEvent.selectOptions(screen.getByLabelText('Salvaguarda do alvo'), 'DESTREZA')
+    await userEvent.click(screen.getByRole('button', { name: 'Somar dano' }))
+    await userEvent.type(screen.getByLabelText('Dano'), '2d6')
+    await userEvent.selectOptions(screen.getByLabelText('Tipo de dano'), 'FOGO')
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar monstro' }))
+
+    const envio = chamadas.find((c) => c.metodo === 'POST')?.corpo as { habilidades: unknown }
+    expect(envio.habilidades).toEqual([{
+      nome: 'Cuspe', onde: 'ACAO', uso: null, descricao: '', ataque: null,
+      salvaguarda: { atributo: 'DESTREZA', cd: 12, aoPassar: 'METADE' },
+      danos: [{ dados: '2d6', tipo: 'FOGO', quando: 'SALVAGUARDA' }],
+    }])
   })
 
   it('se a busca não acha nada, oferece criar com o nome digitado', async () => {
