@@ -10,8 +10,14 @@ import java.util.List;
  * @param porAcao       quantos ataques cabem na ação de Atacar
  * @param modo          a vantagem ou desvantagem que vem das condições
  * @param incapacitado  se está assim, não pode atacar
+ * @param destruicaoDivina os espaços que ainda tem; null para quem não tem a característica
  */
-public record AtaquesDto(int porAcao, Modo modo, boolean incapacitado, List<AtaqueDto> ataques) {
+public record AtaquesDto(int porAcao, Modo modo, boolean incapacitado, List<AtaqueDto> ataques,
+                         List<EspacoDaDestruicao> destruicaoDivina) {
+
+    /** Um espaço que o Paladino pode gastar depois de acertar, e quanto ele causa. */
+    public record EspacoDaDestruicao(int circulo, boolean dePacto, int disponiveis, String dano) {
+    }
 
     /**
      * Um dano a mais que cabe nesta arma.

@@ -3,7 +3,9 @@ package br.com.flyrpg.ataque;
 import br.com.flyrpg.ataque.dto.AtaqueRoladoDto;
 import br.com.flyrpg.ataque.dto.AtaquesDto;
 import br.com.flyrpg.ataque.dto.PedidoDeAtaque;
+import br.com.flyrpg.ataque.dto.PedidoDeDestruicao;
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
+import br.com.flyrpg.dados.dto.RolagemDto;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,5 +38,13 @@ public class AtaqueController {
     public AtaqueRoladoDto rolar(UsuarioLogado eu, @PathVariable long id, @PathVariable String codigo,
                                  @Valid @RequestBody PedidoDeAtaque pedido) {
         return ataques.rolar(id, eu.id(), codigo, pedido);
+    }
+
+    /** Depois de acertar: o Paladino gasta um espaço de magia e rola o dano radiante a mais. */
+    @PostMapping("/{codigo}/destruicao-divina")
+    @ResponseStatus(HttpStatus.CREATED)
+    public RolagemDto destruicaoDivina(UsuarioLogado eu, @PathVariable long id, @PathVariable String codigo,
+                                       @Valid @RequestBody PedidoDeDestruicao pedido) {
+        return ataques.destruicaoDivina(id, eu.id(), codigo, pedido);
     }
 }
