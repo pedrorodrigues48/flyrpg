@@ -16,7 +16,7 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 - [x] V1 · Base: cores, letras, fundo, painéis, botões, campos, avisos e diálogos, de dia e de noite, em todas as telas. Menu novo
 - [x] V2 · Entrar e criar conta: o mapa que junta vários mundos, convite e carregando
 - [x] V3 · Personagens: cartões com brasão ou retrato e "Continuar jogando"
-- [ ] V4 · Mesa: a campanha em abas, com a mesa toda numa tela só
+- [x] V4 · Mesa: a campanha em abas, com a mesa toda numa tela só
 - [ ] V5 · Trilha da campanha: as sessões num caminho até o X
 - [ ] V6 · Criar personagem: painel que explica a escolha e mostra a ficha tomando forma
 - [ ] V7 · Dados e momentos: bandeja nova, carta com lacre, subir de nível, borda da ficha
@@ -49,7 +49,39 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 - **"Continuar jogando"** mostra a campanha da sessão marcada mais próxima. Uma sessão que começou há menos de 6 horas ainda conta. Sem nenhuma marcada, mostra a campanha em que a pessoa entrou por último; sem campanha, não aparece.
 - **API nova, só leitura:** `GET /api/inicio` (PV máximo, faixa, se tem retrato, campanhas do personagem e a mesa para continuar), com teste de quem pode ver. Ela não fica guardada no aparelho; sem internet, o cartão mostra só o PV atual.
 - **Brasão:** a classe dá o símbolo; o número do personagem dá uma de 6 cores e uma de 5 divisões, então não muda sozinho. Classe criada na mesa ganha uma estrela.
+- **Mesa, no computador:** a tela cabe na janela e cada coluna rola por dentro. Com menos de 1100 px de largura, um painel por vez, com três botões em cima.
+- **Conversa e rolagens** viraram uma lista só, na ordem em que aconteceu, com a mais nova embaixo. "Escrever a rolagem" (2d6+3, com o motivo) e "Nova marca" no mapa ficam fechados até a pessoa tocar, para sobrar espaço.
+- **"Rolagem secreta"** agora vale também para os botões d4 a d100, não só para a rolagem escrita.
+- **Na iniciativa,** os botões de cada um (condição, tirar, ações) ficam na setinha; quem está na vez já vem aberto.
 
 ## Como um sistema novo desenha os personagens
 
 `src/sistemas/sistemas.ts` diz, para cada sistema, qual componente desenha o emblema. As telas do portal só usam `<Emblema>`: com foto, mostra a foto; sem foto, o que o sistema desenhar; sistema sem desenho, a inicial do nome.
+
+## V4 · Para onde foi cada função da página da campanha
+
+| O que a página única tinha | Onde fica agora |
+| --- | --- |
+| Nome da campanha | No topo de todas as abas |
+| Etiqueta "Você mestra" | Ajustes ("Você é o mestre desta campanha") |
+| Descrição | Ajustes |
+| Quem está com a mesa aberta e aviso de desconectado | No topo de todas as abas |
+| Escudo do Mestre (tabela do grupo) | Mesa, no botão "Escudo do Mestre" |
+| Iniciativa: começar combate, ordem, turnos, dano, condições, ações dos monstros, registro e desfazer | Mesa, coluna da esquerda |
+| Jogador rola a própria iniciativa e vê "É a sua vez" | Mesa, coluna da esquerda |
+| Cartões de quem está na mesa, Abrir ficha e Remover | Grupo; na Mesa, sem combate, uma lista curta |
+| Mapa: fichas, régua, ponto, névoa, marcas, monstros e preparar o mapa | Mesa, no meio |
+| Rolagens da mesa e rolagem secreta | Mesa, coluna da direita |
+| Chat | Mesa, coluna da direita, na mesma lista das rolagens |
+| Agenda de quem pode jogar | Grupo |
+| Seu personagem nesta mesa | Grupo |
+| Bestiário, Encontros, Conteúdo (com os pedidos esperando) | Preparar; a aba também mostra quantos pedidos esperam |
+| Handouts: criar, revelar, esconder, apagar | Preparar |
+| Handouts revelados, para o jogador | Mundo |
+| Na última sessão e Hoje no mundo | Mundo |
+| Sessões: marcar, editar, resumo, notas privadas, apagar | Mundo |
+| Wiki, Calendário, Tesouros e baú, Lojas | Mundo |
+| Convidar: link, copiar, gerar outro código | Ajustes |
+| Sair da campanha, Apagar campanha | Ajustes |
+
+Endereços: `/campanhas/3` abre a Mesa; as outras são `/grupo`, `/preparar`, `/mundo` e `/ajustes`. Os antigos (`/bestiario`, `/wiki`, `/lojas`...) são os mesmos e agora aparecem com as abas em cima.
