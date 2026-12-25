@@ -1,24 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
-import type { Modo, Rolagem } from '../api/tipos'
+import type { Rolagem } from '../api/tipos'
 import { Erro } from '../componentes/Erro'
-import { horario, sinal } from '../util/formato'
+import { horario } from '../util/formato'
 import { useAparencia } from '../tema/aparencia'
-import { useAtalhos } from '../util/usarAtalhos'
 import estilo from './Bandeja.module.css'
+import { BotoesDeDado } from './BotoesDeDado'
 import { modoPara, useBandeja } from './contexto'
+import { ModoDoD20 } from './ModoDoD20'
+import { Resultado } from './Resultado'
 
-const DADOS = [4, 6, 8, 10, 12, 20, 100]
 /** Quanto tempo o resultado fica boiando no pé da tela quando a bandeja está fora de vista. */
 const SEGUNDOS_BOIANDO = 6
-
-const MODOS: { valor: Modo; nome: string }[] = [
-  { valor: 'NORMAL', nome: 'Normal' },
-  { valor: 'VANTAGEM', nome: 'Vantagem' },
-  { valor: 'DESVANTAGEM', nome: 'Desvantagem' },
-]
-
-/** 1 é o d4, 2 é o d6... na ordem dos botões. */
-const teclaDoDado = (indice: number) => String(indice + 1)
 
 /** A bandeja de dados: rola qualquer expressão e guarda o histórico. */
 export function Bandeja() {
@@ -37,15 +29,6 @@ export function Bandeja() {
     return () => clearTimeout(tempo)
   }, [ultima])
 
-  const rolarDado = (faces: number) => {
-    if (!bandeja.ocupado) void bandeja.rolar(`1d${faces}`)
-  }
-  useAtalhos({
-    ...Object.fromEntries(DADOS.map((faces, i) => [teclaDoDado(i), () => rolarDado(faces)])),
-    n: () => bandeja.trocarModo('NORMAL'),
-    v: () => bandeja.trocarModo('VANTAGEM'),
-    d: () => bandeja.trocarModo('DESVANTAGEM'),
-  })
   const { atalhos } = useAparencia()
 
   const boiando = ultima && ultima.id !== jaVista && !resultadoVisivel ? ultima : null
@@ -63,36 +46,8 @@ export function Bandeja() {
         Dados
       </h2>
 
-      <fieldset className={estilo.modos}>
-        <legend className="so-leitor">Modo do d20</legend>
-        {MODOS.map((m) => (
-          <label key={m.valor} className={bandeja.modo === m.valor ? estilo.modoAtivo : undefined}>
-            <input
-              type="radio"
-              name="modo"
-              value={m.valor}
-              checked={bandeja.modo === m.valor}
-              onChange={() => bandeja.trocarModo(m.valor)}
-            />
-            {m.nome}
-          </label>
-        ))}
-      </fieldset>
-
-      <div className={estilo.atalhos} role="group" aria-label="Rolar um dado">
-        {DADOS.map((faces, i) => (
-          <button
-            key={faces}
-            type="button"
-            className={estilo.atalho}
-            disabled={bandeja.ocupado}
-            title={atalhos ? `Tecla ${teclaDoDado(i)}` : undefined}
-            onClick={() => rolarDado(faces)}
-          >
-            d{faces}
-          </button>
-        ))}
-      </div>
+      <ModoDoD20 />
+      <BotoesDeDado />
 
       <form className={estilo.formulario} onSubmit={enviar}>
         <label className="campo">
@@ -179,7 +134,7 @@ function useVisivel(ref: RefObject<HTMLElement | null>): boolean {
  */
 function Boiando({ rolagem }: { rolagem: Rolagem }) {
   return (
-    <div key={rolagem.id} className={`ds-folha ${estilo.boiando} ${estilo.assentar}`} aria-hidden="true">
+    <div key={rolagem.id} className={`ds-folha ${estilo.boiando}`} aria-hidden="true">
       <span className={`numero ${estilo.totalBoiando} ${rolagem.umNatural ? estilo.falha : ''}`}>{rolagem.total}</span>
       <span>
         <strong>{rolagem.descricao ?? rolagem.expressao}</strong>
@@ -189,39 +144,6 @@ function Boiando({ rolagem }: { rolagem: Rolagem }) {
           {rolagem.expressao}
         </span>
       </span>
-    </div>
-  )
-}
-
-function Resultado({ rolagem }: { rolagem: Rolagem }) {
-  const classeDoTotal = [
-    'numero',
-    estilo.total,
-    rolagem.vinteNatural ? estilo.critico : '',
-    rolagem.umNatural ? estilo.falha : '',
-  ].join(' ')
-  return (
-    <div key={rolagem.id} className={estilo.assentar}>
-      <p className={estilo.linhaDoTotal}>
-        <span className={classeDoTotal}>{rolagem.total}</span>
-        {rolagem.vinteNatural && <span className={estilo.selo}>20 natural</span>}
-        {rolagem.umNatural && <span className={`${estilo.selo} ${estilo.falha}`}>1 natural</span>}
-      </p>
-      <p className={estilo.legenda}>{rolagem.descricao ?? rolagem.expressao}</p>
-      <p className={estilo.conta}>
-        {rolagem.dados.map((d, i) => (
-          <span
-            key={i}
-            className={`${estilo.dado} ${d.descartado ? estilo.descartado : ''}`}
-            title={`d${d.faces}${d.descartado ? ', descartado' : ''}`}
-          >
-            {d.sinal < 0 ? '−' : ''}
-            {d.valor}
-          </span>
-        ))}
-        {rolagem.bonus !== 0 && <span className={estilo.bonus}>{sinal(rolagem.bonus)}</span>}
-        <span className="discreto">{rolagem.expressao}</span>
-      </p>
     </div>
   )
 }

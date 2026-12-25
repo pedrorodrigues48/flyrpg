@@ -1,0 +1,31 @@
+/* Cada dado ocupa o que o nome dele pede: o d100 é mais largo que o d4 */
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.atalho {
+  flex: 1 0 auto;
+  min-width: 2.25em;
+  padding: 0 2px;
+  min-height: 40px;
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-realce);
+  color: var(--ds-sup-texto);
+  font: 700 0.9375rem / 1 var(--ds-fonte-dados);
+  cursor: pointer;
+}
+
+.atalho:hover {
+  border-color: var(--ds-sup-texto);
+  background: var(--ds-sup-realce);
+  color: var(--ds-sup-texto);
+}
+
+@media (pointer: coarse) {
+  .atalho {
+    min-height: 44px;
+  }
+}

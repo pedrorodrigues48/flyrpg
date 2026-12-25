@@ -1,0 +1,135 @@
+.dados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-3);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--ds-4);
+  overflow-y: auto;
+}
+
+.dados > * {
+  flex: none;
+}
+
+.resultado {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 132px;
+  text-align: center;
+}
+
+.quem {
+  font-weight: 700;
+}
+
+.outra summary {
+  min-height: 1.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.formulario {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: end;
+  gap: var(--ds-2);
+}
+
+.secreta {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+}
+
+.formulario > button {
+  grid-column: 1 / -1;
+}
+
+@media (pointer: coarse) {
+  .outra summary,
+  .secreta {
+    min-height: 44px;
+    align-content: center;
+  }
+}
+
+.conversa {
+  display: flex;
+  flex: 1 0 250px;
+  flex-direction: column;
+  gap: var(--ds-2);
+  min-height: 0;
+}
+
+.conversa h3 {
+  padding-bottom: var(--ds-1);
+  border-bottom: 1px solid var(--ds-sup-borda);
+  font: var(--ds-peso-titulo) 1.25rem / 1.2 var(--ds-fonte-titulo);
+}
+
+.linhas {
+  flex: 1 1 0;
+  min-height: 130px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.linhas > li {
+  display: grid;
+  gap: 1px;
+  padding: var(--ds-2) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+  overflow-wrap: anywhere;
+}
+
+.cabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-2);
+}
+
+.texto {
+  white-space: pre-wrap;
+}
+
+.conta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--ds-2);
+}
+
+.conta > strong {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.critico {
+  color: var(--ds-sup-ouro);
+}
+
+.falha {
+  color: var(--ds-sup-perigo);
+}
+
+.escrever {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ds-2);
+}
+
+@media (max-width: 1099px) {
+  .conversa {
+    flex: none;
+  }
+
+  .linhas {
+    flex: none;
+    max-height: 45vh;
+  }
+}
