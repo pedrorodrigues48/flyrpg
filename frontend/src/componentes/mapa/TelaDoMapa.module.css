@@ -1,0 +1,186 @@
+/*
+ * --u é uma unidade do desenho (que mede 1440 x 900) no tamanho da janela.
+ * O mapa nunca estica: sobra de largura vira mar, sobra de altura vira mais litoral.
+ */
+.tela {
+  --u: min(100vw / 1440, 100dvh / 900);
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.mapa {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: var(--ds-mapa-mar);
+}
+
+.mapa svg {
+  position: absolute;
+  top: calc((100dvh - 900 * var(--u)) / 2);
+  left: 0;
+  width: calc(1440 * var(--u));
+  height: calc(900 * var(--u));
+}
+
+/* A borda quadriculada de mapa antigo, sempre rente à janela. */
+.moldura {
+  --passo: 45px;
+  --tira: var(--ds-mapa-traco) 0 var(--passo), var(--ds-mapa-terra) 0 calc(2 * var(--passo));
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  border: 11px solid var(--ds-mapa-terra);
+  pointer-events: none;
+}
+
+.moldura::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--ds-mapa-traco);
+  background:
+    repeating-linear-gradient(90deg, var(--tira)) top / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, var(--tira)) bottom / 100% 8px no-repeat,
+    repeating-linear-gradient(var(--tira)) left / 8px 100% no-repeat,
+    repeating-linear-gradient(var(--tira)) right / 8px 100% no-repeat;
+}
+
+.moldura::after {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1.5px solid var(--ds-mapa-traco);
+}
+
+/* O logo e a frase ficam sobre a terra, que é clara de dia e de noite. */
+.cabecalho {
+  position: absolute;
+  top: calc((100dvh - 900 * var(--u)) / 2 + 62 * var(--u));
+  left: calc(76 * var(--u));
+  display: grid;
+  gap: calc(22 * var(--u));
+  color: var(--ds-mapa-traco);
+}
+
+.logo {
+  margin: 0;
+  font-family: var(--ds-fonte-marca);
+  font-size: calc(134 * var(--u));
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+
+.frase {
+  margin: 0;
+  max-width: none;
+  font-family: var(--ds-fonte-titulo);
+  font-size: max(1.0625rem, 26 * var(--u));
+  line-height: 1.2;
+  color: inherit;
+}
+
+/* O pergaminho ocupa só o mar à direita do navio e da rosa dos ventos. */
+.lugar {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  min-height: 100dvh;
+  padding: 32px 48px 32px calc(930 * var(--u) + 6px);
+}
+
+.lugar > * {
+  width: min(100%, 26rem);
+}
+
+@media (min-width: 1700px) {
+  .lugar {
+    justify-items: center;
+  }
+}
+
+/* A trilha se desenha uma vez, até o X. */
+.mapa :global(.trilha) {
+  stroke-dasharray: 1;
+  animation: tracar 1.4s ease-in-out 150ms backwards;
+}
+
+@keyframes tracar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapa :global(.trilha) {
+    animation: none;
+  }
+}
+
+/* Celular e tablet: só a parte de cima do mapa, sem moldura, e o pergaminho embaixo. */
+@media (max-width: 1239px) {
+  .tela {
+    --u: max(100vw / 900, min(100vw / 620, 0.68px));
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+
+  .mapa {
+    position: absolute;
+  }
+
+  .mapa svg {
+    top: calc(-72 * var(--u));
+    left: calc(-100 * var(--u));
+  }
+
+  .moldura {
+    display: none;
+  }
+
+  .cabecalho {
+    position: static;
+    justify-items: center;
+    gap: 6px;
+    width: min(100vw, 660 * var(--u));
+    padding: 36px 12px 0;
+    text-align: center;
+  }
+
+  .logo {
+    font-size: calc(128 * var(--u));
+  }
+
+  .lugar {
+    align-items: end;
+    min-height: 0;
+    padding: calc(190 * var(--u)) 16px 28px;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1239px) {
+  .tela {
+    --u: calc(100vw / 980);
+  }
+
+  .mapa svg {
+    top: 0;
+    left: calc(-30 * var(--u));
+  }
+
+  .cabecalho {
+    justify-items: start;
+    width: auto;
+    padding: calc(56 * var(--u)) calc(50 * var(--u)) 0;
+    text-align: left;
+  }
+
+  .lugar {
+    padding-top: calc(330 * var(--u));
+  }
+}

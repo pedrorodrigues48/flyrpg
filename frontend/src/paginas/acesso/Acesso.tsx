@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import type { ErroDaApi } from '../../api/cliente'
 import { Erro } from '../../componentes/Erro'
+import { TelaDoMapa } from '../../componentes/mapa/TelaDoMapa'
 import { useSessao } from '../../sessao/contexto'
 import { comoErro } from '../../util/usarDados'
 import estilo from './Acesso.module.css'
-import { MapaDaMasmorra } from './MapaDaMasmorra'
 
 type Modo = 'entrar' | 'cadastrar'
 
@@ -44,23 +44,14 @@ export function Acesso({ modo }: { modo: Modo }) {
   const temErroGeral = erro && Object.keys(erro.campos).length === 0
 
   return (
-    <div className={estilo.pagina}>
-      <section className={estilo.apresentacao}>
-        <h1 className={estilo.marca}>FlyRPG</h1>
-        <p className={estilo.frase}>
-          Sua ficha de D&amp;D 5e que faz as contas sozinha. Crie o personagem, acompanhe PV, magias e inventário, e
-          role os dados na mesa.
-        </p>
-        <MapaDaMasmorra className={estilo.mapa} />
-      </section>
-
-      <section className={`folha ${estilo.cartao}`} aria-labelledby="titulo-acesso">
-        <h2 id="titulo-acesso">{cadastrando ? 'Criar conta' : 'Entrar'}</h2>
+    <TelaDoMapa logoEhTitulo>
+      <section className={`ds-folha ${estilo.cartao}`} aria-labelledby="titulo-acesso">
+        <h2 id="titulo-acesso" className="ds-titulo">{cadastrando ? 'Criar conta' : 'Entrar'}</h2>
         {sessao.aviso && !cadastrando && <p className="aviso">{sessao.aviso}</p>}
 
         <form className={estilo.formulario} onSubmit={enviar} noValidate>
           {cadastrando && (
-            <label className="campo">
+            <label className="ds-campo">
               <span>Nome</span>
               <input
                 value={nome}
@@ -71,7 +62,7 @@ export function Acesso({ modo }: { modo: Modo }) {
               {erroDo('nome') && <small className="erro-do-campo">{erroDo('nome')}</small>}
             </label>
           )}
-          <label className="campo">
+          <label className="ds-campo">
             <span>E-mail</span>
             <input
               type="email"
@@ -82,22 +73,11 @@ export function Acesso({ modo }: { modo: Modo }) {
             />
             {erroDo('email') && <small className="erro-do-campo">{erroDo('email')}</small>}
           </label>
-          <label className="campo">
-            <span>Senha</span>
-            <input
-              type="password"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              autoComplete={cadastrando ? 'new-password' : 'current-password'}
-              aria-invalid={erroDo('senha') ? true : undefined}
-            />
-            {cadastrando && !erroDo('senha') && <small>De 8 a 72 caracteres.</small>}
-            {erroDo('senha') && <small className="erro-do-campo">{erroDo('senha')}</small>}
-          </label>
+          <CampoDeSenha senha={senha} mudar={setSenha} nova={cadastrando} erro={erroDo('senha')} />
 
           {temErroGeral && <Erro erro={erro} />}
 
-          <button className="botao" disabled={enviando}>
+          <button className="ds-botao" disabled={enviando}>
             {enviando ? 'Um momento…' : cadastrando ? 'Criar conta' : 'Entrar'}
           </button>
         </form>
@@ -114,6 +94,44 @@ export function Acesso({ modo }: { modo: Modo }) {
           )}
         </p>
       </section>
+    </TelaDoMapa>
+  )
+}
+
+type PropsDaSenha = { senha: string; mudar: (senha: string) => void; nova: boolean; erro?: string }
+
+/** O botão fica fora do rótulo, senão o leitor de tela leria "Senha Mostrar" como nome do campo. */
+function CampoDeSenha({ senha, mudar, nova, erro }: PropsDaSenha) {
+  const id = useId()
+  const [visivel, setVisivel] = useState(false)
+  const ajuda = erro ?? (nova ? 'De 8 a 72 caracteres.' : undefined)
+  return (
+    <div className="ds-campo">
+      <label htmlFor={id}>Senha</label>
+      <div className={estilo.senha}>
+        <input
+          id={id}
+          type={visivel ? 'text' : 'password'}
+          value={senha}
+          onChange={(e) => mudar(e.target.value)}
+          autoComplete={nova ? 'new-password' : 'current-password'}
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={ajuda ? `${id}-ajuda` : undefined}
+        />
+        <button type="button" aria-describedby={`${id}-estado`} onClick={() => setVisivel(!visivel)}>
+          {visivel ? 'Ocultar' : 'Mostrar'}
+        </button>
+      </div>
+      <span id={`${id}-estado`} className="so-leitor" role="status">
+        {visivel ? 'Senha visível' : 'Senha oculta'}
+      </span>
+      {ajuda && (
+        <small id={`${id}-ajuda`} className={erro ? 'erro-do-campo' : undefined}>
+          {ajuda}
+        </small>
+      )}
     </div>
   )
 }

@@ -1,0 +1,15 @@
+.espera {
+  animation: surgir 200ms ease-out 350ms both;
+}
+
+.aviso {
+  width: auto;
+  padding: 18px 32px;
+  font-size: 1.125rem;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}

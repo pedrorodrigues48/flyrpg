@@ -65,6 +65,7 @@
   /* O desenho dos mapas (entrar, trilha das sessões, avisos): traço, papel e as tintas */
   --ds-mapa-mar: #a9c8c0;
   --ds-mapa-onda: #4d817e;
+  --ds-mapa-espuma: #1c3338;
   --ds-mapa-terra: #f0e6cd;
   --ds-mapa-claro: #fbf4e2;
   --ds-mapa-sombra: #cdb98a;
@@ -162,6 +163,7 @@
 
   --ds-mapa-mar: #1f3f47;
   --ds-mapa-onda: #6d9aa0;
+  --ds-mapa-espuma: #f1e7cf;
   --ds-mapa-terra: #e4d7b6;
   --ds-mapa-claro: #f1e7cf;
   --ds-mapa-sombra: #bba876;
