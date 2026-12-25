@@ -165,7 +165,9 @@ describe('rastreador de iniciativa', () => {
       CONDICOES,
     )
     render(<RastreadorDeIniciativa campanhaId={3} souMestre />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Condição em Thorin' }))
+    // Quem não está na vez abre os botões com um toque
+    await userEvent.click(await screen.findByRole('button', { name: 'Opções de Thorin' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Condição em Thorin' }))
     const form = within(screen.getByRole('form', { name: 'Condição em Thorin' }))
     await form.findByRole('option', { name: 'Cego' })
     await userEvent.selectOptions(form.getByLabelText('Condição'), 'CEGO')
@@ -205,7 +207,7 @@ describe('rastreador de iniciativa', () => {
     )
     render(<RastreadorDeIniciativa campanhaId={3} souMestre />)
 
-    expect(await screen.findByText('Iniciativa · rodada 2')).toBeInTheDocument()
+    expect(await screen.findByText('Iniciativa, rodada 2')).toBeInTheDocument()
     expect(screen.getByText(/CA 15/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: '−5' }))
 

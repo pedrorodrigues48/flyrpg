@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { combate as api, encontros } from '../../api/fly'
-import type { Combatente, FaixaDePv, Modo, MudancaDeCombatente } from '../../api/tipos'
+import type { Combatente, Modo, MudancaDeCombatente } from '../../api/tipos'
+import { BarraDePv } from '../../componentes/BarraDePv'
 import { Erro } from '../../componentes/Erro'
+import { FAIXAS } from '../../componentes/faixas'
 import { AplicarDano } from './AplicarDano'
 import { CondicaoNoCombate } from './CondicaoNoCombate'
 import { FichaNoCombate } from './FichaNoCombate'
@@ -10,14 +12,6 @@ import { useAoVivo, useBuscaDeReserva } from '../../mesa/contextoDaMesa'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './RastreadorDeIniciativa.module.css'
 
-const FAIXAS: Record<FaixaDePv, string> = {
-  CHEIO: 'Bem',
-  BAIXO: 'Ferido',
-  CRITICO: 'Muito ferido',
-  CAIDO: 'Caído',
-  MORTO: 'Morto',
-}
-
 /** Até a mesa ao vivo (WebSocket) chegar, o combate é buscado de novo de tempos em tempos. */
 const SEGUNDOS_ENTRE_BUSCAS = 4
 
@@ -25,12 +19,15 @@ const SEGUNDOS_ENTRE_BUSCAS = 4
 export function RastreadorDeIniciativa({
   campanhaId,
   souMestre,
-  emFolha = false,
+  semCombate,
+  aoChamar,
 }: {
   campanhaId: number
   souMestre: boolean
-  /** Desenha o rastreador como uma folha própria (na tela dos jogadores, onde ele só aparece durante o combate). */
-  emFolha?: boolean
+  /** O que ocupa o lugar enquanto ninguém luta. */
+  semCombate?: ReactNode
+  /** Avisa quando o combate espera por quem está olhando: é a vez dele ou falta rolar a iniciativa. */
+  aoChamar?: (chamando: boolean) => void
 }) {
   const atual = useCarregar(() => api.ver(campanhaId), `combate-${campanhaId}`)
   const acao = useAcao()
@@ -44,40 +41,50 @@ export function RastreadorDeIniciativa({
   useAoVivo(['combate', 'reconectou'], () => recarregar.current())
 
   const combate = atual.dados
-  if (!combate) return atual.erro ? <Erro erro={atual.erro} /> : null
+  const meu = combate?.ativo ? combate.combatentes.find((c) => c.meu) : undefined
+  const chamando = !!meu && (meu.iniciativa === null || meu.id === combate?.turnoAtualId)
+  const chamar = useRef(aoChamar)
+  useEffect(() => {
+    chamar.current = aoChamar
+  })
+  useEffect(() => chamar.current?.(chamando), [chamando])
+
+  if (!combate) {
+    if (!atual.erro) return null
+    return (
+      <div className={estilo.rastreador}>
+        <Erro erro={atual.erro} />
+        {semCombate}
+      </div>
+    )
+  }
 
   async function executar(chamada: () => Promise<unknown>) {
     await acao.executar(chamada)
     atual.recarregar()
   }
 
-  const meu = combate.combatentes.find((c) => c.meu)
-
   if (!combate.ativo) {
-    return souMestre ? (
+    if (!souMestre) return semCombate ? <div className={estilo.rastreador}>{semCombate}</div> : null
+    return (
       <div className={estilo.rastreador}>
+        {semCombate}
         <NovoCombate campanhaId={campanhaId} depois={atual.recarregar} />
         <RegistroDoCombate campanhaId={campanhaId} souMestre emAndamento={false} />
       </div>
-    ) : null
+    )
   }
 
   return (
-    <section className={`${estilo.rastreador} ${emFolha ? `ds-folha ${estilo.folha}` : ''}`} aria-labelledby="iniciativa">
+    <section className={estilo.rastreador} aria-labelledby="iniciativa" data-em-combate="">
       <div className={estilo.topo}>
-        <h3 id="iniciativa" className="ds-titulo">
-          Iniciativa · rodada {combate.rodada}
-        </h3>
+        <h2 id="iniciativa" className="ds-titulo">
+          Iniciativa, rodada {combate.rodada}
+        </h2>
         {souMestre && (
           <div className={estilo.botoes}>
             <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" onClick={() => void executar(() => api.rolarIniciativa(campanhaId))}>
               Rolar iniciativa
-            </button>
-            <button type="button" className="ds-botao ds-botao--pequeno" onClick={() => void executar(() => api.proximoTurno(campanhaId))}>
-              Próximo turno
-            </button>
-            <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" aria-expanded={aplicando} onClick={() => setAplicando((a) => !a)}>
-              Aplicar dano
             </button>
             <button
               type="button"
@@ -93,7 +100,9 @@ export function RastreadorDeIniciativa({
       </div>
       <Erro erro={acao.erro} />
       {souMestre && aplicando && (
-        <AplicarDano campanhaId={campanhaId} combatentes={combate.combatentes} depois={atual.recarregar} fechar={() => setAplicando(false)} />
+        <div data-painel-largo="">
+          <AplicarDano campanhaId={campanhaId} combatentes={combate.combatentes} depois={atual.recarregar} fechar={() => setAplicando(false)} />
+        </div>
       )}
 
       {meu && meu.iniciativa === null && (
@@ -119,6 +128,16 @@ export function RastreadorDeIniciativa({
         ))}
       </ol>
       <RegistroDoCombate campanhaId={campanhaId} souMestre={souMestre} emAndamento aoDesfazer={atual.recarregar} />
+      {souMestre && (
+        <div className={estilo.pe}>
+          <button type="button" className="ds-botao ds-botao--contorno" aria-expanded={aplicando} onClick={() => setAplicando((a) => !a)}>
+            Aplicar dano
+          </button>
+          <button type="button" className="ds-botao" onClick={() => void executar(() => api.proximoTurno(campanhaId))}>
+            Próximo turno
+          </button>
+        </div>
+      )}
     </section>
   )
 }
@@ -159,9 +178,9 @@ function NovoCombate({ campanhaId, depois }: { campanhaId: number; depois: () =>
 
   return (
     <section className={estilo.rastreador} aria-labelledby="novo-combate">
-      <h3 id="novo-combate" className="ds-titulo">
-        Iniciativa
-      </h3>
+      <h2 id="novo-combate" className="ds-titulo">
+        Combate
+      </h2>
       <p>Nenhum combate em andamento.</p>
       <div className={estilo.novo}>
         <label className="ds-campo">
@@ -202,6 +221,9 @@ type LinhaProps = {
 }
 
 function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre, mudar, darCondicao, tirarCondicao, tirar }: LinhaProps) {
+  // Quem está na vez já vem com os botões; os outros abrem com um toque
+  const [mexeu, setMexeu] = useState<boolean | null>(null)
+  const opcoes = mexeu ?? daVez
   const [ficha, setFicha] = useState(false)
   const [condicionando, setCondicionando] = useState(false)
   const monstro = c.tipo === 'MONSTRO'
@@ -229,7 +251,7 @@ function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre,
         <strong>{c.nome}</strong>
         <span className="ds-rotulo">
           {monstro ? 'Monstro' : 'Personagem'}
-          {souMestre && c.classeDeArmadura !== null && ` · CA ${c.classeDeArmadura}`}
+          {souMestre && c.classeDeArmadura !== null && `, CA ${c.classeDeArmadura}`}
         </span>
         {c.concentracao && <span className="ds-rotulo">Concentração: {c.concentracao}</span>}
         {c.condicoes.length > 0 && (
@@ -267,7 +289,17 @@ function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre,
         ) : (
           <span className={estilo.faixa}>{FAIXAS[c.faixa]}</span>
         )}
-        {souMestre && monstro && c.pvAtual !== null && (
+      </div>
+      {souMestre && (
+        <button type="button" className={estilo.abrir} aria-expanded={opcoes} aria-label={`Opções de ${c.nome}`} onClick={() => setMexeu(!opcoes)} />
+      )}
+      <div className={estilo.barraDePv}>
+        <BarraDePv faixa={c.faixa} atual={c.pvAtual} maximo={c.pvMaximo} />
+      </div>
+
+      {souMestre && opcoes && (
+        <div className={estilo.acoes}>
+          {monstro && c.pvAtual !== null && (
           <span className={estilo.ajustes} role="group" aria-label={`PV de ${c.nome}`}>
             {[-5, -1, 1, 5].map((delta) => (
               <button
@@ -280,11 +312,7 @@ function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre,
               </button>
             ))}
           </span>
-        )}
-      </div>
-
-      {souMestre && (
-        <div className={estilo.acoes}>
+          )}
           {c.temFicha && (
             <button
               type="button"
@@ -310,7 +338,7 @@ function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre,
           </button>
         </div>
       )}
-      {souMestre && condicionando && (
+      {souMestre && opcoes && condicionando && (
         <div className={estilo.aberta}>
           <CondicaoNoCombate
             combatente={c}
@@ -325,8 +353,8 @@ function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre,
           />
         </div>
       )}
-      {souMestre && ficha && c.temFicha && (
-        <div className={estilo.aberta}>
+      {souMestre && opcoes && ficha && c.temFicha && (
+        <div className={estilo.aberta} data-painel-largo="">
           <FichaNoCombate campanhaId={campanhaId} combatente={c} todos={todos} recarregar={recarregar} />
         </div>
       )}

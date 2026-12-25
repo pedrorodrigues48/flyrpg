@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { mapa as api } from '../../api/fly'
 import type { FichaNoMapa, MembroDaCampanha, Sistema } from '../../api/tipos'
 import { Erro } from '../../componentes/Erro'
@@ -8,7 +8,6 @@ import { casasEntre, iniciais, type Casa } from '../../util/mapa'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import { EmblemaDoMembro } from './EmblemaDoMembro'
 import { PrepararMapa } from './PrepararMapa'
-import folha from './Campanha.module.css'
 import estilo from './MapaDaMesa.module.css'
 
 const SEGUNDOS_ENTRE_BUSCAS = 6
@@ -32,10 +31,10 @@ const SETAS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 }
 
-type Props = { campanhaId: number; souMestre: boolean; membros: MembroDaCampanha[]; sistema: Sistema }
+type Props = { campanhaId: number; souMestre: boolean; membros: MembroDaCampanha[]; sistema: Sistema; /** Um botão a mais na barra de ferramentas. */ extra?: ReactNode }
 
 /** O mapa simples: toque numa ficha e depois numa casa para mover (ou use as setas do teclado). */
-export function MapaDaMesa({ campanhaId, souMestre, membros, sistema }: Props) {
+export function MapaDaMesa({ campanhaId, souMestre, membros, sistema, extra }: Props) {
   const lista = useCarregar(() => api.ver(campanhaId), `mapa-${campanhaId}`)
   const acao = useAcao()
   const [escolhida, setEscolhida] = useState<number | null>(null)
@@ -171,11 +170,24 @@ export function MapaDaMesa({ campanhaId, souMestre, membros, sistema }: Props) {
   }
 
   return (
-    <section className={`ds-folha ${folha.folha}`} aria-labelledby="mapa">
-      <h2 id="mapa" className="ds-titulo">
+    <section className={`ds-folha ${estilo.mapa}`} aria-labelledby="mapa">
+      <h2 id="mapa" className="so-leitor">
         Mapa da mesa
       </h2>
       <Erro erro={acao.erro ?? lista.erro ?? null} />
+
+      <div className={estilo.janela}>
+        <div
+          className={estilo.grade}
+          style={{ '--colunas': mapa.largura, '--linhas': mapa.altura, backgroundImage: fundo ? `url("${fundo}")` : undefined } as CSSProperties}
+          data-imagem={!!fundo || undefined}
+          data-mestre={souMestre || undefined}
+          role="group"
+          aria-label="Mapa"
+        >
+          {casas}
+        </div>
+      </div>
 
       <div className={estilo.barra} role="group" aria-label="Ferramentas do mapa">
         {(Object.keys(FERRAMENTAS) as Ferramenta[])
@@ -191,9 +203,10 @@ export function MapaDaMesa({ campanhaId, souMestre, membros, sistema }: Props) {
               {FERRAMENTAS[f].nome}
             </button>
           ))}
+        {extra}
       </div>
 
-      <div className={estilo.barra}>
+      <div className={estilo.ajuda}>
         {medida ? (
           <span role="status">
             <strong>{formatarNumero(casasEntre(...medida) * mapa.metrosPorCasa)} m</strong> ({casasEntre(...medida)}{' '}
@@ -220,20 +233,7 @@ export function MapaDaMesa({ campanhaId, souMestre, membros, sistema }: Props) {
         )}
       </div>
 
-      <div className={estilo.janela}>
-        <div
-          className={estilo.grade}
-          style={{ gridTemplateColumns: `repeat(${mapa.largura}, minmax(var(--casa-minima), 1fr))`, backgroundImage: fundo ? `url("${fundo}")` : undefined }}
-          data-imagem={!!fundo || undefined}
-          data-mestre={souMestre || undefined}
-          role="group"
-          aria-label="Mapa"
-        >
-          {casas}
-        </div>
-      </div>
-
-      <p role="status" className="ds-rotulo">
+      <p role="status" className={`ds-rotulo ${estilo.marcado}`}>
         {ponto && `${ponto.quem} marcou a coluna ${ponto.x + 1}, linha ${ponto.y + 1}.`}
       </p>
 
@@ -269,17 +269,18 @@ export function MapaDaMesa({ campanhaId, souMestre, membros, sistema }: Props) {
       )}
 
       {souMestre && (
-        <form className={estilo.formulario} onSubmit={(e) => void porMarca(e)}>
-          <label className="ds-campo">
-            <span>Nova marca (NPC, objeto, armadilha)</span>
-            <input value={marca} onChange={(e) => setMarca(e.target.value)} maxLength={40} />
-          </label>
-          <button className="ds-botao" disabled={acao.ocupado || !marca.trim()}>
-            Pôr marca
-          </button>
-        </form>
+        <PrepararMapa key={`${mapa.largura}x${mapa.altura}`} campanhaId={campanhaId} mapa={mapa} ocupado={acao.ocupado} mudar={mudar}>
+          <form className={estilo.formulario} onSubmit={(e) => void porMarca(e)}>
+            <label className="ds-campo">
+              <span>Nova marca (NPC, objeto, armadilha)</span>
+              <input value={marca} onChange={(e) => setMarca(e.target.value)} maxLength={40} />
+            </label>
+            <button className="ds-botao" disabled={acao.ocupado || !marca.trim()}>
+              Pôr marca
+            </button>
+          </form>
+        </PrepararMapa>
       )}
-      {souMestre && <PrepararMapa key={`${mapa.largura}x${mapa.altura}`} campanhaId={campanhaId} mapa={mapa} ocupado={acao.ocupado} mudar={mudar} />}
     </section>
   )
 }

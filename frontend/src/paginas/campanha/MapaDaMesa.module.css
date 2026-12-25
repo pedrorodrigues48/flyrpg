@@ -1,38 +1,71 @@
-/* O mapa: grade fixa de casas quadradas; as fichas são fichas redondas com as iniciais. */
+/* O mapa: grade fixa de casas quadradas, inteira na janela; as fichas são redondas, com o emblema ou as iniciais. */
+.mapa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-2);
+  min-width: 0;
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.mapa > * {
+  flex: none;
+}
+
 .barra {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ds-3);
-  min-height: 2rem;
-  margin-bottom: var(--ds-2);
+  gap: var(--ds-2) var(--ds-3);
+  min-height: 1.75rem;
+  padding: 0 var(--ds-1);
 }
 
-/* No celular a casa tem tamanho para o dedo, e o mapa rola dentro da própria janela */
+.ajuda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-1) var(--ds-3);
+  min-height: 1.75rem;
+  padding: 0 var(--ds-1);
+}
+
+.marcado:empty {
+  display: none;
+}
+
+/* A janela é a parte que estica; a grade ocupa o que couber dela sem deformar as casas */
 .janela {
-  --casa-minima: 0;
-
-  overflow-x: auto;
-}
-
-@media (max-width: 700px) {
-  .janela {
-    --casa-minima: 30px;
-  }
+  display: grid;
+  flex: 1 0 280px;
+  place-items: center;
+  min-height: 0;
+  background: var(--ds-chao);
+  container-type: size;
 }
 
 .grade {
   display: grid;
-  width: 100%;
-  min-width: max-content;
-  border: 1px solid var(--ds-sup-borda);
-  background: var(--ds-sup-fraco);
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  width: min(100cqw, 100cqh * var(--colunas) / var(--linhas));
+  background: var(--ds-chao-alto);
   background-size: 100% 100%;
 }
 
-@media (min-width: 701px) {
+/* No celular a casa tem tamanho para o dedo, e o mapa rola dentro da própria janela */
+@media (max-width: 720px) {
+  .janela {
+    display: block;
+    flex: none;
+    place-items: normal;
+    overflow-x: auto;
+    container-type: normal;
+  }
+
   .grade {
-    min-width: 0;
+    grid-template-columns: repeat(var(--colunas), minmax(34px, 1fr));
+    width: 100%;
+    min-width: max-content;
   }
 }
 
@@ -41,30 +74,37 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--ds-sup-borda);
+  border: 0 solid color-mix(in srgb, var(--ds-chao-linha) 45%, transparent);
+  border-width: 0 1px 1px 0;
   cursor: pointer;
   min-width: 0;
   position: relative;
 }
 
+/* Algumas pedras mais claras, para o chão sem imagem não ser liso */
+.grade:not([data-imagem]) .casa:nth-child(7n + 3) {
+  background: color-mix(in srgb, var(--ds-chao-alto) 90%, var(--ds-chao-texto));
+}
+
 /* Com imagem, a linha da grade não pode esconder o desenho */
 .grade[data-imagem] .casa {
-  border-color: color-mix(in srgb, var(--ds-sup-borda) 35%, transparent);
+  border-color: color-mix(in srgb, var(--ds-chao-linha) 30%, transparent);
 }
 
 /* O jogador vê a névoa fechada; o mestre enxerga através dela */
 .casa[data-nevoa],
+.grade:not([data-imagem]) .casa[data-nevoa],
 .grade[data-imagem] .casa[data-nevoa] {
   border-color: transparent;
-  background: var(--ds-sup-texto);
+  background: var(--ds-chao);
 }
 
-.grade[data-mestre] .casa[data-nevoa] {
-  background: color-mix(in srgb, var(--ds-sup-texto) 60%, transparent);
+.grade[data-mestre]:is([data-imagem], :not([data-imagem])) .casa[data-nevoa] {
+  background: color-mix(in srgb, var(--ds-chao) 65%, transparent);
 }
 
 .casa[data-marcada] {
-  outline: 3px solid var(--ds-sup-acento);
+  outline: 3px solid var(--ds-mapa-luz);
   outline-offset: -3px;
 }
 
@@ -149,7 +189,7 @@
 }
 
 .ficha[data-vez] {
-  outline: 3px solid var(--ds-sup-acento);
+  outline: 3px solid var(--ds-mapa-luz);
 }
 
 .ficha[data-escondida] {
@@ -166,22 +206,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-2);
-  margin-top: var(--ds-3);
 }
 
 .formulario {
   display: flex;
   align-items: end;
   gap: var(--ds-3);
-  margin-top: var(--ds-3);
 }
 
 .formulario > label {
   flex: 1;
-}
-
-.preparar {
-  margin-top: var(--ds-3);
 }
 
 .preparar summary {

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { mapa as api } from '../../api/fly'
 import type { Mapa } from '../../api/tipos'
 import { reduzirImagem } from '../../util/imagem'
@@ -6,10 +6,10 @@ import estilo from './MapaDaMesa.module.css'
 
 const LADO_MAXIMO = 2048
 
-type Props = { campanhaId: number; mapa: Mapa; ocupado: boolean; mudar: (chamada: () => Promise<unknown>) => Promise<unknown> }
+type Props = { campanhaId: number; mapa: Mapa; ocupado: boolean; mudar: (chamada: () => Promise<unknown>) => Promise<unknown>; children?: ReactNode }
 
-/** A imagem, o tamanho da grade e a névoa. Só o mestre vê. */
-export function PrepararMapa({ campanhaId, mapa, ocupado, mudar }: Props) {
+/** Marcas novas, a imagem, o tamanho da grade e a névoa. Só o mestre vê. */
+export function PrepararMapa({ campanhaId, mapa, ocupado, mudar, children }: Props) {
   const seletor = useRef<HTMLInputElement>(null)
   const [colunas, setColunas] = useState(String(mapa.largura))
   const [linhas, setLinhas] = useState(String(mapa.altura))
@@ -28,6 +28,7 @@ export function PrepararMapa({ campanhaId, mapa, ocupado, mudar }: Props) {
     <details className={estilo.preparar}>
       <summary>Preparar o mapa</summary>
       <div className={estilo.painel}>
+        {children}
         <label className="ds-campo">
           <span>Imagem de fundo (PNG, JPEG ou WebP)</span>
           <input

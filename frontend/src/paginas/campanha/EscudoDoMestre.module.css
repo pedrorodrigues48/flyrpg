@@ -1,4 +1,13 @@
 /* O Escudo do Mestre: uma tabela densa, com o PV pintado pela faixa. */
+.escudo {
+  display: grid;
+  flex: none;
+  gap: var(--ds-2);
+  max-height: 45vh;
+  padding: var(--ds-4);
+  overflow-y: auto;
+}
+
 .rolagem {
   overflow-x: auto;
 }

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { campanhas } from '../../api/fly'
 import type { LinhaDoEscudo } from '../../api/tipos'
@@ -5,15 +6,12 @@ import { Carregando } from '../../componentes/Carregando'
 import { NOME_DO_TIPO } from '../../componentes/conteudo/tipos'
 import { Erro } from '../../componentes/Erro'
 import { useCarregar } from '../../util/usarDados'
-import folha from './Campanha.module.css'
 import estilo from './EscudoDoMestre.module.css'
-import { RastreadorDeIniciativa } from './RastreadorDeIniciativa'
-import { useEffect, useRef } from 'react'
 
 /** O PV muda sozinho durante a sessão: o escudo busca de novo de tempos em tempos. */
 const SEGUNDOS_ENTRE_BUSCAS = 5
 
-/** O painel do mestre: o que importa de cada personagem numa tabela só. */
+/** O que importa de cada personagem numa tabela só. Só busca enquanto está aberto. */
 export function EscudoDoMestre({ campanhaId }: { campanhaId: number }) {
   const escudo = useCarregar(() => campanhas.escudo(campanhaId), `escudo-${campanhaId}`)
 
@@ -24,7 +22,7 @@ export function EscudoDoMestre({ campanhaId }: { campanhaId: number }) {
   }, [])
 
   return (
-    <section className={`ds-folha ${folha.folha}`} aria-labelledby="escudo">
+    <section className={`ds-folha ${estilo.escudo}`} aria-labelledby="escudo">
       <h2 id="escudo" className="ds-titulo">
         Escudo do Mestre
       </h2>
@@ -58,8 +56,6 @@ export function EscudoDoMestre({ campanhaId }: { campanhaId: number }) {
           </table>
         </div>
       )}
-
-      <RastreadorDeIniciativa campanhaId={campanhaId} souMestre />
     </section>
   )
 }
