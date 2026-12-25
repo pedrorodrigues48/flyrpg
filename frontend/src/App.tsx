@@ -35,6 +35,7 @@ export function App() {
       <Route path="/entrar" element={<Acesso modo="entrar" />} />
       <Route path="/cadastrar" element={<Acesso modo="cadastrar" />} />
       <Route element={<RotaProtegida />}>
+        <Route path="/convite/:codigo" element={<PaginaDoConvite />} />
         <Route path="/personagens/:id/imprimir" element={<FichaDeImpressao />} />
         <Route
           element={
@@ -58,7 +59,6 @@ export function App() {
             <Route path="campanhas/:id/calendario" element={<CalendarioDoMundo />} />
             <Route path="campanhas/:id/lojas" element={<Lojas />} />
             <Route path="campanhas/:id/membros/:membroId" element={<FichaEmLeitura />} />
-            <Route path="convite/:codigo" element={<PaginaDoConvite />} />
             <Route path="personagens/novo" element={<CriarPersonagem />} />
             <Route path="personagens/prontos" element={<EscolherPronto />} />
             <Route path="personagens/:id" element={<PaginaDoPersonagem />}>
