@@ -68,3 +68,22 @@ describe('importar um personagem', () => {
     expect(screen.getByText(/Nada entrou/)).toBeInTheDocument()
   })
 })
+
+describe('os cartões', () => {
+  it('mostram PV, campanha e a mesa para continuar', async () => {
+    apiFalsa(
+      quando('GET', '/personagens', { corpo: [{ ...THORIN, sistema: 'DND_5E', classe: { codigo: 'guerreiro', nome: 'Guerreiro' } }] }),
+      quando('GET', '/inicio', {
+        corpo: {
+          personagens: [{ personagemId: 7, pvMaximo: 20, faixa: 'CHEIO', temRetrato: false, campanhas: [{ id: 3, nome: 'A Mina' }] }],
+          continuar: { campanhaId: 3, nome: 'A Mina', sistema: 'DND_5E', meuPapel: 'JOGADOR', personagem: 'Thorin', proxima: null },
+        },
+      }),
+    )
+    abrir('/')
+    const cartao = await screen.findByRole('link', { name: /Thorin.*14 \/ 20.*A Mina/ })
+    expect(cartao).toHaveAttribute('href', '/personagens/7')
+    expect(screen.getByText('Nenhuma sessão marcada, com Thorin')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Abrir a mesa' })).toHaveAttribute('href', '/campanhas/3')
+  })
+})

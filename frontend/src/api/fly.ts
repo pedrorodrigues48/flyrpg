@@ -7,7 +7,7 @@ import type {
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, Modo, Opcao,
   Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, PedidoDeNevoa, TabelaAleatoria, Sorteado, Calendario, DataDoMundo, MesDoMundo, NotaDoCalendario, Bau, PedidoDoBau, PedidoDeSorteio, TesouroSorteado, Lojas, PedidoDeLoja, PedidoDePrateleira, GrupoDeItem, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, PersonagemImportado, PersonagemPronto, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   ArquivoDeConteudo, CampanhaDoConteudo, ConteudoDaCampanha, Importacao,
-  OQueSome, TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
+  Inicio, OQueSome, TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
 
 export const contas = {
@@ -62,6 +62,9 @@ export const conteudos = {
 }
 
 const doPersonagem = (id: number) => `/personagens/${id}`
+
+/** A primeira tela: o que falta na lista de personagens e a campanha para continuar. */
+export const inicio = { ver: () => chamar<Inicio>('/inicio') }
 
 export const personagens = {
   listar: () => chamar<Personagem[]>('/personagens'),

@@ -225,6 +225,24 @@ export type Personagem = {
   pericias: Pericia[]
   pvAtual: number
 }
+/** O que a primeira tela mostra além da lista: vem pronto da API, só do que é de quem pediu. */
+export type Inicio = {
+  personagens: {
+    personagemId: number
+    pvMaximo: number
+    faixa: FaixaDePv
+    temRetrato: boolean
+    campanhas: { id: number; nome: string }[]
+  }[]
+  continuar: {
+    campanhaId: number
+    nome: string
+    sistema: Sistema
+    meuPapel: Papel
+    personagem: string | null
+    proxima: { id: number; titulo: string; agendadaPara: string } | null
+  } | null
+}
 export type PersonagemPronto = { codigo: string; nome: string; raca: string; classe: string; resumo: string }
 /** Os avisos dizem o que não veio como estava e precisa ser escolhido de novo. */
 export type PersonagemImportado = { personagem: Personagem; conteudosNovos: string[]; avisos: string[] }

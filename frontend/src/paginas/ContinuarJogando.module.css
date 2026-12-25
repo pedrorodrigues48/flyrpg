@@ -1,0 +1,39 @@
+.faixa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-3) var(--ds-5);
+  padding: var(--ds-4) var(--ds-5);
+}
+
+.texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.texto h2 {
+  font-size: 2.125rem;
+  line-height: 1.1;
+}
+
+.texto p {
+  margin: 0;
+  color: var(--ds-sup-fraco);
+}
+
+@media (max-width: 720px) {
+  .faixa {
+    padding: var(--ds-3) var(--ds-4);
+  }
+
+  .faixa > a {
+    flex: 1 1 100%;
+  }
+
+  .texto h2 {
+    font-size: 1.625rem;
+  }
+}

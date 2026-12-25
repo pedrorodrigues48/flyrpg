@@ -32,7 +32,7 @@ export function EscolherPronto() {
       <Erro erro={lista.erro} />
       {!lista.dados && lista.carregando && <Carregando />}
       {lista.dados && (
-        <ul className={estilo.lista}>
+        <ul className={`ds-folha ${estilo.lista}`}>
           {lista.dados.map((p) => {
             const aberto = escolhido?.codigo === p.codigo
             return (
