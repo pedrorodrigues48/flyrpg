@@ -1,12 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { bau, campanhas, conteudos, tesouros } from '../../api/fly'
 import type { Bolsa } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { useAoVivo } from '../../mesa/contextoDaMesa'
-import { ProvedorDaMesa } from '../../mesa/ProvedorDaMesa'
-import { temaDoSistema, useTema } from '../../tema/tema'
 import { quando as formatarQuando } from '../../util/formato'
 import { dividir, SEM_MOEDAS, temMoedas } from '../../util/tesouro'
 import { useAcao, useCarregar } from '../../util/usarDados'
@@ -22,9 +20,7 @@ import estilo from './Tesouros.module.css'
 export function Tesouros() {
   const campanhaId = Number(useParams().id)
   return (
-    <ProvedorDaMesa campanhaId={campanhaId}>
       <TesourosDaMesa campanhaId={campanhaId} />
-    </ProvedorDaMesa>
   )
 }
 
@@ -33,7 +29,6 @@ function TesourosDaMesa({ campanhaId }: { campanhaId: number }) {
   const registro = useCarregar(() => tesouros.listar(campanhaId), `tesouros-${campanhaId}`)
   const catalogo = useCarregar(() => conteudos.listar('ITEM'), 'conteudos-ITEM')
   const acao = useAcao()
-  useTema(temaDoSistema(campanha.dados?.sistema))
   useAoVivo(['tesouro', 'reconectou'], registro.recarregar)
 
   const [descricao, setDescricao] = useState('')
@@ -108,10 +103,7 @@ function TesourosDaMesa({ campanhaId }: { campanhaId: number }) {
   return (
     <div className={folha.pagina}>
       <div className={folha.cabecalho}>
-        <h1>Tesouros</h1>
-        <Link to={`/campanhas/${campanhaId}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
-          Voltar à campanha
-        </Link>
+        <h2>Tesouros</h2>
       </div>
 
       <div className={folha.colunas}>

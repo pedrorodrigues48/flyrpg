@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { campanhas, compendio, encontros, monstrosDaCampanha } from '../../api/fly'
 import type { Dificuldade, Encontro, Monstro, PedidoDeConteudo } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
@@ -8,7 +8,6 @@ import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeCon
 import { etiquetaDe } from '../../componentes/conteudo/origem'
 import { CAMPOS_DO_MONSTRO, chaveDoMonstro as chaveDe, paraMonstro } from '../../componentes/conteudo/monstros'
 import { Erro } from '../../componentes/Erro'
-import { temaDoSistema, useTema } from '../../tema/tema'
 import { formatarNumero } from '../../util/formato'
 import { NDS, normalizar } from '../../util/monstros'
 import { comoErro, useAcao, useCarregar } from '../../util/usarDados'
@@ -35,7 +34,6 @@ export function Encontros() {
   const proprios = useCarregar(() => monstrosDaCampanha.listar(campanhaId), `monstros-${campanhaId}`)
   const salvos = useCarregar(() => encontros.listar(campanhaId), `encontros-${campanhaId}`)
   const acao = useAcao()
-  useTema(temaDoSistema(campanha.dados?.sistema))
 
   const [busca, setBusca] = useState('')
   const [nome, setNome] = useState('')
@@ -127,10 +125,7 @@ export function Encontros() {
   return (
     <div className={folha.pagina}>
       <div className={folha.cabecalho}>
-        <h1>Encontros</h1>
-        <Link to={`/campanhas/${campanhaId}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
-          Voltar à campanha
-        </Link>
+        <h2>Encontros</h2>
       </div>
 
       <div className={folha.colunas}>

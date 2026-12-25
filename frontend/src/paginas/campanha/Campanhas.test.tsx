@@ -6,8 +6,11 @@ import type { Campanha } from '../../api/tipos'
 import { ProvedorDaBandeja } from '../../dados/ProvedorDaBandeja'
 import { apiFalsa, quando } from '../../testes/apiFalsa'
 import { Campanhas } from './Campanhas'
+import { Grupo } from './Grupo'
+import { Mesa } from './Mesa'
 import { PaginaDaCampanha } from './PaginaDaCampanha'
 import { PaginaDoConvite } from './PaginaDoConvite'
+import { Preparar } from './Preparar'
 
 const MINA: Campanha = {
   id: 3,
@@ -25,7 +28,11 @@ function abrir(rota: string) {
     <MemoryRouter initialEntries={[rota]}>
       <Routes>
         <Route path="/campanhas" element={<Campanhas />} />
-        <Route path="/campanhas/:id" element={<PaginaDaCampanha />} />
+        <Route path="/campanhas/:id" element={<PaginaDaCampanha />}>
+          <Route index element={<Mesa />} />
+          <Route path="grupo" element={<Grupo />} />
+          <Route path="preparar" element={<Preparar />} />
+        </Route>
         <Route path="/convite/:codigo" element={<PaginaDoConvite />} />
       </Routes>
     </MemoryRouter>
@@ -79,7 +86,7 @@ describe('campanhas', () => {
 
     expect(await screen.findByRole('heading', { name: 'Quem está na mesa' })).toBeInTheDocument()
     expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ personagemId: 7 })
-    expect(screen.queryByText('Convidar jogadores')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Preparar' })).not.toBeInTheDocument()
   })
 
   it('o cartão mostra o PV exato quando a API manda, e só a faixa quando não manda', async () => {
@@ -114,7 +121,7 @@ describe('campanhas', () => {
         },
       }),
     )
-    abrir('/campanhas/3')
+    abrir('/campanhas/3/grupo')
 
     const deThorin = await screen.findByRole('listitem', { name: 'Thorin' })
     expect(deThorin).toHaveTextContent('5 / 14')
@@ -132,7 +139,7 @@ describe('campanhas', () => {
       quando('GET', '/campanhas/3', { corpo: MINA }),
       quando('GET', '/campanhas/3/conteudos', { corpo: [pedido, pedido, { situacao: 'APROVADO', mudancas: [] }, editado] }),
     )
-    abrir('/campanhas/3')
+    abrir('/campanhas/3/preparar')
 
     expect(await screen.findByRole('link', { name: 'Conteúdo (2 pedidos, 1 editado)' })).toHaveAttribute('href', '/campanhas/3/conteudo')
   })

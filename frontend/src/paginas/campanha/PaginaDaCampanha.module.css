@@ -1,0 +1,121 @@
+/* As abas são botões: a aberta fica cheia, as outras só no contorno. */
+.pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--ds-5);
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-2) var(--ds-5);
+}
+
+.topo h1 {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 2.125rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.topo > :last-child {
+  margin-left: auto;
+}
+
+.abas {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.abas a {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border: var(--ds-traco) solid var(--ds-sup-texto);
+  border-radius: var(--ds-raio);
+  color: var(--ds-sup-texto);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.abas a:hover {
+  background: var(--ds-sup-realce);
+}
+
+.abas .ativa,
+.abas .ativa:hover {
+  border-color: var(--ds-sup-botao);
+  background: var(--ds-sup-botao);
+  color: var(--ds-sup-sobre-botao);
+}
+
+.comAviso {
+  position: relative;
+}
+
+.aviso {
+  position: absolute;
+  top: -8px;
+  right: -5px;
+  z-index: 1;
+  min-width: 1.4em;
+  padding: 0 0.3em;
+  border: 1px solid var(--ds-sup-fundo);
+  border-radius: 1em;
+  background: var(--ds-lacre);
+  color: var(--ds-sobre-lacre);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* No computador a mesa cabe inteira na janela: cada coluna rola por dentro */
+@media (min-width: 1100px) {
+  .pagina[data-tela='mesa'] {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+    gap: var(--ds-3);
+    height: calc(100dvh - 101px);
+    min-height: 560px;
+  }
+}
+
+@media (max-width: 720px) {
+  .pagina {
+    gap: var(--ds-4);
+  }
+
+  .topo h1 {
+    font-size: 1.625rem;
+  }
+
+  .topo > :last-child {
+    margin-left: 0;
+  }
+
+  .abas {
+    width: 100%;
+    gap: 4px;
+    /* Com a letra maior, as abas rolam em vez de quebrar */
+    overflow-x: auto;
+    padding-top: 9px;
+    margin-top: -9px;
+  }
+
+  .abas > * {
+    flex: 1 0 auto;
+  }
+
+  .abas a {
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 9px;
+  }
+}

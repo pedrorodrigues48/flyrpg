@@ -50,8 +50,8 @@ test.describe('no celular', () => {
       await page.addInitScript((l) => localStorage.setItem('flyrpg.aparencia', JSON.stringify({ letra: l })), letra)
       const largas: string[] = []
       for (const [pessoa, telas] of [
-        [mesa.jogador, ['/', '/conta', '/dados', '/ferramentas', '/personagens/novo', '/personagens/prontos', ficha, `${ficha}/estado`, `${ficha}/caracteristicas`, `${ficha}/inventario`, `${ficha}/magias`, `${ficha}/diario`, campanha]],
-        [mesa.mestre, ['/campanhas', campanha, ...['bestiario', 'encontros', 'conteudo', 'wiki', 'tesouros', 'calendario', 'lojas'].map((t) => `${campanha}/${t}`)]],
+        [mesa.jogador, ['/', '/conta', '/dados', '/ferramentas', '/personagens/novo', '/personagens/prontos', ficha, `${ficha}/estado`, `${ficha}/caracteristicas`, `${ficha}/inventario`, `${ficha}/magias`, `${ficha}/diario`, campanha, ...['grupo', 'mundo', 'ajustes'].map((t) => `${campanha}/${t}`)]],
+        [mesa.mestre, ['/campanhas', campanha, ...['grupo', 'preparar', 'mundo', 'ajustes', 'bestiario', 'encontros', 'conteudo', 'wiki', 'tesouros', 'calendario', 'lojas'].map((t) => `${campanha}/${t}`)]],
       ] as const) {
         await entrarComo(page, pessoa)
         for (const tela of telas) {
@@ -74,7 +74,7 @@ test.describe('no celular', () => {
       expect(await botao.evaluate((b) => b.scrollWidth <= b.clientWidth), nome).toBe(true)
       expect((await botao.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     }
-    await page.goto(`/campanhas/${mesa.campanhaId}`)
+    await page.goto(`/campanhas/${mesa.campanhaId}/grupo`)
     const manha = page.getByRole('rowheader', { name: 'Manhã' })
     await expect(manha).toBeVisible()
     expect(await manha.evaluate((c) => c.scrollWidth <= c.clientWidth)).toBe(true)

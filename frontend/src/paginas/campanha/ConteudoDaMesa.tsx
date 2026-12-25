@@ -1,12 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { campanhas } from '../../api/fly'
 import type { ConteudoDaCampanha, Mudanca, QualquerConteudo } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { DetalheDoConteudo } from '../../componentes/conteudo/DetalheDoConteudo'
 import { NOME_DO_TIPO } from '../../componentes/conteudo/tipos'
 import { Erro } from '../../componentes/Erro'
-import { temaDoSistema, useTema } from '../../tema/tema'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
 import estilo from './ConteudoDaMesa.module.css'
@@ -17,7 +16,6 @@ export function ConteudoDaMesa() {
   const campanha = useCarregar(() => campanhas.ver(campanhaId), `campanha-${campanhaId}`)
   const lista = useCarregar(() => campanhas.conteudos(campanhaId), `conteudo-da-campanha-${campanhaId}`)
   const acao = useAcao()
-  useTema(temaDoSistema(campanha.dados?.sistema))
 
   const erro = campanha.erro ?? lista.erro
   if (erro) return <Erro erro={erro} />
@@ -50,10 +48,7 @@ export function ConteudoDaMesa() {
   return (
     <div className={folha.pagina}>
       <div className={folha.cabecalho}>
-        <h1>Conteúdo da campanha</h1>
-        <Link to={`/campanhas/${campanhaId}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
-          Voltar à campanha
-        </Link>
+        <h2>Conteúdo da campanha</h2>
       </div>
       <Erro erro={acao.erro} />
 

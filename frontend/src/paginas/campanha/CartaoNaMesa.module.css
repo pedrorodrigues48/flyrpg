@@ -47,17 +47,8 @@
 }
 
 .vida {
-  --cor-do-pv: var(--ds-sup-pv-cheio);
   display: grid;
   gap: var(--ds-1);
-}
-
-.vida[data-faixa='BAIXO'] {
-  --cor-do-pv: var(--ds-sup-pv-baixo);
-}
-
-.vida:is([data-faixa='CRITICO'], [data-faixa='CAIDO'], [data-faixa='MORTO']) {
-  --cor-do-pv: var(--ds-sup-pv-critico);
 }
 
 .linhaDaVida {
@@ -77,19 +68,6 @@
 
 .temporarios {
   font-weight: 600;
-}
-
-.barra {
-  height: 8px;
-  border: 1px solid var(--ds-sup-borda);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.barra > span {
-  display: block;
-  height: 100%;
-  background: var(--cor-do-pv);
 }
 
 .condicoes {

@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { campanhas, wiki } from '../../api/fly'
 import type { EntradaDaWiki, TipoDeEntrada } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
-import { temaDoSistema, useTema } from '../../tema/tema'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
 import estilo from './Wiki.module.css'
@@ -35,7 +34,6 @@ export function Wiki() {
   const campanha = useCarregar(() => campanhas.ver(campanhaId), `campanha-${campanhaId}`)
   const lista = useCarregar(() => wiki.listar(campanhaId), `wiki-${campanhaId}`)
   const acao = useAcao()
-  useTema(temaDoSistema(campanha.dados?.sistema))
   const [tipo, setTipo] = useState<TipoDeEntrada>('NPC')
   const [rascunho, setRascunho] = useState<Rascunho | null>(null)
 
@@ -94,10 +92,7 @@ export function Wiki() {
   return (
     <div className={folha.pagina}>
       <div className={folha.cabecalho}>
-        <h1>Wiki de {campanha.dados.nome}</h1>
-        <Link to={`/campanhas/${campanhaId}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
-          Voltar à campanha
-        </Link>
+        <h2>Wiki</h2>
       </div>
 
       <div role="tablist" aria-label="Assuntos da wiki" className={estilo.abas}>

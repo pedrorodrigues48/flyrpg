@@ -1,12 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { calendario as api, campanhas } from '../../api/fly'
 import type { Calendario, DataDoMundo, MesDoMundo, NotaDoCalendario } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { useAoVivo } from '../../mesa/contextoDaMesa'
-import { ProvedorDaMesa } from '../../mesa/ProvedorDaMesa'
-import { temaDoSistema, useTema } from '../../tema/tema'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
 import estilo from './CalendarioDoMundo.module.css'
@@ -14,20 +12,14 @@ import estilo from './CalendarioDoMundo.module.css'
 export function CalendarioDoMundo() {
   const campanhaId = Number(useParams().id)
   const campanha = useCarregar(() => campanhas.ver(campanhaId), `campanha-${campanhaId}`)
-  useTema(temaDoSistema(campanha.dados?.sistema))
   if (!campanha.dados) return campanha.erro ? <Erro erro={campanha.erro} /> : <Carregando />
   return (
-    <ProvedorDaMesa campanhaId={campanhaId}>
       <div className={folha.pagina}>
         <div className={folha.cabecalho}>
-          <h1>Calendário do mundo</h1>
-          <Link to={`/campanhas/${campanhaId}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
-            Voltar à campanha
-          </Link>
+          <h2>Calendário do mundo</h2>
         </div>
         <CalendarioAberto campanhaId={campanhaId} souMestre={campanha.dados.meuPapel === 'MESTRE'} />
       </div>
-    </ProvedorDaMesa>
   )
 }
 

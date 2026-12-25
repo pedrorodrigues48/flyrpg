@@ -18,7 +18,8 @@ test('o mestre cria a campanha e o jogador entra pelo convite', async ({ browser
   const mestre = await abrirPara(browser, marina, '/campanhas')
   await mestre.getByLabel('Nome da campanha').fill('A Mina Perdida')
   await mestre.getByRole('button', { name: 'Criar e ser o mestre' }).click()
-  await expect(mestre.getByText('Você mestra')).toBeVisible()
+  await expect(mestre.getByRole('link', { name: 'Preparar' })).toBeVisible()
+  await mestre.getByRole('link', { name: 'Ajustes' }).click()
   const link = await mestre.getByLabel(/Link de convite/).inputValue()
 
   const jogador = await abrirPara(browser, caio, new URL(link).pathname)
@@ -26,9 +27,15 @@ test('o mestre cria a campanha e o jogador entra pelo convite', async ({ browser
   await jogador.getByRole('button', { name: 'Entrar na campanha' }).click()
   await expect(jogador.getByRole('heading', { name: 'A Mina Perdida' })).toBeVisible()
   // O que é só do mestre não aparece para ele
-  await expect(jogador.getByRole('link', { name: 'Bestiário' })).toHaveCount(0)
+  await expect(jogador.getByRole('link', { name: 'Preparar' })).toHaveCount(0)
+  await jogador.getByRole('link', { name: 'Mundo' }).click()
+  await expect(jogador.getByRole('link', { name: /Wiki/ })).toBeVisible()
+  await expect(jogador.getByRole('link', { name: /Bestiário/ })).toHaveCount(0)
+  await jogador.getByRole('link', { name: 'Ajustes' }).click()
+  await expect(jogador.getByRole('button', { name: 'Sair da campanha' })).toBeVisible()
   await expect(jogador.getByRole('button', { name: 'Apagar campanha' })).toHaveCount(0)
 
+  await mestre.getByRole('link', { name: 'Grupo' }).click()
   await mestre.reload()
   await expect(mestre.getByText('Borin').first()).toBeVisible()
   await mestre.context().close()
@@ -49,11 +56,14 @@ test('ao vivo: chat, rolagem e handout chegam na hora, e quem sai para de ouvir'
   await expect(mestre.getByText('Abro a porta devagar.')).toBeVisible()
 
   const rolagens = mestre.getByRole('region', { name: /olagens/ })
-  await rolagens.getByLabel('Dados').fill('1d20+3')
+  await rolagens.getByText('Escrever a rolagem').click()
+  await rolagens.getByLabel('Dados', { exact: true }).fill('1d20+3')
   await rolagens.getByLabel('Para quê').fill('Escutar atrás da porta')
   await rolagens.getByRole('button', { name: 'Rolar na mesa' }).click()
   await expect(jogador.getByText('Escutar atrás da porta').first()).toBeVisible()
 
+  await mestre.getByRole('link', { name: 'Preparar' }).click()
+  await jogador.getByRole('link', { name: 'Mundo' }).click()
   const handouts = mestre.getByRole('region', { name: 'Handouts' })
   await handouts.getByLabel('Título').fill('Carta queimada')
   await handouts.getByLabel('Texto').fill('Encontre-me na ponte.')
@@ -64,6 +74,7 @@ test('ao vivo: chat, rolagem e handout chegam na hora, e quem sai para de ouvir'
   await expect(jogador.getByText('Encontre-me na ponte.')).toBeVisible()
 
   mestre.on('dialog', (d) => void d.accept())
+  await mestre.getByRole('link', { name: 'Grupo' }).click()
   await mestre.getByRole('button', { name: 'Remover' }).click()
   await fechou
   await mestre.context().close()

@@ -1,10 +1,15 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router'
 import { Moldura } from './componentes/Moldura'
 import { ProvedorDaBandeja } from './dados/ProvedorDaBandeja'
+import { Ajustes } from './paginas/campanha/Ajustes'
 import { Campanhas } from './paginas/campanha/Campanhas'
 import { Bestiario } from './paginas/campanha/Bestiario'
 import { ConteudoDaMesa } from './paginas/campanha/ConteudoDaMesa'
 import { Encontros } from './paginas/campanha/Encontros'
+import { Grupo } from './paginas/campanha/Grupo'
+import { Mesa } from './paginas/campanha/Mesa'
+import { Mundo } from './paginas/campanha/Mundo'
+import { Preparar } from './paginas/campanha/Preparar'
 import { Wiki } from './paginas/campanha/Wiki'
 import { CalendarioDoMundo } from './paginas/campanha/CalendarioDoMundo'
 import { Lojas } from './paginas/campanha/Lojas'
@@ -50,15 +55,21 @@ export function App() {
             <Route path="conta" element={<MinhaConta />} />
             <Route path="dados" element={<PaginaDeDados />} />
             <Route path="campanhas" element={<Campanhas />} />
-            <Route path="campanhas/:id" element={<PaginaDaCampanha />} />
-            <Route path="campanhas/:id/bestiario" element={<Bestiario />} />
-            <Route path="campanhas/:id/encontros" element={<Encontros />} />
-            <Route path="campanhas/:id/conteudo" element={<ConteudoDaMesa />} />
-            <Route path="campanhas/:id/wiki" element={<Wiki />} />
-            <Route path="campanhas/:id/tesouros" element={<Tesouros />} />
-            <Route path="campanhas/:id/calendario" element={<CalendarioDoMundo />} />
-            <Route path="campanhas/:id/lojas" element={<Lojas />} />
-            <Route path="campanhas/:id/membros/:membroId" element={<FichaEmLeitura />} />
+            <Route path="campanhas/:id" element={<PaginaDaCampanha />}>
+              <Route index element={<Mesa />} />
+              <Route path="grupo" element={<Grupo />} />
+              <Route path="preparar" element={<Preparar />} />
+              <Route path="mundo" element={<Mundo />} />
+              <Route path="ajustes" element={<Ajustes />} />
+              <Route path="bestiario" element={<Bestiario />} />
+              <Route path="encontros" element={<Encontros />} />
+              <Route path="conteudo" element={<ConteudoDaMesa />} />
+              <Route path="wiki" element={<Wiki />} />
+              <Route path="tesouros" element={<Tesouros />} />
+              <Route path="calendario" element={<CalendarioDoMundo />} />
+              <Route path="lojas" element={<Lojas />} />
+              <Route path="membros/:membroId" element={<FichaEmLeitura />} />
+            </Route>
             <Route path="personagens/novo" element={<CriarPersonagem />} />
             <Route path="personagens/prontos" element={<EscolherPronto />} />
             <Route path="personagens/:id" element={<PaginaDoPersonagem />}>

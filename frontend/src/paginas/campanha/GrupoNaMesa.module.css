@@ -1,0 +1,49 @@
+.grupo {
+  display: grid;
+  gap: var(--ds-3);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px var(--ds-3);
+  padding: var(--ds-3) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.linha > :last-child:not(div) {
+  grid-column: 2 / -1;
+}
+
+.emblema {
+  grid-row: span 2;
+  width: 40px;
+  height: 48px;
+}
+
+.quem {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quem > :first-child {
+  color: inherit;
+  font: var(--ds-peso-titulo) 1.1875rem / 1.15 var(--ds-fonte-titulo);
+}
+
+.presente {
+  color: var(--ds-sup-pv-cheio);
+  font-weight: 700;
+}
+
+.pv {
+  --ds-numeros: tabular-nums;
+}

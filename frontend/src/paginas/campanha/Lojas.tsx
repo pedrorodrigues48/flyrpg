@@ -1,13 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { campanhas, conteudos, lojas as api } from '../../api/fly'
 import type { Conteudo, DadosDeItem, GrupoDeItem, Loja, Lojas as LojasDaMesa, Moeda, PedidoDeLoja, Prateleira } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { GRUPOS, precoDe } from '../../componentes/conteudo/itens'
 import { Erro } from '../../componentes/Erro'
 import { useAoVivo } from '../../mesa/contextoDaMesa'
-import { ProvedorDaMesa } from '../../mesa/ProvedorDaMesa'
-import { temaDoSistema, useTema } from '../../tema/tema'
 import { MOEDAS } from '../../util/formato'
 import { normalizar } from '../../util/monstros'
 import { bolsaEscrita, temMoedas } from '../../util/tesouro'
@@ -25,20 +23,14 @@ type Mudar = (chamada: () => Promise<LojasDaMesa>, recado?: string) => Promise<b
 export function Lojas() {
   const campanhaId = Number(useParams().id)
   const campanha = useCarregar(() => campanhas.ver(campanhaId), `campanha-${campanhaId}`)
-  useTema(temaDoSistema(campanha.dados?.sistema))
   if (!campanha.dados) return campanha.erro ? <Erro erro={campanha.erro} /> : <Carregando />
   return (
-    <ProvedorDaMesa campanhaId={campanhaId}>
       <div className={folha.pagina}>
         <div className={folha.cabecalho}>
-          <h1>Lojas</h1>
-          <Link to={`/campanhas/${campanhaId}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
-            Voltar à campanha
-          </Link>
+          <h2>Lojas</h2>
         </div>
         <ListaDeLojas campanhaId={campanhaId} souMestre={campanha.dados.meuPapel === 'MESTRE'} />
       </div>
-    </ProvedorDaMesa>
   )
 }
 

@@ -53,7 +53,7 @@
   background: var(--ds-sup-realce);
 }
 
-.medida .ds-numero {
+.medida :global(.ds-numero) {
   font-size: 1.75rem;
 }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { campanhas, compendio, monstrosDaCampanha } from '../../api/fly'
 import type { Monstro, PedidoDeConteudo } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
@@ -11,7 +11,6 @@ import { ImportarEExportar } from '../../componentes/conteudo/ImportarEExportar'
 import { ListaDeConteudo, type Entrada } from '../../componentes/conteudo/ListaDeConteudo'
 import { CAMPOS_DO_MONSTRO, chaveDoMonstro as chaveDe, paraMonstro, resumoDoMonstro } from '../../componentes/conteudo/monstros'
 import { Erro } from '../../componentes/Erro'
-import { temaDoSistema, useTema } from '../../tema/tema'
 import { NDS } from '../../util/monstros'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './Bestiario.module.css'
@@ -34,7 +33,6 @@ export function Bestiario() {
   const srd = useCarregar(compendio.monstros, 'monstros-srd')
   const proprios = useCarregar(() => monstrosDaCampanha.listar(campanhaId), `monstros-${campanhaId}`)
   const acao = useAcao()
-  useTema(temaDoSistema(campanha.dados?.sistema))
 
   const [busca, setBusca] = useState('')
   const [aberto, setAberto] = useState<Monstro | null>(null)
@@ -86,10 +84,7 @@ export function Bestiario() {
   return (
     <div className={folha.pagina}>
       <div className={folha.cabecalho}>
-        <h1>Bestiário</h1>
-        <Link to={`/campanhas/${campanhaId}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
-          Voltar à campanha
-        </Link>
+        <h2>Bestiário</h2>
       </div>
 
       <div className={estilo.colunas}>

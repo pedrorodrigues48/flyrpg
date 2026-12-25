@@ -1,18 +1,9 @@
 import type { ReactNode } from 'react'
-import type { FaixaDePv, MembroDaCampanha, PvNaMesa, Sistema } from '../../api/tipos'
+import type { MembroDaCampanha, PvNaMesa, Sistema } from '../../api/tipos'
+import { BarraDePv } from '../../componentes/BarraDePv'
+import { FAIXAS } from '../../componentes/faixas'
 import { EmblemaDoMembro } from './EmblemaDoMembro'
 import estilo from './CartaoNaMesa.module.css'
-
-const FAIXAS: Record<FaixaDePv, string> = {
-  CHEIO: 'Bem',
-  BAIXO: 'Ferido',
-  CRITICO: 'Muito ferido',
-  CAIDO: 'Caído',
-  MORTO: 'Morto',
-}
-
-/** Sem o número exato, a barra só mostra mais ou menos quanto resta. */
-const LARGURAS: Record<FaixaDePv, number> = { CHEIO: 100, BAIXO: 50, CRITICO: 25, CAIDO: 0, MORTO: 0 }
 
 type Props = { campanhaId: number; sistema: Sistema; membro: MembroDaCampanha; children?: ReactNode }
 
@@ -63,7 +54,6 @@ export function CartaoNaMesa({ campanhaId, sistema, membro, children }: Props) {
 
 function Vida({ pv }: { pv: PvNaMesa }) {
   const temNumeros = pv.atual !== null && pv.maximo !== null
-  const largura = temNumeros ? (pv.maximo! > 0 ? (pv.atual! / pv.maximo!) * 100 : 0) : LARGURAS[pv.faixa]
 
   return (
     <div className={estilo.vida} data-faixa={pv.faixa}>
@@ -81,9 +71,7 @@ function Vida({ pv }: { pv: PvNaMesa }) {
           <span className={estilo.faixa}>{FAIXAS[pv.faixa]}</span>
         )}
       </div>
-      <div className={estilo.barra} aria-hidden="true">
-        <span style={{ width: `${Math.min(100, Math.max(0, largura))}%` }} />
-      </div>
+      <BarraDePv faixa={pv.faixa} atual={pv.atual} maximo={pv.maximo} />
     </div>
   )
 }
