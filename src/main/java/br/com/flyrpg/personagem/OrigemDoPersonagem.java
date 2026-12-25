@@ -60,6 +60,19 @@ public class OrigemDoPersonagem {
         return regra(conteudo, Antecedente.class).caracteristica(conteudo.getEfeitos());
     }
 
+    /** O mesmo, para quem ainda está escolhendo. */
+    public Optional<Caracteristica> daRacaVisivel(String codigo, long usuarioId) {
+        return codigo == null || Racas.porCodigo(codigo).isPresent() ? Optional.empty()
+                : conteudos.visivel(TipoDeConteudo.RACA, codigo, usuarioId)
+                        .flatMap(c -> regra(c, Raca.class).caracteristica(c.getEfeitos()));
+    }
+
+    public Optional<Caracteristica> doAntecedenteVisivel(String codigo, long usuarioId) {
+        return codigo == null || Antecedentes.porCodigo(codigo).isPresent() ? Optional.empty()
+                : conteudos.visivel(TipoDeConteudo.ANTECEDENTE, codigo, usuarioId)
+                        .flatMap(c -> regra(c, Antecedente.class).caracteristica(c.getEfeitos()));
+    }
+
     private Conteudo emUso(TipoDeConteudo tipo, String codigo) {
         return conteudos.emUso(tipo, List.of(codigo)).stream().findFirst()
                 .orElseThrow(() -> new IllegalStateException(tipo + " sumiu do banco: " + codigo));

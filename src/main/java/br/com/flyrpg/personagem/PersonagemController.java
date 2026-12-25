@@ -2,7 +2,9 @@ package br.com.flyrpg.personagem;
 
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import br.com.flyrpg.personagem.dto.FichaDto;
+import br.com.flyrpg.personagem.dto.PedidoDePrevia;
 import br.com.flyrpg.personagem.dto.PersonagemDto;
+import br.com.flyrpg.personagem.dto.PreviaDto;
 import br.com.flyrpg.personagem.dto.RolagemDeAtributosDto;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -20,9 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class PersonagemController {
 
     private final PersonagemService personagens;
+    private final PreviaService previas;
 
-    public PersonagemController(PersonagemService personagens) {
+    public PersonagemController(PersonagemService personagens, PreviaService previas) {
         this.personagens = personagens;
+        this.previas = previas;
     }
 
     /** Rola 4d6 seis vezes (descartando o menor) pro método de rolagem. */
@@ -35,6 +39,12 @@ public class PersonagemController {
     @GetMapping
     public List<PersonagemDto> meus(UsuarioLogado eu) {
         return personagens.meus(eu.id());
+    }
+
+    /** A ficha tomando forma na criação, com o que já foi escolhido. Não grava nada. */
+    @GetMapping("/previa")
+    public PreviaDto previa(UsuarioLogado eu, PedidoDePrevia pedido) {
+        return previas.ver(eu.id(), pedido);
     }
 
     @GetMapping("/{id}")

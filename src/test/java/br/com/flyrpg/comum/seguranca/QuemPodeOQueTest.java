@@ -59,6 +59,7 @@ class QuemPodeOQueTest extends ApiTest {
             LOGADO POST /api/contas/eu/apagar | { "senha": "errada" }
             LOGADO GET /api/inicio
             LOGADO GET /api/personagens
+            LOGADO GET /api/personagens/previa
             LOGADO POST /api/personagens | THORIN
             LOGADO POST /api/personagens/rolagens-de-atributos
             LOGADO POST /api/personagens/prontos/{codigo} | { "nome": "Pronto" }

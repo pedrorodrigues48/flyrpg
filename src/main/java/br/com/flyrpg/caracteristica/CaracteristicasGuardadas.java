@@ -10,6 +10,7 @@ import br.com.flyrpg.regras.dnd5e.Caracteristica;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Estado;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Origem;
+import br.com.flyrpg.regras.dnd5e.Classe;
 import br.com.flyrpg.regras.dnd5e.NivelDeClasse;
 import br.com.flyrpg.regras.dnd5e.Subclasse;
 import br.com.flyrpg.regras.dnd5e.Talento;
@@ -48,6 +49,15 @@ public class CaracteristicasGuardadas implements FonteDasCaracteristicas {
                 personagem.isCaracteristicasNaConta());
     }
 
+    @Override
+    public CaracteristicasDoPersonagem deNovo(Classe classe, Optional<Caracteristica> daRaca,
+                                              Optional<Caracteristica> doAntecedente) {
+        List<Origem> origens = new ArrayList<>();
+        origens.add(Origem.de(guias.da(classe.codigo()), 1));
+        juntar(origens, daRaca, doAntecedente, 1);
+        return new CaracteristicasDoPersonagem(origens, Estado.NOVO, true);
+    }
+
     /** A que ele usa, mesmo se quem criou apagou ou tirou da campanha. */
     @Override
     public Optional<Subclasse> subclasseDe(Personagem personagem, String classe) {
@@ -69,11 +79,15 @@ public class CaracteristicasGuardadas implements FonteDasCaracteristicas {
         if (!talentos.isEmpty()) {
             origens.add(Origem.semClasse(CaracteristicasDoPersonagem.TALENTOS, talentos, personagem.getNivel()));
         }
-        origem.daRaca(personagem).ifPresent(c -> origens.add(
-                Origem.semClasse(CaracteristicasDoPersonagem.RACA, List.of(c), personagem.getNivel())));
-        origem.doAntecedente(personagem).ifPresent(c -> origens.add(
-                Origem.semClasse(CaracteristicasDoPersonagem.ANTECEDENTE, List.of(c), personagem.getNivel())));
+        juntar(origens, origem.daRaca(personagem), origem.doAntecedente(personagem), personagem.getNivel());
         return origens;
+    }
+
+    private static void juntar(List<Origem> origens, Optional<Caracteristica> daRaca,
+                               Optional<Caracteristica> doAntecedente, int nivel) {
+        daRaca.ifPresent(c -> origens.add(Origem.semClasse(CaracteristicasDoPersonagem.RACA, List.of(c), nivel)));
+        doAntecedente.ifPresent(c -> origens.add(
+                Origem.semClasse(CaracteristicasDoPersonagem.ANTECEDENTE, List.of(c), nivel)));
     }
 
     private Estado estado(long personagemId) {
