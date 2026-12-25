@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import type { Sistema } from '../api/tipos'
 import { Brasao } from './dnd5e/Brasao'
+import { CartaLacrada } from './dnd5e/CartaLacrada'
 
 /**
  * O que cada sistema de RPG desenha no portal, além das cores e letras do tema.
@@ -13,8 +14,10 @@ export type PropsDoEmblema = {
   papel: string
   className?: string
 }
-export type VisualDoSistema = { Emblema: ComponentType<PropsDoEmblema> }
+/** O handout ainda fechado. O nome do botão é "Abrir" e o título, em qualquer sistema. */
+export type PropsDaCarta = { titulo: string; aoAbrir: () => void }
+export type VisualDoSistema = { Emblema: ComponentType<PropsDoEmblema>; Carta: ComponentType<PropsDaCarta> }
 
 export const VISUAIS: Partial<Record<Sistema, VisualDoSistema>> = {
-  DND_5E: { Emblema: Brasao },
+  DND_5E: { Emblema: Brasao, Carta: CartaLacrada },
 }

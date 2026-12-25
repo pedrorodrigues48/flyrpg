@@ -9,6 +9,7 @@ import { ProvedorDaMesa } from '../../mesa/ProvedorDaMesa'
 import { temaDoSistema, useTema } from '../../tema/tema'
 import { useCarregar } from '../../util/usarDados'
 import { avisosDoConteudo } from './avisosDoConteudo'
+import { CartasNovas } from './CartasNovas'
 import type { CampanhaAberta } from './contextoDaCampanha'
 import estilo from './PaginaDaCampanha.module.css'
 
@@ -64,7 +65,10 @@ function Abas({ campanha, trocar, recarregar }: { campanha: Campanha; trocar: (c
               <PedidosEsperando campanhaId={campanha.id} />
             </span>
           )}
-          {aba('mundo', 'Mundo')}
+          <span className={estilo.comAviso}>
+            {aba('mundo', 'Mundo')}
+            {!souMestre && <CartasNovas campanhaId={campanha.id} sistema={campanha.sistema} noMundo={parte === 'mundo'} />}
+          </span>
           {aba('ajustes', 'Ajustes')}
         </nav>
         <NaMesaAgora />

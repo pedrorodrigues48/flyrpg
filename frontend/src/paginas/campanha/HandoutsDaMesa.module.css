@@ -66,3 +66,81 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* O que o jogador recebeu: as lacradas lado a lado, as abertas numa folha */
+.cartas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: var(--ds-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aberta,
+.folhaDaCarta {
+  transform-origin: top;
+}
+
+.aberta {
+  padding: var(--ds-4);
+  border: 1px solid var(--ds-sup-borda);
+  background: var(--ds-sup-campo);
+}
+
+.aberta h3 {
+  margin: 0;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+.aberta[data-agora],
+.folhaDaCarta {
+  animation: desdobrar 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@keyframes desdobrar {
+  from {
+    clip-path: inset(0 0 70%);
+    transform: perspective(700px) rotateX(-55deg);
+  }
+  to {
+    clip-path: inset(0 0 0);
+  }
+}
+
+/* A carta que chega no meio do jogo: num canto, sem tomar a tela nem o foco */
+.chegou {
+  position: fixed;
+  z-index: 9;
+  left: 16px;
+  bottom: calc(16px + max(var(--altura-do-menu), env(safe-area-inset-bottom)));
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-2);
+  width: min(270px, calc(100vw - 32px));
+  padding: var(--ds-4);
+  box-shadow: var(--ds-moldura), var(--ds-sombra);
+  animation: chegar 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@keyframes chegar {
+  from {
+    transform: translateY(40px) rotate(3deg);
+  }
+}
+
+.leitura {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+}
+
+.leitura h2 {
+  overflow-wrap: anywhere;
+}
+
+.fechar {
+  margin-top: var(--ds-4);
+}

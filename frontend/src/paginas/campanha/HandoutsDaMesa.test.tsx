@@ -23,7 +23,7 @@ describe('handouts da mesa', () => {
       quando('POST', '/handouts/1/revelar', { corpo: { ...CARTA, revelado: true } }),
       quando('GET', '/campanhas/3/handouts', { corpo: [CARTA] }),
     )
-    render(<HandoutsDaMesa campanhaId={3} souMestre />)
+    render(<HandoutsDaMesa campanhaId={3} sistema="DND_5E" souMestre />)
 
     expect(await screen.findByText('Carta do ferreiro')).toBeInTheDocument()
     expect(screen.getByText('Escondido')).toBeInTheDocument()
@@ -32,17 +32,25 @@ describe('handouts da mesa', () => {
     await vi.waitFor(() => expect(chamadas.some((c) => c.metodo === 'POST' && c.url.endsWith('/handouts/1/revelar'))).toBe(true))
   })
 
-  it('o jogador lê o que foi revelado, sem botões', async () => {
+  it('o jogador recebe a carta lacrada, abre com um clique e ela fica aberta', async () => {
     apiFalsa(quando('GET', '/campanhas/3/handouts', { corpo: [{ ...CARTA, revelado: true }] }))
-    render(<HandoutsDaMesa campanhaId={3} souMestre={false} />)
+    const { unmount } = render(<HandoutsDaMesa campanhaId={3} sistema="DND_5E" souMestre={false} />)
 
-    expect(await screen.findByText('Encontre-me na forja.')).toBeInTheDocument()
+    const lacre = await screen.findByRole('button', { name: 'Abrir Carta do ferreiro' })
+    expect(screen.queryByText('Encontre-me na forja.')).not.toBeInTheDocument()
+    await userEvent.click(lacre)
+    expect(screen.getByText('Encontre-me na forja.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Carta do ferreiro' })).toHaveFocus()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+
+    unmount()
+    render(<HandoutsDaMesa campanhaId={3} sistema="DND_5E" souMestre={false} />)
+    expect(await screen.findByText('Encontre-me na forja.')).toBeInTheDocument()
   })
 
   it('o jogador não vê a seção enquanto nada foi revelado', async () => {
     apiFalsa(quando('GET', '/campanhas/3/handouts', { corpo: [] }))
-    const { container } = render(<HandoutsDaMesa campanhaId={3} souMestre={false} />)
+    const { container } = render(<HandoutsDaMesa campanhaId={3} sistema="DND_5E" souMestre={false} />)
     await vi.waitFor(() => expect(container).toBeEmptyDOMElement())
   })
 
@@ -51,7 +59,7 @@ describe('handouts da mesa', () => {
       quando('POST', '/campanhas/3/handouts', { status: 201, corpo: CARTA }),
       quando('GET', '/campanhas/3/handouts', { corpo: [] }),
     )
-    render(<HandoutsDaMesa campanhaId={3} souMestre />)
+    render(<HandoutsDaMesa campanhaId={3} sistema="DND_5E" souMestre />)
 
     await userEvent.type(await screen.findByLabelText('Título'), 'Mapa')
     await userEvent.type(screen.getByLabelText('Texto'), 'X marca o local')

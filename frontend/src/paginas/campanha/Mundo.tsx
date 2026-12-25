@@ -11,6 +11,7 @@ export function Mundo() {
     <>
       <HojeNoMundo campanhaId={campanha.id} />
       <SessoesDaMesa campanhaId={campanha.id} souMestre={souMestre} />
+      {!souMestre && <HandoutsDaMesa campanhaId={campanha.id} sistema={campanha.sistema} souMestre={false} />}
       <Partes
         campanhaId={campanha.id}
         partes={[
@@ -20,7 +21,6 @@ export function Mundo() {
           { caminho: 'lojas', nome: 'Lojas', oQueE: 'Onde o grupo compra e vende.' },
         ]}
       />
-      {!souMestre && <HandoutsDaMesa campanhaId={campanha.id} souMestre={false} />}
     </>
   )
 }

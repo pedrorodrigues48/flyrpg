@@ -71,6 +71,8 @@ test('ao vivo: chat, rolagem e handout chegam na hora, e quem sai para de ouvir'
   await expect(handouts.getByText('Escondido')).toBeVisible()
   await expect(jogador.getByText('Carta queimada')).toHaveCount(0)
   await handouts.getByRole('button', { name: 'Revelar' }).click()
+  await expect(jogador.getByText('Encontre-me na ponte.')).toHaveCount(0)
+  await jogador.getByRole('button', { name: 'Abrir Carta queimada' }).click()
   await expect(jogador.getByText('Encontre-me na ponte.')).toBeVisible()
 
   mestre.on('dialog', (d) => void d.accept())

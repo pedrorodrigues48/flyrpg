@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router'
 import { campanhas } from '../../api/fly'
+import type { Sistema } from '../../api/tipos'
 import { useAoVivo } from '../../mesa/contextoDaMesa'
 import { useCarregar } from '../../util/usarDados'
 import { avisosDoConteudo } from './avisosDoConteudo'
@@ -11,10 +12,10 @@ import { Partes } from './Partes'
 export function Preparar() {
   const { campanha, souMestre } = useCampanha()
   if (!souMestre) return <Navigate to={`/campanhas/${campanha.id}`} replace />
-  return <ParaOMestre campanhaId={campanha.id} />
+  return <ParaOMestre campanhaId={campanha.id} sistema={campanha.sistema} />
 }
 
-function ParaOMestre({ campanhaId }: { campanhaId: number }) {
+function ParaOMestre({ campanhaId, sistema }: { campanhaId: number; sistema: Sistema }) {
   const conteudos = useCarregar(() => campanhas.conteudos(campanhaId), `conteudo-da-campanha-${campanhaId}`)
   useAoVivo(['conteudo', 'reconectou'], conteudos.recarregar)
   const { texto } = avisosDoConteudo(conteudos.dados)
@@ -32,7 +33,7 @@ function ParaOMestre({ campanhaId }: { campanhaId: number }) {
           },
         ]}
       />
-      <HandoutsDaMesa campanhaId={campanhaId} souMestre />
+      <HandoutsDaMesa campanhaId={campanhaId} sistema={sistema} souMestre />
     </>
   )
 }
