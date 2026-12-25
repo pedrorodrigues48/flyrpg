@@ -2,6 +2,28 @@
   display: grid;
 }
 
+/* Pouca vida aparece na moldura de toda a ficha; caído, a ficha perde a cor. O PV e os dados continuam vivos. */
+.pagina[data-vida='baixo'] {
+  --ds-moldura: var(--ds-moldura-baixo);
+}
+
+.pagina[data-vida='critico'] {
+  --ds-moldura: var(--ds-moldura-critico);
+}
+
+.pagina[data-vida='caido'] {
+  --ds-moldura: var(--ds-moldura-caido);
+}
+
+.pagina[data-vida='caido'] > header,
+.pagina[data-vida='caido'] .principal {
+  filter: grayscale(0.85);
+}
+
+.principal {
+  transition: filter 0.5s;
+}
+
 /* Abas como as orelhas de uma pasta: a aberta tem a cor da folha e encosta nela */
 .abas {
   display: flex;

@@ -45,6 +45,7 @@
   width: 100%;
   max-width: 380px;
   aspect-ratio: 1 / 1.08;
+  margin-top: 14px;
   justify-self: center;
 }
 
@@ -87,8 +88,10 @@
 /* Cada atributo é uma caixa do design system, presa num vértice do hexágono */
 .atributo {
   position: absolute;
-  width: 96px;
+  width: 100px;
   margin: 0;
+  /* "Constituição" cabe inteira */
+  padding-inline: 2px;
   translate: -50% -55%;
 }
 
@@ -166,6 +169,10 @@
   }
 
   .atributo {
-    width: 88px;
+    width: 90px;
+  }
+
+  .atributo :global(.ds-atributo__nome) {
+    font-size: 0.9375rem;
   }
 }

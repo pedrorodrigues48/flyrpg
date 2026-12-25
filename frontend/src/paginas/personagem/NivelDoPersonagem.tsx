@@ -27,7 +27,7 @@ export function NivelDoPersonagem({ personagem, atributos, proximoNivel, aoMudar
         <SubirDeNivel
           // Outro nível é outra pergunta: nada do que foi marcado antes continua
           key={dados.nivel}
-          id={personagem.id}
+          personagem={personagem}
           nivel={dados}
           atributos={atributos}
           antesDeAbrir={nivel.recarregar}

@@ -1,16 +1,18 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 import { nivel as api } from '../../api/fly'
-import type { Atributo, Ficha, MetodoDePv, Nivel, OpcaoDeNivel, Referencia, SubidaDeNivel } from '../../api/tipos'
+import type { Atributo, Ficha, MetodoDePv, Nivel, OpcaoDeNivel, Personagem, Referencia, SubidaDeNivel } from '../../api/tipos'
 import { DetalheDoTalento } from '../../componentes/conteudo/DetalheDoTalento'
 import { ListaComCriar } from '../../componentes/conteudo/ListaComCriar'
 import { CAMPOS_DO_TALENTO, entradaDeTalento } from '../../componentes/conteudo/talentos'
+import { Emblema } from '../../componentes/Emblema'
 import { Erro } from '../../componentes/Erro'
 import { ATRIBUTOS, infoDoAtributo, sinal } from '../../util/formato'
 import { useAcao } from '../../util/usarDados'
 import secoes from './Secoes.module.css'
+import estilo from './SubirDeNivel.module.css'
 
 type Props = {
-  id: number
+  personagem: Personagem
   nivel: Nivel
   atributos: Ficha['atributos']
   /** As opções dependem dos atributos, que podem ter mudado. */
@@ -19,7 +21,7 @@ type Props = {
 }
 
 /** Em que classe, como ganhar PV e o que mais o nível pedir: perícia, aumento de atributo ou talento. */
-export function SubirDeNivel({ id, nivel, atributos, antesDeAbrir, aoSubir }: Props) {
+export function SubirDeNivel({ personagem, nivel, atributos, antesDeAbrir, aoSubir }: Props) {
   const dialogo = useRef<HTMLDialogElement>(null)
   const acao = useAcao()
   const [metodo, setMetodo] = useState<MetodoDePv>('MEDIA')
@@ -60,7 +62,7 @@ export function SubirDeNivel({ id, nivel, atributos, antesDeAbrir, aoSubir }: Pr
 
   async function subir() {
     const subida = await acao.executar(() => 
-      api.subir(id, {
+      api.subir(personagem.id, {
         metodoDePv: metodo, classe: classe.codigo, aumento, pericias,
         talento: comTalento ? talento!.codigo : undefined,
       }),
@@ -82,10 +84,14 @@ export function SubirDeNivel({ id, nivel, atributos, antesDeAbrir, aoSubir }: Pr
         </button>
       </div>
 
-      <dialog ref={dialogo} aria-labelledby="titulo-subir" onClose={() => resultado && aoSubir()}>
+      <dialog ref={dialogo} aria-labelledby="titulo-subir" onClose={() => resultado && aoSubir()} onClick={(e) => resultado && clicouFora(e) && fechar()}>
         {resultado ? (
-          <div className={secoes.secao}>
+          <div className={estilo.subiu}>
+            <div className={estilo.brasao}>
+              <Emblema sistema={personagem.sistema} id={personagem.id} papel={personagem.classe.codigo} nome={personagem.nome} />
+            </div>
             <h2 id="titulo-subir">Nível {resultado.nivel}</h2>
+            <p className={estilo.quem}>{personagem.nome}</p>
             <ul>
               <li>
                 Ganhou <strong>{resultado.pvGanhos} PV</strong> ({resultado.pvDoDado} do dado de vida). O máximo foi de{' '}
@@ -98,11 +104,9 @@ export function SubirDeNivel({ id, nivel, atributos, antesDeAbrir, aoSubir }: Pr
                 <li key={g}>{g}</li>
               ))}
             </ul>
-            <div className={secoes.acoes}>
-              <button type="button" className="botao" onClick={fechar}>
-                Voltar para a ficha
-              </button>
-            </div>
+            <button type="button" className="ds-botao" autoFocus onClick={fechar}>
+              Voltar para a ficha
+            </button>
           </div>
         ) : (
           <div className={secoes.secao}>
@@ -217,6 +221,13 @@ export function SubirDeNivel({ id, nivel, atributos, antesDeAbrir, aoSubir }: Pr
       </dialog>
     </>
   )
+}
+
+/** O clique no véu chega no próprio dialog, fora do retângulo dele. */
+function clicouFora(e: MouseEvent<HTMLDialogElement>) {
+  if (e.target !== e.currentTarget) return false
+  const { left, right, top, bottom } = e.currentTarget.getBoundingClientRect()
+  return e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom
 }
 
 function EscolherClasse(props: { opcoes: OpcaoDeNivel[]; escolhida: OpcaoDeNivel; escolher: (codigo: string) => void }) {

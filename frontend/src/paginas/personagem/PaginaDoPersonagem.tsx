@@ -9,6 +9,7 @@ import { useBuscaDeReserva } from '../../mesa/contextoDaMesa'
 import { temaDoSistema, useTema } from '../../tema/tema'
 import { useCarregar } from '../../util/usarDados'
 import type { DoPersonagem } from './contexto'
+import { vidaNaFicha } from './faixaDoPv'
 import { Hud } from './Hud'
 import { useFichaGuardada } from './usarFichaGuardada'
 import { ProvedorDoSalvamento } from './Salvamento'
@@ -65,7 +66,7 @@ export function PaginaDoPersonagem() {
 
   return (
     <ProvedorDoSalvamento>
-    <div className={estilo.pagina}>
+    <div className={estilo.pagina} data-vida={vidaNaFicha(estado.dados?.pv)}>
       <Hud
         ficha={ficha.dados}
         estado={estado.dados}

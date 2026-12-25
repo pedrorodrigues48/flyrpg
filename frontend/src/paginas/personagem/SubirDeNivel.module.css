@@ -1,0 +1,62 @@
+.subiu {
+  display: grid;
+  justify-items: center;
+  width: min(420px, 100%);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.brasao {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 180px;
+  animation: carimbar 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.brasao > * {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Os raios do mapa atrás do brasão */
+.brasao::before {
+  position: absolute;
+  inset: -40px -60px;
+  background: repeating-conic-gradient(var(--ds-mapa-luz) 0 6deg, transparent 6deg 18deg);
+  mask: radial-gradient(closest-side, black 45%, transparent);
+  content: '';
+}
+
+.subiu h2 {
+  position: relative;
+  margin-top: var(--ds-3);
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+
+.quem {
+  color: var(--ds-sup-fraco);
+  overflow-wrap: anywhere;
+}
+
+.subiu ul {
+  width: 100%;
+  margin: var(--ds-4) 0 var(--ds-5);
+  padding: 0;
+  list-style: none;
+}
+
+.subiu li {
+  padding: var(--ds-2) 0;
+  border-top: 1px solid var(--ds-sup-borda);
+}
+
+@keyframes carimbar {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
