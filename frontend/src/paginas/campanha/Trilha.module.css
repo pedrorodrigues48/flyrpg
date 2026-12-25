@@ -1,0 +1,135 @@
+.trilha {
+  display: grid;
+  justify-items: start;
+  gap: var(--ds-3);
+  min-width: 0;
+}
+
+.mapa {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.caminho {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.caminho path {
+  fill: none;
+  stroke: var(--ds-sup-texto);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 9 9;
+}
+
+.caminho [data-adiante] {
+  stroke: var(--ds-sup-fraco);
+  stroke-width: 2.5;
+  stroke-dasharray: 0.1 9;
+}
+
+.vazia {
+  position: static;
+  width: min(100%, 304px);
+}
+
+.caminho .alvo {
+  stroke: var(--ds-sup-perigo);
+  stroke-width: 7;
+  stroke-dasharray: none;
+}
+
+.paradas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paradas li {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -22px);
+}
+
+/* O alvo do toque é o ponto com o nome */
+.parada {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  max-width: 100%;
+  min-width: 44px;
+  padding: 0 4px 4px;
+  border: 0;
+  border-radius: var(--ds-raio);
+  background: none;
+  color: var(--ds-sup-texto);
+  font: inherit;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.ponto {
+  width: 20px;
+  height: 20px;
+  margin: 12px;
+  border: 3px solid var(--ds-sup-texto);
+  border-radius: 50%;
+  background: var(--ds-sup-texto);
+}
+
+[data-situacao='marcada'] .ponto,
+[data-situacao='semData'] .ponto {
+  background: var(--ds-sup-fundo);
+}
+
+[data-situacao='semData'] .ponto {
+  border-style: dotted;
+}
+
+.xis {
+  width: 40px;
+  height: 40px;
+  margin: 2px;
+}
+
+.xis path {
+  fill: none;
+  stroke: var(--ds-sup-perigo);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.parada:hover .nome,
+.parada[aria-pressed='true'] .nome {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.parada[aria-pressed='true'] .ponto {
+  border-color: var(--ds-sup-fundo);
+  background: var(--ds-sup-botao);
+  box-shadow: 0 0 0 3px var(--ds-sup-botao);
+}
+
+.nome {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  background: var(--ds-sup-fundo);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.data {
+  background: var(--ds-sup-fundo);
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-rotulo);
+}

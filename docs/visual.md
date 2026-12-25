@@ -17,7 +17,7 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 - [x] V2 · Entrar e criar conta: o mapa que junta vários mundos, convite e carregando
 - [x] V3 · Personagens: cartões com brasão ou retrato e "Continuar jogando"
 - [x] V4 · Mesa: a campanha em abas, com a mesa toda numa tela só
-- [ ] V5 · Trilha da campanha: as sessões num caminho até o X
+- [x] V5 · Trilha da campanha: as sessões num caminho até o X
 - [ ] V6 · Criar personagem: painel que explica a escolha e mostra a ficha tomando forma
 - [ ] V7 · Dados e momentos: bandeja nova, carta com lacre, subir de nível, borda da ficha
 - [ ] V8 · Celular e revisão de todas as telas
@@ -53,6 +53,7 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 - **Conversa e rolagens** viraram uma lista só, na ordem em que aconteceu, com a mais nova embaixo. "Escrever a rolagem" (2d6+3, com o motivo) e "Nova marca" no mapa ficam fechados até a pessoa tocar, para sobrar espaço.
 - **"Rolagem secreta"** agora vale também para os botões d4 a d100, não só para a rolagem escrita.
 - **Na iniciativa,** os botões de cada um (condição, tirar, ações) ficam na setinha; quem está na vez já vem aberto.
+- **Trilha:** substitui a lista de sessões e o quadro "Na última sessão". Ela já abre na última que tem resumo. Com mais de 3 linhas de pontos, começa pelas mais novas e um botão mostra as antigas. Sessão sem data mas com resumo conta como jogada. A tela deixou de usar `GET /sessoes/ultima`, que continua na API.
 
 ## Como um sistema novo desenha os personagens
 

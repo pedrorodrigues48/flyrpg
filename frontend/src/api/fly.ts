@@ -239,8 +239,6 @@ export const campanhas = {
 }
 
 export const sessoes = {
-  /** A última que já aconteceu e tem resumo; null quando não há. */
-  ultima: (campanhaId: number) => chamar<Sessao | null>(`/campanhas/${campanhaId}/sessoes/ultima`),
   rascunho: (campanhaId: number, id: number) => chamar<{ texto: string }>(`/campanhas/${campanhaId}/sessoes/${id}/rascunho`),
   listar: (campanhaId: number) => chamar<Sessao[]>(`/campanhas/${campanhaId}/sessoes`),
   criar: (campanhaId: number, pedido: PedidoDeSessao) =>

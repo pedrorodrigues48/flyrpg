@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { sessoes } from '../../api/fly'
 import type { Sessao } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
@@ -7,11 +7,15 @@ import { quando } from '../../util/formato'
 import { useAoVivo } from '../../mesa/contextoDaMesa'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
+import { montarTrilha, ultimaComResumo, type Situacao } from './ordemDaTrilha'
 import estilo from './SessoesDaMesa.module.css'
+import { Trilha, TrilhaVazia } from './Trilha'
 
 type Rascunho = { id: number | null; titulo: string; quando: string; resumo: string; notas: string }
 
 const NOVA: Rascunho = { id: null, titulo: '', quando: '', resumo: '', notas: '' }
+
+const ROTULOS: Record<Situacao, string> = { jogada: 'Já jogada', proxima: 'Próxima sessão', marcada: 'Marcada', semData: 'Ainda sem data' }
 
 /** O valor de um campo datetime-local (hora do navegador) a partir de um instante ISO. */
 function paraCampo(iso: string | null): string {
@@ -21,13 +25,21 @@ function paraCampo(iso: string | null): string {
   return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}T${dois(d.getHours())}:${dois(d.getMinutes())}`
 }
 
-/** A agenda e o diário de sessões da campanha. Todos leem; só o mestre escreve. */
+/** O caminho das sessões da campanha: tocar num ponto abre o resumo. De começo, a última que tem o que contar. Todos leem; só o mestre escreve. */
 export function SessoesDaMesa({ campanhaId, souMestre }: { campanhaId: number; souMestre: boolean }) {
   const lista = useCarregar(() => sessoes.listar(campanhaId), `sessoes-${campanhaId}`)
   useAoVivo(['sessao', 'reconectou'], lista.recarregar)
   const acao = useAcao()
   const [rascunho, setRascunho] = useState<Rascunho | null>(null)
   const [recado, setRecado] = useState<string | null>(null)
+
+  const [escolhida, setEscolhida] = useState<number | null>(null)
+  const paradas = useMemo(() => montarTrilha(lista.dados ?? []), [lista.dados])
+  const aberta =
+    paradas.find((p) => p.sessao.id === escolhida) ??
+    ultimaComResumo(paradas) ??
+    paradas.find((p) => p.situacao === 'proxima') ??
+    paradas.at(-1)
 
   async function salvar(evento: FormEvent) {
     evento.preventDefault()
@@ -43,6 +55,7 @@ export function SessoesDaMesa({ campanhaId, souMestre }: { campanhaId: number; s
     )
     if (salva) {
       setRascunho(null)
+      setEscolhida(salva.id)
       lista.recarregar()
     }
   }
@@ -142,40 +155,45 @@ export function SessoesDaMesa({ campanhaId, souMestre }: { campanhaId: number; s
       {!rascunho && <Erro erro={lista.erro ?? acao.erro} />}
       {!lista.dados && !lista.erro && <Carregando />}
       {lista.dados?.length === 0 && (
-        <p>{souMestre ? 'Nenhuma sessão ainda. Crie a primeira para marcar a data e guardar o resumo.' : 'O mestre ainda não marcou nenhuma sessão.'}</p>
+        <>
+          <TrilhaVazia />
+          <p>{souMestre ? 'Nenhuma sessão ainda. Crie a primeira para marcar a data e guardar o resumo.' : 'O mestre ainda não marcou nenhuma sessão.'}</p>
+        </>
       )}
-      {lista.dados && lista.dados.length > 0 && (
-        <ol className={estilo.lista}>
-          {lista.dados.map((s) => (
-            <li key={s.id} className={estilo.sessao}>
-              <div className={estilo.cabecalho}>
-                <strong>{s.titulo}</strong>
-                <span className="ds-rotulo">{s.agendadaPara ? quando(s.agendadaPara) : 'Sem data'}</span>
-              </div>
-              {s.resumo && <p className={estilo.texto}>{s.resumo}</p>}
-              {souMestre && s.notasDoMestre && (
+      {paradas.length > 0 && !rascunho && (
+        <div className={estilo.quadro}>
+          <Trilha paradas={paradas} escolhida={aberta?.sessao.id ?? null} aoEscolher={setEscolhida} />
+          {aberta && (
+            <article className={estilo.sessao} aria-live="polite">
+              <p className="ds-rotulo">
+                {ROTULOS[aberta.situacao]}
+                {aberta.sessao.agendadaPara && `, ${quando(aberta.sessao.agendadaPara)}`}
+              </p>
+              <h3>{aberta.sessao.titulo}</h3>
+              {aberta.sessao.resumo ? (
+                <p className={estilo.texto}>{aberta.sessao.resumo}</p>
+              ) : (
+                <p>{aberta.situacao === 'jogada' ? 'O mestre ainda não escreveu o resumo.' : 'O resumo aparece aqui depois do jogo.'}</p>
+              )}
+              {souMestre && aberta.sessao.notasDoMestre && (
                 <div className={estilo.notas}>
                   <span className="ds-etiqueta">Notas privadas</span>
-                  <p className={estilo.texto}>{s.notasDoMestre}</p>
+                  <p className={estilo.texto}>{aberta.sessao.notasDoMestre}</p>
                 </div>
               )}
               {souMestre && (
                 <div className={folha.acoes}>
-                  <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" onClick={() => editar(s)}>
+                  <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" onClick={() => editar(aberta.sessao)}>
                     Editar
                   </button>
-                  <button
-                    type="button"
-                    className="ds-botao ds-botao--perigo ds-botao--pequeno"
-                    onClick={() => void apagar(s)}
-                  >
+                  <button type="button" className="ds-botao ds-botao--perigo ds-botao--pequeno" onClick={() => void apagar(aberta.sessao)}>
                     Apagar
                   </button>
                 </div>
               )}
-            </li>
-          ))}
-        </ol>
+            </article>
+          )}
+        </div>
       )}
     </section>
   )

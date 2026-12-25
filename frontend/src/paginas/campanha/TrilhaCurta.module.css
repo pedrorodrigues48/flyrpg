@@ -1,0 +1,10 @@
+.curta {
+  position: static;
+  flex: 0 1 304px;
+  min-width: 0;
+  height: auto;
+}
+
+.curta circle {
+  fill: var(--ds-sup-texto);
+}

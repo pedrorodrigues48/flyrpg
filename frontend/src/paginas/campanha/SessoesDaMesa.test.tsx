@@ -32,7 +32,24 @@ describe('sessões da mesa', () => {
 
     expect(await screen.findByText('Chegaram em Pedravila.')).toBeInTheDocument()
     expect(screen.queryByText('Notas privadas')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    for (const nome of ['Nova sessão', 'Editar', 'Apagar']) expect(screen.queryByRole('button', { name: nome })).not.toBeInTheDocument()
+  })
+
+  it('começa na última com resumo, e tocar em outro ponto abre a outra', async () => {
+    const jogadas = [1, 2].map((id) => ({ ...SESSAO, id, titulo: `Sessão ${id}`, resumo: `Resumo ${id}.`, agendadaPara: `2020-01-0${id}T22:00:00Z` }))
+    const marcada = { ...SESSAO, id: 3, titulo: 'A mina', resumo: '', agendadaPara: '2999-01-01T22:00:00Z' }
+    apiFalsa(quando('GET', '/campanhas/3/sessoes', { corpo: [marcada, ...jogadas] }))
+    render(<SessoesDaMesa campanhaId={3} souMestre={false} />)
+
+    expect(await screen.findByText('Resumo 2.')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      expect.stringContaining('Sessão 1'),
+      expect.stringContaining('Sessão 2'),
+      expect.stringContaining('Próxima: A mina'),
+    ])
+    await userEvent.click(screen.getByRole('button', { name: /Sessão 1/ }))
+    expect(screen.getByText('Resumo 1.')).toBeInTheDocument()
+    expect(screen.queryByText('Resumo 2.')).not.toBeInTheDocument()
   })
 
   it('o mestre cria uma sessão', async () => {

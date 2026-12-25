@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import type { Inicio } from '../api/tipos'
 import { quandoVai } from '../util/quando'
+import { TrilhaCurta } from './campanha/TrilhaCurta'
 import estilo from './ContinuarJogando.module.css'
 
 /** A campanha da sessão mais próxima, no topo da primeira tela. */
@@ -17,6 +18,7 @@ export function ContinuarJogando({ mesa }: { mesa: NonNullable<Inicio['continuar
           {mesa.proxima ? `${mesa.proxima.titulo}: ${quandoVai(new Date(mesa.proxima.agendadaPara))}` : 'Nenhuma sessão marcada'}, {papel}
         </p>
       </div>
+      <TrilhaCurta campanhaId={mesa.campanhaId} />
       <Link to={`/campanhas/${mesa.campanhaId}`} className="ds-botao">
         Abrir a mesa
       </Link>

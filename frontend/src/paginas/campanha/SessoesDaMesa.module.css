@@ -1,4 +1,4 @@
-/* A agenda de sessões: uma lista densa, a mais nova primeiro. */
+/* O caminho das sessões e, ao lado, a que está aberta. */
 .topo {
   display: flex;
   align-items: center;
@@ -13,29 +13,37 @@
   border-bottom: 1px solid var(--ds-sup-borda);
 }
 
-.lista {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.quadro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+  align-items: start;
+  gap: var(--ds-5);
 }
 
 .sessao {
   display: grid;
+  justify-items: start;
   gap: var(--ds-2);
-  padding: var(--ds-3) 0;
-  border-bottom: 1px solid var(--ds-sup-borda);
+  min-width: 0;
+  padding-left: var(--ds-5);
+  border-left: 1px solid var(--ds-sup-borda);
 }
 
-.cabecalho {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--ds-2) var(--ds-3);
+.sessao h3 {
+  font: var(--ds-peso-titulo) 1.5rem / 1.2 var(--ds-fonte-titulo);
+  overflow-wrap: anywhere;
 }
 
-.cabecalho strong {
-  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
+@media (max-width: 900px) {
+  .quadro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sessao {
+    padding: var(--ds-4) 0 0;
+    border-top: 1px solid var(--ds-sup-borda);
+    border-left: 0;
+  }
 }
 
 .texto {

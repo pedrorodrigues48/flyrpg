@@ -1,6 +1,6 @@
 import { useCampanha } from './contextoDaCampanha'
 import { HandoutsDaMesa } from './HandoutsDaMesa'
-import { NaUltimaSessao } from './NaUltimaSessao'
+import { HojeNoMundo } from './HojeNoMundo'
 import { Partes } from './Partes'
 import { SessoesDaMesa } from './SessoesDaMesa'
 
@@ -9,7 +9,7 @@ export function Mundo() {
   const { campanha, souMestre } = useCampanha()
   return (
     <>
-      <NaUltimaSessao campanhaId={campanha.id} />
+      <HojeNoMundo campanhaId={campanha.id} />
       <SessoesDaMesa campanhaId={campanha.id} souMestre={souMestre} />
       <Partes
         campanhaId={campanha.id}
