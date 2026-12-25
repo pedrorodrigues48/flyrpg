@@ -18,7 +18,7 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 - [x] V3 · Personagens: cartões com brasão ou retrato e "Continuar jogando"
 - [x] V4 · Mesa: a campanha em abas, com a mesa toda numa tela só
 - [x] V5 · Trilha da campanha: as sessões num caminho até o X
-- [ ] V6 · Criar personagem: painel que explica a escolha e mostra a ficha tomando forma
+- [x] V6 · Criar personagem: painel que explica a escolha e mostra a ficha tomando forma
 - [ ] V7 · Dados e momentos: bandeja nova, carta com lacre, subir de nível, borda da ficha
 - [ ] V8 · Celular e revisão de todas as telas
 
@@ -54,6 +54,9 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 - **"Rolagem secreta"** agora vale também para os botões d4 a d100, não só para a rolagem escrita.
 - **Na iniciativa,** os botões de cada um (condição, tirar, ações) ficam na setinha; quem está na vez já vem aberto.
 - **Trilha:** substitui a lista de sessões e o quadro "Na última sessão". Ela já abre na última que tem resumo. Com mais de 3 linhas de pontos, começa pelas mais novas e um botão mostra as antigas. Sessão sem data mas com resumo conta como jogada. A tela deixou de usar `GET /sessoes/ultima`, que continua na API.
+- **Criar personagem:** tocar numa raça ou num antecedente já escolhe (antes era abrir e depois tocar em "Escolher"). Trocar de ideia é tocar em outro. No celular, o topo mostra só o número dos outros passos.
+- **API nova, só leitura:** `GET /api/personagens/previa` faz as contas da ficha com o que já foi escolhido e não grava nada. Um teste confere que os números são os mesmos da ficha criada depois. A CA aparece "sem armadura", porque o equipamento só é vestido na ficha.
+- **As frases** que explicam raças, classes e antecedentes ficam em `src/sistemas/dnd5e/explicacoes.ts`, escritas para o FlyRPG. O que alguém cria mostra a descrição que a pessoa escreveu.
 
 ## Como um sistema novo desenha os personagens
 
