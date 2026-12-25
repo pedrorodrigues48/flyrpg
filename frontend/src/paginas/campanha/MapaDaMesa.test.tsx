@@ -19,7 +19,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('mapa da mesa', () => {
   it('desenha a grade e as fichas com iniciais', async () => {
     apiFalsa(quando('GET', '/campanhas/3/mapa', { corpo: MAPA }))
-    render(<MapaDaMesa campanhaId={3} souMestre={false} />)
+    render(<MapaDaMesa campanhaId={3} souMestre={false} membros={[]} sistema="DND_5E" />)
 
     expect(await screen.findByRole('button', { name: 'Thorin Escudo, coluna 3, linha 2' })).toHaveTextContent('TE')
     expect(screen.getByRole('button', { name: /Goblin/ })).toHaveTextContent('Go')
@@ -31,7 +31,7 @@ describe('mapa da mesa', () => {
       quando('PUT', '/campanhas/3/mapa/fichas/1', { corpo: { ...MAPA, fichas: [{ ...THORIN, x: 7, y: 6 }, GOBLIN] } }),
       quando('GET', '/campanhas/3/mapa', { corpo: MAPA }),
     )
-    render(<MapaDaMesa campanhaId={3} souMestre={false} />)
+    render(<MapaDaMesa campanhaId={3} souMestre={false} membros={[]} sistema="DND_5E" />)
 
     await userEvent.click(await screen.findByRole('button', { name: /Thorin/ }))
     await userEvent.click(document.querySelector('[data-x="7"][data-y="6"]')!)
@@ -42,7 +42,7 @@ describe('mapa da mesa', () => {
 
   it('a ficha dos outros não se move', async () => {
     const chamadas = apiFalsa(quando('GET', '/campanhas/3/mapa', { corpo: MAPA }))
-    render(<MapaDaMesa campanhaId={3} souMestre={false} />)
+    render(<MapaDaMesa campanhaId={3} souMestre={false} membros={[]} sistema="DND_5E" />)
 
     await userEvent.click(await screen.findByRole('button', { name: /Goblin/ }))
     expect(screen.getByText('Quem move é o mestre.')).toBeInTheDocument()
@@ -55,7 +55,7 @@ describe('mapa da mesa', () => {
       quando('PUT', '/campanhas/3/mapa/fichas/1', { corpo: MAPA }),
       quando('GET', '/campanhas/3/mapa', { corpo: MAPA }),
     )
-    render(<MapaDaMesa campanhaId={3} souMestre={false} />)
+    render(<MapaDaMesa campanhaId={3} souMestre={false} membros={[]} sistema="DND_5E" />)
 
     await userEvent.click(await screen.findByRole('button', { name: /Thorin/ }))
     await userEvent.keyboard('{ArrowRight}')
@@ -73,7 +73,7 @@ describe('mapa da mesa', () => {
       quando('POST', '/campanhas/3/mapa/fichas', { status: 201, corpo: comForaDoMapa }),
       quando('GET', '/campanhas/3/mapa', { corpo: comForaDoMapa }),
     )
-    render(<MapaDaMesa campanhaId={3} souMestre />)
+    render(<MapaDaMesa campanhaId={3} souMestre membros={[]} sistema="DND_5E" />)
 
     await userEvent.type(await screen.findByLabelText(/Nova marca/), 'Orc')
     await userEvent.click(screen.getByRole('button', { name: 'Pôr marca' }))
@@ -85,7 +85,7 @@ describe('mapa da mesa', () => {
 
   it('a régua mede em metros, com a diagonal valendo uma casa', async () => {
     const chamadas = apiFalsa(quando('GET', '/campanhas/3/mapa', { corpo: MAPA }))
-    render(<MapaDaMesa campanhaId={3} souMestre={false} />)
+    render(<MapaDaMesa campanhaId={3} souMestre={false} membros={[]} sistema="DND_5E" />)
     await userEvent.click(await screen.findByRole('button', { name: 'Régua' }))
     await userEvent.click(screen.getByRole('button', { name: /Thorin/ })) // medir a partir de uma ficha não a escolhe
     await userEvent.click(casa(6, 3))
@@ -99,7 +99,7 @@ describe('mapa da mesa', () => {
       quando('PUT', '/campanhas/3/mapa/nevoa', { corpo: naNevoa }),
       quando('GET', '/campanhas/3/mapa', { corpo: naNevoa }),
     )
-    render(<MapaDaMesa campanhaId={3} souMestre />)
+    render(<MapaDaMesa campanhaId={3} souMestre membros={[]} sistema="DND_5E" />)
     expect(await screen.findByRole('button', { name: 'Goblin, coluna 5, linha 5, na névoa' })).toBeInTheDocument()
     expect(document.querySelectorAll('[data-nevoa]')).toHaveLength(260)
 
@@ -111,7 +111,7 @@ describe('mapa da mesa', () => {
 
   it('o jogador não tem as ferramentas do mestre', async () => {
     apiFalsa(quando('GET', '/campanhas/3/mapa', { corpo: { ...MAPA, nevoa: true, reveladas: '1'.repeat(300) } }))
-    render(<MapaDaMesa campanhaId={3} souMestre={false} />)
+    render(<MapaDaMesa campanhaId={3} souMestre={false} membros={[]} sistema="DND_5E" />)
     expect(await screen.findByRole('button', { name: 'Marcar ponto' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Revelar' })).not.toBeInTheDocument()
     expect(screen.queryByText('Preparar o mapa')).not.toBeInTheDocument()

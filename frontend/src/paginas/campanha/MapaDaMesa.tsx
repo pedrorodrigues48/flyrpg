@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { mapa as api } from '../../api/fly'
-import type { FichaNoMapa } from '../../api/tipos'
+import type { FichaNoMapa, MembroDaCampanha, Sistema } from '../../api/tipos'
 import { Erro } from '../../componentes/Erro'
 import { useAoVivo, useBuscaDeReserva, useMesa } from '../../mesa/contextoDaMesa'
 import { formatarNumero } from '../../util/formato'
 import { casasEntre, iniciais, type Casa } from '../../util/mapa'
 import { useAcao, useCarregar } from '../../util/usarDados'
+import { EmblemaDoMembro } from './EmblemaDoMembro'
 import { PrepararMapa } from './PrepararMapa'
 import folha from './Campanha.module.css'
 import estilo from './MapaDaMesa.module.css'
@@ -31,8 +32,10 @@ const SETAS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 }
 
+type Props = { campanhaId: number; souMestre: boolean; membros: MembroDaCampanha[]; sistema: Sistema }
+
 /** O mapa simples: toque numa ficha e depois numa casa para mover (ou use as setas do teclado). */
-export function MapaDaMesa({ campanhaId, souMestre }: { campanhaId: number; souMestre: boolean }) {
+export function MapaDaMesa({ campanhaId, souMestre, membros, sistema }: Props) {
   const lista = useCarregar(() => api.ver(campanhaId), `mapa-${campanhaId}`)
   const acao = useAcao()
   const [escolhida, setEscolhida] = useState<number | null>(null)
@@ -123,6 +126,7 @@ export function MapaDaMesa({ campanhaId, souMestre }: { campanhaId: number; souM
   for (let y = 0; y < mapa.altura; y++) {
     for (let x = 0; x < mapa.largura; x++) {
       const ficha = naPosicao.get(`${x},${y}`)
+      const membro = ficha?.personagemId ? membros.find((m) => m.personagem?.id === ficha.personagemId) : undefined
       const marcada = (canto?.x === x && canto.y === y) || medida?.some((c) => c.x === x && c.y === y)
       casas.push(
         <div
@@ -154,7 +158,11 @@ export function MapaDaMesa({ campanhaId, souMestre }: { campanhaId: number; souM
               }}
               onKeyDown={aoApertar}
             >
-              {iniciais(ficha.nome)}
+              {membro ? (
+                <EmblemaDoMembro campanhaId={campanhaId} sistema={sistema} membro={membro} className={estilo.emblema} />
+              ) : (
+                iniciais(ficha.nome)
+              )}
             </button>
           )}
         </div>,

@@ -1,0 +1,20 @@
+import type { ComponentType } from 'react'
+import type { Sistema } from '../api/tipos'
+import { Brasao } from './dnd5e/Brasao'
+
+/**
+ * O que cada sistema de RPG desenha no portal, além das cores e letras do tema.
+ * As telas do portal não sabem o que é um brasão: pedem o emblema do personagem, e o sistema dele decide.
+ */
+export type PropsDoEmblema = {
+  /** O id do personagem: o mesmo personagem tem sempre o mesmo desenho. */
+  semente: number
+  /** A classe, a ocupação... o que o sistema usa para escolher o símbolo. */
+  papel: string
+  className?: string
+}
+export type VisualDoSistema = { Emblema: ComponentType<PropsDoEmblema> }
+
+export const VISUAIS: Partial<Record<Sistema, VisualDoSistema>> = {
+  DND_5E: { Emblema: Brasao },
+}

@@ -128,7 +128,7 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
         ) : (
           <ul className={estilo.cartoes}>
             {jogadores.map((m) => (
-              <CartaoNaMesa key={m.id} campanhaId={campanha.id} membro={m}>
+              <CartaoNaMesa key={m.id} campanhaId={campanha.id} sistema={campanha.sistema} membro={m}>
                 {m.souEu && m.personagem && (
                   <Link to={`/personagens/${m.personagem.id}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
                     Abrir ficha
@@ -153,7 +153,7 @@ function CampanhaAberta({ campanha, trocar, recarregar }: Aberta) {
 
       <RolagensDaMesa campanhaId={campanha.id} souMestre={souMestre} />
 
-      <MapaDaMesa campanhaId={campanha.id} souMestre={souMestre} />
+      <MapaDaMesa campanhaId={campanha.id} souMestre={souMestre} membros={campanha.membros} sistema={campanha.sistema} />
 
       <AgendaDaMesa campanhaId={campanha.id} />
 

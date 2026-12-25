@@ -49,7 +49,7 @@ export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarM
     <>
       <header className={estilo.cabecalho}>
         <div className={estilo.quemE}>
-          <Retrato key={personagem.id} id={personagem.id} nome={personagem.nome} classe={personagem.classe} />
+          <Retrato key={personagem.id} id={personagem.id} sistema={personagem.sistema} nome={personagem.nome} classe={personagem.classe} />
           <div>
             <h1 className={estilo.nome}>{personagem.nome}</h1>
             <p className={estilo.quem}>

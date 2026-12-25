@@ -111,6 +111,20 @@
   cursor: pointer;
 }
 
+.emblema {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 10%;
+}
+
+.emblema img {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
 .ficha[data-tipo='MARCA'] {
   border-style: dashed;
   border-color: var(--ds-sup-texto);
