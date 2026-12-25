@@ -20,7 +20,7 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 - [x] V5 · Trilha da campanha: as sessões num caminho até o X
 - [x] V6 · Criar personagem: painel que explica a escolha e mostra a ficha tomando forma
 - [x] V7 · Dados e momentos: bandeja nova, carta com lacre, subir de nível, borda da ficha
-- [ ] V8 · Celular e revisão de todas as telas
+- [x] V8 · Celular e revisão de todas as telas
 
 ## Regras
 
@@ -61,6 +61,20 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 - **Resultado:** o total aparece meio segundo depois do clique. Clicar nele pula a animação. Uma rolagem que já estava lá quando a tela abriu aparece parada.
 - **Cartas:** quais a pessoa já abriu fica guardado no aparelho; em outro aparelho elas chegam lacradas de novo. A que chega durante o jogo aparece num canto, sem tomar a tela, com "Abrir depois". O número na aba Mundo conta as que falta abrir. Os handouts do jogador subiram para logo abaixo da trilha.
 - **Vida na ficha:** a moldura fica âmbar com metade do PV e vermelha e mais grossa com um quarto. Caído ou morto, a ficha perde a cor, mas o PV, os testes contra a morte e os dados continuam com cor.
+- **Ficha no celular:** a faixa fixa caiu de 240 para cerca de 140 px, com PV, temporários, CA, iniciativa, deslocamento e o botão "Dados", que antes flutuava em cima do conteúdo. Perícias e salvaguardas ficam em duas colunas (uma só, com a letra maior).
+- **Nomes compridos:** no topo e em "Na mesa agora" terminam em reticências, com o nome inteiro ao passar o mouse. No celular, o nome da campanha ocupa até duas linhas.
+- **Rodapé da licença:** some só na Mesa do computador, que cabe inteira na janela. Nas outras telas continua.
+- **O `testar.cmd` usa sempre a letra do disco maiúscula.** Com a pasta aberta como `d:\`, o Vitest carregava duas cópias dele mesmo e todos os testes das telas caíam.
+- **Prints do README:** a cena é inventada (Marina, Caio e Lia; Borin e Elara), no ambiente à parte. Entraram dois: a tela de entrar e a trilha.
+
+## Revisão das telas (V8)
+
+As 46 telas foram abertas em 390, 768, 1440 e 1920 px, de dia e de noite, com contas vazias e com uma mesa cheia (8 jogadores, nomes de até 80 letras, 40 itens, 32 entradas na wiki). Um roteiro apontou o que passava da tela, texto cortado e botão com menos de 44 px no celular; tudo foi corrigido, menos as fichas do mapa, abaixo.
+
+**Em aberto**
+
+- No celular, a ficha no mapa tem o tamanho da casa (29 px em mapa de 10 casas ou mais à vista), menor que os 44 px. Aumentar a área de toque faria uma ficha tapar a vizinha.
+- `GET /api/campanhas/{id}/sessoes/ultima` ficou sem uso nas telas.
 
 ## Como um sistema novo desenha os personagens
 

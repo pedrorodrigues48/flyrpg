@@ -4,6 +4,8 @@ Portal para jogadores e mestres de RPG de mesa, do preparo da sessão até a mes
 
 > As quatro etapas estão construídas, com API e telas: A (jogador), B (mestre), C (mesa ao vivo) e D (ecossistema). Falta hospedar e aceitar outros sistemas além do D&D 5e.
 
+![A tela de entrar, com o mapa do FlyRPG](docs/img/entrar.png)
+
 ![A ficha do Borin: PV, CA, iniciativa, roda de atributos, perícias e a bandeja de dados](docs/img/ficha.png)
 
 ## O que já funciona
@@ -28,7 +30,7 @@ E as telas no navegador (React + TypeScript), que usam tudo isso: entrar, criar 
 
 - **Campanhas**: criar, convidar por link, papéis de mestre e jogador, cartões dos personagens (só o mestre vê o PV exato)
 - **Escudo do Mestre**: PV, CA, percepção passiva, CD de magia e condições do grupo numa tela só, com a ficha de cada um em leitura
-- **Sessões**: agenda, resumo para a mesa e notas privadas do mestre
+- **Sessões**: uma trilha com cada sessão até o X da próxima, resumo para a mesa e notas privadas do mestre
 - **Bestiário**: os 334 monstros do SRD 5.1 em português, com ações, defesas e sentidos, e monstros próprios (do zero ou duplicando um do SRD), busca sem acento
 - **Construtor de encontros**: a dificuldade (fácil, baixa, moderada, alta) muda conforme o grupo
 - **Rastreador de iniciativa**: PV e condições dos monstros; o mestre rola as ações deles e aplica o dano com resistência, imunidade e vulnerabilidade; o jogador só vê a faixa ("Ferido"), nunca o número
@@ -37,7 +39,7 @@ E as telas no navegador (React + TypeScript), que usam tudo isso: entrar, criar 
 - **Ferramentas rápidas**: geradores (nomes, tavernas, ganchos de aventura) e tabelas de consulta
 - **Compêndio** em painel lateral, com busca instantânea, em qualquer tela
 
-![A campanha vista pelo mestre: Escudo do Mestre e rastreador de iniciativa](docs/img/campanha-mestre.png)
+![A mesa vista pelo mestre: iniciativa, mapa, dados e conversa numa tela só](docs/img/campanha-mestre.png)
 
 ### Etapa C · Mesa ao vivo
 
@@ -45,8 +47,8 @@ Uma conexão WebSocket por campanha (`/ws/mesa`) avisa o que mudou; cada tela bu
 
 - **Sala da mesa**: quem está conectado agora
 - **Rolagens, iniciativa e sessões** aparecendo na hora para todos
-- **Chat** da mesa
-- **Handouts**: cartas, pistas e imagens que o mestre revela (e esconde) na hora
+- **Chat** da mesa, na mesma lista das rolagens
+- **Handouts**: cartas, pistas e imagens que o mestre revela (e esconde) na hora; o jogador recebe a carta lacrada e abre com um clique
 - **Agenda**: cada um marca quando pode jogar e a mesa vê os melhores horários
 - **Mapa**: imagem de fundo, grade, régua, monstros do combate e névoa; o mestre move tudo, cada jogador só o próprio personagem
 
@@ -56,7 +58,9 @@ A névoa é cortada no servidor: o que está escondido nunca chega ao navegador 
 |---|---|
 | ![O mapa inteiro, com a parte escondida mais escura](docs/img/mapa.png) | ![Só a parte revelada](docs/img/mapa-jogador.png) |
 
-![Handouts: o mestre vê o escondido, o jogador só o revelado](docs/img/handouts.png)
+![A aba Mundo do jogador: a trilha das sessões e uma carta ainda lacrada](docs/img/trilha.png)
+
+![Os handouts do mestre: um ainda escondido e outro já revelado aos jogadores](docs/img/handouts.png)
 
 ### Etapa D · Ecossistema
 
@@ -66,7 +70,7 @@ A névoa é cortada no servidor: o que está escondido nunca chega ao navegador 
 - **Mesa do mestre**: sorteio de tesouro, baú do grupo, lojas, tabelas aleatórias e calendário do mundo
 - **Personagem**: 12 prontos, duplicar, exportar e importar arquivo, ficha em PDF
 - **Conta**: trocar a senha (derruba os outros logins), limite de tentativas, baixar os próprios dados e apagar a conta
-- **Celular e acessibilidade**: instala como app e abre a ficha sem internet (depois de publicado com HTTPS), modo claro, três tamanhos de letra e atalhos de teclado
+- **Celular e acessibilidade**: instala como app e abre a ficha sem internet (depois de publicado com HTTPS), dia e noite, três tamanhos de letra e atalhos de teclado
 
 <img src="docs/img/celular.png" alt="A ficha no celular" width="300">
 
