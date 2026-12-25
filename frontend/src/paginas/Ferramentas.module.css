@@ -2,7 +2,6 @@
 .pagina {
   display: grid;
   gap: var(--ds-5);
-  max-width: 960px;
 }
 
 .folha {
@@ -52,7 +51,6 @@
 .tabela thead th {
   font: 600 var(--ds-tam-pequeno) / 1.2 var(--ds-fonte-dados);
   color: var(--ds-sup-fraco);
-  text-transform: uppercase;
 }
 
 .minhas {

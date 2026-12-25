@@ -6,7 +6,7 @@
 .tabela {
   width: 100%;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
 }
 
 .tabela th,
@@ -21,7 +21,6 @@
 .tabela thead th {
   font: 600 var(--ds-tam-pequeno) / 1.2 var(--ds-fonte-dados);
   color: var(--ds-sup-fraco);
-  text-transform: uppercase;
 }
 
 .tabela th[scope='row'],
@@ -59,13 +58,13 @@
 }
 
 .pv[data-faixa='BAIXO'] {
-  color: var(--ds-pv-baixo);
+  color: var(--ds-sup-pv-baixo);
 }
 
 .pv[data-faixa='CRITICO'],
 .pv[data-faixa='CAIDO'],
 .pv[data-faixa='MORTO'] {
-  color: var(--ds-pv-critico);
+  color: var(--ds-sup-pv-critico);
 }
 
 .temporarios {

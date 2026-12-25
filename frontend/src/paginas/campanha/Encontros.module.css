@@ -58,16 +58,16 @@
 }
 
 .medida[data-dificuldade='MODERADA'] {
-  border-left-color: var(--ds-pv-baixo);
+  border-left-color: var(--ds-sup-pv-baixo);
 }
 
 .medida[data-dificuldade='ALTA'] {
-  border-left-color: var(--ds-pv-critico);
+  border-left-color: var(--ds-sup-pv-critico);
 }
 
 .medida[data-dificuldade='FACIL'],
 .medida[data-dificuldade='BAIXA'] {
-  border-left-color: var(--ds-pv-cheio);
+  border-left-color: var(--ds-sup-pv-cheio);
 }
 
 .aviso {

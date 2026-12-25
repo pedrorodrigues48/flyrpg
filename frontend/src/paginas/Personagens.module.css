@@ -1,7 +1,6 @@
 .pagina {
   display: grid;
   gap: 24px;
-  max-width: 860px;
 }
 
 .cabecalho {
@@ -23,13 +22,13 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  background: var(--painel);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  background: var(--ds-sup-fundo);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
 }
 
 .lista li + li {
-  border-top: 1px solid var(--linha);
+  border-top: 1px solid var(--ds-sup-borda);
 }
 
 .linha {
@@ -41,32 +40,32 @@
   align-items: center;
   gap: 2px 18px;
   padding: 14px 18px;
-  color: var(--texto);
+  color: var(--ds-sup-texto);
   text-decoration: none;
 }
 
 .linha:hover {
-  background: var(--acao-fundo);
+  background: var(--ds-sup-acento-fundo);
 }
 
 .nome {
   grid-area: nome;
-  font: 800 2rem / 1 var(--fonte-titulo);
+  font: 800 2rem / 1 var(--ds-fonte-dados);
 }
 
 .descricao {
   grid-area: descricao;
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
 }
 
 .pv {
   grid-area: pv;
   font-weight: 600;
-  color: var(--vida);
+  color: var(--ds-sup-pv-cheio);
 }
 
 .pv[data-zerado] {
-  color: var(--dano-claro);
+  color: var(--ds-sup-perigo);
 }
 
 .pv :global(.numero) {
@@ -83,9 +82,9 @@
   display: grid;
   gap: 8px;
   padding: 12px 18px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: var(--painel);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-fundo);
 }
 
 .importado p,
@@ -102,14 +101,14 @@
   border: 0;
   border-left: 3px solid transparent;
   background: none;
-  color: var(--texto);
+  color: var(--ds-sup-texto);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .pronto:hover {
-  background: var(--acao-fundo);
+  background: var(--ds-sup-acento-fundo);
 }
 
 .pronto[aria-expanded='true'] {
@@ -117,12 +116,12 @@
 }
 
 .pronto small {
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
   font-size: 0.9375rem;
 }
 
 .quem {
-  font: 800 1.5rem / 1.1 var(--fonte-titulo);
+  font: 800 1.5rem / 1.1 var(--ds-fonte-dados);
 }
 
 .comecar {

@@ -17,7 +17,7 @@
 .marca {
   font-size: clamp(4rem, 9vw, 7.5rem);
   line-height: 0.85;
-  color: var(--texto);
+  color: var(--ds-sup-texto);
 }
 
 .frase {
@@ -34,7 +34,7 @@
 .cartao {
   display: grid;
   gap: 18px;
-  border: 1px solid var(--linha);
+  border: 1px solid var(--ds-sup-borda);
 }
 
 .formulario {
@@ -43,7 +43,7 @@
 }
 
 .troca {
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
 }
 
 @media (max-width: 860px) {

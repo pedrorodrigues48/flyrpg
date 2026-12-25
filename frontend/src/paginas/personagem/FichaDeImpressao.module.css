@@ -59,7 +59,7 @@
   align-items: baseline;
   gap: 0 var(--ds-4);
   padding-bottom: var(--ds-2);
-  border-bottom: 2px solid var(--ds-acento);
+  border-bottom: 2px solid var(--ds-sup-acento);
 }
 
 .cabecalho h1 {
@@ -85,14 +85,14 @@
   flex-direction: column-reverse;
   justify-content: space-between;
   padding: var(--ds-1);
-  border: 1px solid var(--ds-fio);
+  border: 1px solid var(--ds-sup-borda);
   border-radius: var(--ds-raio);
   text-align: center;
 }
 
 .vitais dt,
 .atributos dt {
-  color: var(--ds-tinta-fraca);
+  color: var(--ds-sup-fraco);
   font-size: 7pt;
   line-height: 1.15;
 }
@@ -111,7 +111,7 @@
 
 .atributos dd span {
   margin-left: var(--ds-2);
-  color: var(--ds-tinta-fraca);
+  color: var(--ds-sup-fraco);
   font-size: 10pt;
   font-weight: 500;
 }
@@ -128,7 +128,7 @@
 
 .parte h2 {
   margin: 0 0 var(--ds-1);
-  border-bottom: 1px solid var(--ds-fio);
+  border-bottom: 1px solid var(--ds-sup-borda);
   font: var(--ds-peso-titulo) 13pt / 1.2 var(--ds-fonte-titulo);
   break-after: avoid;
 }
@@ -141,7 +141,7 @@
 
 .bonus small,
 .nota {
-  color: var(--ds-tinta-fraca);
+  color: var(--ds-sup-fraco);
   font-size: 7.5pt;
 }
 
@@ -163,7 +163,7 @@
 .caixas span {
   width: 10px;
   height: 10px;
-  border: 1px solid var(--ds-tinta);
+  border: 1px solid var(--ds-sup-texto);
 }
 
 .tabela {
@@ -172,7 +172,7 @@
 }
 
 .tabela th {
-  color: var(--ds-tinta-fraca);
+  color: var(--ds-sup-fraco);
   font-size: 7.5pt;
   font-weight: 500;
   text-align: left;
@@ -180,7 +180,7 @@
 
 .tabela td {
   padding: 1px var(--ds-2) 1px 0;
-  border-top: 1px solid var(--ds-fio);
+  border-top: 1px solid var(--ds-sup-borda);
   vertical-align: top;
 }
 
@@ -205,7 +205,7 @@
 
 .rodape {
   margin-top: var(--ds-4);
-  color: var(--ds-tinta-fraca);
+  color: var(--ds-sup-fraco);
   font-size: 7pt;
 }
 

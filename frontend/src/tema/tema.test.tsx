@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { IconeD20 } from '../componentes/icones/Icones'
-import { TEMA_NEUTRO, temaDoSistema, useTema, type Tema } from './tema'
+import { TEMA_NEUTRO, temaDoSistema, useTema } from './tema'
 
 /*
   Todo CSS das telas, cru, lido do disco. (Nos testes o Vitest entrega os imports
@@ -23,29 +23,27 @@ const css = (arquivo: string) => {
 }
 const tokens = css('styles/tokens.css')
 const componentes = css('styles/componentes.css')
-const legado = css('styles/legado.css')
 const base = css('estilo/base.css')
 const flyrpg = css('styles/temas/flyrpg.css')
 const dnd5e = css('styles/temas/dnd5e.css')
-const TEMAS: Record<Tema, string> = { flyrpg, dnd5e }
 
 function tokensDefinidos(css: string) {
   return new Set([...css.matchAll(/(--ds-[a-z0-9-]+)\s*:/g)].map((m) => m[1]))
 }
 
 describe('temas', () => {
-  it('os dois temas definem exatamente os mesmos tokens', () => {
-    expect([...tokensDefinidos(dnd5e)].sort()).toEqual([...tokensDefinidos(flyrpg)].sort())
+  it('o tema de um sistema só troca tokens que existem no do portal', () => {
+    const doPortal = tokensDefinidos(flyrpg)
+    expect([...tokensDefinidos(dnd5e)].filter((t) => !doPortal.has(t))).toEqual([])
   })
 
   it('todo token que as telas usam existe em todos os temas', () => {
     const comuns = tokensDefinidos(tokens + componentes)
     for (const [arquivo, css] of Object.entries(TODO_CSS)) {
       for (const [, token] of css.matchAll(/var\((--ds-[a-z0-9-]+)/g)) {
-        for (const [tema, cssDoTema] of Object.entries(TEMAS)) {
-          const existe = comuns.has(token!) || tokensDefinidos(cssDoTema).has(token!)
-          expect(existe, `${token} (usado em ${arquivo}) falta no tema ${tema}`).toBe(true)
-        }
+        // Os temas de sistema herdam do portal, então basta existir lá
+        const existe = comuns.has(token!) || tokensDefinidos(flyrpg).has(token!)
+        expect(existe, `${token} (usado em ${arquivo}) não existe`).toBe(true)
       }
     }
   })
@@ -54,7 +52,7 @@ describe('temas', () => {
     for (const [arquivo, css] of Object.entries(TODO_CSS)) {
       if (arquivo.startsWith('styles/temas/') || arquivo === 'styles/fontes.css') continue
       expect(css, `cor fixa em ${arquivo}`).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i)
-      expect(css, `fonte fixa em ${arquivo}`).not.toMatch(/'(Inter|EB Garamond|Georgia|Barlow)'/)
+      expect(css, `fonte fixa em ${arquivo}`).not.toMatch(/'(Alegreya( Sans)?|Inter|EB Garamond|Georgia|Barlow)'/)
     }
   })
 
@@ -64,10 +62,17 @@ describe('temas', () => {
   })
 })
 
+/** Um sistema que não existe, com cor e letra próprias: prova que um novo entra só com um arquivo de tema. */
+const SISTEMA_INVENTADO = `
+[data-theme='inventado'] {
+  --ds-mesa: #101010; --ds-folha: #202020; --ds-tinta: #f0f0f0; --ds-acento: #c04000; --ds-mesa-botao: #c04000;
+  --ds-mesa-texto-fraco: #c0c0c0; --ds-fonte-titulo: 'Courier New', monospace; --ds-icone-traco: 3;
+}`
+
 describe('trocar o data-theme', () => {
   beforeAll(() => {
     const estilo = document.createElement('style')
-    estilo.textContent = [tokens, flyrpg, dnd5e, componentes, legado, base].join('\n')
+    estilo.textContent = [base, tokens, flyrpg, dnd5e, SISTEMA_INVENTADO, componentes].join('\n')
     document.head.appendChild(estilo)
   })
 
@@ -110,24 +115,20 @@ describe('trocar o data-theme', () => {
     render(<Componentes />)
 
     document.documentElement.dataset.theme = 'flyrpg'
-    const neutro = medir()
-    document.documentElement.dataset.theme = 'dnd5e'
-    const fantasia = medir()
+    const doPortal = medir()
+    document.documentElement.dataset.theme = 'inventado'
+    const outro = medir()
 
-    for (const medida of [neutro, fantasia]) {
+    for (const medida of [doPortal, outro]) {
       for (const [nome, valor] of Object.entries(medida)) {
         expect(valor, `${nome} ficou sem valor`).toBeTruthy()
         expect(valor, `${nome} não resolveu a variável`).not.toContain('var(')
       }
     }
-    expect(fantasia.botao).not.toBe(neutro.botao)
-    expect(fantasia.antigo).not.toBe(neutro.antigo)
-    expect(fantasia.folha).not.toBe(neutro.folha)
-    expect(fantasia.tinta).not.toBe(neutro.tinta)
-    expect(fantasia.etiqueta).not.toBe(neutro.etiqueta)
-    expect(fantasia.corpo).not.toBe(neutro.corpo)
-    expect(fantasia.titulo).toContain('EB Garamond')
-    expect(neutro.titulo).not.toContain('EB Garamond')
+    for (const nome of Object.keys(doPortal) as (keyof typeof doPortal)[]) {
+      expect(outro[nome], `${nome} não mudou com o tema`).not.toBe(doPortal[nome])
+    }
+    expect(outro.titulo).toContain('Courier New')
   })
 
   it('a tela liga o tema dela na raiz e devolve o neutro quando sai', () => {

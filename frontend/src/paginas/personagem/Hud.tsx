@@ -117,7 +117,7 @@ export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarM
         </dl>
       </header>
 
-      <div className={estilo.vitais}>
+      <div className={`ds-folha ${estilo.vitais}`}>
         <div className={estilo.pv}>
           {pv ? (
             <ControleDePv

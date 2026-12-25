@@ -2,7 +2,6 @@
 .pagina {
   display: grid;
   gap: var(--ds-5);
-  max-width: 960px;
 }
 
 .cabecalho {

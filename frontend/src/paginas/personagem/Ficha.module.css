@@ -3,7 +3,6 @@
 .folha {
   display: grid;
   gap: var(--ds-4);
-  margin-top: calc(-1 * var(--ds-4));
   padding: var(--ds-5);
   border-top-left-radius: 0;
 }
@@ -25,7 +24,7 @@
 .tituloDaLista {
   margin-bottom: var(--ds-1);
   padding-bottom: var(--ds-1);
-  border-bottom: var(--ds-traco) solid var(--ds-tinta);
+  border-bottom: var(--ds-traco) solid var(--ds-sup-texto);
 }
 
 /* Os ataques ficam embaixo das salvaguardas e da roda, ao lado das perícias */
@@ -59,7 +58,7 @@
 
 .hexagono polygon {
   fill: none;
-  stroke: var(--ds-tinta-fraca);
+  stroke: var(--ds-sup-fraco);
   stroke-width: 1.5;
   stroke-dasharray: 4 4;
   vector-effect: non-scaling-stroke;
@@ -73,12 +72,12 @@
   display: grid;
   justify-items: center;
   gap: 2px;
-  color: var(--ds-tinta);
+  color: var(--ds-sup-texto);
 }
 
 .rotuloDoCentro {
   font: 500 var(--ds-tam-pequeno) / 1.2 var(--ds-fonte-dados);
-  color: var(--ds-tinta-fraca);
+  color: var(--ds-sup-fraco);
 }
 
 .centro :global(.ds-numero) {
@@ -105,7 +104,7 @@
 .nota {
   font-size: var(--ds-tam-pequeno);
   font-weight: 600;
-  color: var(--ds-acento);
+  color: var(--ds-sup-perigo);
 }
 
 .legenda {
@@ -114,7 +113,7 @@
   align-items: center;
   gap: 6px;
   margin-top: var(--ds-2);
-  color: var(--ds-tinta-fraca);
+  color: var(--ds-sup-fraco);
   font-size: var(--ds-tam-mini);
 }
 
@@ -129,7 +128,7 @@
   justify-content: space-between;
   gap: var(--ds-2) var(--ds-4);
   padding-top: var(--ds-3);
-  border-top: 1px solid var(--ds-fio);
+  border-top: 1px solid var(--ds-sup-borda);
 }
 
 /* Tela média: a roda em cima, as duas listas lado a lado embaixo */

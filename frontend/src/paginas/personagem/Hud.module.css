@@ -18,13 +18,13 @@
 
 .nome {
   font: 600 var(--ds-tam-nome) / 1 var(--ds-fonte-titulo);
-  color: var(--ds-mesa-texto);
+  color: var(--ds-sup-texto);
   text-wrap: balance;
 }
 
 .quem {
   margin-top: var(--ds-2);
-  color: var(--ds-mesa-texto-fraco);
+  color: var(--ds-sup-fraco);
   font-size: var(--ds-tam-texto);
 }
 
@@ -39,7 +39,7 @@
 
 .ganhos {
   max-width: 60ch;
-  color: var(--ds-mesa-texto-fraco);
+  color: var(--ds-sup-fraco);
   font: 500 var(--ds-tam-pequeno) / 1.4 var(--ds-fonte-dados);
 }
 
@@ -53,7 +53,7 @@
 .recursos dt,
 .numeros dt {
   font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
-  color: var(--ds-mesa-texto-fraco);
+  color: var(--ds-sup-fraco);
 }
 
 .recursos dd {
@@ -62,7 +62,7 @@
   min-height: 28px;
   margin: 0;
   font-size: 1.25rem;
-  color: var(--ds-mesa-texto);
+  color: var(--ds-sup-texto);
 }
 
 .contadores {
@@ -90,12 +90,12 @@
   width: 11px;
   height: 11px;
   rotate: 45deg;
-  background: var(--ds-mesa-texto);
+  background: var(--ds-sup-texto);
 }
 
 .gema[data-gasta] {
   background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--ds-mesa-texto-fraco);
+  box-shadow: inset 0 0 0 1.5px var(--ds-sup-fraco);
 }
 
 .marcas {
@@ -107,20 +107,20 @@
 .marca {
   width: 10px;
   height: 10px;
-  border: var(--ds-traco) solid var(--ds-mesa-texto);
+  border: var(--ds-traco) solid var(--ds-sup-texto);
   border-radius: 50%;
 }
 
 .marca[data-cheia] {
-  background: var(--ds-mesa-texto);
+  background: var(--ds-sup-texto);
 }
 
 .marcas[data-perigo] .marca {
-  border-color: var(--ds-acento-claro);
+  border-color: var(--ds-sup-perigo);
 }
 
 .marcas[data-perigo] .marca[data-cheia] {
-  background: var(--ds-acento-claro);
+  background: var(--ds-sup-perigo);
 }
 
 /* ---------- Faixa fixa: PV, CA, iniciativa e deslocamento sempre à vista ---------- */
@@ -134,11 +134,8 @@
   align-items: center;
   gap: var(--ds-3) var(--ds-5);
   margin-bottom: var(--ds-5);
-  padding: var(--ds-3) var(--ds-4);
-  border: 1px solid var(--ds-mesa-borda);
-  border-radius: var(--ds-raio-caixa);
-  background: var(--ds-mesa-alta);
-  box-shadow: var(--ds-sombra-faixa);
+  padding: var(--ds-4) var(--ds-5);
+  box-shadow: var(--ds-moldura), var(--ds-sombra-faixa);
 }
 
 .pv {
@@ -148,7 +145,7 @@
 }
 
 .carregandoPv {
-  color: var(--ds-mesa-texto-fraco);
+  color: var(--ds-sup-fraco);
 }
 
 .morte {
@@ -156,7 +153,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-3);
-  color: var(--ds-acento-claro);
+  color: var(--ds-sup-perigo);
   font: 600 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
 }
 
@@ -172,7 +169,7 @@
   justify-items: center;
   gap: 4px;
   padding: 0 var(--ds-5);
-  border-left: 1px solid var(--ds-mesa-borda);
+  border-left: 1px solid var(--ds-sup-borda);
   text-align: center;
 }
 
@@ -182,7 +179,7 @@
 
 .numeros dd {
   margin: 0;
-  color: var(--ds-mesa-texto);
+  color: var(--ds-sup-texto);
 }
 
 .grande,
@@ -204,8 +201,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: var(--ds-mesa-funda);
-  stroke: var(--ds-mesa-texto);
+  fill: var(--ds-sup-campo);
+  stroke: var(--ds-sup-texto);
   stroke-width: 2;
 }
 
@@ -224,28 +221,28 @@
   border: 1px solid transparent;
   border-radius: var(--ds-raio);
   background: none;
-  color: var(--ds-mesa-texto);
+  color: var(--ds-sup-texto);
   cursor: pointer;
 }
 
 .rolavel:hover {
-  border-color: var(--ds-mesa-borda);
-  background: var(--ds-mesa-realce);
+  border-color: var(--ds-sup-borda);
+  background: var(--ds-sup-realce);
 }
 
 .rolavel:focus-visible {
-  outline: 2px solid var(--ds-acento-claro);
+  outline: 2px solid var(--ds-sup-acento);
   outline-offset: 2px;
 }
 
 .dado {
   width: 20px;
   height: 20px;
-  color: var(--ds-mesa-texto-fraco);
+  color: var(--ds-sup-fraco);
 }
 
 .rolavel:hover .dado {
-  color: var(--ds-mesa-texto);
+  color: var(--ds-sup-texto);
 }
 
 .lado {
@@ -264,7 +261,7 @@
 }
 
 .aviso {
-  color: var(--ds-mesa-texto);
+  color: var(--ds-sup-texto);
   font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
   text-align: right;
 }
@@ -272,12 +269,12 @@
 /* "Salvo": discreto, só pra dar a certeza de que a mudança ficou */
 .salvo {
   min-height: 1.3em;
-  color: var(--ds-mesa-texto-fraco);
+  color: var(--ds-sup-fraco);
   font: 500 var(--ds-tam-mini) / 1.3 var(--ds-fonte-dados);
 }
 
 .salvo[data-situacao='erro'] {
-  color: var(--ds-acento-claro);
+  color: var(--ds-sup-perigo);
   font-weight: 600;
 }
 

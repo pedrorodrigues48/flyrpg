@@ -1,7 +1,6 @@
 .pagina {
   display: grid;
   gap: 18px;
-  max-width: 920px;
 }
 
 /* A sequência de passos, numerada porque é uma ordem de verdade */
@@ -19,16 +18,16 @@
   align-items: center;
   gap: 8px;
   padding: 6px 12px 6px 6px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: var(--painel);
-  color: var(--texto);
-  font: 600 0.9375rem / 1 var(--fonte);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-fundo);
+  color: var(--ds-sup-texto);
+  font: 600 0.9375rem / 1 var(--ds-fonte-dados);
   cursor: pointer;
 }
 
 .botaoDoPasso:disabled {
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
   cursor: not-allowed;
 }
 
@@ -38,30 +37,30 @@
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  background: var(--painel-alto);
-  font: 800 1rem / 1 var(--fonte-titulo);
+  background: var(--ds-sup-realce);
+  font: 800 1rem / 1 var(--ds-fonte-dados);
 }
 
 .botaoDoPasso[aria-current='step'] {
-  border-color: var(--acao);
-  background: var(--acao-fundo);
-  color: var(--acao-forte);
+  border-color: var(--ds-sup-acento);
+  background: var(--ds-sup-acento-fundo);
+  color: var(--ds-sup-acento-forte);
 }
 
 .botaoDoPasso[aria-current='step'] .numeroDoPasso {
-  background: var(--acao);
-  color: var(--sobre-acao);
+  background: var(--ds-sup-acento);
+  color: var(--ds-sup-sobre-botao);
 }
 
 .botaoDoPasso[data-pronto] .numeroDoPasso {
-  background: var(--vida-fundo);
-  color: var(--vida);
+  background: var(--ds-sup-realce);
+  color: var(--ds-sup-pv-cheio);
 }
 
 .conteudo {
   display: grid;
   gap: 18px;
-  border: 1px solid var(--linha);
+  border: 1px solid var(--ds-sup-borda);
 }
 
 .passo {
@@ -91,8 +90,8 @@
   row-gap: 2px;
   align-content: start;
   padding: 12px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
   cursor: pointer;
 }
 
@@ -106,22 +105,22 @@
 }
 
 .opcao:hover {
-  border-color: var(--acao);
+  border-color: var(--ds-sup-acento);
 }
 
 .opcao[data-escolhida] {
-  border: 2px solid var(--acao);
+  border: 2px solid var(--ds-sup-acento);
   padding: 11px;
-  background: var(--acao-fundo);
+  background: var(--ds-sup-acento-fundo);
 }
 
 .opcao:has(input:focus-visible) {
-  outline: 3px solid var(--acao);
+  outline: 3px solid var(--ds-sup-acento);
   outline-offset: 2px;
 }
 
 .nomeDaOpcao {
-  font: 800 1.5rem / 1.1 var(--fonte-titulo);
+  font: 800 1.5rem / 1.1 var(--ds-fonte-dados);
 }
 
 .rolar {
@@ -144,14 +143,14 @@
   justify-items: center;
   min-width: 84px;
   padding: 8px;
-  border: 1px solid var(--acao);
-  border-radius: var(--raio);
+  border: 1px solid var(--ds-sup-acento);
+  border-radius: var(--ds-raio);
   font-size: 0.8125rem;
 }
 
 .rolados :global(.numero) {
   font-size: 2.25rem;
-  color: var(--acao);
+  color: var(--ds-sup-acento);
 }
 
 .tabelaDeAtributos {
@@ -162,13 +161,13 @@
 .tabelaDeAtributos th,
 .tabelaDeAtributos td {
   padding: 8px 10px;
-  border-bottom: 1px solid var(--linha-fraca);
+  border-bottom: 1px solid var(--ds-sup-borda);
   text-align: left;
 }
 
 .tabelaDeAtributos thead th {
   font-size: 0.875rem;
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
   font-weight: 600;
 }
 
@@ -197,8 +196,8 @@
   gap: 8px 18px;
   margin: 0;
   padding: 14px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
 }
 
 .equipamento {
@@ -207,8 +206,8 @@
   min-width: 0;
   margin: 0;
   padding: 14px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
 }
 
 .equipamento legend {
@@ -248,7 +247,7 @@
 }
 
 .pericias label:has(input:disabled) {
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
   cursor: not-allowed;
 }
 
@@ -271,7 +270,7 @@
   display: grid;
   gap: 12px;
   padding-top: 18px;
-  border-top: 1px dashed var(--linha);
+  border-top: 1px dashed var(--ds-sup-borda);
 }
 
 .botoes {

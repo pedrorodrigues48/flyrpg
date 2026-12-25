@@ -1,41 +1,36 @@
 /*
-  Componentes do FlyRPG. Todos leem as variáveis --ds-sup-*, então funcionam
-  tanto na mesa (escura) quanto dentro de .ds-folha (a ficha).
+  Componentes do FlyRPG. Todos leem as variáveis --ds-sup-* (tokens.css), então funcionam
+  tanto direto na mesa quanto dentro de um painel de pergaminho.
   Nenhum tem cor, fonte ou borda própria: tudo vem do tema ativo (styles/temas).
 */
 
-/* ---------- Superfícies ---------- */
+/* ---------- Superfícies ----------
+   O painel de pergaminho: a borda e a moldura do tema fazem a linha dupla de tinta. */
 
-.ds-folha {
-  --ds-sup-fundo: var(--ds-folha);
-  --ds-sup-texto: var(--ds-tinta);
-  --ds-sup-fraco: var(--ds-tinta-fraca);
-  --ds-sup-borda: var(--ds-fio);
-  --ds-sup-campo: var(--ds-folha-campo);
-  --ds-sup-realce: var(--ds-folha-realce);
-  --ds-sup-acento: var(--ds-acento);
-  /* Os botões antigos (.botao) que caem aqui dentro também ficam no acento escuro */
-  --cor-da-acao: var(--ds-acento);
-  --sobre-cor: var(--ds-sobre-acento);
+.ds-folha,
+.folha,
+dialog {
+  border: 1px solid var(--ds-borda-painel);
+  border-radius: var(--ds-raio-painel);
   background-color: var(--ds-folha);
   background-image: var(--ds-textura-folha);
+  box-shadow: var(--ds-moldura);
   color: var(--ds-tinta);
-  border-radius: var(--ds-raio-caixa);
   font-family: var(--ds-fonte-dados);
 }
 
-/* Um diálogo aberto de dentro da ficha volta a ser mesa (ele flutua por cima da tela) */
-.ds-folha dialog {
-  --ds-sup-fundo: var(--ds-mesa-alta);
-  --ds-sup-texto: var(--ds-mesa-texto);
-  --ds-sup-fraco: var(--ds-mesa-texto-fraco);
-  --ds-sup-borda: var(--ds-mesa-borda);
-  --ds-sup-campo: var(--ds-mesa-funda);
-  --ds-sup-realce: var(--ds-mesa-realce);
-  --ds-sup-acento: var(--ds-acento-claro);
-  font-family: var(--ds-fonte-dados);
+/* Um painel dentro de outro não repete a moldura */
+:is(.ds-folha, .folha, dialog) :is(.ds-folha, .folha) {
+  border-color: var(--ds-fio);
+  background-image: none;
+  box-shadow: none;
 }
 
+.folha {
+  padding: var(--ds-5);
+}
+
+::selection,
 .ds-folha ::selection {
   background: var(--ds-acento);
   color: var(--ds-sobre-acento);
@@ -70,9 +65,8 @@ fieldset {
 .ds-numero {
   font-family: var(--ds-fonte-dados);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
   line-height: 1;
-  letter-spacing: -0.02em;
 }
 
 /* ---------- Botão ---------- */
@@ -82,25 +76,25 @@ fieldset {
   align-items: center;
   justify-content: center;
   gap: var(--ds-2);
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 var(--ds-4);
-  border: var(--ds-traco) solid var(--ds-acento);
+  border: var(--ds-traco) solid var(--ds-sup-botao);
   border-radius: var(--ds-raio);
-  background: var(--ds-acento);
-  color: var(--ds-sobre-acento);
-  font: 600 var(--ds-tam-texto) / 1 var(--ds-fonte-dados);
+  background: var(--ds-sup-botao);
+  color: var(--ds-sup-sobre-botao);
+  font: 700 var(--ds-tam-texto) / 1 var(--ds-fonte-dados);
   text-decoration: none;
   cursor: pointer;
   transition: background-color 120ms ease-out, border-color 120ms ease-out;
 }
 
 .ds-botao:hover {
-  border-color: var(--ds-acento-forte);
-  background: var(--ds-acento-forte);
+  border-color: var(--ds-sup-botao-forte);
+  background: var(--ds-sup-botao-forte);
 }
 
 .ds-botao--contorno {
-  border-color: var(--ds-sup-borda);
+  border-color: var(--ds-sup-texto);
   background: transparent;
   color: var(--ds-sup-texto);
 }
@@ -110,16 +104,16 @@ fieldset {
   background: var(--ds-sup-realce);
 }
 
-/* Perigo: o mesmo acento, só no contorno, para não competir com a ação principal */
+/* Perigo: vermelho e só no contorno, para não competir com a ação principal */
 .ds-botao--perigo {
-  border-color: var(--ds-sup-acento);
+  border-color: var(--ds-sup-perigo);
   background: transparent;
-  color: var(--ds-sup-acento);
+  color: var(--ds-sup-perigo);
 }
 
 .ds-botao--perigo:hover {
-  border-color: var(--ds-sup-acento);
-  background: var(--ds-sup-realce);
+  border-color: var(--ds-sup-perigo);
+  background: var(--ds-sup-perigo-fundo);
 }
 
 .ds-botao--pequeno {
@@ -152,15 +146,15 @@ fieldset {
 }
 
 .ds-campo > span {
-  font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+  font: 700 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
   color: var(--ds-sup-fraco);
 }
 
 .ds-campo :is(input, select, textarea) {
   width: 100%;
-  min-height: 38px;
+  min-height: 40px;
   padding: var(--ds-2) var(--ds-3);
-  border: 1px solid var(--ds-sup-borda);
+  border: 1px solid var(--ds-sup-contorno);
   border-radius: var(--ds-raio);
   background: var(--ds-sup-campo);
   color: var(--ds-sup-texto);
@@ -207,9 +201,8 @@ fieldset {
 .ds-atributo__modificador {
   font-size: var(--ds-tam-numero-grande);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
   line-height: 1;
-  letter-spacing: -0.02em;
 }
 
 .ds-atributo__valor {
@@ -223,7 +216,7 @@ fieldset {
   border-radius: 999px;
   background: var(--ds-sup-fundo);
   font: 600 var(--ds-tam-pequeno) / 1 var(--ds-fonte-dados);
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
 }
 
 /* ---------- Linha de bônus (salvaguarda, perícia) ----------
@@ -305,7 +298,7 @@ fieldset {
 
 .ds-bonus__valor {
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
   text-align: right;
 }
 
@@ -373,6 +366,6 @@ input.ds-marca:focus-visible {
 
   .ds-botao--pequeno,
   .botao-pequeno {
-    min-height: 40px;
+    min-height: 44px;
   }
 }

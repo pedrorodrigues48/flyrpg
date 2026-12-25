@@ -1,18 +1,23 @@
 /*
-  Tokens que valem para todos os temas: a escala de espaços e de tamanhos de letra.
+  O que vale para todos os temas: a escala de espaços, a de letras e as superfícies.
   Cor, fonte, borda, sombra, textura e traço dos ícones mudam com o tema: ficam em temas/.
-  Os nomes são de função, não de cor: --ds-mesa é o fundo da tela, --ds-folha é a ficha,
-  --ds-acento é a única cor de destaque. Cada tema decide como eles são.
+
+  As telas usam as variáveis --ds-sup-* ("sup" de superfície): elas dizem a função (texto, borda,
+  perigo...) e cada superfície dá o valor. Direto no fundo valem as da mesa; dentro de um painel
+  (.ds-folha, .folha ou um diálogo), as do pergaminho. Assim o mesmo componente serve nos dois.
 */
 :root {
   /* Tamanhos de letra */
-  --ds-tam-mini: 0.75rem;
-  --ds-tam-pequeno: 0.8125rem;
-  --ds-tam-texto: 0.9375rem;
-  --ds-tam-titulo: 1.375rem;
+  --ds-tam-mini: 0.8125rem;
+  --ds-tam-pequeno: 0.9375rem;
+  --ds-tam-texto: 1.0625rem;
+  --ds-tam-titulo: 1.5rem;
   --ds-tam-nome: 2.75rem;
-  --ds-tam-numero: 1.5rem;
-  --ds-tam-numero-grande: 2.125rem;
+  --ds-tam-numero: 1.625rem;
+  --ds-tam-numero-grande: 2.25rem;
+
+  /* tabular-nums numa caixa alinha os números dela em colunas */
+  --ds-numeros: ;
 
   /* Espaços: passos de 4px */
   --ds-1: 4px;
@@ -22,14 +27,62 @@
   --ds-5: 24px;
   --ds-6: 32px;
 
-  /* A superfície padrão é a mesa; .ds-folha troca estas. */
+  /* O menu do pé da tela no celular; no computador não existe */
+  --altura-do-menu: 0px;
+
   --ds-sup-fundo: var(--ds-mesa);
   --ds-sup-texto: var(--ds-mesa-texto);
   --ds-sup-fraco: var(--ds-mesa-texto-fraco);
   --ds-sup-borda: var(--ds-mesa-borda);
+  --ds-sup-contorno: var(--ds-mesa-borda);
   --ds-sup-campo: var(--ds-mesa-funda);
   --ds-sup-realce: var(--ds-mesa-realce);
   --ds-sup-acento: var(--ds-acento-claro);
+  --ds-sup-acento-forte: var(--ds-acento-mais-claro);
+  --ds-sup-acento-fundo: var(--ds-acento-fundo);
+  --ds-sup-botao: var(--ds-mesa-botao);
+  --ds-sup-botao-forte: var(--ds-mesa-botao-forte);
+  --ds-sup-sobre-botao: var(--ds-mesa-sobre-botao);
+  --ds-sup-perigo: var(--ds-perigo);
+  --ds-sup-perigo-fundo: var(--ds-perigo-fundo);
+  --ds-sup-pv-cheio: var(--ds-pv-cheio);
+  --ds-sup-pv-baixo: var(--ds-pv-baixo);
+  --ds-sup-pv-critico: var(--ds-pv-critico);
+  --ds-sup-pv-temporario: var(--ds-pv-temporario);
+  --ds-sup-ouro: var(--ds-ouro);
+}
+
+.ds-folha,
+.folha,
+dialog {
+  --ds-sup-fundo: var(--ds-folha);
+  --ds-sup-texto: var(--ds-tinta);
+  --ds-sup-fraco: var(--ds-tinta-fraca);
+  --ds-sup-borda: var(--ds-fio);
+  --ds-sup-contorno: var(--ds-contorno);
+  --ds-sup-campo: var(--ds-folha-campo);
+  --ds-sup-realce: var(--ds-folha-realce);
+  --ds-sup-acento: var(--ds-acento);
+  --ds-sup-acento-forte: var(--ds-acento-forte);
+  --ds-sup-acento-fundo: var(--ds-folha-acento-fundo);
+  --ds-sup-botao: var(--ds-acento);
+  --ds-sup-botao-forte: var(--ds-acento-forte);
+  --ds-sup-sobre-botao: var(--ds-sobre-acento);
+  --ds-sup-perigo: var(--ds-folha-perigo);
+  --ds-sup-perigo-fundo: var(--ds-folha-perigo-fundo);
+  --ds-sup-pv-cheio: var(--ds-folha-pv-cheio);
+  --ds-sup-pv-baixo: var(--ds-folha-pv-baixo);
+  --ds-sup-pv-critico: var(--ds-folha-pv-critico);
+  --ds-sup-pv-temporario: var(--ds-folha-pv-temporario);
+  --ds-sup-ouro: var(--ds-folha-ouro);
+  /* O pergaminho é claro de dia e de noite: listas e caixas do navegador também */
+  color-scheme: light;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --altura-do-menu: calc(60px + env(safe-area-inset-bottom));
+  }
 }
 
 /* O tamanho da letra que a pessoa escolheu: todos os tamanhos são em rem, então crescem juntos */

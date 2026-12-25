@@ -32,8 +32,8 @@ export function MinhaConta() {
 }
 
 const MODOS: { valor: Modo; nome: string }[] = [
-  { valor: 'escuro', nome: 'Escuro' },
-  { valor: 'claro', nome: 'Claro, pergaminho' },
+  { valor: 'claro', nome: 'Dia' },
+  { valor: 'escuro', nome: 'Noite' },
 ]
 const LETRAS: { valor: Letra; nome: string }[] = [
   { valor: 'normal', nome: 'Normal' },

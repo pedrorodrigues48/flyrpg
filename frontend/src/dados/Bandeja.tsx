@@ -58,7 +58,7 @@ export function Bandeja() {
   const modoAplicado = modoPara(expressao, bandeja.modo)
 
   return (
-    <section className={estilo.bandeja} aria-labelledby="titulo-dados">
+    <section className={`ds-folha ${estilo.bandeja}`} aria-labelledby="titulo-dados">
       <h2 id="titulo-dados" className={estilo.titulo}>
         Dados
       </h2>
@@ -179,7 +179,7 @@ function useVisivel(ref: RefObject<HTMLElement | null>): boolean {
  */
 function Boiando({ rolagem }: { rolagem: Rolagem }) {
   return (
-    <div key={rolagem.id} className={`${estilo.boiando} ${estilo.assentar}`} aria-hidden="true">
+    <div key={rolagem.id} className={`ds-folha ${estilo.boiando} ${estilo.assentar}`} aria-hidden="true">
       <span className={`numero ${estilo.totalBoiando} ${rolagem.umNatural ? estilo.falha : ''}`}>{rolagem.total}</span>
       <span>
         <strong>{rolagem.descricao ?? rolagem.expressao}</strong>

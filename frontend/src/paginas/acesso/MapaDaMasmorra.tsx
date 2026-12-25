@@ -1,8 +1,8 @@
 /** O minimapa de uma masmorra, como num jogo (cada casa = 24px). */
 export function MapaDaMasmorra({ className }: { className?: string }) {
-  const parede = { fill: 'var(--painel)', stroke: 'var(--acao)', strokeWidth: 2, strokeLinejoin: 'round' as const }
-  const porta = { fill: 'var(--fundo)', stroke: 'var(--acao)', strokeWidth: 2 }
-  const numero = { fill: 'var(--texto-fraco)', fontFamily: 'var(--fonte-titulo)', fontWeight: 800, fontSize: 22 }
+  const parede = { fill: 'var(--ds-sup-fundo)', stroke: 'var(--ds-sup-acento)', strokeWidth: 2, strokeLinejoin: 'round' as const }
+  const porta = { fill: 'var(--ds-sup-fundo)', stroke: 'var(--ds-sup-acento)', strokeWidth: 2 }
+  const numero = { fill: 'var(--ds-sup-fraco)', fontFamily: 'var(--ds-fonte-dados)', fontWeight: 800, fontSize: 22 }
   return (
     <svg className={className} viewBox="0 0 480 360" role="img" aria-label="Mapa de uma masmorra com quatro salas">
       {/* corredores primeiro, as salas por cima escondem as emendas */}
@@ -22,7 +22,7 @@ export function MapaDaMasmorra({ className }: { className?: string }) {
         [324, 120],
         [384, 120],
       ].map(([x, y]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width="12" height="12" fill="var(--linha)" />
+        <rect key={`${x}-${y}`} x={x} y={y} width="12" height="12" fill="var(--ds-sup-borda)" />
       ))}
       {/* portas */}
       <rect x="99" y="210" width="18" height="12" {...porta} />
@@ -30,9 +30,9 @@ export function MapaDaMasmorra({ className }: { className?: string }) {
       <rect x="210" y="75" width="12" height="18" {...porta} />
       <rect x="363" y="234" width="18" height="12" {...porta} />
       {/* escada descendo na entrada */}
-      <path d="M60 288h36M60 276h36M60 264h36M60 252h36" stroke="var(--linha)" strokeWidth="2" />
+      <path d="M60 288h36M60 276h36M60 264h36M60 252h36" stroke="var(--ds-sup-borda)" strokeWidth="2" />
       {/* o tesouro marcado em âmbar, a cor dos dados */}
-      <path d="M414 282l20 20M434 282l-20 20" stroke="var(--dado)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M414 282l20 20M434 282l-20 20" stroke="var(--ds-sup-texto)" strokeWidth="4" strokeLinecap="round" />
       <text x="128" y="300" {...numero}>1</text>
       <text x="36" y="76" {...numero}>2</text>
       <text x="300" y="52" {...numero}>3</text>

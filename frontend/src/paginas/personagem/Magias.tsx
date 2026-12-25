@@ -128,7 +128,7 @@ function Grimorio(props: {
           ))}
         </div>
       )}
-      <dl className={estilo.numeros}>
+      <dl className={`ds-folha ${estilo.numeros}`}>
         <div>
           <dt>Atributo</dt>
           <dd>{infoDoAtributo(magias.atributo).nome}</dd>

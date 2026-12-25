@@ -50,9 +50,9 @@
 }
 
 .dia[data-hoje] {
-  border-color: var(--ds-acento);
-  background: var(--ds-acento);
-  color: var(--ds-sobre-acento);
+  border-color: var(--ds-sup-acento);
+  background: var(--ds-sup-acento);
+  color: var(--ds-sup-sobre-botao);
   font-weight: 700;
 }
 

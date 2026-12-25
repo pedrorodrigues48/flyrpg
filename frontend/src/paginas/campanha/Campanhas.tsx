@@ -3,14 +3,12 @@ import { Link, useNavigate } from 'react-router'
 import { campanhas } from '../../api/fly'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
-import { temaDoSistema, useTema } from '../../tema/tema'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './Campanha.module.css'
 
 /** As campanhas de quem está logado e o formulário para começar uma. */
 export function Campanhas() {
   const lista = useCarregar(campanhas.listar, 'campanhas')
-  useTema(temaDoSistema('DND_5E'))
 
   return (
     <div className={estilo.pagina}>

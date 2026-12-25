@@ -7,33 +7,38 @@
   display: flex;
   gap: 2px;
   overflow-x: auto;
-  border-bottom: 2px solid var(--ds-folha);
   scrollbar-width: none;
 }
 
 .abas a {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: 0;
   flex: none;
   padding: var(--ds-2) var(--ds-4);
   border-radius: var(--ds-raio-caixa) var(--ds-raio-caixa) 0 0;
-  color: var(--ds-mesa-texto-fraco);
+  color: var(--ds-sup-fraco);
   font: 600 var(--ds-tam-texto) / 1.4 var(--ds-fonte-dados);
   text-decoration: none;
   transition: color 120ms ease-out, background-color 120ms ease-out;
 }
 
 .abas a:hover {
-  background: var(--ds-mesa-alta);
-  color: var(--ds-mesa-texto);
+  background: var(--ds-sup-realce);
+  color: var(--ds-sup-texto);
 }
 
 .abas .abaAtiva,
 .abas .abaAtiva:hover {
+  border-color: var(--ds-borda-painel);
   background: var(--ds-folha);
   color: var(--ds-tinta);
 }
 
 .abas a:focus-visible {
-  outline: 2px solid var(--ds-acento-claro);
+  outline: 2px solid var(--ds-sup-acento);
   outline-offset: -2px;
 }
 
@@ -48,14 +53,12 @@
   display: grid;
   gap: 18px;
   min-width: 0;
-  padding-top: var(--ds-4);
 }
 
 /* A bandeja gruda logo abaixo da faixa de PV, CA e iniciativa */
 .lateral {
   position: sticky;
   top: 96px;
-  margin-top: var(--ds-4);
 }
 
 @media (max-width: 1080px) {
@@ -77,6 +80,11 @@
   }
 
   .abas a {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: 0;
     display: grid;
     place-items: center;
     min-height: 44px;

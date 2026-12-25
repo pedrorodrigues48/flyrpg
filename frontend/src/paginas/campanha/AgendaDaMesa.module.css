@@ -27,7 +27,7 @@
 }
 
 .celula input {
-  accent-color: var(--ds-acento);
+  accent-color: var(--ds-sup-acento);
 }
 
 .celula label {
@@ -56,7 +56,7 @@
 }
 
 .melhor {
-  outline: 2px solid var(--ds-acento);
+  outline: 2px solid var(--ds-sup-acento);
   outline-offset: -2px;
 }
 

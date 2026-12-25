@@ -20,7 +20,7 @@
   align-items: baseline;
   justify-content: space-between;
   padding-bottom: var(--ds-1);
-  border-bottom: var(--ds-traco) solid var(--ds-tinta);
+  border-bottom: var(--ds-traco) solid var(--ds-sup-texto);
 }
 
 .ataque {
@@ -77,12 +77,12 @@
 
 .bonus {
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
   text-align: right;
 }
 
 .dano {
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
 }
 
 .extras {
@@ -129,7 +129,7 @@
 }
 
 .aviso {
-  color: var(--ds-acento);
+  color: var(--ds-sup-perigo);
   font-weight: 600;
 }
 
@@ -143,11 +143,11 @@
 
 .resultado b {
   font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
 }
 
 .resultado strong {
-  color: var(--ds-acento);
+  color: var(--ds-sup-acento);
 }
 
 .destruicao {

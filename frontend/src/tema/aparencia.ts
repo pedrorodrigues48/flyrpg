@@ -6,7 +6,7 @@ export type Letra = 'normal' | 'grande' | 'maior'
 export type Aparencia = { modo: Modo; letra: Letra; atalhos: boolean }
 
 const CHAVE = 'flyrpg.aparencia'
-const PADRAO: Aparencia = { modo: 'escuro', letra: 'normal', atalhos: true }
+const PADRAO: Aparencia = { modo: 'claro', letra: 'normal', atalhos: true }
 
 let atual = PADRAO
 const ouvintes = new Set<() => void>()
@@ -16,6 +16,9 @@ function aplicar() {
   const raiz = document.documentElement
   raiz.dataset.modo = atual.modo
   raiz.dataset.letra = atual.letra
+  // A barra do navegador e a do app instalado acompanham o topo da página
+  const cor = getComputedStyle(raiz).getPropertyValue('--ds-mesa-funda').trim()
+  if (cor) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cor)
 }
 
 /** Chamado uma vez, antes da primeira tela. */

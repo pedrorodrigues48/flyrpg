@@ -66,7 +66,7 @@
 
 .restam {
   grid-row: 2;
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
 }
 
 .restam b {

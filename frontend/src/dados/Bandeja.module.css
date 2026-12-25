@@ -1,13 +1,8 @@
 .bandeja {
-  /* A bandeja é o assunto "dados": o botão Rolar e os destaques ficam âmbar */
-  --cor-da-acao: var(--dado);
   display: grid;
   gap: 18px;
   align-content: start;
-  background: var(--painel);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  padding: 18px;
+  padding: var(--ds-5);
 }
 
 .titulo {
@@ -25,8 +20,8 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   padding: 0;
-  border: 1px solid var(--dado);
-  border-radius: var(--raio);
+  border: 1px solid var(--ds-sup-texto);
+  border-radius: var(--ds-raio);
   overflow: hidden;
 }
 
@@ -37,12 +32,12 @@
   padding: 8px 2px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--dado);
+  color: var(--ds-sup-texto);
   cursor: pointer;
 }
 
 .modos label + label {
-  border-left: 1px solid var(--dado);
+  border-left: 1px solid var(--ds-sup-texto);
 }
 
 .modos input {
@@ -51,13 +46,13 @@
 }
 
 .modos label:has(input:focus-visible) {
-  outline: 3px solid var(--dado);
+  outline: 3px solid var(--ds-sup-texto);
   outline-offset: -3px;
 }
 
 .modoAtivo {
-  background: var(--dado);
-  color: var(--sobre-acao) !important;
+  background: var(--ds-sup-texto);
+  color: var(--ds-sup-sobre-botao) !important;
 }
 
 /* Cada dado ocupa o que o nome dele pede: o d100 é mais largo que o d4 */
@@ -72,18 +67,18 @@
   min-width: 2.25em;
   padding: 0 2px;
   min-height: 40px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: var(--painel-alto);
-  color: var(--texto);
-  font: 700 0.9375rem / 1 var(--fonte-titulo);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-realce);
+  color: var(--ds-sup-texto);
+  font: 700 0.9375rem / 1 var(--ds-fonte-dados);
   cursor: pointer;
 }
 
 .atalho:hover {
-  border-color: var(--dado);
-  background: var(--dado-fundo);
-  color: var(--dado);
+  border-color: var(--ds-sup-texto);
+  background: var(--ds-sup-realce);
+  color: var(--ds-sup-texto);
 }
 
 .formulario {
@@ -94,8 +89,8 @@
 .resultado {
   display: block;
   min-height: 150px;
-  border-top: 1px dashed var(--linha);
-  border-bottom: 1px dashed var(--linha);
+  border-top: 1px dashed var(--ds-sup-borda);
+  border-bottom: 1px dashed var(--ds-sup-borda);
   padding: 12px 0;
 }
 
@@ -111,25 +106,25 @@
   place-items: center;
   min-width: 1.2em;
   font-size: 5.5rem;
-  color: var(--dado);
+  color: var(--ds-sup-texto);
 }
 
 /* O 20 natural ganha um anel dourado que brilha */
 .critico {
   width: 1.45em;
   height: 1.45em;
-  border: 4px solid var(--ds-ouro);
+  border: 4px solid var(--ds-sup-ouro);
   border-radius: 50%;
   font-size: 4.25rem;
-  color: var(--ds-ouro);
+  color: var(--ds-sup-ouro);
   animation:
     aparecerTotal 1s both,
     brilhar 1.4s ease-out 1s both;
 }
 
 .falha {
-  color: var(--dano) !important;
-  border-color: var(--dano);
+  color: var(--ds-sup-perigo) !important;
+  border-color: var(--ds-sup-perigo);
 }
 
 /* O 1 natural treme assim que o dado para */
@@ -141,11 +136,11 @@
 
 .selo {
   font-weight: 700;
-  color: var(--ds-ouro);
+  color: var(--ds-sup-ouro);
 }
 
 .selo.falha {
-  color: var(--dano) !important;
+  color: var(--ds-sup-perigo) !important;
 }
 
 .legenda {
@@ -168,20 +163,20 @@
   min-width: 30px;
   height: 30px;
   padding: 0 4px;
-  border: 1px solid var(--dado);
-  border-radius: var(--raio);
-  font: 800 1.125rem / 1 var(--fonte-titulo);
-  color: var(--dado);
+  border: 1px solid var(--ds-sup-texto);
+  border-radius: var(--ds-raio);
+  font: 800 1.125rem / 1 var(--ds-fonte-dados);
+  color: var(--ds-sup-texto);
 }
 
 .descartado {
-  border-color: var(--linha);
-  color: var(--texto-fraco);
+  border-color: var(--ds-sup-borda);
+  color: var(--ds-sup-fraco);
   text-decoration: line-through;
 }
 
 .bonus {
-  font: 800 1.25rem / 1 var(--fonte-titulo);
+  font: 800 1.25rem / 1 var(--ds-fonte-dados);
   margin-right: 6px;
 }
 
@@ -199,13 +194,13 @@
   align-items: baseline;
   gap: 8px;
   padding: 5px 0;
-  border-bottom: 1px solid var(--linha-fraca);
+  border-bottom: 1px solid var(--ds-sup-borda);
   font-size: 0.9375rem;
 }
 
 .totalPequeno {
   font-size: 1.5rem;
-  color: var(--dado);
+  color: var(--ds-sup-texto);
   text-align: right;
 }
 
@@ -221,10 +216,10 @@
 
 .teclas kbd {
   padding: 0 0.35em;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
   font: inherit;
-  color: var(--texto);
+  color: var(--ds-sup-texto);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -247,9 +242,9 @@
     position: fixed;
     z-index: 6;
     right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    bottom: calc(12px + max(var(--altura-do-menu), env(safe-area-inset-bottom)));
     display: inline-flex;
-    box-shadow: var(--sombra);
+    box-shadow: var(--ds-sombra);
   }
 }
 
@@ -268,7 +263,7 @@
   position: fixed;
   z-index: 10;
   left: 50%;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  bottom: calc(12px + max(var(--altura-do-menu), env(safe-area-inset-bottom)));
   width: min(440px, calc(100vw - 24px));
   translate: -50% 0;
   display: grid;
@@ -276,16 +271,16 @@
   align-items: center;
   gap: 12px;
   padding: 8px 14px;
-  background: var(--painel);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  box-shadow: var(--sombra);
+  background: var(--ds-sup-fundo);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  box-shadow: var(--ds-sombra);
   pointer-events: none;
 }
 
 .totalBoiando {
   font-size: 2.75rem;
-  color: var(--dado);
+  color: var(--ds-sup-texto);
 }
 
 /* O dado gira por 1 segundo e o total só aparece quando ele para */
@@ -321,11 +316,11 @@
   }
   35% {
     box-shadow:
-      0 0 28px 6px var(--ds-ouro),
-      inset 0 0 18px var(--ds-ouro);
+      0 0 28px 6px var(--ds-sup-ouro),
+      inset 0 0 18px var(--ds-sup-ouro);
   }
   100% {
-    box-shadow: 0 0 10px 1px var(--ds-ouro);
+    box-shadow: 0 0 10px 1px var(--ds-sup-ouro);
   }
 }
 

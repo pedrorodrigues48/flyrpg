@@ -1,91 +1,31 @@
 /*
-  Tema D&D 5e: fantasia. A mesa é escura e quente (grafite puxando pro marrom),
-  a ficha é pergaminho com tinta escura, os títulos são serifados de livro
-  e o único acento é o vermelho-sangue.
+  Tema do D&D 5e. Parte do tema do FlyRPG (flyrpg.css) e só escreve o que é do sistema:
+  a folha da ficha, o lacre das cartas e as cores da heráldica dos brasões.
+  Um sistema novo copia este arquivo, troca data-theme e escreve por cima o que quiser
+  (cores, letras, formas, enfeites); as telas do portal não mudam.
 */
 [data-theme='dnd5e'] {
-  color-scheme: dark;
-
-  /* A mesa: superfícies escuras e quentes */
-  --ds-mesa-funda: #141210;
-  --ds-mesa: #1b1815;
-  --ds-mesa-alta: #25211d;
-  --ds-mesa-realce: #2f2a25;
-  --ds-mesa-borda: #3d362f;
-  --ds-mesa-borda-fraca: #2b2621;
-  --ds-mesa-texto: #ede4d3;
-  --ds-mesa-texto-fraco: #ab9f8c;
-
-  /* A folha: pergaminho e tinta */
-  --ds-papel: #ffffff; /* a folha da impressora */
-  --ds-folha: #eee5d1;
-  --ds-folha-campo: #f7f1e3;
-  --ds-folha-realce: #e3d6bc;
-  --ds-tinta: #2b221b;
-  --ds-tinta-fraca: #67594a;
-  --ds-fio: #c7b592;
-
-  /* O único acento: vermelho-sangue. O escuro vai no pergaminho; o claro, na mesa. */
-  --ds-acento: #9b2a26;
-  --ds-acento-forte: #7d1f1b;
-  --ds-acento-claro: #e66f64;
-  --ds-acento-mais-claro: #f08a80;
-  --ds-acento-fundo: #3a1d19;
-  --ds-sobre-acento: #f7f1e3;
-
-  /* As exceções ao acento único: a barra de PV muda de cor com o PV, e o 20 natural brilha dourado */
-  --ds-pv-cheio: #7fb069;
-  --ds-pv-baixo: #e0a43a;
-  --ds-pv-critico: var(--ds-acento-claro);
-  --ds-pv-temporario: #c9bfa8;
-  --ds-ouro: #e8b84a;
-
-  /* Tipografia: serifada de livro nos títulos, sans legível nos dados */
-  --ds-fonte-titulo: 'EB Garamond', Georgia, serif;
-  --ds-fonte-dados: 'Inter', system-ui, sans-serif;
-  --ds-peso-titulo: 600;
-
-  /* Formas, sombras e texturas. O pergaminho escurece de leve nas bordas, como papel velho. */
-  --ds-raio: 4px;
-  --ds-raio-caixa: 6px;
-  --ds-traco: 1.5px;
-  --ds-sombra: 0 8px 24px rgb(0 0 0 / 0.35);
-  --ds-sombra-faixa: 0 6px 16px rgb(0 0 0 / 0.3);
-  --ds-veu: rgb(10 8 6 / 0.72);
-  --ds-textura-folha: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 62%, rgb(120 88 48 / 0.1));
-  --ds-textura-mesa: none;
-  --ds-rolagem: var(--ds-mesa-borda);
-
-  /* Ícones */
-  --ds-icone-traco: 1.75;
+  /* A ficha escurece de leve nas bordas, como papel guardado */
+  --ds-textura-folha: radial-gradient(ellipse 130% 100% at 50% 40%, transparent 65%, rgb(120 88 48 / 0.12));
+  --ds-lacre: #8c2a1c;
+  --ds-lacre-forte: #651a10;
 }
 
-/* O modo claro "pergaminho": a mesa vira papel, a folha fica mais clara que ela, e o acento é sempre o escuro */
-[data-theme='dnd5e'][data-modo='claro'] {
-  color-scheme: light;
-
-  --ds-mesa-funda: #f9f4e8;
-  --ds-mesa: #ddd0b3;
-  --ds-mesa-alta: #ebe1ca;
-  --ds-mesa-realce: #d5c6a4;
-  --ds-mesa-borda: #a8946d;
-  --ds-mesa-borda-fraca: #c4b48f;
-  --ds-mesa-texto: #2b221b;
-  --ds-mesa-texto-fraco: #54473a;
-
-  --ds-folha: #f7f0e0;
-  --ds-folha-campo: #fdf9ef;
-  --ds-folha-realce: #e9dec6;
-
-  --ds-acento-claro: #8a231f;
-  --ds-acento-mais-claro: #6f1a17;
-  --ds-acento-fundo: #ecd2c3;
-
-  --ds-pv-cheio: #3f6b2e;
-  --ds-pv-baixo: #82520a;
-  --ds-pv-temporario: #6b5f49;
-  --ds-ouro: #7d5607;
-
-  --ds-sombra: 0 8px 24px rgb(80 58 28 / 0.3);
-  --ds-sombra-faixa: 0 6px 16px rgb(80 58 28 / 0.22);
+/* As cores dos brasões aparecem também nas telas do portal (lista de personagens, mesa), então valem sempre */
+:root {
+  --brasao-traco: #2a211b;
+  --brasao-metal-ouro: #e3c98b;
+  --brasao-metal-prata: #f7ecd2;
+  --brasao-vermelho: #8f3428;
+  --brasao-vermelho-2: #6d241b;
+  --brasao-azul: #3e6096;
+  --brasao-azul-2: #2b4673;
+  --brasao-verde: #41713f;
+  --brasao-verde-2: #2d522f;
+  --brasao-ocre: #b1812a;
+  --brasao-ocre-2: #8b621b;
+  --brasao-roxo: #6b4470;
+  --brasao-roxo-2: #4d2f54;
+  --brasao-preto: #3b4147;
+  --brasao-preto-2: #272c31;
 }

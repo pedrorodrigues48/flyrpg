@@ -2,14 +2,18 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 /*
-  O contraste entre a letra e o fundo, medido nas cores de cada tema, no escuro e no claro.
+  O contraste entre a letra e o fundo, medido nas cores de cada tema, de dia e de noite.
+  Um tema de sistema herda do tema do FlyRPG o que não escreve, como no navegador.
   4,5 é o mínimo da WCAG (nível AA) para texto; 3, para barras e bordas que informam alguma coisa.
 */
-function cores(tema: string, claro: boolean): Record<string, string> {
-  const css = readFileSync(`src/styles/temas/${tema}.css`, 'utf8')
-  const [escuro, soDoClaro = ''] = css.split("[data-modo='claro'] {")
-  const ler = (texto: string) => Object.fromEntries([...texto.matchAll(/--ds-([a-z0-9-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1]!, m[2]!]))
-  return { ...ler(escuro!), ...(claro && ler(soDoClaro)) }
+function cores(tema: string, noite: boolean): Record<string, string> {
+  const ler = (arquivo: string) => {
+    const css = readFileSync(`src/styles/temas/${arquivo}.css`, 'utf8')
+    const [dia, soDaNoite = ''] = css.split("[data-modo='escuro'] {")
+    const pares = (texto: string) => Object.fromEntries([...texto.matchAll(/--ds-([a-z0-9-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1]!, m[2]!]))
+    return { ...pares(dia!), ...(noite && pares(soDaNoite)) }
+  }
+  return { ...ler('flyrpg'), ...(tema !== 'flyrpg' && ler(tema)) }
 }
 
 function luminancia(hex: string) {
@@ -30,24 +34,34 @@ const FOLHAS = ['folha', 'folha-campo', 'folha-realce']
 const pares = (letras: string[], fundos: string[], minimo: number) =>
   letras.flatMap((letra) => fundos.map((fundo) => ({ letra, fundo, minimo })))
 
+const PV = ['pv-cheio', 'pv-baixo', 'pv-critico', 'pv-temporario', 'ouro', 'perigo']
 const REGRAS = [
-  ...pares(['mesa-texto', 'mesa-texto-fraco', 'acento-claro', 'acento-mais-claro'], MESAS, 4.5),
-  ...pares(['tinta', 'tinta-fraca', 'acento'], FOLHAS, 4.5),
+  ...pares(['mesa-texto', 'mesa-texto-fraco', 'acento-claro', 'acento-mais-claro'], [...MESAS, 'acento-fundo'], 4.5),
+  ...pares(PV, MESAS, 4.5),
+  ...pares(['tinta', 'tinta-fraca', 'acento', 'acento-forte'], [...FOLHAS, 'folha-acento-fundo'], 4.5),
+  ...pares(PV.map((c) => `folha-${c}`), FOLHAS, 4.5),
+  // Avisos de erro
+  ...pares(['mesa-texto', 'perigo'], ['perigo-fundo'], 4.5),
+  ...pares(['tinta', 'folha-perigo'], ['folha-perigo-fundo'], 4.5),
+  // Botões: a letra no botão e o botão no fundo
   ...pares(['sobre-acento'], ['acento', 'acento-forte'], 4.5),
-  // Os botões antigos: letra da cor da mesa funda sobre o acento ou sobre o texto
-  ...pares(['mesa-funda'], ['acento-claro', 'mesa-texto'], 4.5),
-  ...pares(['mesa-texto'], ['acento-fundo'], 4.5),
-  ...pares(['pv-cheio', 'pv-baixo', 'pv-temporario', 'ouro'], ['mesa-funda', 'mesa-alta'], 3),
+  ...pares(['mesa-sobre-botao'], ['mesa-botao', 'mesa-botao-forte'], 4.5),
+  ...pares(['mesa-botao'], ['mesa'], 3),
+  ...pares(['contorno'], ['folha', 'folha-campo'], 3),
+  ...pares(['chao-texto'], ['chao'], 4.5),
+  ...pares(['sobre-lacre'], ['lacre', 'lacre-forte'], 4.5),
+  // O mapa de entrar: o logo e a frase ficam na terra
+  ...pares(['mapa-traco', 'tinta'], ['mapa-terra', 'mapa-claro'], 4.5),
 ]
 
 describe.each(['flyrpg', 'dnd5e'])('contraste do tema %s', (tema) => {
   it.each([
-    ['escuro', false],
-    ['claro', true],
-  ])('no modo %s dá para ler tudo', (_nome, claro) => {
-    const cor = cores(tema, claro)
+    ['dia', false],
+    ['noite', true],
+  ])('de %s dá para ler tudo', (_nome, noite) => {
+    const cor = cores(tema, noite)
     const ruins = REGRAS.map((r) => ({ ...r, valor: contraste(cor[r.letra]!, cor[r.fundo]!) }))
-      .filter((r) => r.valor < r.minimo)
+      .filter((r) => !(r.valor >= r.minimo))
       .map((r) => `${r.letra} em ${r.fundo}: ${r.valor.toFixed(2)} (mínimo ${r.minimo})`)
     expect(ruins).toEqual([])
   })

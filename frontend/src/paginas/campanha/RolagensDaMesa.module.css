@@ -48,7 +48,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--ds-2);
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
 }
 
 .descartado {
@@ -64,10 +64,9 @@
 
 /* Na mesa não há animação (a lista é buscada de novo a cada 5 s): só o destaque */
 .critico {
-  color: var(--ds-ouro);
-  text-shadow: 0 0 10px var(--ds-ouro);
+  color: var(--ds-sup-ouro);
 }
 
 .falha {
-  color: var(--ds-acento-claro);
+  color: var(--ds-sup-perigo);
 }

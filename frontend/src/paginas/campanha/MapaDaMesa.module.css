@@ -56,15 +56,15 @@
 .casa[data-nevoa],
 .grade[data-imagem] .casa[data-nevoa] {
   border-color: transparent;
-  background: var(--ds-tinta);
+  background: var(--ds-sup-texto);
 }
 
 .grade[data-mestre] .casa[data-nevoa] {
-  background: color-mix(in srgb, var(--ds-tinta) 60%, transparent);
+  background: color-mix(in srgb, var(--ds-sup-texto) 60%, transparent);
 }
 
 .casa[data-marcada] {
-  outline: 3px solid var(--ds-acento);
+  outline: 3px solid var(--ds-sup-acento);
   outline-offset: -3px;
 }
 
@@ -72,7 +72,7 @@
   position: absolute;
   inset: -40%;
   z-index: 3;
-  border: 4px solid var(--ds-acento);
+  border: 4px solid var(--ds-mapa-vermelho);
   border-radius: 50%;
   pointer-events: none;
   animation: pulsar 1s ease-out infinite;
@@ -101,7 +101,7 @@
   left: 6%;
   z-index: 1;
   border-radius: 50%;
-  border: 2px solid var(--ds-acento);
+  border: 2px solid var(--ds-sup-acento);
   background: var(--ds-sup-campo);
   color: var(--ds-sup-texto);
   font: inherit;
@@ -122,11 +122,11 @@
 }
 
 .ficha[data-faixa='BAIXO'] {
-  border-color: var(--ds-pv-baixo);
+  border-color: var(--ds-sup-pv-baixo);
 }
 
 .ficha[data-faixa='CRITICO'] {
-  border-color: var(--ds-pv-critico);
+  border-color: var(--ds-sup-pv-critico);
 }
 
 .ficha[data-faixa='MORTO'] {
@@ -135,7 +135,7 @@
 }
 
 .ficha[data-vez] {
-  outline: 3px solid var(--ds-acento);
+  outline: 3px solid var(--ds-sup-acento);
 }
 
 .ficha[data-escondida] {
@@ -143,7 +143,7 @@
 }
 
 .escolhida {
-  background: var(--ds-acento);
+  background: var(--ds-sup-acento);
   color: var(--ds-sup-fundo);
 }
 

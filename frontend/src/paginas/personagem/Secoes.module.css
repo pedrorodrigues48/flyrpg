@@ -42,7 +42,7 @@
 .tabela th,
 .tabela td {
   padding: 8px 6px;
-  border-bottom: 1px solid var(--linha-fraca);
+  border-bottom: 1px solid var(--ds-sup-borda);
   text-align: left;
   vertical-align: middle;
 }
@@ -50,12 +50,12 @@
 .tabela thead th {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
 }
 
 .numeroNaTabela {
   text-align: right !important;
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
 }
 
 .acoes {
@@ -67,10 +67,10 @@
 
 .resultado {
   padding: 10px 14px;
-  border: 1px solid var(--acao);
-  border-radius: var(--raio);
-  background: var(--acao-fundo);
-  color: var(--acao-forte);
+  border: 1px solid var(--ds-sup-acento);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-acento-fundo);
+  color: var(--ds-sup-acento-forte);
   font-weight: 600;
 }
 
@@ -92,7 +92,7 @@
   align-items: center;
   gap: 4px 12px;
   padding: 6px 0;
-  border-bottom: 1px solid var(--linha-fraca);
+  border-bottom: 1px solid var(--ds-sup-borda);
 }
 
 .item {
@@ -145,5 +145,5 @@
   gap: var(--ds-2);
   grid-column: 1 / -1;
   padding-bottom: var(--ds-1);
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
 }

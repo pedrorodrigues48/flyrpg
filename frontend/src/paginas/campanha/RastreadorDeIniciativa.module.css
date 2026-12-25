@@ -55,7 +55,7 @@
 }
 
 .linha[aria-current='true'] {
-  border-left-color: var(--ds-acento);
+  border-left-color: var(--ds-sup-acento);
   background: var(--ds-sup-realce);
 }
 
@@ -120,14 +120,14 @@
 
 .linha[data-faixa='BAIXO'] .vida .ds-numero,
 .linha[data-faixa='BAIXO'] .faixa {
-  color: var(--ds-pv-baixo);
+  color: var(--ds-sup-pv-baixo);
 }
 
 .linha[data-faixa='CRITICO'] .vida .ds-numero,
 .linha[data-faixa='CRITICO'] .faixa,
 .linha[data-faixa='CAIDO'] .faixa,
 .linha[data-faixa='MORTO'] .faixa {
-  color: var(--ds-pv-critico);
+  color: var(--ds-sup-pv-critico);
 }
 
 @media (max-width: 760px) {
@@ -192,7 +192,7 @@
 .suaVez {
   margin: 0;
   padding: var(--ds-2) var(--ds-3);
-  border-left: 4px solid var(--ds-acento);
+  border-left: 4px solid var(--ds-sup-acento);
   background: var(--ds-sup-realce);
   font-weight: 700;
 }

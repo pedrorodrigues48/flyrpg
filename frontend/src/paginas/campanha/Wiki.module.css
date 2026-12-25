@@ -17,7 +17,7 @@
 }
 
 .aba[aria-selected='true'] {
-  border-bottom-color: var(--ds-acento);
+  border-bottom-color: var(--ds-sup-acento);
 }
 
 .formulario {
@@ -80,5 +80,5 @@
   gap: var(--ds-1);
   justify-items: start;
   padding-left: var(--ds-3);
-  border-left: 3px solid var(--ds-acento);
+  border-left: 3px solid var(--ds-sup-acento);
 }

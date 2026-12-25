@@ -1,12 +1,19 @@
 /*
   A base das telas: reset, texto, botões e campos antigos (.botao, .campo, .alerta...).
-  Nada aqui tem cor ou fonte própria: tudo vem das variáveis de styles/legado.css,
-  que apontam para os tokens do tema ativo (data-theme na raiz).
+  Nada aqui tem cor ou fonte própria: tudo vem das superfícies de styles/tokens.css,
+  que apontam para o tema ativo (data-theme na raiz).
 */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  /* Os números da Alegreya sobem e descem na linha; aqui todos têm a mesma altura e, onde há
+     coluna ou conta, a mesma largura. O !important é porque o atalho "font:" desliga isto. */
+  font-variant-numeric: lining-nums var(--ds-numeros) !important;
+}
+
+table {
+  --ds-numeros: tabular-nums;
 }
 
 html {
@@ -16,15 +23,20 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  color: var(--texto);
-  font: 500 1rem / 1.5 var(--fonte);
-  background-color: var(--fundo);
-  background-image: var(--ds-textura-mesa);
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-texto) / 1.45 var(--ds-fonte-dados);
+  background-color: var(--ds-mesa);
 }
 
-::selection {
-  background: var(--acao);
-  color: var(--sobre-acao);
+/* As curvas de nível: o desenho é do tema e vem como máscara, então a cor também é */
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: var(--ds-mesa-curvas);
+  mask: var(--ds-textura-mesa) center top / 1440px;
+  content: '';
+  pointer-events: none;
 }
 
 h1,
@@ -39,7 +51,7 @@ h3 {
 
 h1 {
   /* No celular com a letra maior, uma palavra comprida não pode passar da tela */
-  font-size: min(3rem, 13vw);
+  font-size: min(2.75rem, 13vw);
 }
 
 h2 {
@@ -55,26 +67,18 @@ p {
 }
 
 a {
-  color: var(--acao);
+  color: var(--ds-sup-acento);
   text-underline-offset: 0.18em;
 }
 
 :focus-visible {
-  outline: 2px solid var(--acao-forte);
+  outline: 2px solid var(--ds-sup-acento-forte);
   outline-offset: 2px;
 }
 
-/* Painel: a superfície onde fica cada bloco de conteúdo. */
-.folha {
-  background: var(--painel);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-grande);
-  padding: 20px;
-}
-
-/* Botões antigos: o acento do tema; uma área pode trocar --cor-da-acao. */
+/* Botões antigos: iguais aos .ds-botao. */
 .botao {
-  --cor: var(--cor-da-acao, var(--acao));
+  --cor: var(--ds-sup-botao);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -82,32 +86,26 @@ a {
   min-height: 42px;
   padding: 6px 18px;
   border: 1px solid var(--cor);
-  border-radius: var(--raio);
+  border-radius: var(--ds-raio);
   background: var(--cor);
-  color: var(--sobre-cor, var(--sobre-acao));
-  font: 700 1rem / 1.2 var(--fonte);
+  color: var(--ds-sup-sobre-botao);
+  font: 700 var(--ds-tam-texto) / 1.2 var(--ds-fonte-dados);
   cursor: pointer;
   text-decoration: none;
-  transition:
-    filter 150ms ease-out,
-    background-color 150ms ease-out;
+  transition: background-color 150ms ease-out;
 }
 
 .botao:hover {
-  filter: brightness(1.12);
-}
-
-.botao:active {
-  filter: brightness(0.92);
+  border-color: var(--ds-sup-botao-forte);
+  background: var(--ds-sup-botao-forte);
 }
 
 /* Desligado: cinza neutro e legível, sem a cor do assunto */
 .botao:disabled,
 .botao:disabled:hover {
-  border-color: var(--linha);
-  background: var(--painel-alto);
-  color: var(--texto-fraco);
-  filter: none;
+  border-color: var(--ds-sup-borda);
+  background: var(--ds-sup-realce);
+  color: var(--ds-sup-fraco);
   cursor: not-allowed;
 }
 
@@ -118,18 +116,16 @@ a {
 
 .botao-contorno:hover {
   background: color-mix(in srgb, var(--cor) 14%, transparent);
-  filter: none;
 }
 
 .botao-perigo {
-  --cor: var(--dano);
+  --cor: var(--ds-sup-perigo);
   background: transparent;
-  color: var(--dano-claro);
+  color: var(--ds-sup-perigo);
 }
 
 .botao-perigo:hover {
-  background: var(--dano-fundo);
-  filter: none;
+  background: var(--ds-sup-perigo-fundo);
 }
 
 .botao-pequeno {
@@ -142,7 +138,7 @@ a {
   border: 0;
   background: none;
   padding: 6px;
-  color: var(--acao);
+  color: var(--ds-sup-acento);
   font: inherit;
   font-weight: 700;
   text-decoration: underline;
@@ -151,7 +147,7 @@ a {
 }
 
 .botao-texto:hover {
-  color: var(--acao-forte);
+  color: var(--ds-sup-acento-forte);
 }
 
 /* Campos de formulário */
@@ -161,17 +157,16 @@ a {
 }
 
 .campo > span {
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: var(--texto-fraco);
+  font: 700 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+  color: var(--ds-sup-fraco);
 }
 
 .campo small {
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
 }
 
 .campo .erro-do-campo {
-  color: var(--dano-claro);
+  color: var(--ds-sup-perigo);
   font-weight: 600;
 }
 
@@ -181,36 +176,36 @@ textarea {
   width: 100%;
   min-height: 42px;
   padding: 8px 12px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: var(--fundo-fundo);
-  color: var(--texto);
+  border: 1px solid var(--ds-sup-contorno);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-campo);
+  color: var(--ds-sup-texto);
   font: inherit;
   transition: border-color 150ms ease-out;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
 }
 
 input:hover,
 select:hover,
 textarea:hover {
-  border-color: var(--texto-fraco);
+  border-color: var(--ds-sup-fraco);
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--acao);
+  border-color: var(--ds-sup-acento);
   outline: none;
 }
 
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--acao-forte);
+  outline: 2px solid var(--ds-sup-acento-forte);
   outline-offset: 1px;
 }
 
@@ -219,32 +214,32 @@ input[type='radio'] {
   width: 18px;
   min-height: 0;
   height: 18px;
-  accent-color: var(--cor-da-acao, var(--acao));
+  accent-color: var(--ds-sup-acento);
 }
 
 input[aria-invalid='true'] {
-  border-color: var(--dano);
+  border-color: var(--ds-sup-perigo);
 }
 
 textarea {
-  min-height: calc(var(--q) * 8);
-  line-height: var(--q);
+  min-height: calc(24px * 8);
+  line-height: 24px;
   resize: vertical;
 }
 
 /* O que o personagem domina: texto aceso na cor da ação. */
 .grifado {
-  color: var(--texto);
+  color: var(--ds-sup-texto);
   font-weight: 700;
 }
 
 /* Mensagens */
 .alerta {
-  border: 1px solid var(--dano);
-  border-radius: var(--raio);
-  background: var(--dano-fundo);
+  border: 1px solid var(--ds-sup-perigo);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-perigo-fundo);
   padding: 10px 14px;
-  color: var(--texto);
+  color: var(--ds-sup-texto);
 }
 
 .alerta ul {
@@ -253,14 +248,15 @@ textarea {
 }
 
 .aviso {
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: var(--acao-fundo);
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-acento-fundo);
+  color: var(--ds-sup-texto);
   padding: 10px 14px;
 }
 
 .discreto {
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
 }
 
 .so-leitor {
@@ -274,20 +270,15 @@ textarea {
 
 /* Números grandes */
 .numero {
-  font-family: var(--fonte-titulo);
+  font-family: var(--ds-fonte-dados);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
   line-height: 1;
 }
 
 dialog {
   width: min(560px, calc(100vw - 24px));
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-grande);
-  padding: var(--q);
-  background: var(--painel);
-  color: var(--texto);
-  box-shadow: var(--sombra);
+  padding: 24px;
 }
 
 dialog::backdrop {

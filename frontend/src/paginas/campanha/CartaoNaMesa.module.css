@@ -60,24 +60,24 @@
 }
 
 .vida {
-  --cor-do-pv: var(--ds-pv-cheio);
+  --cor-do-pv: var(--ds-sup-pv-cheio);
   display: grid;
   gap: var(--ds-1);
 }
 
 .vida[data-faixa='BAIXO'] {
-  --cor-do-pv: var(--ds-pv-baixo);
+  --cor-do-pv: var(--ds-sup-pv-baixo);
 }
 
 .vida:is([data-faixa='CRITICO'], [data-faixa='CAIDO'], [data-faixa='MORTO']) {
-  --cor-do-pv: var(--ds-pv-critico);
+  --cor-do-pv: var(--ds-sup-pv-critico);
 }
 
 .linhaDaVida {
   display: flex;
   align-items: baseline;
   gap: var(--ds-2);
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
 }
 
 .pv {

@@ -13,22 +13,22 @@
   width: 88px;
   height: 88px;
   padding: 0;
-  border: 1.5px solid var(--ds-mesa-borda);
+  border: 1.5px solid var(--ds-sup-borda);
   border-radius: var(--ds-raio-caixa);
-  background: var(--ds-mesa-alta);
-  color: var(--ds-mesa-texto-fraco);
+  background: var(--ds-sup-fundo);
+  color: var(--ds-sup-fraco);
   overflow: hidden;
   cursor: pointer;
   transition: border-color 120ms ease-out;
 }
 
 .moldura:hover {
-  border-color: var(--ds-mesa-texto-fraco);
+  border-color: var(--ds-sup-fraco);
 }
 
 .moldura:focus-visible,
 .tirar:focus-visible {
-  outline: 2px solid var(--ds-acento-claro);
+  outline: 2px solid var(--ds-sup-acento);
   outline-offset: 2px;
 }
 
@@ -51,10 +51,10 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border: 1.5px solid var(--ds-mesa-borda);
+  border: 1.5px solid var(--ds-sup-borda);
   border-radius: 50%;
-  background: var(--ds-mesa);
-  color: var(--ds-mesa-texto);
+  background: var(--ds-sup-fundo);
+  color: var(--ds-sup-texto);
   font-size: 17px;
 }
 
@@ -62,7 +62,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ds-mesa-texto-fraco);
+  color: var(--ds-sup-fraco);
   font: 500 var(--ds-tam-mini) / 1.3 var(--ds-fonte-dados);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -70,7 +70,7 @@
 }
 
 .tirar:hover {
-  color: var(--ds-mesa-texto);
+  color: var(--ds-sup-texto);
 }
 
 @media (max-width: 640px) {

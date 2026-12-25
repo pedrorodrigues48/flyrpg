@@ -10,11 +10,11 @@
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  border: 1px solid var(--ds-mesa-borda);
+  border: 1px solid var(--ds-sup-borda);
   background: transparent;
 }
 
 .ligada {
-  background: var(--ds-pv-cheio);
-  border-color: var(--ds-pv-cheio);
+  background: var(--ds-sup-pv-cheio);
+  border-color: var(--ds-sup-pv-cheio);
 }

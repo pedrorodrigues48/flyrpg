@@ -58,11 +58,11 @@
 }
 
 .rolou [data-destaque='critico'] :is(strong, :global(.ds-numero)) {
-  color: var(--ds-ouro);
+  color: var(--ds-sup-ouro);
 }
 
 .rolou [data-destaque='falha'] :is(strong, :global(.ds-numero)) {
-  color: var(--ds-pv-critico);
+  color: var(--ds-sup-pv-critico);
 }
 
 .parte {

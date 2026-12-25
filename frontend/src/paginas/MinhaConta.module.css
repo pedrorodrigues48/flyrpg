@@ -1,7 +1,8 @@
 .pagina {
   display: grid;
   gap: var(--ds-5);
-  max-width: 640px;
+  max-width: 720px;
+  margin-inline: auto;
 }
 
 .folha {
