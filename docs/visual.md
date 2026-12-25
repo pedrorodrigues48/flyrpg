@@ -15,7 +15,7 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 
 - [x] V1 · Base: cores, letras, fundo, painéis, botões, campos, avisos e diálogos, de dia e de noite, em todas as telas. Menu novo
 - [x] V2 · Entrar e criar conta: o mapa que junta vários mundos, convite e carregando
-- [ ] V3 · Personagens: cartões com brasão ou retrato e "Continuar jogando"
+- [x] V3 · Personagens: cartões com brasão ou retrato e "Continuar jogando"
 - [ ] V4 · Mesa: a campanha em abas, com a mesa toda numa tela só
 - [ ] V5 · Trilha da campanha: as sessões num caminho até o X
 - [ ] V6 · Criar personagem: painel que explica a escolha e mostra a ficha tomando forma
@@ -43,3 +43,13 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 
 - **Claro e escuro viraram Dia e Noite** em Minha conta. O dia é o padrão para quem nunca mexeu em nada. Quem já tinha mudado qualquer coisa em Aparência (até só a letra) tem o modo guardado junto, e continua nele.
 - **O `testar.cmd` agora diz ao Testcontainers onde está o Docker.** Os dois processos da API às vezes procuravam o canal do Docker no mesmo instante e o Windows respondia "não existe" (reproduzido fora dos testes). É a única mudança fora das telas neste bloco.
+- **Entrar, no computador:** o mapa aparece sempre inteiro. Janela mais larga ganha mar; mais alta, ganha litoral. Em janela com menos de 1240 px de largura vale o desenho do celular, senão o formulário taparia o navio.
+- **A serpente foi um pouco para a esquerda** do modelo, para o formulário de criar conta não passar por cima dela em tela baixa.
+- **A página do convite saiu de dentro do menu** e usa a tela do mapa, com um link para as campanhas.
+- **"Continuar jogando"** mostra a campanha da sessão marcada mais próxima. Uma sessão que começou há menos de 6 horas ainda conta. Sem nenhuma marcada, mostra a campanha em que a pessoa entrou por último; sem campanha, não aparece.
+- **API nova, só leitura:** `GET /api/inicio` (PV máximo, faixa, se tem retrato, campanhas do personagem e a mesa para continuar), com teste de quem pode ver. Ela não fica guardada no aparelho; sem internet, o cartão mostra só o PV atual.
+- **Brasão:** a classe dá o símbolo; o número do personagem dá uma de 6 cores e uma de 5 divisões, então não muda sozinho. Classe criada na mesa ganha uma estrela.
+
+## Como um sistema novo desenha os personagens
+
+`src/sistemas/sistemas.ts` diz, para cada sistema, qual componente desenha o emblema. As telas do portal só usam `<Emblema>`: com foto, mostra a foto; sem foto, o que o sistema desenhar; sistema sem desenho, a inicial do nome.
