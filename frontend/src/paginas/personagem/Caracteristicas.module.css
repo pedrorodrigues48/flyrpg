@@ -217,18 +217,19 @@
     min-height: 44px;
   }
 
-  .contador,
+  /* Só um botão cabe ao lado do nome; com um campo, vai para baixo */
+  .contador:has(input),
   .subclasse {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .restam,
-  .botoes {
+  .contador:has(input) :is(.restam, .botoes),
+  .subclasse :is(.restam, .botoes) {
     grid-row: auto;
     grid-column: 1;
   }
 
-  .botoes {
+  .contador:has(input) .botoes {
     justify-content: flex-start;
     padding-top: var(--ds-1);
   }

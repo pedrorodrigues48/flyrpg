@@ -102,11 +102,6 @@
   }
 
   .abas a {
-  position: relative;
-  z-index: 1;
-  margin-bottom: -1px;
-  border: 1px solid transparent;
-  border-bottom: 0;
     display: grid;
     place-items: center;
     min-height: 44px;

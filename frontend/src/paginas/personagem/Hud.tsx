@@ -158,7 +158,10 @@ export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarM
             </dd>
           </div>
           <div>
-            <dt>Iniciativa</dt>
+            <dt>
+              <span className={estilo.longo}>Iniciativa</span>
+              <span className={estilo.curto}>Inic.</span>
+            </dt>
             <dd>
               <button
                 type="button"
@@ -172,8 +175,20 @@ export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarM
             </dd>
           </div>
           <div>
-            <dt>Deslocamento</dt>
+            <dt>
+              <span className={estilo.longo}>Deslocamento</span>
+              <span className={estilo.curto}>Desloc.</span>
+            </dt>
             <dd className={`ds-numero ${estilo.grande}`}>{metros(estado?.deslocamento ?? ficha.deslocamento)}</dd>
+          </div>
+          {/* Em tela estreita a bandeja fica embaixo da ficha: daqui se chega nela de qualquer ponto */}
+          <div className={estilo.irParaOsDados}>
+            <dt className="so-leitor">Bandeja</dt>
+            <dd>
+              <a href="#bandeja" className="ds-botao">
+                Dados
+              </a>
+            </dd>
           </div>
         </dl>
 

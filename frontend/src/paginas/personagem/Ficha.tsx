@@ -39,7 +39,7 @@ export function Ficha() {
             <h2 id="titulo-salvaguardas" className={`ds-titulo ${estilo.tituloDaLista}`}>
               Salvaguardas
             </h2>
-            <ul className="ds-lista">
+            <ul className={`ds-lista ${estilo.lista}`}>
               {ATRIBUTOS.map((a) => (
                 <Linha
                   key={a.codigo}
@@ -93,7 +93,7 @@ export function Ficha() {
           <h2 id="titulo-pericias" className={`ds-titulo ${estilo.tituloDaLista}`}>
             Perícias
           </h2>
-          <ul className="ds-lista">
+          <ul className={`ds-lista ${estilo.lista}`}>
             {PERICIAS_EM_ORDEM.map((p) => (
               <Linha
                 key={p}

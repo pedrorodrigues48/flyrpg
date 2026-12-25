@@ -3,7 +3,7 @@
   gap: 18px;
   align-content: start;
   padding: var(--ds-4) var(--ds-5) var(--ds-5);
-  scroll-margin-top: 220px;
+  scroll-margin-top: 170px;
 }
 
 .subtitulo {
@@ -86,22 +86,6 @@
 @media (hover: hover) and (pointer: fine) {
   .teclas {
     display: block;
-  }
-}
-
-/* Em tela estreita a bandeja fica no fim da página: este botão leva até ela de qualquer ponto */
-.irParaOsDados {
-  display: none;
-}
-
-@media (max-width: 1080px) {
-  .irParaOsDados {
-    position: fixed;
-    z-index: 6;
-    right: 12px;
-    bottom: calc(12px + max(var(--altura-do-menu), env(safe-area-inset-bottom)));
-    display: inline-flex;
-    box-shadow: var(--ds-sombra);
   }
 }
 

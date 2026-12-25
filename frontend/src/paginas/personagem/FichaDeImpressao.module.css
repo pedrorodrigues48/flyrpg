@@ -16,6 +16,12 @@
   max-width: 210mm;
 }
 
+.barra a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .barra p {
   flex-basis: 100%;
   margin: 0;

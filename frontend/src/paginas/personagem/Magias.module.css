@@ -132,11 +132,12 @@
 }
 
 @media (max-width: 640px) {
-  .magia {
+  /* Um botão só cabe ao lado do nome; com a escolha do círculo, vai para baixo */
+  .magia:has(.acoes > :nth-child(2)) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .acoes {
+  .magia:has(.acoes > :nth-child(2)) .acoes {
     justify-content: flex-start;
   }
 

@@ -128,12 +128,13 @@
 }
 
 /* No celular, os botões descem para baixo do nome */
+/* No celular, até dois botões cabem ao lado do nome; mais que isso, vão para baixo */
 @media (max-width: 560px) {
-  .itens > li {
+  .itens > li:has(.acoes > :nth-child(3)) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .itens .acoes {
+  .itens > li:has(.acoes > :nth-child(3)) .acoes {
     justify-content: flex-start;
   }
 }

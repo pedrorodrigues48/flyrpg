@@ -278,13 +278,22 @@
   font-weight: 600;
 }
 
-.curto {
+.curto,
+.numeros > .irParaOsDados {
   display: none;
 }
 
 @media (max-width: 1080px) {
+  .numeros > div {
+    padding: 0 var(--ds-3);
+  }
+
+  .numeros > .irParaOsDados {
+    display: grid;
+  }
+
   .vitais {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(270px, 1fr) auto;
   }
 
   .lado {
@@ -302,31 +311,102 @@
   }
 }
 
+/* Tablet em pé: o PV numa linha e os números na outra */
+@media (max-width: 860px) {
+  .vitais {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .numeros {
+    justify-content: space-between;
+  }
+}
+
+/* Celular: a faixa fixa em duas linhas curtas, para a ficha aparecer embaixo dela */
 @media (max-width: 640px) {
+  .cabecalho {
+    gap: var(--ds-3);
+    padding-bottom: var(--ds-3);
+  }
+
+  .quemE {
+    align-items: flex-start;
+    gap: var(--ds-3);
+  }
+
   .nome {
-    font-size: 2rem;
+    font-size: 1.75rem;
+  }
+
+  .quem {
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+
+  .nivel {
+    margin-top: var(--ds-2);
   }
 
   .recursos {
-    gap: var(--ds-3) var(--ds-5);
+    gap: var(--ds-2) var(--ds-4);
   }
 
   .vitais {
     grid-template-columns: 1fr;
-    padding: var(--ds-2) var(--ds-3);
+    gap: 6px;
+    margin-bottom: var(--ds-3);
+    padding: 12px 14px 10px;
   }
 
   .numeros {
-    justify-content: space-around;
+    justify-content: space-between;
   }
 
+  /* O nome ao lado do número */
   .numeros > div {
-    padding: 0 var(--ds-3);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 0 0 8px;
+  }
+
+  .numeros > div:first-child {
+    padding-left: 0;
+  }
+
+  /* Os números já são grandes: com a letra maior eles param no que cabe na linha */
+  .grande,
+  .rolavel :global(.ds-numero) {
+    font-size: min(1.375rem, 5.7vw);
+    white-space: nowrap;
+  }
+
+  .numeros dt {
+    font-size: min(var(--ds-tam-pequeno), 3.6vw);
+  }
+
+  .numeros a {
+    padding-inline: 14px;
+    font-size: min(var(--ds-tam-texto), 4.2vw);
+  }
+
+  .rolavel {
+    min-height: 44px;
+    padding: 0 2px;
+  }
+
+  .rolavel .dado {
+    display: none;
   }
 
   .escudo {
-    width: 44px;
-    height: 50px;
+    width: 36px;
+    height: 41px;
+  }
+
+  .escudo :global(.ds-numero) {
+    font-size: 1.25rem;
   }
 
   .longo {
@@ -335,6 +415,10 @@
 
   .curto {
     display: inline;
+  }
+
+  .lado:not(:has(.condicoes, .aviso, [data-situacao='erro'])) {
+    display: none;
   }
 }
 

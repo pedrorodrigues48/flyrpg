@@ -108,7 +108,7 @@ export function Inventario() {
                 <option value="LB">libras</option>
               </select>
             </label>
-            <label style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 42 }}>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 44 }}>
               <input type="checkbox" checked={regraVariante} onChange={(e) => setRegraVariante(e.target.checked)} />
               Regra variante de carga
             </label>

@@ -158,8 +158,26 @@
   }
 }
 
-/* Celular: tudo em uma coluna, a roda primeiro */
+/* Celular: a roda primeiro; as listas em duas colunas, ou em uma se a letra for grande */
 @media (max-width: 640px) {
+  .lista {
+    columns: 2 9.25rem;
+    column-gap: var(--ds-4);
+  }
+
+  .lista > li {
+    break-inside: avoid;
+  }
+
+  .lista :global(.ds-bonus) {
+    grid-template-columns: 10px minmax(0, 1fr) 3ch;
+    padding-inline: 2px;
+  }
+
+  .lista :global(:is(.ds-bonus__atributo, .ds-bonus__dado)) {
+    display: none;
+  }
+
   .folha {
     padding: var(--ds-3) var(--ds-3) var(--ds-4);
   }

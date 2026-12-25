@@ -87,3 +87,14 @@
 .aprender {
   min-height: 34px;
 }
+
+@media (pointer: coarse) {
+  .tirar {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .aprender {
+    min-height: 44px;
+  }
+}

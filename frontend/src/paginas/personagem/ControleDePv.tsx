@@ -84,7 +84,8 @@ export function ControleDePv({ id, pv, trocarEstado, anunciar, aoPerderConcentra
     <div className={estilo.controle} data-faixa={faixa}>
       <div className={estilo.topo}>
         <span className={estilo.rotulo} id={`rotulo-pv-${id}`}>
-          Pontos de vida
+          <span className={estilo.longo}>Pontos de vida</span>
+          <span className={estilo.curto}>PV</span>
         </span>
         <NumeroEditavel
           valor={pv.atual}
@@ -124,7 +125,10 @@ export function ControleDePv({ id, pv, trocarEstado, anunciar, aoPerderConcentra
       </div>
 
       <div className={estilo.temporarios} data-tem={pv.temporarios > 0 || undefined}>
-        <span className={estilo.rotulo}>Temporários</span>
+        <span className={estilo.rotulo}>
+          <span className={estilo.longo}>Temporários</span>
+          <span className={estilo.curto}>Temp.</span>
+        </span>
         <NumeroEditavel
           valor={pv.temporarios}
           rotulo="PV temporários"

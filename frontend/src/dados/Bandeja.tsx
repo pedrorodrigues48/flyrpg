@@ -79,11 +79,6 @@ export function Bandeja() {
       <Erro erro={bandeja.erro} />
 
       {boiando && <Boiando rolagem={boiando} />}
-      {!boiando && !resultadoVisivel && (
-        <a href="#bandeja" className={`ds-botao ${estilo.irParaOsDados}`}>
-          Dados
-        </a>
-      )}
 
       <CorDoDado />
 
