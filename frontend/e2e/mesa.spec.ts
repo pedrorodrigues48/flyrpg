@@ -19,7 +19,7 @@ test('o mestre cria a campanha e o jogador entra pelo convite', async ({ browser
   await mestre.getByLabel('Nome da campanha').fill('A Mina Perdida')
   await mestre.getByRole('button', { name: 'Criar e ser o mestre' }).click()
   await expect(mestre.getByRole('link', { name: 'Preparar' })).toBeVisible()
-  await mestre.getByRole('link', { name: 'Ajustes' }).click()
+  await mestre.getByRole('navigation', { name: 'Partes da campanha' }).getByRole('link', { name: 'Ajustes' }).click()
   const link = await mestre.getByLabel(/Link de convite/).inputValue()
 
   const jogador = await abrirPara(browser, caio, new URL(link).pathname)
