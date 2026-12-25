@@ -14,7 +14,7 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 ## Blocos
 
 - [x] V1 · Base: cores, letras, fundo, painéis, botões, campos, avisos e diálogos, de dia e de noite, em todas as telas. Menu novo
-- [ ] V2 · Entrar e criar conta: o mapa que junta vários mundos, convite e carregando
+- [x] V2 · Entrar e criar conta: o mapa que junta vários mundos, convite e carregando
 - [ ] V3 · Personagens: cartões com brasão ou retrato e "Continuar jogando"
 - [ ] V4 · Mesa: a campanha em abas, com a mesa toda numa tela só
 - [ ] V5 · Trilha da campanha: as sessões num caminho até o X
