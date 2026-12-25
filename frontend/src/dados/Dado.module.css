@@ -1,0 +1,37 @@
+.dado {
+  display: block;
+  overflow: visible;
+}
+
+.contorno {
+  fill: var(--ds-dado);
+  stroke: var(--ds-tinta);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.arestas {
+  fill: none;
+  stroke: var(--ds-sobre-dado);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  opacity: 0.3;
+}
+
+.rachadura {
+  fill: none;
+  stroke: var(--ds-folha);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* O fio da cor do dado em volta do número afasta as arestas dele */
+.numero {
+  fill: var(--ds-sobre-dado);
+  stroke: var(--ds-dado);
+  stroke-width: 4;
+  paint-order: stroke;
+  font-family: var(--ds-fonte-dados);
+  font-weight: 700;
+  text-anchor: middle;
+}

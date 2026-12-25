@@ -7,6 +7,7 @@ import estilo from './Bandeja.module.css'
 import { BotoesDeDado } from './BotoesDeDado'
 import { modoPara, useBandeja } from './contexto'
 import { ModoDoD20 } from './ModoDoD20'
+import { CorDoDado } from './CorDoDado'
 import { Resultado } from './Resultado'
 
 /** Quanto tempo o resultado fica boiando no pé da tela quando a bandeja está fora de vista. */
@@ -20,7 +21,8 @@ export function Bandeja() {
   const resultado = useRef<HTMLOutputElement>(null)
   const resultadoVisivel = useVisivel(resultado)
   // A rolagem que já estava na bandeja quando a tela abriu não precisa boiar.
-  const [jaVista, setJaVista] = useState(bandeja.ultima?.id ?? null)
+  const [noComeco] = useState(bandeja.ultima?.id ?? null)
+  const [jaVista, setJaVista] = useState(noComeco)
   const { ultima } = bandeja
 
   useEffect(() => {
@@ -41,10 +43,14 @@ export function Bandeja() {
   const modoAplicado = modoPara(expressao, bandeja.modo)
 
   return (
-    <section className={`ds-folha ${estilo.bandeja}`} aria-labelledby="titulo-dados">
-      <h2 id="titulo-dados" className={estilo.titulo}>
+    <section id="bandeja" className={`ds-folha ${estilo.bandeja}`} aria-labelledby="titulo-dados">
+      <h2 id="titulo-dados" className="so-leitor">
         Dados
       </h2>
+
+      <output ref={resultado} className={estilo.resultado} aria-live="polite">
+        {ultima ? <Resultado rolagem={ultima} parada={ultima.id === noComeco} /> : <p className="discreto">Role um dado para começar.</p>}
+      </output>
 
       <ModoDoD20 />
       <BotoesDeDado />
@@ -72,16 +78,14 @@ export function Bandeja() {
 
       <Erro erro={bandeja.erro} />
 
-      <output ref={resultado} className={estilo.resultado} aria-live="polite">
-        {ultima ? <Resultado rolagem={ultima} /> : <p className="discreto">Role um dado para começar.</p>}
-      </output>
-
       {boiando && <Boiando rolagem={boiando} />}
       {!boiando && !resultadoVisivel && (
-        <a href="#titulo-dados" className={`ds-botao ${estilo.irParaOsDados}`}>
+        <a href="#bandeja" className={`ds-botao ${estilo.irParaOsDados}`}>
           Dados
         </a>
       )}
+
+      <CorDoDado />
 
       {atalhos && (
         <p className={`discreto ${estilo.teclas}`}>

@@ -1,12 +1,13 @@
-// O que cada pessoa ajusta no próprio aparelho: claro ou escuro, tamanho da letra e atalhos de teclado.
+// O que cada pessoa ajusta no próprio aparelho: claro ou escuro, tamanho da letra, cor dos dados e atalhos de teclado.
 import { useSyncExternalStore } from 'react'
 
 export type Modo = 'escuro' | 'claro'
 export type Letra = 'normal' | 'grande' | 'maior'
-export type Aparencia = { modo: Modo; letra: Letra; atalhos: boolean }
+export type CorDoDado = 'mar' | 'vinho' | 'mata' | 'ambar' | 'noite' | 'osso'
+export type Aparencia = { modo: Modo; letra: Letra; atalhos: boolean; dado: CorDoDado }
 
 const CHAVE = 'flyrpg.aparencia'
-const PADRAO: Aparencia = { modo: 'claro', letra: 'normal', atalhos: true }
+const PADRAO: Aparencia = { modo: 'claro', letra: 'normal', atalhos: true, dado: 'mar' }
 
 let atual = PADRAO
 const ouvintes = new Set<() => void>()
@@ -16,6 +17,7 @@ function aplicar() {
   const raiz = document.documentElement
   raiz.dataset.modo = atual.modo
   raiz.dataset.letra = atual.letra
+  raiz.dataset.dado = atual.dado
   // A barra do navegador e a do app instalado acompanham o topo da página
   const cor = getComputedStyle(raiz).getPropertyValue('--ds-mesa-funda').trim()
   if (cor) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cor)

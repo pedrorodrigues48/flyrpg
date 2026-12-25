@@ -1,127 +1,185 @@
+/* O dado gira por pouco mais de meio segundo, e o total aparece quando ele para. Um clique pula tudo. */
+.resultado {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
 .linhaDoTotal {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  position: relative;
+  display: grid;
+  place-items: center;
 }
 
 .total {
-  animation: aparecerTotal 1s both;
-  display: inline-grid;
+  position: relative;
+  display: grid;
   place-items: center;
   min-width: 1.2em;
-  font-size: 5.5rem;
+  font-size: 4.5rem;
+  line-height: 1;
   color: var(--ds-sup-texto);
-}
-
-/* O 20 natural ganha um anel dourado que brilha */
-.critico {
-  width: 1.45em;
-  height: 1.45em;
-  border: 4px solid var(--ds-sup-ouro);
-  border-radius: 50%;
-  font-size: 4.25rem;
-  color: var(--ds-sup-ouro);
-  animation:
-    aparecerTotal 1s both,
-    brilhar 1.4s ease-out 1s both;
-}
-
-.falha {
-  color: var(--ds-sup-perigo) !important;
-  border-color: var(--ds-sup-perigo);
-}
-
-/* O 1 natural treme assim que o dado para */
-.total.falha {
-  animation:
-    aparecerTotal 1s both,
-    tremer 450ms linear 1s both;
+  animation: aparecer 0.25s ease-out 0.45s both;
 }
 
 .selo {
-  font-weight: 700;
   color: var(--ds-sup-ouro);
-}
-
-.selo.falha {
-  color: var(--ds-sup-perigo) !important;
+  font: var(--ds-peso-titulo) 1.375rem / 1.2 var(--ds-fonte-titulo);
+  animation: aparecer 0.25s ease-out 0.5s both;
 }
 
 .legenda {
-  font-weight: 600;
-  margin-top: 6px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .conta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-top: 8px;
+  justify-content: center;
+  gap: 4px 6px;
+  max-width: 100%;
+  margin-top: 6px;
 }
 
 .dado {
-  animation: girar 1s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-  display: inline-grid;
-  place-items: center;
-  min-width: 30px;
-  height: 30px;
-  padding: 0 4px;
-  border: 1px solid var(--ds-sup-texto);
-  border-radius: var(--ds-raio);
-  font: 800 1.125rem / 1 var(--ds-fonte-dados);
-  color: var(--ds-sup-texto);
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
 }
 
+.forma {
+  width: 44px;
+  height: 44px;
+  animation: girar 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.muitos {
+  max-height: 104px;
+  overflow-y: auto;
+}
+
+.muitos .forma {
+  width: 30px;
+  height: 30px;
+}
+
+/* O dado que a vantagem jogou fora: pálido e riscado */
 .descartado {
-  border-color: var(--ds-sup-borda);
-  color: var(--ds-sup-fraco);
-  text-decoration: line-through;
+  position: relative;
+}
+
+.descartado .forma {
+  opacity: 0.62;
+}
+
+.descartado::after {
+  position: absolute;
+  inset: 52% -3px auto;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ds-sup-texto);
+  content: '';
+  rotate: -18deg;
 }
 
 .bonus {
-  font: 800 1.25rem / 1 var(--ds-fonte-dados);
-  margin-right: 6px;
+  font: 700 1.375rem / 1 var(--ds-fonte-dados);
 }
 
-/* O dado gira por 1 segundo e o total só aparece quando ele para */
+.expressao {
+  color: var(--ds-sup-fraco);
+}
+
+/* 20 natural: um anel de ouro e os raios que se abrem atrás dele */
+[data-natural='20'] .total {
+  width: 1.5em;
+  height: 1.5em;
+  border: 4px solid var(--ds-sup-ouro);
+  border-radius: 50%;
+  background: var(--ds-sup-fundo);
+  font-size: 3.5rem;
+  color: var(--ds-sup-ouro);
+  animation: carimbar 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 0.45s both;
+}
+
+.raios {
+  position: absolute;
+  width: 11rem;
+  height: 11rem;
+  background: repeating-conic-gradient(var(--ds-mapa-luz) 0 7deg, transparent 7deg 20deg);
+  mask: radial-gradient(closest-side, black 55%, transparent);
+  pointer-events: none;
+  animation: abrirRaios 0.9s ease-out 0.5s both;
+}
+
+/* 1 natural: o total treme e assenta torto */
+[data-natural='1'] .total {
+  color: var(--ds-sup-perigo);
+  rotate: -7deg;
+  animation:
+    aparecer 0.2s ease-out 0.45s both,
+    tremer 0.4s linear 0.55s both;
+}
+
+[data-natural='1'] .selo {
+  color: var(--ds-sup-perigo);
+}
+
+.resultado[data-parado] :is(.total, .selo, .forma, .raios) {
+  animation: none;
+}
+
+.resultado[data-parado] .raios {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raios {
+    display: none;
+  }
+}
+
 @keyframes girar {
   0% {
-    transform: rotate(0) scale(0.6);
-    opacity: 0.3;
+    opacity: 0.4;
+    transform: rotate(-540deg) scale(0.6);
   }
   70% {
-    transform: rotate(560deg) scale(1.15);
     opacity: 1;
+    transform: rotate(20deg) scale(1.12);
   }
   100% {
-    transform: rotate(720deg) scale(1);
-  }
-}
-
-@keyframes aparecerTotal {
-  0%,
-  70% {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  100% {
-    opacity: 1;
     transform: none;
   }
 }
 
-@keyframes brilhar {
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes carimbar {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes abrirRaios {
   0% {
-    box-shadow: 0 0 0 0 transparent;
+    opacity: 0;
+    transform: scale(0.4) rotate(-15deg);
   }
   35% {
-    box-shadow:
-      0 0 28px 6px var(--ds-sup-ouro),
-      inset 0 0 18px var(--ds-sup-ouro);
+    opacity: 0.9;
   }
   100% {
-    box-shadow: 0 0 10px 1px var(--ds-sup-ouro);
+    opacity: 0;
+    transform: scale(1.25) rotate(15deg);
   }
 }
 
@@ -141,21 +199,5 @@
   }
   80% {
     translate: 4px;
-  }
-}
-
-/* O único movimento da tela: o resultado assenta quando você rola */
-.assentar {
-  animation: assentar 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-
-@keyframes assentar {
-  from {
-    opacity: 0.2;
-    transform: translateY(-10px) scale(1.08);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }

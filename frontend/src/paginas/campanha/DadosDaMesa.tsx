@@ -55,6 +55,9 @@ export function DadosDaMesa({ campanhaId, souMestre, className, aberto = true }:
   }
 
   const ultima = roladas.dados?.[0]
+  // A que já estava lá quando a tela abriu não gira de novo
+  const [noComeco, setNoComeco] = useState<number | null>()
+  if (noComeco === undefined && roladas.dados) setNoComeco(ultima?.rolagem.id ?? null)
   return (
     <section className={`ds-folha ${estilo.dados} ${className ?? ''}`} aria-labelledby="dados-da-mesa">
       <h2 id="dados-da-mesa" className="so-leitor">
@@ -68,7 +71,7 @@ export function DadosDaMesa({ campanhaId, souMestre, className, aberto = true }:
               {ultima.personagem ?? ultima.quem}
               {ultima.secreta && ' (só você vê)'}
             </span>
-            <Resultado rolagem={ultima.rolagem} />
+            <Resultado rolagem={ultima.rolagem} parada={ultima.rolagem.id === noComeco} />
           </>
         ) : (
           <p className="ds-rotulo">Role um dado: o resultado aparece aqui para a mesa toda.</p>

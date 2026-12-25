@@ -4,6 +4,7 @@ import { contas } from '../api/fly'
 import type { OQueSome } from '../api/tipos'
 import { Carregando } from '../componentes/Carregando'
 import { Erro } from '../componentes/Erro'
+import { CorDoDado } from '../dados/CorDoDado'
 import { useSessao } from '../sessao/contexto'
 import { mudarAparencia, useAparencia, type Letra, type Modo } from '../tema/aparencia'
 import { baixarJson } from '../util/arquivo'
@@ -51,6 +52,7 @@ function Aparencia() {
       <p className="ds-rotulo">Vale só neste aparelho.</p>
       <Escolha rotulo="Cores" opcoes={MODOS} atual={modo} escolher={(novo) => mudarAparencia({ modo: novo })} />
       <Escolha rotulo="Tamanho da letra" opcoes={LETRAS} atual={letra} escolher={(nova) => mudarAparencia({ letra: nova })} />
+      <CorDoDado />
       <label className={estilo.marcar}>
         <input type="checkbox" className="ds-marca" checked={atalhos} onChange={(e) => mudarAparencia({ atalhos: e.target.checked })} />
         Atalhos de teclado nos dados e no PV

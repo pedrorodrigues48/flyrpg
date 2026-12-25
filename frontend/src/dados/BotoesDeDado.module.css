@@ -1,4 +1,4 @@
-/* Cada dado ocupa o que o nome dele pede: o d100 é mais largo que o d4 */
+/* Cada dado na sua forma, com o nome embaixo */
 .atalhos {
   display: flex;
   flex-wrap: wrap;
@@ -6,26 +6,36 @@
 }
 
 .atalho {
+  display: grid;
   flex: 1 0 auto;
+  justify-items: center;
+  gap: 3px;
   min-width: 2.25em;
-  padding: 0 2px;
-  min-height: 40px;
-  border: 1px solid var(--ds-sup-borda);
+  padding: 6px 1px 5px;
+  border: 1px solid transparent;
   border-radius: var(--ds-raio);
-  background: var(--ds-sup-realce);
+  background: none;
   color: var(--ds-sup-texto);
   font: 700 0.9375rem / 1 var(--ds-fonte-dados);
   cursor: pointer;
 }
 
-.atalho:hover {
-  border-color: var(--ds-sup-texto);
+.atalho:hover:not(:disabled) {
+  border-color: var(--ds-sup-borda);
   background: var(--ds-sup-realce);
-  color: var(--ds-sup-texto);
 }
 
-@media (pointer: coarse) {
-  .atalho {
-    min-height: 44px;
+.atalho:disabled {
+  cursor: progress;
+}
+
+.forma {
+  width: 30px;
+  height: 30px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .atalho:active .forma {
+    transform: rotate(-14deg) scale(0.92);
   }
 }

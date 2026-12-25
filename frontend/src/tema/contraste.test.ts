@@ -50,6 +50,9 @@ const REGRAS = [
   ...pares(['contorno'], ['folha', 'folha-campo'], 3),
   ...pares(['chao-texto'], ['chao'], 4.5),
   ...pares(['sobre-lacre'], ['lacre', 'lacre-forte'], 4.5),
+  // O número em cada cor de dado
+  ...pares(['numero-do-dado'], ['dado-mar', 'dado-vinho', 'dado-mata', 'dado-ambar', 'dado-noite'], 4.5),
+  ...pares(['numero-do-dado-osso'], ['dado-osso'], 4.5),
   // O mapa de entrar: o logo e a frase ficam na terra
   ...pares(['mapa-traco', 'tinta'], ['mapa-terra', 'mapa-claro'], 4.5),
 ]

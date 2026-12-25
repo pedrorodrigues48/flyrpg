@@ -86,6 +86,16 @@
   --ds-chao-linha: #a9c8c2;
   --ds-chao-texto: #fbf5e4;
 
+  /* Os dados: a cor é da pessoa (Minha conta ou a bandeja), e o número tem de aparecer em todas */
+  --ds-dado-mar: #184f5a;
+  --ds-dado-vinho: #7a2436;
+  --ds-dado-mata: #2f5a37;
+  --ds-dado-ambar: #8a4f0c;
+  --ds-dado-noite: #2b2d47;
+  --ds-dado-osso: #fbf5e6;
+  --ds-numero-do-dado: #fbf5e6;
+  --ds-numero-do-dado-osso: #2c2118;
+
   /* O lacre das cartas */
   --ds-lacre: #94331f;
   --ds-lacre-forte: #6f2213;
@@ -104,6 +114,10 @@
   --ds-traco: 1.5px;
   --ds-borda-painel: #2c2118;
   --ds-moldura: inset 0 0 0 4px #f1e7cf, inset 0 0 0 5px #2c2118;
+  /* A moldura da ficha com pouca vida e com o personagem caído */
+  --ds-moldura-baixo: inset 0 0 0 4px var(--ds-folha), inset 0 0 0 7px var(--ds-folha-pv-baixo);
+  --ds-moldura-critico: inset 0 0 0 4px var(--ds-folha), inset 0 0 0 9px var(--ds-folha-pv-critico);
+  --ds-moldura-caido: inset 0 0 0 4px var(--ds-folha), inset 0 0 0 5px var(--ds-contorno);
   --ds-sombra: 0 8px 20px rgb(20 60 66 / 0.28);
   --ds-sombra-faixa: 0 6px 14px rgb(20 60 66 / 0.22);
   --ds-veu: rgb(14 40 46 / 0.6);

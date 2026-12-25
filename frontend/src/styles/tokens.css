@@ -93,3 +93,35 @@ dialog {
 :root[data-letra='maior'] {
   font-size: 125%;
 }
+
+/* A cor que a pessoa escolheu para os dados dela */
+:root,
+[data-dado='mar'] {
+  --ds-dado: var(--ds-dado-mar);
+  --ds-sobre-dado: var(--ds-numero-do-dado);
+}
+
+[data-dado='vinho'] {
+  --ds-dado: var(--ds-dado-vinho);
+  --ds-sobre-dado: var(--ds-numero-do-dado);
+}
+
+[data-dado='mata'] {
+  --ds-dado: var(--ds-dado-mata);
+  --ds-sobre-dado: var(--ds-numero-do-dado);
+}
+
+[data-dado='ambar'] {
+  --ds-dado: var(--ds-dado-ambar);
+  --ds-sobre-dado: var(--ds-numero-do-dado);
+}
+
+[data-dado='noite'] {
+  --ds-dado: var(--ds-dado-noite);
+  --ds-sobre-dado: var(--ds-numero-do-dado);
+}
+
+[data-dado='osso'] {
+  --ds-dado: var(--ds-dado-osso);
+  --ds-sobre-dado: var(--ds-numero-do-dado-osso);
+}

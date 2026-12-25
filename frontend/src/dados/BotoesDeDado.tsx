@@ -2,6 +2,7 @@ import { useAparencia } from '../tema/aparencia'
 import { useAtalhos } from '../util/usarAtalhos'
 import estilo from './BotoesDeDado.module.css'
 import { useBandeja } from './contexto'
+import { Dado } from './Dado'
 
 const DADOS = [4, 6, 8, 10, 12, 20, 100]
 /** 1 é o d4, 2 é o d6... na ordem dos botões. */
@@ -31,7 +32,7 @@ export function BotoesDeDado({ secreta }: { secreta?: boolean }) {
           title={atalhos ? `Tecla ${teclaDoDado(i)}` : undefined}
           onClick={() => rolar(faces)}
         >
-          d{faces}
+          <Dado faces={faces} className={estilo.forma} />d{faces}
         </button>
       ))}
     </div>
