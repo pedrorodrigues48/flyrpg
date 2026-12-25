@@ -2,6 +2,9 @@
 rem Roda todos os testes e diz OK ou QUEBROU, mostrando qual teste falhou.
 setlocal
 cd /d "%~dp0"
+rem O VS Code as vezes abre a pasta como d:\ em vez de D:\. O Vitest acha que sao dois lugares, carrega
+rem duas copias dele mesmo e todos os testes das telas caem. Aqui a letra do disco fica sempre maiuscula.
+for %%L in (A B C D E F G H I J K L M N O P Q R S T U V W X Y Z) do if /i "%CD:~0,1%"=="%%L" cd /d "%%L:%CD:~2%"
 set "LOG=%TEMP%\flyrpg-testes.log"
 
 rem Os testes da API sobem um PostgreSQL de verdade, entao o Docker precisa estar aberto.
@@ -39,7 +42,7 @@ start "" /b cmd /v:on /c "call .\mvnw.cmd -B clean test > "%LOG%" 2>&1 & (echo !
 rem Poucos processos para as telas, para sobrar memoria para a API.
 set "VITEST_MAX_WORKERS=4"
 set "LOG_TELAS=%TEMP%\flyrpg-telas.log"
-pushd "%~dp0frontend"
+pushd frontend
 call npm run conferir > "%LOG_TELAS%" 2>&1
 set "RESULTADO_TELAS=%ERRORLEVEL%"
 popd
