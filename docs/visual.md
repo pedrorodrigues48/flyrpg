@@ -19,7 +19,7 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 - [x] V4 · Mesa: a campanha em abas, com a mesa toda numa tela só
 - [x] V5 · Trilha da campanha: as sessões num caminho até o X
 - [x] V6 · Criar personagem: painel que explica a escolha e mostra a ficha tomando forma
-- [ ] V7 · Dados e momentos: bandeja nova, carta com lacre, subir de nível, borda da ficha
+- [x] V7 · Dados e momentos: bandeja nova, carta com lacre, subir de nível, borda da ficha
 - [ ] V8 · Celular e revisão de todas as telas
 
 ## Regras
@@ -57,10 +57,14 @@ O portal fala a língua do mapa, que serve para qualquer mundo. O que é do D&D 
 - **Criar personagem:** tocar numa raça ou num antecedente já escolhe (antes era abrir e depois tocar em "Escolher"). Trocar de ideia é tocar em outro. No celular, o topo mostra só o número dos outros passos.
 - **API nova, só leitura:** `GET /api/personagens/previa` faz as contas da ficha com o que já foi escolhido e não grava nada. Um teste confere que os números são os mesmos da ficha criada depois. A CA aparece "sem armadura", porque o equipamento só é vestido na ficha.
 - **As frases** que explicam raças, classes e antecedentes ficam em `src/sistemas/dnd5e/explicacoes.ts`, escritas para o FlyRPG. O que alguém cria mostra a descrição que a pessoa escreveu.
+- **Cor dos dados:** seis cores, na bandeja e em Minha conta. Vale só no aparelho, como o dia e a noite. A mesa toda aparece na cor de quem está olhando, porque guardar a cor de cada pessoa pediria migração.
+- **Resultado:** o total aparece meio segundo depois do clique. Clicar nele pula a animação. Uma rolagem que já estava lá quando a tela abriu aparece parada.
+- **Cartas:** quais a pessoa já abriu fica guardado no aparelho; em outro aparelho elas chegam lacradas de novo. A que chega durante o jogo aparece num canto, sem tomar a tela, com "Abrir depois". O número na aba Mundo conta as que falta abrir. Os handouts do jogador subiram para logo abaixo da trilha.
+- **Vida na ficha:** a moldura fica âmbar com metade do PV e vermelha e mais grossa com um quarto. Caído ou morto, a ficha perde a cor, mas o PV, os testes contra a morte e os dados continuam com cor.
 
 ## Como um sistema novo desenha os personagens
 
-`src/sistemas/sistemas.ts` diz, para cada sistema, qual componente desenha o emblema. As telas do portal só usam `<Emblema>`: com foto, mostra a foto; sem foto, o que o sistema desenhar; sistema sem desenho, a inicial do nome.
+`src/sistemas/sistemas.ts` diz, para cada sistema, qual componente desenha o emblema e a carta fechada. As telas do portal só usam `<Emblema>` e `<Carta>` (sem desenho, um botão comum). O emblema: com foto, mostra a foto; sem foto, o que o sistema desenhar; sistema sem desenho, a inicial do nome.
 
 ## V4 · Para onde foi cada função da página da campanha
 
