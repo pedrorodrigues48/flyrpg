@@ -18,8 +18,3 @@ export function custoDoValor(valor: number): number {
 export function pontosGastos(atributos: Atributos): number {
   return Object.values(atributos).reduce((total, valor) => total + custoDoValor(valor), 0)
 }
-
-/** Modificador de um valor de atributo: 10 e 11 dão +0, cada 2 pontos a mais somam 1. */
-export function modificador(valor: number): number {
-  return Math.floor((valor - 10) / 2)
-}

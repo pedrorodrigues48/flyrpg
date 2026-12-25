@@ -1,4 +1,5 @@
 import { useState, type ReactNode, type Ref } from 'react'
+import { createPortal } from 'react-dom'
 import type { Conteudo, DadosPorTipo, TipoDeConteudo } from '../../api/tipos'
 import { Carregando } from '../Carregando'
 import { Erro } from '../Erro'
@@ -32,12 +33,16 @@ type Props<T extends Tipo> = {
   campoDeBusca?: Ref<HTMLInputElement>
   /** O que fazer além de abrir o que acabou de ser salvo. */
   aoSalvar?: (item: Item<T>, novo: boolean) => void
+  abertaDeInicio?: string
+  aoAbrir?: (item: Item<T>) => void
+  /** Se vier, o detalhe da linha aberta aparece dentro deste elemento em vez de embaixo dela. */
+  aoLado?: HTMLElement | null
 }
 
 /** A lista de um tipo com tudo o que se faz nela: buscar, criar, duplicar, editar e apagar, sem sair do lugar. */
 export function ListaComCriar<T extends Tipo>(props: Props<T>) {
   const { tipo, singular, campos } = props
-  const conteudo = useConteudo(tipo, campos)
+  const conteudo = useConteudo(tipo, campos, props.abertaDeInicio)
   const [minhaBusca, setMinhaBusca] = useState('')
   const busca = props.busca ?? minhaBusca
   const aoBuscar = props.aoBuscar ?? setMinhaBusca
@@ -65,6 +70,30 @@ export function ListaComCriar<T extends Tipo>(props: Props<T>) {
   }
   const todos = conteudo.lista.dados
   if (!todos) return conteudo.lista.erro ? <Erro erro={conteudo.lista.erro} /> : <Carregando />
+  const detalhe = (item: Item<T>) => (
+    <>
+      {props.detalhe(item, todos)}
+      {item.origem !== 'SRD' && item.fonte && <p className="ds-rotulo">Fonte: {item.fonte}</p>}
+      <div className={estilo.acoes}>
+        {props.acao?.(item)}
+        <AcoesDoConteudo
+          item={item}
+          duplicar={() => conteudo.duplicar(item)}
+          editar={() => conteudo.editar(item)}
+          apagar={() => void conteudo.apagar(item)}
+          ocupado={conteudo.ocupado}
+        />
+      </div>
+    </>
+  )
+  const aberta = todos.find((item) => item.codigo === conteudo.aberta)
+
+  function abrir(chave: string | null) {
+    conteudo.abrir(chave)
+    const item = todos!.find((i) => i.codigo === chave)
+    if (item) props.aoAbrir?.(item)
+  }
+
   return (
     <>
       <Erro erro={conteudo.erro} />
@@ -78,25 +107,11 @@ export function ListaComCriar<T extends Tipo>(props: Props<T>) {
         grupos={props.grupos}
         nomeDosGrupos={props.nomeDosGrupos}
         aberta={conteudo.aberta}
-        aoAbrir={conteudo.abrir}
+        aoAbrir={abrir}
         aoCriar={conteudo.criar}
-        detalhe={(item) => (
-          <>
-            {props.detalhe(item, todos)}
-            {item.origem !== 'SRD' && item.fonte && <p className="ds-rotulo">Fonte: {item.fonte}</p>}
-            <div className={estilo.acoes}>
-              {props.acao?.(item)}
-              <AcoesDoConteudo
-                item={item}
-                duplicar={() => conteudo.duplicar(item)}
-                editar={() => conteudo.editar(item)}
-                apagar={() => void conteudo.apagar(item)}
-                ocupado={conteudo.ocupado}
-              />
-            </div>
-          </>
-        )}
+        detalhe={props.aoLado === undefined ? detalhe : undefined}
       />
+      {props.aoLado && aberta && createPortal(detalhe(aberta), props.aoLado)}
       <ImportarEExportar tipo={tipo} singular={singular} aoImportar={conteudo.lista.recarregar} />
     </>
   )

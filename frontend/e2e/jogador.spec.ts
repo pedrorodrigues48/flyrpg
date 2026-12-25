@@ -8,7 +8,6 @@ test('criar um personagem passo a passo, do zero à ficha', async ({ page, reque
   const escolher = async (nome: string) => {
     await page.getByLabel('Buscar', { exact: true }).fill(nome)
     await page.getByRole('button', { name: new RegExp(`^${nome}`) }).first().click()
-    await page.getByRole('button', { name: `Escolher ${nome}` }).click()
     await expect(page.getByText(`Escolha: ${nome}`)).toBeVisible()
     await continuar.click()
   }
@@ -20,6 +19,8 @@ test('criar um personagem passo a passo, do zero à ficha', async ({ page, reque
   for (const [atributo, valor] of Object.entries({ Força: '15', Constituição: '14', Sabedoria: '13', Carisma: '12', Destreza: '10', Inteligência: '8' })) {
     await page.getByLabel(`Valor de ${atributo}`).selectOption({ label: valor })
   }
+  // A ficha ao lado já mostra os números que a API calculou
+  await expect(page.getByRole('region', { name: 'Como está ficando' })).toContainText(/14\s*PV|PV\s*14/)
   await continuar.click()
   await page.getByRole('checkbox', { name: 'Atletismo' }).check()
   await page.getByRole('checkbox', { name: 'Percepção' }).check()

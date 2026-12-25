@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Conteudo, DadosDeAntecedente, DadosDeRaca } from '../../api/tipos'
+import type { Conteudo, DadosDeAntecedente, DadosDeRaca, Previa } from '../../api/tipos'
 import { apiFalsa, quando } from '../../testes/apiFalsa'
 import { CriarPersonagem } from './CriarPersonagem'
 
@@ -47,12 +47,18 @@ const DO_ACOLITO = {
   nomes: { amuleto: 'Amuleto' },
 }
 
+const PREVIA: Previa = {
+  bonusDaRaca: { CONSTITUICAO: 2 }, atributos: { FORCA: { valor: 15, modificador: 2, teste: 2 } }, numeros: null, deslocamento: 25,
+  salvaguardas: ['FORCA', 'CONSTITUICAO'], pericias: [{ pericia: 'ATLETISMO', valor: 4 }, { pericia: 'RELIGIAO', valor: null }],
+  ganhos: ['Estilo de Luta'],
+}
+
 function abrir(...rotas: Parameters<typeof apiFalsa>) {
   const chamadas = apiFalsa(
     ...rotas,
     quando('GET', '/conteudos?tipo=RACA', { corpo: [ANAO] }), quando('GET', '/conteudos?tipo=ANTECEDENTE', { corpo: [ACOLITO] }),
     quando('GET', '/equipamento-inicial/guerreiro', { corpo: DO_GUERREIRO }), quando('GET', '/equipamento-inicial/acolito', { corpo: DO_ACOLITO }),
-    quando('GET', '/compendio/classes', { corpo: [GUERREIRO] }), quando('GET', '/compendio/idiomas', { corpo: [{ codigo: 'comum', nome: 'Comum' }] }),
+    quando('GET', '/personagens/previa', { corpo: PREVIA }), quando('GET', '/compendio/classes', { corpo: [GUERREIRO] }), quando('GET', '/compendio/idiomas', { corpo: [{ codigo: 'comum', nome: 'Comum' }] }),
     quando('GET', '/compendio/ferramentas', { corpo: [{ codigo: 'lira', nome: 'Lira' }] }),
   )
   render(
@@ -88,7 +94,6 @@ describe('criar personagem', () => {
     await userEvent.click(screen.getByRole('radio', { name: /Guerreiro/ }))
     await clicar('Continuar')
     await clicar(/^Acólito/)
-    await clicar('Escolher Acólito')
     await clicar('Continuar')
     const valores = screen.getAllByRole('combobox')
     for (const [i, campo] of valores.entries()) await userEvent.selectOptions(campo, String(i))
@@ -116,6 +121,22 @@ describe('criar personagem', () => {
       raca: 'proprio-povo-do-sal', antecedente: 'acolito', periciasDaClasse: ['HISTORIA', 'MEDICINA'],
       equipamento: { classe: [{ opcao: 0, livres: ['malho'] }], antecedente: [{ opcao: 0, livres: ['amuleto'] }] },
     })
+  })
+
+  it('ao lado, explica a escolha e mostra a ficha com os números da API', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    const chamadas = abrir()
+    await clicar(/^Anão da Colina/)
+    const painel = screen.getByRole('complementary', { name: 'Sua escolha e a ficha' })
+    expect(within(painel).getByText(/resiste a veneno/)).toBeInTheDocument()
+    expect(within(painel).getByText('+2 da raça')).toBeInTheDocument()
+    expect(within(painel).getByText('Atletismo +4, Religião')).toBeInTheDocument()
+    expect(within(painel).getAllByText('falta escolher')).toHaveLength(8)
+
+    await clicar('Continuar')
+    await userEvent.click(screen.getByRole('radio', { name: /Guerreiro/ }))
+    expect(within(painel).getByText(/O mais fácil para começar/)).toBeInTheDocument()
+    expect(chamadas.findLast((c) => c.url.includes('previa'))?.url).toContain('raca=anao-da-colina&classe=guerreiro')
   })
 
   it('duplicar uma raça do SRD leva o que o formulário não pergunta', async () => {

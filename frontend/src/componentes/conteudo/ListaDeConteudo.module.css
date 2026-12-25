@@ -163,3 +163,10 @@
   gap: var(--ds-2);
   margin-top: var(--ds-3);
 }
+
+/* No celular, o detalhe aberto não fica preso numa janelinha que rola */
+@media (max-width: 720px) {
+  .lista:has(.detalhe) {
+    max-height: none;
+  }
+}

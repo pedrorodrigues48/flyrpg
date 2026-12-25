@@ -260,6 +260,24 @@ export type PedidoDePersonagem = {
   /** Sem isto, o personagem começa de mochila vazia. */
   equipamento?: { classe: EscolhaDeEquipamento[]; antecedente: EscolhaDeEquipamento[] }
 }
+export type PedidoDePrevia = {
+  raca?: string
+  classe?: string
+  antecedente?: string
+  atributos: Partial<Atributos>
+  pericias: Pericia[]
+  atributosDaRaca: Atributo[]
+}
+/** A ficha de quem ainda está sendo criado: o que não dá para saber vem null ou não vem. */
+export type Previa = {
+  bonusDaRaca: Partial<Record<Atributo, number>>
+  atributos: Partial<Record<Atributo, { valor: number; modificador: number; teste: number }>>
+  numeros: { pvMaximo: number; classeDeArmadura: number; iniciativa: number; percepcaoPassiva: number; bonusDeProficiencia: number } | null
+  deslocamento: number | null
+  salvaguardas: Atributo[]
+  pericias: { pericia: Pericia; valor: number | null }[]
+  ganhos: string[]
+}
 type ItemContado = { codigo: string; quantidade: number }
 export type OpcaoDeEquipamento = {
   itens: ItemContado[]

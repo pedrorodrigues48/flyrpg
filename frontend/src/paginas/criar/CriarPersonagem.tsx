@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { compendio, personagens } from '../../api/fly'
 import type {
@@ -12,10 +12,13 @@ import {
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { ATRIBUTOS, infoDoAtributo, PERICIAS } from '../../util/formato'
+import { ANTECEDENTES, CLASSES, RACAS } from '../../sistemas/dnd5e/explicacoes'
 import { PONTOS_DA_COMPRA, pontosGastos, VALORES_PADRAO } from '../../util/regras'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import { useTema } from '../../tema/tema'
+import { useCabeAoLado } from '../../util/usarJanela'
 import estilo from './CriarPersonagem.module.css'
+import { FichaEmFormacao } from './FichaEmFormacao'
 import { PassoAtributos, type Distribuicao } from './PassoAtributos'
 import { PassoEquipamento, type Respostas } from './PassoEquipamento'
 
@@ -54,16 +57,8 @@ export function CriarPersonagem() {
   const [daClasse, setDaClasse] = useState<Respostas | null>(null)
   const [doAntecedente, setDoAntecedente] = useState<Respostas | null>(null)
   const [nome, setNome] = useState('')
-
-  if (!dados.dados) {
-    return dados.erro ? <Erro erro={dados.erro} /> : <Carregando />
-  }
-
-  const { classes, idiomas, ferramentas } = dados.dados
-  const raca = conteudoDaRaca ? { ...conteudoDaRaca.dados, codigo: conteudoDaRaca.codigo, nome: conteudoDaRaca.nome } : undefined
-  const classe = classes.find((c) => c.codigo === codigoDaClasse)
-  const antecedente = conteudoDoAntecedente
-    ? { ...conteudoDoAntecedente.dados, codigo: conteudoDoAntecedente.codigo, nome: conteudoDoAntecedente.nome } : undefined
+  const cabeAoLado = useCabeAoLado()
+  const [lugarDaExplicacao, setLugarDaExplicacao] = useState<HTMLElement | null>(null)
 
   // Os valores a distribuir mudam com o método.
   const valores = metodo === 'ROLAGEM' ? (rolagem?.valores ?? []) : VALORES_PADRAO
@@ -75,6 +70,22 @@ export function CriarPersonagem() {
       if (indice !== undefined) base[a.chave] = valores[indice]
     }
   }
+  const pedido = {
+    raca: conteudoDaRaca?.codigo, classe: codigoDaClasse || undefined, antecedente: conteudoDoAntecedente?.codigo,
+    atributos: base, pericias: [...periciasDaClasse, ...periciasDaRaca], atributosDaRaca,
+  }
+  const previa = useCarregar(() => personagens.previa(pedido), JSON.stringify(pedido))
+
+  if (!dados.dados) {
+    return dados.erro ? <Erro erro={dados.erro} /> : <Carregando />
+  }
+
+  const { classes, idiomas, ferramentas } = dados.dados
+  const raca = conteudoDaRaca ? { ...conteudoDaRaca.dados, codigo: conteudoDaRaca.codigo, nome: conteudoDaRaca.nome } : undefined
+  const classe = classes.find((c) => c.codigo === codigoDaClasse)
+  const antecedente = conteudoDoAntecedente
+    ? { ...conteudoDoAntecedente.dados, codigo: conteudoDoAntecedente.codigo, nome: conteudoDoAntecedente.nome } : undefined
+
   const atributosCompletos = ATRIBUTOS.every((a) => base[a.chave] !== undefined)
 
   const periciasProntas = new Set<Pericia>([...(raca?.pericias ?? []), ...(antecedente?.pericias ?? [])])
@@ -172,6 +183,28 @@ export function CriarPersonagem() {
     if (criado) navegar(`/personagens/${criado.id}`)
   }
 
+  const ficha = (
+    <FichaEmFormacao
+      nome={nome.trim()}
+      raca={raca?.nome}
+      classe={classe}
+      antecedente={antecedente?.nome}
+      previa={previa.dados}
+    />
+  )
+  // No computador o painel fica ao lado; no celular ele abre embaixo da escolha
+  const aoLado = cabeAoLado ? lugarDaExplicacao : undefined
+  const fichaEmbaixo = !cabeAoLado && ficha
+  const sobreAClasse = classe && (
+    <>
+      <h3>{classe.nome}</h3>
+      <p>{CLASSES[classe.codigo]}</p>
+      <p className="discreto">
+        Dado de vida d{classe.dadoDeVida}. Escolhe {classe.periciasAEscolher} perícias.
+      </p>
+    </>
+  )
+
   const ultimo = passo === PASSOS.length - 1
 
   return (
@@ -190,179 +223,218 @@ export function CriarPersonagem() {
               onClick={() => setPasso(i)}
             >
               <span className={estilo.numeroDoPasso}>{i + 1}</span>
-              {titulo}
+              <span className={estilo.nomeDoPasso}>{titulo}</span>
             </button>
           </li>
         ))}
       </ol>
 
-      <section className={`folha ${estilo.conteudo}`} aria-labelledby="titulo-do-passo">
-        <h2 id="titulo-do-passo">{PASSOS[passo]}</h2>
+      <div className={estilo.lados}>
+        <section className={`folha ${estilo.conteudo}`} aria-labelledby="titulo-do-passo">
+          <h2 id="titulo-do-passo">{PASSOS[passo]}</h2>
 
-        {passo === 0 && (
-          <Escolha nome={raca?.nome}>
-            <ListaComCriar
-              tipo="RACA"
-              singular="raça"
-              campos={camposDaRaca(idiomas, ferramentas)}
-              entrada={entradaDeRaca}
-              detalhe={(r) => <DetalheDaRaca raca={r} />}
-              acao={(r) => <Escolher nome={r.nome} escolhida={r.codigo === raca?.codigo} escolher={() => escolherRaca(r)} />}
-              aoSalvar={(r, nova) => (nova || r.codigo === raca?.codigo) && escolherRaca(r)}
-            />
-          </Escolha>
-        )}
-
-        {passo === 1 && (
-          <fieldset className={estilo.opcoes}>
-            <legend className="so-leitor">Classe</legend>
-            {classes.map((c) => (
-              <label key={c.codigo} className={estilo.opcao} data-escolhida={c.codigo === codigoDaClasse || undefined}>
-                <input type="radio" name="classe" checked={c.codigo === codigoDaClasse} onChange={() => escolherClasse(c.codigo)} />
-                <span className={estilo.nomeDaOpcao}>{c.nome}</span>
-                <span>Dado de vida d{c.dadoDeVida}</span>
-                <span className="discreto">
-                  Salvaguardas de {c.salvaguardas.map((a) => infoDoAtributo(a).nome).join(' e ')}. Escolhe{' '}
-                  {c.periciasAEscolher} perícias.
-                </span>
-              </label>
-            ))}
-          </fieldset>
-        )}
-
-        {passo === 2 && (
-          <Escolha nome={antecedente?.nome}>
-            <ListaComCriar
-              tipo="ANTECEDENTE"
-              singular="antecedente"
-              campos={camposDoAntecedente(idiomas, ferramentas)}
-              entrada={entradaDeAntecedente}
-              detalhe={(a) => <DetalheDoAntecedente antecedente={a} />}
-              acao={(a) => <Escolher nome={a.nome} escolhida={a.codigo === antecedente?.codigo} escolher={() => escolherAntecedente(a)} />}
-              aoSalvar={(a, novo) => (novo || a.codigo === antecedente?.codigo) && escolherAntecedente(a)}
-            />
-          </Escolha>
-        )}
-
-        {passo === 3 && (
-          <PassoAtributos
-            raca={raca}
-            metodo={metodo}
-            trocarMetodo={trocarMetodo}
-            valores={valores}
-            distribuicao={distribuicao}
-            distribuir={(atributo, indice) => setDistribuicao((d) => ({ ...d, [atributo]: indice }))}
-            compra={compra}
-            comprar={(atributo, valor) => setCompra((c) => ({ ...c, [infoDoAtributo(atributo).chave]: valor }))}
-            rolagem={rolagem}
-            rolar={rolar}
-            rolando={rolagemDeAtributos.ocupado}
-            erroDaRolagem={rolagemDeAtributos.erro}
-            escolhidosDaRaca={atributosDaRaca}
-            escolherDaRaca={(atributo, marcado) => setAtributosDaRaca((l) => alternar(l, atributo, marcado))}
-            base={base}
-          />
-        )}
-
-        {passo === 4 && classe && (
-          <div className={estilo.passo}>
-            {periciasProntas.size > 0 && (
-              <p>
-                Já vêm prontas: <strong>{nomesDasPericias([...periciasProntas])}</strong>.
-              </p>
-            )}
-            <GrupoDePericias
-              titulo={`Da classe: escolha ${classe.periciasAEscolher}`}
-              opcoes={opcoesDaClasse}
-              marcadas={periciasDaClasse}
-              limite={classe.periciasAEscolher}
-              bloqueadas={(p) => periciasProntas.has(p) || (escolhidas.has(p) && !periciasDaClasse.includes(p))}
-              alternar={(p, marcado) => setPericiasDaClasse((l) => alternar(l, p, marcado))}
-            />
-            {raca && raca.periciasAEscolher > 0 && (
-              <GrupoDePericias
-                titulo={`Da raça: escolha ${raca.periciasAEscolher}`}
-                opcoes={Object.keys(PERICIAS) as Pericia[]}
-                marcadas={periciasDaRaca}
-                limite={raca.periciasAEscolher}
-                bloqueadas={(p) => periciasProntas.has(p) || (escolhidas.has(p) && !periciasDaRaca.includes(p))}
-                alternar={(p, marcado) => setPericiasDaRaca((l) => alternar(l, p, marcado))}
-              />
-            )}
-          </div>
-        )}
-
-        {passo === 5 && classe && antecedente && (
-          <div className={estilo.passo}>
-            <label className={estilo.marcar}>
-              <input type="checkbox" checked={comEquipamento} onChange={(e) => setComEquipamento(e.target.checked)} />
-              Começar com o equipamento da classe e do antecedente
-            </label>
-            {comEquipamento ? (
-              <>
-                <PassoEquipamento de={classe.codigo} nome={classe.nome} respostas={daClasse ?? []} responder={setDaClasse} />
-                {antecedenteTemLista ? (
-                  <PassoEquipamento
-                    de={antecedente.codigo}
-                    nome={antecedente.nome}
-                    respostas={doAntecedente ?? []}
-                    responder={setDoAntecedente}
-                  />
-                ) : (
-                  <p className="discreto">{antecedente.nome} não tem lista de equipamento: acrescente o que faltar no inventário.</p>
+          {passo === 0 && (
+            <Escolha nome={raca?.nome}>
+              <ListaComCriar
+                tipo="RACA"
+                singular="raça"
+                campos={camposDaRaca(idiomas, ferramentas)}
+                entrada={entradaDeRaca}
+                detalhe={(r) => (
+                  <div className={estilo.explicacao}>
+                    {cabeAoLado && <h3>{r.nome}</h3>}
+                    {RACAS[r.codigo] && <p>{RACAS[r.codigo]}</p>}
+                    <DetalheDaRaca raca={r} />
+                    {fichaEmbaixo}
+                  </div>
                 )}
-              </>
-            ) : (
-              <p className="discreto">Ele começa de mochila vazia. Você compra e acrescenta tudo no inventário.</p>
-            )}
-          </div>
-        )}
+                abertaDeInicio={raca?.codigo}
+                aoLado={aoLado}
+                aoAbrir={(r) => r.codigo !== raca?.codigo && escolherRaca(r)}
+                aoSalvar={(r, nova) => (nova || r.codigo === raca?.codigo) && escolherRaca(r)}
+              />
+            </Escolha>
+          )}
 
-        {passo === 6 && (
-          <div className={estilo.passo}>
-            <label className="campo">
-              <span>Nome do personagem</span>
-              <input value={nome} maxLength={TAMANHO_MAXIMO_DO_NOME} onChange={(e) => setNome(e.target.value)} />
-            </label>
-            <dl className={estilo.resumo}>
-              <dt>Raça</dt>
-              <dd>{raca?.nome}</dd>
-              <dt>Classe</dt>
-              <dd>{classe?.nome}</dd>
-              <dt>Antecedente</dt>
-              <dd>{antecedente?.nome}</dd>
-              <dt>Perícias</dt>
-              <dd>{nomesDasPericias([...periciasProntas, ...periciasDaClasse, ...periciasDaRaca])}</dd>
-            </dl>
-            <Erro erro={criacao.erro} />
-          </div>
-        )}
+          {passo === 1 && (
+            <fieldset className={estilo.opcoes}>
+              <legend className="so-leitor">Classe</legend>
+              {classes.map((c) => (
+                <Fragment key={c.codigo}>
+                  <label className={estilo.opcao} data-escolhida={c.codigo === codigoDaClasse || undefined}>
+                    <input type="radio" name="classe" checked={c.codigo === codigoDaClasse} onChange={() => escolherClasse(c.codigo)} />
+                    <span className={estilo.nomeDaOpcao}>{c.nome}</span>
+                    <span>Dado de vida d{c.dadoDeVida}</span>
+                    <span className="discreto">
+                      Salvaguardas de {c.salvaguardas.map((a) => infoDoAtributo(a).nome).join(' e ')}. Escolhe{' '}
+                      {c.periciasAEscolher} perícias.
+                    </span>
+                  </label>
+                  {!cabeAoLado && c.codigo === codigoDaClasse && (
+                    <div className={`${estilo.explicacao} ${estilo.embaixo}`} aria-live="polite">
+                      {sobreAClasse}
+                      {ficha}
+                    </div>
+                  )}
+                </Fragment>
+              ))}
+            </fieldset>
+          )}
 
-        <div className={estilo.rodape}>
-          {faltando[passo]!.length > 0 && <p className="discreto">{faltando[passo]!.join(' ')}</p>}
-          <div className={estilo.botoes}>
-            {passo > 0 && (
-              <button type="button" className="botao botao-contorno" onClick={() => setPasso(passo - 1)}>
-                Voltar
-              </button>
-            )}
-            {ultimo ? (
-              <button
-                type="button"
-                className="botao"
-                disabled={!faltando.every((f) => f.length === 0) || criacao.ocupado}
-                onClick={() => void criar()}
-              >
-                {criacao.ocupado ? 'Criando…' : 'Criar personagem'}
-              </button>
-            ) : (
-              <button type="button" className="botao" disabled={!passoPronto(passo)} onClick={() => setPasso(passo + 1)}>
-                Continuar
-              </button>
-            )}
+          {passo === 2 && (
+            <Escolha nome={antecedente?.nome}>
+              <ListaComCriar
+                tipo="ANTECEDENTE"
+                singular="antecedente"
+                campos={camposDoAntecedente(idiomas, ferramentas)}
+                entrada={entradaDeAntecedente}
+                detalhe={(a) => (
+                  <div className={estilo.explicacao}>
+                    {cabeAoLado && <h3>{a.nome}</h3>}
+                    {ANTECEDENTES[a.codigo] && <p>{ANTECEDENTES[a.codigo]}</p>}
+                    <DetalheDoAntecedente antecedente={a} />
+                    {fichaEmbaixo}
+                  </div>
+                )}
+                abertaDeInicio={antecedente?.codigo}
+                aoLado={aoLado}
+                aoAbrir={(a) => a.codigo !== antecedente?.codigo && escolherAntecedente(a)}
+                aoSalvar={(a, novo) => (novo || a.codigo === antecedente?.codigo) && escolherAntecedente(a)}
+              />
+            </Escolha>
+          )}
+
+          {passo === 3 && (
+            <PassoAtributos
+              raca={raca}
+              metodo={metodo}
+              trocarMetodo={trocarMetodo}
+              valores={valores}
+              distribuicao={distribuicao}
+              distribuir={(atributo, indice) => setDistribuicao((d) => ({ ...d, [atributo]: indice }))}
+              compra={compra}
+              comprar={(atributo, valor) => setCompra((c) => ({ ...c, [infoDoAtributo(atributo).chave]: valor }))}
+              rolagem={rolagem}
+              rolar={rolar}
+              rolando={rolagemDeAtributos.ocupado}
+              erroDaRolagem={rolagemDeAtributos.erro}
+              escolhidosDaRaca={atributosDaRaca}
+              escolherDaRaca={(atributo, marcado) => setAtributosDaRaca((l) => alternar(l, atributo, marcado))}
+              base={base}
+              previa={previa.dados}
+            />
+          )}
+
+          {passo === 4 && classe && (
+            <div className={estilo.passo}>
+              {periciasProntas.size > 0 && (
+                <p>
+                  Já vêm prontas: <strong>{nomesDasPericias([...periciasProntas])}</strong>.
+                </p>
+              )}
+              <GrupoDePericias
+                titulo={`Da classe: escolha ${classe.periciasAEscolher}`}
+                opcoes={opcoesDaClasse}
+                marcadas={periciasDaClasse}
+                limite={classe.periciasAEscolher}
+                bloqueadas={(p) => periciasProntas.has(p) || (escolhidas.has(p) && !periciasDaClasse.includes(p))}
+                alternar={(p, marcado) => setPericiasDaClasse((l) => alternar(l, p, marcado))}
+              />
+              {raca && raca.periciasAEscolher > 0 && (
+                <GrupoDePericias
+                  titulo={`Da raça: escolha ${raca.periciasAEscolher}`}
+                  opcoes={Object.keys(PERICIAS) as Pericia[]}
+                  marcadas={periciasDaRaca}
+                  limite={raca.periciasAEscolher}
+                  bloqueadas={(p) => periciasProntas.has(p) || (escolhidas.has(p) && !periciasDaRaca.includes(p))}
+                  alternar={(p, marcado) => setPericiasDaRaca((l) => alternar(l, p, marcado))}
+                />
+              )}
+            </div>
+          )}
+
+          {passo === 5 && classe && antecedente && (
+            <div className={estilo.passo}>
+              <label className={estilo.marcar}>
+                <input type="checkbox" checked={comEquipamento} onChange={(e) => setComEquipamento(e.target.checked)} />
+                Começar com o equipamento da classe e do antecedente
+              </label>
+              {comEquipamento ? (
+                <>
+                  <PassoEquipamento de={classe.codigo} nome={classe.nome} respostas={daClasse ?? []} responder={setDaClasse} />
+                  {antecedenteTemLista ? (
+                    <PassoEquipamento
+                      de={antecedente.codigo}
+                      nome={antecedente.nome}
+                      respostas={doAntecedente ?? []}
+                      responder={setDoAntecedente}
+                    />
+                  ) : (
+                    <p className="discreto">{antecedente.nome} não tem lista de equipamento: acrescente o que faltar no inventário.</p>
+                  )}
+                </>
+              ) : (
+                <p className="discreto">Ele começa de mochila vazia. Você compra e acrescenta tudo no inventário.</p>
+              )}
+            </div>
+          )}
+
+          {passo === 6 && (
+            <div className={estilo.passo}>
+              <label className="campo">
+                <span>Nome do personagem</span>
+                <input value={nome} maxLength={TAMANHO_MAXIMO_DO_NOME} onChange={(e) => setNome(e.target.value)} />
+              </label>
+              <dl className={estilo.resumo}>
+                <dt>Raça</dt>
+                <dd>{raca?.nome}</dd>
+                <dt>Classe</dt>
+                <dd>{classe?.nome}</dd>
+                <dt>Antecedente</dt>
+                <dd>{antecedente?.nome}</dd>
+                <dt>Perícias</dt>
+                <dd>{nomesDasPericias([...periciasProntas, ...periciasDaClasse, ...periciasDaRaca])}</dd>
+              </dl>
+              <Erro erro={criacao.erro} />
+            </div>
+          )}
+
+          {passo > 2 && fichaEmbaixo}
+
+          <div className={estilo.rodape}>
+            {faltando[passo]!.length > 0 && <p className="discreto">{faltando[passo]!.join(' ')}</p>}
+            <div className={estilo.botoes}>
+              {passo > 0 && (
+                <button type="button" className="botao botao-contorno" onClick={() => setPasso(passo - 1)}>
+                  Voltar
+                </button>
+              )}
+              {ultimo ? (
+                <button
+                  type="button"
+                  className="botao"
+                  disabled={!faltando.every((f) => f.length === 0) || criacao.ocupado}
+                  onClick={() => void criar()}
+                >
+                  {criacao.ocupado ? 'Criando…' : 'Criar personagem'}
+                </button>
+              ) : (
+                <button type="button" className="botao" disabled={!passoPronto(passo)} onClick={() => setPasso(passo + 1)}>
+                  Continuar
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+        {cabeAoLado && (
+          <aside className={`folha ${estilo.painel}`} aria-label="Sua escolha e a ficha">
+            <div ref={setLugarDaExplicacao} className={estilo.explicacao} aria-live="polite">
+              {passo === 1 && sobreAClasse}
+            </div>
+            {ficha}
+          </aside>
+        )}
+      </div>
     </div>
   )
 }
@@ -381,14 +453,6 @@ function Escolha({ nome, children }: { nome?: string; children: ReactNode }) {
       </p>
       {children}
     </div>
-  )
-}
-
-function Escolher({ nome, escolhida, escolher }: { nome: string; escolhida: boolean; escolher: () => void }) {
-  return (
-    <button type="button" className="ds-botao ds-botao--pequeno" disabled={escolhida} onClick={escolher}>
-      {escolhida ? 'Escolhida' : `Escolher ${nome}`}
-    </button>
   )
 }
 

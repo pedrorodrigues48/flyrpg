@@ -57,10 +57,78 @@
   color: var(--ds-sup-pv-cheio);
 }
 
+/* O passo e, ao lado, o que a escolha faz e a ficha tomando forma */
+.lados {
+  display: grid;
+  gap: var(--ds-5);
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .lados {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+  }
+}
+
+/* O que é, a ficha e só depois os detalhes: a explicação se abre em volta da ficha */
+.painel {
+  position: sticky;
+  top: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-3);
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+}
+
+.explicacao {
+  display: grid;
+  gap: var(--ds-3);
+  min-width: 0;
+}
+
+.explicacao > h3 {
+  font: var(--ds-peso-titulo) 1.75rem / 1.15 var(--ds-fonte-titulo);
+}
+
+.painel .explicacao {
+  display: contents;
+}
+
+.painel > *,
+.painel .explicacao > * {
+  flex: none;
+  order: 3;
+}
+
+.painel .explicacao > h3,
+.painel .explicacao > h3 + p {
+  order: 1;
+}
+
+.painel > section {
+  order: 2;
+}
+
+.painel .explicacao:not(:empty) + section {
+  padding: var(--ds-4) 0;
+  border: solid var(--ds-sup-borda);
+  border-width: 1px 0;
+}
+
+.embaixo {
+  grid-column: 1 / -1;
+  padding: var(--ds-3);
+}
+
+.explicacao > section {
+  padding-top: var(--ds-3);
+  border-top: 1px solid var(--ds-sup-borda);
+}
+
 .conteudo {
   display: grid;
   gap: 18px;
-  border: 1px solid var(--ds-sup-borda);
 }
 
 .passo {
@@ -277,6 +345,29 @@
   display: flex;
   gap: 12px;
   justify-content: flex-end;
+}
+
+@media (max-width: 720px) {
+  .passos {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .botaoDoPasso {
+    min-height: 44px;
+    padding: 4px;
+  }
+
+  /* Só o passo atual mostra o nome; o leitor de tela ouve todos */
+  .botaoDoPasso:not([aria-current='step']) .nomeDoPasso {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 640px) {

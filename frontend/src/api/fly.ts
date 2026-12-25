@@ -5,7 +5,7 @@ import type {
   Avanco, Caracteristicas, Nivel, OpcoesDaCaracteristica, PedidoDeSubida, Saberes,
   Anotacao, Conteudo, DadosPorTipo, PedidoDeConteudo, TipoDeConteudo, Bolsa, Campanha, Classe, Condicao, Conjuracao, Conta, Convite, DescansoCurto,
   Ataques, AtaqueRolado, PedidoDeAtaque, Escudo, Estado, FichaCompleta, Inventario, MagiaRolada, Magias, Modo, Opcao,
-  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, PedidoDeNevoa, TabelaAleatoria, Sorteado, Calendario, DataDoMundo, MesDoMundo, NotaDoCalendario, Bau, PedidoDoBau, PedidoDeSorteio, TesouroSorteado, Lojas, PedidoDeLoja, PedidoDePrateleira, GrupoDeItem, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDeSessao, Sessao, Personagem, PersonagemImportado, PersonagemPronto, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
+  Agenda, Gerador, Mapa, Handout, Horario, MensagemDoChat, Tabela, Combate, DanoAplicado, HabilidadeRolada, PedidoDeDano, EntradaDaWiki, EntregaDeTesouro, PedidoDeTesouro, PedidoDeEntrada, EquipamentoInicial, PocaoBebida, PedidoDeRecompensa, Recompensa, PedidoDeDestruicao, LinhaDoRegistro, CombateDesfeito, PedidoDeNevoa, TabelaAleatoria, Sorteado, Calendario, DataDoMundo, MesDoMundo, NotaDoCalendario, Bau, PedidoDoBau, PedidoDeSorteio, TesouroSorteado, Lojas, PedidoDeLoja, PedidoDePrateleira, GrupoDeItem, Encontro, MudancaDeCombatente, Monstro, PedidoDeCriatura, PedidoDeMonstro, PedidoDePersonagem, PedidoDePrevia, Previa, PedidoDeSessao, Sessao, Personagem, PersonagemImportado, PersonagemPronto, Preco, ResumoDeCampanha, ResultadoDoDano, Rolagem, RolagemDeAtributos, RolagemNaMesa, SubidaDeNivel,
   ArquivoDeConteudo, CampanhaDoConteudo, ConteudoDaCampanha, Importacao,
   Inicio, OQueSome, TesteContraMorte, TokenDeAcesso, UnidadeDePeso,
 } from './tipos'
@@ -69,6 +69,11 @@ export const inicio = { ver: () => chamar<Inicio>('/inicio') }
 export const personagens = {
   listar: () => chamar<Personagem[]>('/personagens'),
   criar: (pedido: PedidoDePersonagem) => chamar<Personagem>('/personagens', { metodo: 'POST', corpo: pedido }),
+  /** Os números da ficha com o que já foi escolhido. Não grava nada. */
+  previa: ({ atributos, pericias, atributosDaRaca, ...origem }: PedidoDePrevia) =>
+    chamar<Previa>('/personagens/previa', {
+      consulta: { ...origem, ...atributos, pericias: pericias.join() || undefined, atributosDaRaca: atributosDaRaca.join() || undefined },
+    }),
   ficha: (id: number) => chamar<FichaCompleta>(`${doPersonagem(id)}/ficha`),
   apagar: (id: number) => chamar<void>(doPersonagem(id), { metodo: 'DELETE' }).then(() => esquecerPersonagem(id)),
   prontos: () => chamar<PersonagemPronto[]>('/compendio/personagens-prontos'),

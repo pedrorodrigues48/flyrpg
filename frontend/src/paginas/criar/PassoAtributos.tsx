@@ -1,7 +1,7 @@
-import type { Atributo, Atributos, MetodoDeAtributos, Raca, RolagemDeAtributos } from '../../api/tipos'
+import type { Atributo, Atributos, MetodoDeAtributos, Raca, Previa, RolagemDeAtributos } from '../../api/tipos'
 import { Erro } from '../../componentes/Erro'
 import { ATRIBUTOS, infoDoAtributo, sinal } from '../../util/formato'
-import { MAXIMO_DA_COMPRA, MINIMO_DA_COMPRA, modificador, PONTOS_DA_COMPRA, pontosGastos } from '../../util/regras'
+import { MAXIMO_DA_COMPRA, MINIMO_DA_COMPRA, PONTOS_DA_COMPRA, pontosGastos } from '../../util/regras'
 import type { ErroDaApi } from '../../api/cliente'
 import estilo from './CriarPersonagem.module.css'
 
@@ -24,6 +24,8 @@ type Props = {
   escolhidosDaRaca: Atributo[]
   escolherDaRaca: (atributo: Atributo, marcado: boolean) => void
   base: Partial<Atributos>
+  /** Os totais, já com a raça. */
+  previa?: Previa
 }
 
 const METODOS: { valor: MetodoDeAtributos; nome: string; explica: string }[] = [
@@ -97,7 +99,7 @@ export function PassoAtributos(props: Props) {
               const escolhido = props.escolhidosDaRaca.includes(a.codigo)
               const proibido = raca?.atributosProibidosNaEscolha.includes(a.codigo) ?? false
               const valorBase = base[a.chave]
-              const total = valorBase === undefined ? undefined : valorBase + daRaca + (escolhido ? 1 : 0)
+              const total = props.previa?.atributos[a.codigo]
               return (
                 <tr key={a.codigo}>
                   <th scope="row">{a.nome}</th>
@@ -147,13 +149,15 @@ export function PassoAtributos(props: Props) {
                     </td>
                   )}
                   <td>
-                    {total === undefined ? (
+                    {valorBase === undefined ? (
                       <span className="discreto">falta</span>
                     ) : (
-                      <>
-                        <span className="numero">{total}</span>{' '}
-                        <span className="discreto">({sinal(modificador(total))})</span>
-                      </>
+                      total && (
+                        <>
+                          <span className="numero">{total.valor}</span>{' '}
+                          <span className="discreto">({sinal(total.modificador)})</span>
+                        </>
+                      )
                     )}
                   </td>
                 </tr>

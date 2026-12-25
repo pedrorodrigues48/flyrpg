@@ -8,11 +8,11 @@ import { rascunhoDe, rascunhoNovo, type Campo, type Rascunho } from './campos'
  * A lista de um tipo e tudo o que se faz nela: criar, duplicar, editar e apagar.
  * Depois de salvar, a lista recarrega e o que foi salvo fica aberto.
  */
-export function useConteudo<T extends keyof DadosPorTipo & TipoDeConteudo>(tipo: T, campos: Campo[]) {
+export function useConteudo<T extends keyof DadosPorTipo & TipoDeConteudo>(tipo: T, campos: Campo[], abertaDeInicio: string | null = null) {
   type Item = Conteudo<DadosPorTipo[T]>
   const lista = useCarregar(() => conteudos.listar(tipo), `conteudos-${tipo}`)
   const acao = useAcao()
-  const [aberta, setAberta] = useState<string | null>(null)
+  const [aberta, setAberta] = useState<string | null>(abertaDeInicio)
   const [rascunho, setRascunho] = useState<Rascunho | null>(null)
 
   function comecar(novo: Rascunho | null) {
