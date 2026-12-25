@@ -8,7 +8,7 @@ test('criar conta, trocar a senha e derrubar o outro aparelho', async ({ page, b
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(SENHA)
   await page.getByRole('button', { name: 'Criar conta' }).click()
-  await expect(page.getByRole('link', { name: 'Lia' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Lia' })).toBeVisible()
 
   const outroAparelho = await browser.newContext()
   const celular = await outroAparelho.newPage()
@@ -16,9 +16,10 @@ test('criar conta, trocar a senha e derrubar o outro aparelho', async ({ page, b
   await celular.getByLabel('E-mail').fill(email)
   await celular.getByLabel('Senha').fill(SENHA)
   await celular.getByRole('button', { name: 'Entrar' }).click()
-  await expect(celular.getByRole('link', { name: 'Lia' })).toBeVisible()
+  await expect(celular.getByRole('button', { name: 'Lia' })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Lia' }).click()
+  await page.getByRole('button', { name: 'Lia' }).click()
+  await page.getByRole('link', { name: 'Minha conta' }).click()
   await page.getByLabel('Senha atual').fill(SENHA)
   await page.getByLabel(/Senha nova/).fill('dado-de-doze')
   await page.getByRole('button', { name: 'Trocar a senha' }).click()

@@ -36,6 +36,7 @@ test('a ficha abre sem internet, só para ler, e some do aparelho ao sair', asyn
   await expect(page.getByText(/cópia guardada/)).toHaveCount(0, { timeout: 15_000 })
 
   await context.setOffline(true)
+  await page.getByRole('button', { name: 'Lia' }).click()
   await page.getByRole('button', { name: 'Sair' }).click()
   await expect(page.getByRole('button', { name: 'Entrar' })).toBeVisible()
   await expect.poll(() => guardadas(page)).toEqual([])

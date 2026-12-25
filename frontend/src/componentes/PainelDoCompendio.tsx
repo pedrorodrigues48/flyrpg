@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type Ref } from 'react'
+import { createPortal } from 'react-dom'
 import { compendio } from '../api/fly'
 import { useCarregar } from '../util/usarDados'
 import { Carregando } from './Carregando'
@@ -17,6 +18,7 @@ import { camposDaRaca, camposDoAntecedente, entradaDeAntecedente, entradaDeRaca 
 import { camposDaSubclasseDe, entradaDeSubclasse } from './conteudo/subclasses'
 import { CAMPOS_DO_TALENTO, entradaDeTalento } from './conteudo/talentos'
 import { Erro } from './Erro'
+import { IconeCompendio } from './icones/Icones'
 import estilo from './PainelDoCompendio.module.css'
 
 const ABAS = [
@@ -32,7 +34,7 @@ const ABAS = [
 type Aba = (typeof ABAS)[number]['aba']
 
 /** O botão do topo e o painel lateral: o jogador consulta o SRD sem sair da ficha. */
-export function CompendioLateral() {
+export function CompendioLateral({ classeDoIcone }: { classeDoIcone?: string }) {
   const [aberto, setAberto] = useState(false)
   const botao = useRef<HTMLButtonElement>(null)
 
@@ -41,21 +43,23 @@ export function CompendioLateral() {
       <button
         ref={botao}
         type="button"
-        className="botao-texto"
         aria-expanded={aberto}
         aria-controls="compendio-lateral"
         onClick={() => setAberto((a) => !a)}
       >
+        <IconeCompendio className={classeDoIcone} />
         Compêndio
       </button>
-      {aberto && (
-        <Painel
-          fechar={() => {
-            setAberto(false)
-            botao.current?.focus()
-          }}
-        />
-      )}
+      {aberto &&
+        createPortal(
+          <Painel
+            fechar={() => {
+              setAberto(false)
+              botao.current?.focus()
+            }}
+          />,
+          document.body,
+        )}
     </>
   )
 }
@@ -76,7 +80,7 @@ function Painel({ fechar }: { fechar: () => void }) {
   return (
     <aside
       id="compendio-lateral"
-      className={estilo.painel}
+      className={`ds-folha ${estilo.painel}`}
       aria-label="Compêndio"
       onKeyDown={(e) => {
         if (e.key === 'Escape') fechar()

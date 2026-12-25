@@ -5,99 +5,233 @@
   min-height: 100vh;
 }
 
+/* O topo termina numa linha dupla, como a moldura dos painéis */
 .topo {
+  position: relative;
+  z-index: 8;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 30px;
-  padding: 12px 24px;
-  background: var(--fundo-fundo);
-  border-bottom: 1px solid var(--linha);
+  align-items: stretch;
+  gap: 8px 36px;
+  min-height: 64px;
+  padding: 0 max(28px, env(safe-area-inset-left));
+  background: var(--ds-mesa-funda);
+  border-bottom: 1px solid var(--ds-sup-texto);
+  box-shadow:
+    0 3px 0 var(--ds-mesa-funda),
+    0 4px 0 var(--ds-sup-texto);
 }
 
 .marca {
-  font: 800 2rem / 1 var(--fonte-titulo);
-  color: var(--texto);
+  align-self: center;
+  padding-bottom: 4px;
+  font: 900 2.125rem / 1 var(--ds-fonte-marca);
+  color: var(--ds-sup-texto);
   text-decoration: none;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
 }
 
 .menu {
   display: flex;
-  gap: 6px;
   flex: 1;
+  gap: 4px;
 }
 
-.menu a {
-  padding: 6px 12px;
-  border-radius: var(--raio);
-  color: var(--texto);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.menu a:hover {
-  background: var(--painel);
-}
-
-.menu .ativo {
-  background: var(--painel-alto);
-  color: var(--acao-forte);
-}
-
-.conta {
+.menu :is(a, button) {
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--texto-fraco);
+  padding: 3px 13px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--ds-sup-texto);
+  font: 500 1.125rem / 1.2 var(--ds-fonte-dados);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu :is(a, button):hover {
+  border-bottom-color: var(--ds-sup-borda);
+}
+
+.menu .ativo,
+.menu .ativo:hover,
+.menu button[aria-expanded='true'] {
+  border-bottom-color: var(--ds-sup-acento);
+  color: var(--ds-sup-acento);
+}
+
+.menu :focus-visible {
+  outline-offset: -4px;
+}
+
+.icone {
+  display: none;
+}
+
+/* ---------- A conta ---------- */
+
+.conta {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .nome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ds-sup-texto);
+  font: 500 1.125rem / 1.2 var(--ds-fonte-dados);
+  cursor: pointer;
+}
+
+.nome > span {
   max-width: 12em;
   overflow: hidden;
-  padding: 6px;
-  border-radius: var(--raio);
-  color: var(--texto);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* A setinha que diz que abre */
+.nome::after {
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  content: '';
+}
+
+.nome[aria-expanded='true']::after {
+  margin-top: 4px;
+  rotate: 225deg;
+}
+
+.opcoes {
+  position: absolute;
+  z-index: 9;
+  top: calc(100% + 2px);
+  right: 0;
+  display: grid;
+  min-width: 180px;
+  padding: 10px;
+  box-shadow: var(--ds-moldura), var(--ds-sombra);
+}
+
+.opcoes > * {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-texto) / 1.2 var(--ds-fonte-dados);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.opcoes > *:hover {
+  background: var(--ds-sup-realce);
+}
+
+/* ---------- O meio ---------- */
+
 .conteudo {
   width: 100%;
-  max-width: 1240px;
+  max-width: 1256px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 32px 24px;
+}
+
+/* A mesa de jogo usa a janela inteira */
+.conteudo:has([data-tela='mesa']) {
+  max-width: none;
+  padding: 16px 20px;
 }
 
 .rodape {
   padding: 18px 24px;
-  font-size: 0.8125rem;
-  color: var(--texto-fraco);
+  font-size: var(--ds-tam-mini);
+  color: var(--ds-sup-fraco);
   text-align: center;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 860px) {
   .topo {
-    padding: 12px;
+    gap: 8px 14px;
+    padding-inline: 16px;
+  }
+
+  .menu :is(a, button) {
+    padding-inline: 8px;
+  }
+}
+
+/* ---------- No celular o menu fica no pé da tela, perto do dedão ---------- */
+
+@media (max-width: 720px) {
+  .moldura {
+    padding-bottom: var(--altura-do-menu);
+  }
+
+  .topo {
+    min-height: 52px;
     justify-content: space-between;
   }
 
-  /* O menu ganha a linha de baixo inteira: ao lado da marca ele não cabe */
-  .menu {
-    order: 1;
-    flex: 1 0 100%;
-    flex-wrap: wrap;
-    gap: 4px;
+  .marca {
+    font-size: 1.75rem;
   }
 
-  .menu a {
-    flex: 1 0 auto;
-    padding: 12px 4px;
-    font-size: 0.8125rem;
-    text-align: center;
+  .menu {
+    position: fixed;
+    z-index: 15;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    height: var(--altura-do-menu);
+    padding: 0 4px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--ds-sup-texto);
+    background: var(--ds-mesa-funda);
+  }
+
+  .menu :is(a, button) {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 0;
+    border-top: 3px solid transparent;
+    border-bottom: 0;
+    /* A letra maior não pode empurrar um nome para cima do outro */
+    font-size: min(0.8125rem, 3.5vw);
+  }
+
+  .menu .ativo,
+  .menu .ativo:hover,
+  .menu button[aria-expanded='true'] {
+    border-top-color: var(--ds-sup-acento);
+    font-weight: 700;
+  }
+
+  .icone {
+    display: block;
+    width: 24px;
+    height: 24px;
   }
 
   .conteudo {
     padding: 18px 12px;
+  }
+
+  .conteudo:has([data-tela='mesa']) {
+    padding: 12px;
   }
 }

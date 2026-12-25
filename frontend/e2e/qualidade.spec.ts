@@ -24,16 +24,16 @@ test('teclado: rola o dado, troca o modo e muda o PV', async ({ page, request })
   await expect(pv).toHaveText(String(antes - 4))
 })
 
-test('modo claro e letra maior continuam depois de recarregar', async ({ page, request }) => {
+test('a noite e a letra maior continuam depois de recarregar', async ({ page, request }) => {
   await entrarComo(page, await novaPessoa(request, 'Lia'))
   await page.goto('/conta')
   const fundo = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-  const escuro = await fundo()
-  await page.getByRole('button', { name: 'Claro, pergaminho' }).click()
+  const dia = await fundo()
+  await page.getByRole('button', { name: 'Noite' }).click()
   await page.getByRole('button', { name: 'Maior' }).click()
   await page.reload()
   await expect(page.getByRole('button', { name: 'Maior' })).toHaveAttribute('aria-pressed', 'true')
-  expect(await fundo()).not.toBe(escuro)
+  expect(await fundo()).not.toBe(dia)
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('20px')
 })
 
