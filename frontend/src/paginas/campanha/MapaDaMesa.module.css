@@ -41,6 +41,8 @@
   place-items: center;
   min-height: 0;
   background: var(--ds-chao);
+  /* Acompanha o 1 px que a névoa do jogador passa da grade */
+  box-shadow: 0 0 0 1px var(--ds-chao);
   container-type: size;
 }
 
@@ -97,10 +99,13 @@
 .grade[data-imagem] .casa[data-nevoa] {
   border-color: transparent;
   background: var(--ds-chao);
+  /* Fecha o vão de meio pixel entre as casas */
+  box-shadow: 0 0 0 1px var(--ds-chao);
 }
 
 .grade[data-mestre]:is([data-imagem], :not([data-imagem])) .casa[data-nevoa] {
   background: color-mix(in srgb, var(--ds-chao) 65%, transparent);
+  box-shadow: none;
 }
 
 .casa[data-marcada] {
