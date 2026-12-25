@@ -14,6 +14,10 @@ if errorlevel 1 (
     exit /b 1
 )
 
+rem A API testa em dois processos. Se os dois procuram o Docker no mesmo instante, o Windows
+rem diz a um deles que o canal nao existe. Com o endereco dado aqui, ele nem precisa procurar.
+if not defined DOCKER_HOST set "DOCKER_HOST=npipe:////./pipe/docker_engine"
+
 rem As telas: TypeScript, ESLint e os testes do Vitest (rapidos, vem primeiro).
 if not exist "%~dp0frontend\node_modules" (
     echo.
