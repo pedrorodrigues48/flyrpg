@@ -11,7 +11,7 @@ export function NaMesaAgora() {
         <>
           <span className="ds-rotulo">Na mesa agora</span>
           {presentes.map((p) => (
-            <span key={`${p.nome}-${p.mestre}`} className="ds-etiqueta">
+            <span key={`${p.nome}-${p.mestre}`} className="ds-etiqueta" title={p.nome}>
               {p.nome}
               {p.mestre ? ' (mestre)' : ''}
             </span>

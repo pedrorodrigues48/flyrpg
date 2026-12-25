@@ -22,6 +22,7 @@
 
 .quem {
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .outra summary {
@@ -91,6 +92,10 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--ds-2);
+}
+
+.cabeca > time {
+  flex: none;
 }
 
 .texto {

@@ -6,6 +6,10 @@
   border-bottom: 1px solid var(--ds-sup-borda);
 }
 
+.abas ~ section > :global(.ds-botao) {
+  justify-self: start;
+}
+
 .aba {
   padding: var(--ds-2) var(--ds-4);
   border: 0;
@@ -81,4 +85,10 @@
   justify-items: start;
   padding-left: var(--ds-3);
   border-left: 3px solid var(--ds-sup-acento);
+}
+
+@media (pointer: coarse) {
+  .aba {
+    min-height: 44px;
+  }
 }

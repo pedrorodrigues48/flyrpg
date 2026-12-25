@@ -170,3 +170,10 @@ details.parte[open] {
   align-items: end;
   gap: var(--ds-2);
 }
+
+@media (pointer: coarse) {
+  .mais summary,
+  .parte > summary {
+    min-height: 44px;
+  }
+}

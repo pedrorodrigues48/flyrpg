@@ -126,7 +126,9 @@ function TesourosDaMesa({ campanhaId }: { campanhaId: number }) {
                 jogadores.map((m) => (
                   <label key={m.id} className={estilo.marcar}>
                     <input type="checkbox" checked={quemRecebe.includes(m.id)} onChange={() => alternar(m.id)} />
-                    {m.personagem!.nome} <span className="ds-rotulo">({m.nome})</span>
+                    <span>
+                      {m.personagem!.nome} <span className="ds-rotulo">({m.nome})</span>
+                    </span>
                   </label>
                 ))
               )}

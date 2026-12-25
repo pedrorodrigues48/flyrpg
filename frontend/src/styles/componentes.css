@@ -38,6 +38,7 @@ dialog {
 
 /* Os fieldsets das telas antigas (ex.: o diálogo de subir de nível) sem a borda branca do navegador */
 fieldset {
+  min-width: 0;
   border: 1px solid var(--ds-sup-borda);
   border-radius: var(--ds-raio-caixa);
 }
@@ -352,12 +353,30 @@ input.ds-marca:focus-visible {
   font: 600 var(--ds-tam-pequeno) / 1 var(--ds-fonte-dados);
 }
 
+/* ---------- Escolher arquivo ---------- */
+
+input[type='file'] {
+  max-width: 100%;
+  font: 500 var(--ds-tam-texto) / 1.2 var(--ds-fonte-dados);
+}
+
+input[type='file']::file-selector-button {
+  margin-right: var(--ds-3);
+  padding: 4px var(--ds-3);
+  border: 1px solid var(--ds-sup-texto);
+  border-radius: var(--ds-raio);
+  background: none;
+  color: var(--ds-sup-texto);
+  font: 600 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+  cursor: pointer;
+}
+
 /* ---------- Dedo ----------
    Em tela de toque, tudo que se aperta tem altura de dedo. No mouse, a ficha continua densa. */
 
 @media (pointer: coarse) {
   .ds-botao,
-  .ds-campo :is(input:not([type='checkbox'], [type='radio']), select),
+  :is(.ds-campo, .campo) :is(input:not([type='checkbox'], [type='radio']), select),
   .ds-bonus,
   .botao,
   .botao-texto {
@@ -365,7 +384,13 @@ input.ds-marca:focus-visible {
   }
 
   .ds-botao--pequeno,
-  .botao-pequeno {
+  .botao-pequeno,
+  summary,
+  label:has(> input:is([type='checkbox'], [type='radio'])) {
     min-height: 44px;
+  }
+
+  summary {
+    align-content: center;
   }
 }

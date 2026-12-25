@@ -47,7 +47,9 @@ export function Recompensar({ campanhaId, jogadores, aoRecompensar }: Props) {
                 checked={!fora.includes(m.id)}
                 onChange={() => setFora((atual) => (atual.includes(m.id) ? atual.filter((id) => id !== m.id) : [...atual, m.id]))}
               />
-              {m.personagem!.nome} <span className="ds-rotulo">({m.nome})</span>
+              <span>
+                {m.personagem!.nome} <span className="ds-rotulo">({m.nome})</span>
+              </span>
             </label>
           ))
         )}

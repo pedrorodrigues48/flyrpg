@@ -1,6 +1,7 @@
 /* Entregar tesouros: grupos de campos compactos. */
 .grupo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-2);
   margin: 0;
   padding: 0;
@@ -12,6 +13,15 @@
   display: flex;
   align-items: center;
   gap: var(--ds-2);
+}
+
+.marcar > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.marcar > input {
+  flex: none;
 }
 
 .moedas {
