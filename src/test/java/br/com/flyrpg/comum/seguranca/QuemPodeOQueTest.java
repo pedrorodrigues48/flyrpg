@@ -100,6 +100,7 @@ class QuemPodeOQueTest extends ApiTest {
             DONO PATCH /api/op/agentes/{agenteId}/itens/{item} | { "emUso": true }
             DONO DELETE /api/op/agentes/{agenteId}/itens/{item}
             DONO PUT /api/op/agentes/{agenteId}/prestigio | { "pontos": 20 }
+            DONO GET /api/op/agentes/{agenteId}/nex
             DONO POST /api/op/agentes/{agenteId}/nex | { "trilha": "graduado" }
             DONO DELETE /api/op/agentes/{agenteId}/nex
             DONO POST /api/op/agentes/{agenteId}/pericias/{pericia}/rolagens | {}

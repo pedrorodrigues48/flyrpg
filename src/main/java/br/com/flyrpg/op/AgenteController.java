@@ -149,6 +149,12 @@ public class AgenteController {
         return agentes.mudarPrestigio(agenteId, eu.id(), pedido.pontos());
     }
 
+    /** O que dá para escolher no próximo passo, e o que falta para o resto. */
+    @GetMapping("/{agenteId}/nex")
+    public SubidaDeNex.Opcoes opcoesDoNex(UsuarioLogado eu, @PathVariable long agenteId) {
+        return agentes.opcoesDoNex(agenteId, eu.id());
+    }
+
     @PostMapping("/{agenteId}/nex")
     public AgenteDto subir(UsuarioLogado eu, @PathVariable long agenteId, @RequestBody SubidaDeNex.Pedido pedido) {
         return agentes.subir(agenteId, eu.id(), pedido);

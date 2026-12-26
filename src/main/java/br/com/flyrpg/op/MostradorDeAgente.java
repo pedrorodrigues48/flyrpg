@@ -45,7 +45,8 @@ final class MostradorDeAgente {
                 agente.itens().stream().map(i -> item(i, livro)).toList(),
                 agente.condicoes().stream().sorted().map(c -> new CondicaoNaFichaDto(c.name(), c.nome(), c.descricao())).toList(),
                 agente.passo() >= Nex.ULTIMO_PASSO ? null : SubidaDeNex.proximo(agente),
-                !personagem.getAnteriores().isEmpty());
+                !personagem.getAnteriores().isEmpty(), agente.recursos().morte().dtDoSocorro(),
+                agente.recursos().loucura().dtDoSocorro());
     }
 
     static AgenteNaListaDto naLista(PersonagemOp personagem, Livro livro) {
