@@ -1,0 +1,218 @@
+/* A pasta parda sobre a mesa, com as abas em cima e as folhas dentro. */
+.dossie {
+  min-width: 0;
+}
+
+.abas {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  padding-inline: 2px;
+}
+
+.abas a {
+  position: relative;
+  padding: 11px 20px 9px;
+  border: 1px solid var(--op-pasta-borda);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: var(--op-pasta-aba);
+  color: var(--op-pasta-texto);
+  font: 400 1.0625rem / 1.2 var(--ds-fonte-titulo);
+  text-decoration: none;
+}
+
+.abas a:hover {
+  background: var(--op-pasta);
+}
+
+.abas .abaAtiva {
+  z-index: 1;
+  margin-bottom: -1px;
+  padding-block: 13px 11px;
+  background: var(--op-pasta);
+}
+
+.abas a:focus-visible {
+  outline: 2px solid var(--ds-mesa-texto);
+  outline-offset: 2px;
+}
+
+.pasta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 22px;
+  padding: 24px;
+  border: 1px solid var(--op-pasta-borda);
+  background: var(--op-pasta);
+  box-shadow: var(--ds-sombra);
+}
+
+.principal,
+.lateral {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.lateral {
+  position: sticky;
+  top: 16px;
+}
+
+/* As folhas de uma aba, lado a lado quando cabe */
+.folhas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.coluna {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.folha {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-3);
+  min-width: 0;
+  padding: 24px 26px 26px;
+}
+
+.inteira {
+  grid-column: 1 / -1;
+}
+
+.titulo {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ds-sup-texto);
+  font: var(--ds-peso-titulo) 1.375rem / 1.2 var(--ds-fonte-titulo);
+}
+
+/* Escrito num canto da pasta, fora das folhas */
+.ajuda {
+  color: var(--op-pasta-texto);
+}
+
+.ajuda > div {
+  grid-template-columns: minmax(0, 1fr) 40px 2.4em 40px;
+}
+
+.ajuda > div > span:first-child {
+  grid-column: 1;
+  color: var(--op-pasta-texto);
+}
+
+.ajuda button {
+  border-color: var(--op-pasta-texto);
+  background: transparent;
+  color: var(--op-pasta-texto);
+}
+
+.ajuda button:disabled {
+  color: var(--op-pasta-texto);
+}
+
+.ajuda[data-ligada] {
+  margin: -8px;
+  padding: 8px;
+  background: var(--op-etiqueta);
+}
+
+.pistas {
+  display: grid;
+  gap: var(--ds-3);
+  justify-items: start;
+  padding: 24px 26px 26px;
+  rotate: 0.7deg;
+}
+
+.pistas .titulo {
+  width: 100%;
+}
+
+.bilhete {
+  color: var(--ds-sup-acento);
+  font: 400 1.25rem / 1.5 var(--op-fonte-mao);
+  overflow-wrap: anywhere;
+}
+
+.bilhete p + p {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ds-sup-texto);
+  font-size: 1.0625rem;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+@media (max-width: 1080px) {
+  .pasta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lateral {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  /* A pasta vai de um lado ao outro da tela */
+  .dossie {
+    margin-inline: -12px;
+  }
+
+  .abas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    padding-inline: 3px;
+  }
+
+  .abas a,
+  .abas .abaAtiva {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 4px;
+    font-size: min(1rem, 4.4vw);
+  }
+
+  .abas a:nth-child(n + 4) {
+    border-radius: 0;
+  }
+
+  .abas .abaAtiva {
+    outline: 2px solid var(--op-pasta-texto);
+    outline-offset: -4px;
+  }
+
+  .pasta {
+    gap: 14px;
+    padding: 12px;
+  }
+
+  .folhas,
+  .coluna,
+  .principal,
+  .lateral {
+    gap: 14px;
+  }
+
+  .folhas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .folha,
+  .pistas {
+    padding: 18px 16px 20px;
+  }
+}

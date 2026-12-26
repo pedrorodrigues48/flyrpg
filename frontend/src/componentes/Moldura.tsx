@@ -5,6 +5,8 @@ import { useSessao } from '../sessao/contexto'
 import { semSistema } from '../sistemas/endereco'
 import { Link, NavLink } from '../sistemas/navegacao'
 import { useNomeDoSistema } from '../sistemas/nomes'
+import { SeloDaLicenca } from '../sistemas/op/SeloDaLicenca'
+import { useAparencia } from '../tema/aparencia'
 import { BotaoDeModo } from './BotaoDeModo'
 import { IconeCampanhas, IconeD20, IconeFerramentas, IconePersonagens } from './icones/Icones'
 import { CompendioLateral } from './PainelDoCompendio'
@@ -47,8 +49,12 @@ function SistemaAtual({ sistema }: { sistema: Sistema }) {
   )
 }
 
+const CREDITOS_DO_SRD =
+  'Regras, magias, itens e monstros do SRD 5.1 da Wizards of the Coast, sob a licença CC-BY 4.0. Orçamento de XP dos encontros: SRD 5.2, também CC-BY 4.0.'
+
 /** Dentro de um sistema: o menu é dele. No celular o menu vai para o pé da tela. */
 export function Moldura({ sistema }: { sistema: Sistema }) {
+  const modo = useAparencia().modo
   const classe = ({ isActive }: { isActive: boolean }) => (isActive ? estilo.ativo : undefined)
   const naParteDosPersonagens = /^\/($|personagens)/.test(semSistema(useLocation().pathname))
   return (
@@ -59,13 +65,13 @@ export function Moldura({ sistema }: { sistema: Sistema }) {
         <nav aria-label="Principal" className={estilo.menu}>
           <NavLink to="/" end className={naParteDosPersonagens ? estilo.ativo : undefined}>
             <IconePersonagens className={estilo.icone} />
-            Personagens
+            {sistema === 'OP' ? 'Agentes' : 'Personagens'}
           </NavLink>
           <NavLink to="/campanhas" className={classe}>
             <IconeCampanhas className={estilo.icone} />
             Campanhas
           </NavLink>
-          <CompendioLateral classeDoIcone={estilo.icone} />
+          {sistema === 'DND_5E' && <CompendioLateral classeDoIcone={estilo.icone} />}
           <NavLink to="/ferramentas" className={classe}>
             <IconeFerramentas className={estilo.icone} />
             Ferramentas
@@ -82,9 +88,7 @@ export function Moldura({ sistema }: { sistema: Sistema }) {
         <SemConexao />
         <Outlet />
       </main>
-      <footer className={estilo.rodape}>
-        Regras, magias, itens e monstros do SRD 5.1 da Wizards of the Coast, sob a licença CC-BY 4.0. Orçamento de XP dos encontros: SRD 5.2, também CC-BY 4.0.
-      </footer>
+      <footer className={estilo.rodape}>{sistema === 'OP' ? <SeloDaLicenca fundo={modo} /> : CREDITOS_DO_SRD}</footer>
     </div>
   )
 }

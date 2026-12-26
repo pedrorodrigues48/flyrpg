@@ -21,6 +21,17 @@ import { EscolhaDoSistema } from './paginas/EscolhaDoSistema'
 import { Ferramentas } from './paginas/Ferramentas'
 import { MinhaConta } from './paginas/MinhaConta'
 import { PaginaDeDados } from './paginas/PaginaDeDados'
+import { AgenteParaImprimir } from './paginas/op/AgenteParaImprimir'
+import { Agentes } from './paginas/op/Agentes'
+import { AgentesProntos } from './paginas/op/AgentesProntos'
+import { Combate } from './paginas/op/Combate'
+import { CriarAgente } from './paginas/op/CriarAgente'
+import { DiarioDoAgente } from './paginas/op/DiarioDoAgente'
+import { FolhaDoAgente } from './paginas/op/FolhaDoAgente'
+import { Mochila } from './paginas/op/Mochila'
+import { PaginaDoAgente } from './paginas/op/PaginaDoAgente'
+import { Poderes } from './paginas/op/Poderes'
+import { Rituais } from './paginas/op/Rituais'
 import { Acesso } from './paginas/acesso/Acesso'
 import { CriarPersonagem } from './paginas/criar/CriarPersonagem'
 import { EscolherPronto } from './paginas/criar/EscolherPronto'
@@ -52,6 +63,7 @@ export function App() {
       <Route element={<RotaProtegida />}>
         <Route path="/convite/:codigo" element={<PaginaDoConvite />} />
         <Route path="/dnd5e/personagens/:id/imprimir" element={<FichaDeImpressao />} />
+        <Route path="/op/personagens/:id/imprimir" element={<AgenteParaImprimir />} />
         <Route
           element={
             <ProvedorDaBandeja>
@@ -93,6 +105,21 @@ export function App() {
               <Route path="magias" element={<Magias />} />
               <Route path="estado" element={<Estado />} />
               <Route path="diario" element={<Diario />} />
+            </Route>
+          </Route>
+          <Route path="op" element={<Moldura sistema="OP" />}>
+            <Route index element={<Agentes />} />
+            <Route path="dados" element={<PaginaDeDados />} />
+            <Route path="personagens" element={<Navigate to=".." replace />} />
+            <Route path="personagens/novo" element={<CriarAgente />} />
+            <Route path="personagens/prontos" element={<AgentesProntos />} />
+            <Route path="personagens/:id" element={<PaginaDoAgente />}>
+              <Route index element={<FolhaDoAgente />} />
+              <Route path="combate" element={<Combate />} />
+              <Route path="poderes" element={<Poderes />} />
+              <Route path="rituais" element={<Rituais />} />
+              <Route path="inventario" element={<Mochila />} />
+              <Route path="diario" element={<DiarioDoAgente />} />
             </Route>
           </Route>
           {['personagens', 'campanhas', 'ferramentas', 'dados'].map((parte) => (

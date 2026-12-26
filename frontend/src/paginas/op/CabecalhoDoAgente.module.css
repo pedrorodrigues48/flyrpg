@@ -1,0 +1,294 @@
+.folha {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--ds-3) var(--ds-5);
+  padding: 22px 26px;
+}
+
+.foto {
+  --largura-do-retrato: 124px;
+  --altura-do-retrato: 146px;
+  position: relative;
+  grid-row: 1 / span 2;
+  align-self: start;
+  margin: 2px 4px 0 -6px;
+}
+
+/* A foto revelada, com a borda branca, meio torta */
+.foto > div > button:first-child {
+  padding: 7px 7px 14px;
+  background: var(--ds-papel);
+  box-shadow: 0 2px 5px var(--ds-veu);
+  rotate: -3deg;
+}
+
+.foto img {
+  border: 0;
+  border-radius: 0;
+}
+
+.clipe {
+  position: absolute;
+  z-index: 1;
+  top: -20px;
+  left: 52px;
+  width: 20px;
+  height: 46px;
+  stroke: var(--op-clipe);
+  pointer-events: none;
+}
+
+.quem {
+  min-width: 0;
+}
+
+.quem h1 {
+  font-size: min(2.375rem, 9vw);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.quem p {
+  margin-top: var(--ds-2);
+  overflow-wrap: anywhere;
+}
+
+.conceito {
+  display: block;
+  color: var(--ds-sup-fraco);
+}
+
+.nex {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ds-2);
+  max-width: 15.5rem;
+}
+
+.etiqueta {
+  padding: 5px 12px 4px;
+  background: var(--op-etiqueta);
+  color: var(--op-sobre-etiqueta);
+  font: 400 1.0625rem / 1.2 var(--ds-fonte-titulo);
+  white-space: nowrap;
+}
+
+.confirma {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ds-2);
+  font-size: var(--ds-tam-pequeno);
+}
+
+.recursos {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-3) var(--ds-5);
+  align-self: end;
+}
+
+.recurso {
+  --cor: var(--ds-sup-pv-cheio);
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.recurso[data-recurso='vida'][data-pouco] {
+  --cor: var(--ds-sup-pv-critico);
+}
+
+.recurso[data-recurso='sanidade'] {
+  --cor: var(--op-sanidade);
+}
+
+.recurso[data-recurso='esforco'] {
+  --cor: var(--op-esforco);
+}
+
+.linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-1);
+}
+
+.nome {
+  font: 400 1.0625rem / 1.2 var(--ds-fonte-titulo);
+}
+
+.valores {
+  display: flex;
+  align-items: baseline;
+}
+
+.atual {
+  color: var(--ds-sup-texto);
+  font: 700 1.75rem / 1 var(--ds-fonte-dados);
+}
+
+.maximo {
+  color: var(--ds-sup-fraco);
+  font-size: 1.125rem;
+}
+
+.barra {
+  display: block;
+  height: 11px;
+  border: 1px solid var(--ds-sup-texto);
+  background: var(--ds-sup-campo);
+}
+
+.barra > span {
+  display: block;
+  height: 100%;
+  background: var(--cor);
+  transition: width 0.25s ease-out;
+}
+
+.botoes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.botoes button {
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  background: transparent;
+  color: var(--ds-sup-texto);
+  font: 600 var(--ds-tam-pequeno) / 1 var(--ds-fonte-dados);
+  cursor: pointer;
+}
+
+.botoes button:hover:not(:disabled) {
+  border-color: var(--ds-sup-texto);
+  background: var(--ds-sup-campo);
+}
+
+.botoes button:disabled {
+  color: var(--ds-sup-fraco);
+  border-style: dashed;
+  cursor: default;
+}
+
+.nota {
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-pequeno);
+}
+
+[data-recurso='vida'][data-pouco] .nota {
+  color: var(--ds-sup-perigo);
+  font-weight: 600;
+}
+
+.beira {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-2) var(--ds-4);
+  padding: var(--ds-3);
+  border: 1px solid var(--ds-sup-perigo);
+  background: var(--ds-sup-perigo-fundo);
+}
+
+.beira div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-2);
+}
+
+.folha[data-caido] .foto {
+  filter: grayscale(1);
+}
+
+.salvo {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-height: 1.3em;
+  margin: -6px 0 -10px;
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-mini);
+}
+
+/* O erro acompanha a tela: quem tocou numa perícia lá embaixo precisa ver */
+.salvo[data-situacao='erro'] {
+  position: fixed;
+  z-index: 12;
+  bottom: calc(16px + max(var(--altura-do-menu), env(safe-area-inset-bottom)));
+  left: 50%;
+  width: max-content;
+  max-width: min(480px, calc(100vw - 24px));
+  margin: 0;
+  padding: 12px 18px;
+  border: 1px solid var(--ds-sup-perigo);
+  background: var(--ds-sup-perigo-fundo);
+  color: var(--ds-sup-texto);
+  font-size: var(--ds-tam-texto);
+  box-shadow: var(--ds-sombra);
+  translate: -50% 0;
+}
+
+@media (pointer: coarse) {
+  .botoes button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 860px) {
+  .foto {
+    --largura-do-retrato: 92px;
+    --altura-do-retrato: 110px;
+  }
+
+  .clipe {
+    left: 36px;
+  }
+
+  .folha {
+    column-gap: var(--ds-4);
+  }
+
+  .nex {
+    grid-column: 2;
+    justify-content: flex-start;
+    max-width: none;
+  }
+
+  .recursos {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .folha {
+    padding: 18px 16px;
+  }
+
+  .recursos {
+    gap: var(--ds-3);
+  }
+
+  .linha {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .botoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .atual {
+    font-size: 1.625rem;
+  }
+}

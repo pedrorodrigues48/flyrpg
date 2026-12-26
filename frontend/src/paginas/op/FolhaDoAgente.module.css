@@ -1,0 +1,103 @@
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: var(--ds-2);
+  margin: 0;
+  padding-top: var(--ds-3);
+  border-top: 1px solid var(--ds-sup-borda);
+}
+
+.numeros > div {
+  display: grid;
+  align-content: end;
+}
+
+.numeros dt {
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-pequeno);
+}
+
+.numeros dd {
+  margin: 0;
+  font: 700 1.75rem / 1.15 var(--ds-fonte-dados);
+}
+
+.ataques {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pericias {
+  margin-top: calc(var(--ds-2) * -1);
+}
+
+.pericia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-3);
+  width: 100%;
+  min-height: 38px;
+  padding: 3px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+  background: none;
+  color: var(--ds-sup-texto);
+  font: 400 var(--ds-tam-texto) / 1.25 var(--ds-fonte-dados);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pericia:hover:not(:disabled) {
+  background: var(--ds-sup-realce);
+}
+
+.pericia:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: -2px;
+}
+
+.pericia:disabled {
+  color: var(--ds-sup-fraco);
+  cursor: default;
+}
+
+.pericia:not([data-treino='DESTREINADO']) .nomeDaPericia,
+.pericia:not([data-treino='DESTREINADO']) .teste {
+  font-weight: 700;
+}
+
+.nomeDaPericia small {
+  margin-left: var(--ds-2);
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-pequeno);
+  font-weight: 400;
+}
+
+.teste {
+  flex: none;
+  --ds-numeros: tabular-nums;
+}
+
+.pericia:disabled .teste {
+  font-size: var(--ds-tam-pequeno);
+  font-weight: 400;
+}
+
+/* O que se faz com a ficha inteira: a folha de trás */
+.guardar {
+  gap: 0;
+  padding-block: 8px 18px;
+}
+
+.guardar > section:first-child {
+  border-top: 0;
+}
+
+@media (pointer: coarse) {
+  .pericia {
+    min-height: 44px;
+  }
+}

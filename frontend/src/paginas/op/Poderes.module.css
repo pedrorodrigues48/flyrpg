@@ -1,0 +1,26 @@
+.lista {
+  display: grid;
+  gap: var(--ds-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--ds-3);
+}
+
+.lista h3 {
+  font: 700 1.0625rem / 1.3 var(--ds-fonte-dados);
+}
+
+.custo {
+  font-weight: 700;
+}
+
+.lista p {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}

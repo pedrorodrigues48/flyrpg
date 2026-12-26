@@ -1,0 +1,283 @@
+.pagina {
+  display: grid;
+  min-width: 0;
+}
+
+.pagina > h1 {
+  margin-bottom: var(--ds-4);
+}
+
+/* Os passos são as abas da pasta, numeradas porque é uma ordem de verdade */
+.abas {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 0;
+  padding: 0 2px;
+  list-style: none;
+}
+
+.abas button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px 6px;
+  border: 1px solid var(--op-pasta-borda);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: var(--op-pasta-aba);
+  color: var(--op-pasta-texto);
+  font: 400 1rem / 1.2 var(--ds-fonte-titulo);
+  cursor: pointer;
+}
+
+.abas button:hover:not(:disabled),
+.abas [aria-current='step'] {
+  background: var(--op-pasta);
+}
+
+.abas [aria-current='step'] {
+  position: relative;
+  margin-bottom: -1px;
+  padding-block: 11px 8px;
+}
+
+.abas button:disabled {
+  border-style: dashed;
+  cursor: default;
+}
+
+.abas button:focus-visible {
+  outline: 2px solid var(--ds-mesa-texto);
+  outline-offset: 2px;
+}
+
+.pasta {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  padding: 24px;
+  border: 1px solid var(--op-pasta-borda);
+  background: var(--op-pasta);
+  box-shadow: var(--ds-sombra);
+}
+
+.folha,
+.lado {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-4);
+  min-width: 0;
+  padding: 26px 28px;
+}
+
+.folha > h2 {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ds-sup-texto);
+}
+
+.explicacao {
+  display: grid;
+  gap: var(--ds-3);
+  padding-bottom: var(--ds-4);
+  border-bottom: 1px solid var(--ds-sup-texto);
+}
+
+.explicacao:empty {
+  display: none;
+}
+
+.atributos,
+.levando {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atributos li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: end;
+  gap: var(--ds-2) var(--ds-5);
+  padding: var(--ds-3) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.atributos p {
+  align-self: center;
+}
+
+.levando {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--ds-3) var(--ds-4);
+}
+
+.classes {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.classes label {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 4px var(--ds-4);
+  padding: var(--ds-4) var(--ds-3);
+  border-bottom: 1px solid var(--ds-sup-borda);
+  cursor: pointer;
+}
+
+.classes label:hover {
+  background: var(--ds-sup-realce);
+}
+
+.classes label[data-escolhida] {
+  background: var(--ds-sup-acento-fundo);
+  box-shadow: inset 0 0 0 2px var(--ds-sup-acento);
+}
+
+.classes label:has(input:focus-visible) {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: 2px;
+}
+
+.classes input {
+  position: absolute;
+  opacity: 0;
+}
+
+.classes svg {
+  grid-row: 1 / span 4;
+  width: 44px;
+  height: 44px;
+  color: var(--ds-sup-acento);
+}
+
+.classes label > span {
+  grid-column: 2;
+}
+
+.nomeDaClasse {
+  font: var(--ds-peso-titulo) 1.5rem / 1.2 var(--ds-fonte-titulo);
+}
+
+.rodape {
+  display: grid;
+  gap: var(--ds-3);
+  padding-top: var(--ds-4);
+  border-top: 1px dashed var(--ds-sup-contorno);
+}
+
+.rodape > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ds-3);
+}
+
+/* A ficha tomando forma */
+.ficha {
+  display: grid;
+  gap: var(--ds-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ficha header {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-3);
+}
+
+.ficha header > div {
+  min-width: 0;
+}
+
+.ficha h3 {
+  font: var(--ds-peso-titulo) 1.375rem / 1.2 var(--ds-fonte-titulo);
+}
+
+.emblema {
+  flex: none;
+  width: 48px;
+  height: 58px;
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-2);
+  margin: 0;
+}
+
+.numeros dt {
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-pequeno);
+}
+
+.numeros dd {
+  margin: 0;
+  font: 700 1.5rem / 1.2 var(--ds-fonte-dados);
+}
+
+@media (min-width: 1000px) {
+  .pasta {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+
+  .lado {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .abas li {
+    flex: 1 1 0;
+  }
+
+  .abas li:has([aria-current]) {
+    flex: 0 0 auto;
+  }
+
+  .abas button {
+    justify-content: center;
+    width: 100%;
+    padding-inline: 6px;
+  }
+
+  /* Só o passo atual mostra o nome; o leitor de tela ouve todos */
+  .abas button:not([aria-current]) .nomeDoPasso {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 720px) {
+  .abas,
+  .pasta {
+    margin-inline: -12px;
+  }
+
+  .pasta {
+    gap: 14px;
+    padding: 12px;
+  }
+
+  .folha,
+  .lado {
+    padding: 18px 16px;
+  }
+
+  .atributos li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

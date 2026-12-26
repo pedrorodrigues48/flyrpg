@@ -60,3 +60,8 @@ export async function novaMesa(api: APIRequestContext, nome = 'A Mina Perdida') 
   await certo(chamar(api, jogador, 'POST', `/convites/${campanha.codigoDeConvite}`, { personagemId }))
   return { mestre, jogador, personagemId, campanhaId: campanha.id, convite: campanha.codigoDeConvite }
 }
+
+/** Um dos agentes prontos do OP, de cada classe. */
+export async function novoAgente(api: APIRequestContext, dono: Pessoa, codigo: 'combatente' | 'especialista' | 'ocultista', nome = '') {
+  return ((await certo(chamar(api, dono, 'POST', `/op/agentes/prontos/${codigo}`, { nome }))) as { id: number }).id
+}
