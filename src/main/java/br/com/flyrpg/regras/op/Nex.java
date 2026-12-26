@@ -44,6 +44,11 @@ public final class Nex {
         return passo;
     }
 
+    /** O custo mínimo de uma habilidade pode passar do limite: é o que deixa usar o Ataque Especial já no 5%. */
+    public static boolean podeGastar(int pe, int custoMinimo, int limite) {
+        return pe <= limite || pe <= custoMinimo;
+    }
+
     public static List<Ganho> ganhosDo(int passo) {
         int nex = porcento(passo);
         List<Ganho> ganhos = new ArrayList<>();

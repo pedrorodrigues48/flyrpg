@@ -6,8 +6,6 @@ package br.com.flyrpg.regras.op;
  */
 public final class AConferir {
 
-    /** Com penalidades, o teste que ficaria com menos de um dado rola 2 menos esse número, e fica o menor. */
-    public static final int DADOS_SEM_ATRIBUTO = 2;
     /** Sobrecarregado: o que perde na Defesa. */
     public static final int DEFESA_DA_SOBRECARGA = 5;
     /** Sobrecarregado: o que perde nas perícias que sofrem com carga. */

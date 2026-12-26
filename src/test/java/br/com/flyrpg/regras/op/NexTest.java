@@ -24,6 +24,13 @@ class NexTest {
         assertThat(Nex.limiteDePe(Nex.passo(99))).isEqualTo(20);
     }
 
+    @Test
+    void oCustoMinimoPodePassarDoLimite() {
+        assertThat(Nex.podeGastar(2, 2, 1)).isTrue();
+        assertThat(Nex.podeGastar(3, 2, 1)).isFalse();
+        assertThat(Nex.podeGastar(3, 2, 5)).isTrue();
+    }
+
     @ParameterizedTest
     @CsvSource({"10,TRILHA", "40,TRILHA", "65,TRILHA", "99,TRILHA", "15,PODER", "30,PODER", "45,PODER", "60,PODER",
             "75,PODER", "90,PODER", "20,ATRIBUTO", "80,ATRIBUTO", "95,ATRIBUTO", "35,GRAU", "70,GRAU", "25,CLASSE",

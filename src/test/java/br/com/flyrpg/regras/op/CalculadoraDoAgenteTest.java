@@ -105,6 +105,13 @@ class CalculadoraDoAgenteTest {
     }
 
     @Test
+    void oEscudoContaComoProtecaoPesada() {
+        assertThat(UmAgente.de(Classe.COMBATENTE).usando("escudo").ficha().pericia(Pericia.LUTA).teste().dados()).isEqualTo(1);
+        assertThat(UmAgente.de(Classe.COMBATENTE).poder("protecao-pesada").usando("escudo").ficha()
+                .pericia(Pericia.LUTA).teste().dados()).isEqualTo(3);
+    }
+
+    @Test
     void cadaPontoDeForcaCarrega5Espacos() {
         assertThat(UmAgente.de(Classe.COMBATENTE).ficha().carga().limite()).isEqualTo(15);
         assertThat(UmAgente.de(Classe.COMBATENTE).atributos(3, 0, 2, 2, 2).ficha().carga().limite()).isEqualTo(2);
@@ -152,10 +159,10 @@ class CalculadoraDoAgenteTest {
     }
 
     @Test
-    void armaAgilAtacaComAAgilidadeSeForMaior() {
+    void armaAgilUsaAAgilidadeSeForMaior() {
         AtaqueDoAgente faca = ataque(UmAgente.de(Classe.COMBATENTE).atributos(3, 1, 1, 2, 2).usando("faca"), 0);
         assertThat(faca.teste().dados()).isEqualTo(3);
-        assertThat(faca.dano()).isEqualTo("1d4+1");
+        assertThat(faca.dano()).isEqualTo("1d4+3");
     }
 
     @Test
