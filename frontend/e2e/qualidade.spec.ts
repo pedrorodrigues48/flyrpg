@@ -29,7 +29,7 @@ test('a noite e a letra maior continuam depois de recarregar', async ({ page, re
   await page.goto('/conta')
   const fundo = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
   const dia = await fundo()
-  await page.getByRole('button', { name: 'Noite' }).click()
+  await page.getByRole('button', { name: 'Noite', exact: true }).click()
   await page.getByRole('button', { name: 'Maior' }).click()
   await page.reload()
   await expect(page.getByRole('button', { name: 'Maior' })).toHaveAttribute('aria-pressed', 'true')
