@@ -34,6 +34,11 @@
   list-style: none;
 }
 
+.acoes button {
+  display: block;
+  margin-top: var(--ds-1);
+}
+
 .texto {
   display: block;
   white-space: pre-line;

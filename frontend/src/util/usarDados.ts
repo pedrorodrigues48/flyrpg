@@ -55,6 +55,18 @@ export function useCarregar<T>(buscar: () => Promise<T>, chave: string | number)
   }
 }
 
+/** Faz de novo de tempos em tempos, enquanto a tela está aberta. */
+export function useRepetir(fazer: () => void, segundos: number) {
+  const atual = useRef(fazer)
+  useEffect(() => {
+    atual.current = fazer
+  })
+  useEffect(() => {
+    const relogio = setInterval(() => atual.current(), segundos * 1000)
+    return () => clearInterval(relogio)
+  }, [segundos])
+}
+
 /** Executa uma ação (salvar, rolar, apagar) guardando se está ocupada e o erro, se houver. */
 export function useAcao() {
   const [ocupado, setOcupado] = useState(false)

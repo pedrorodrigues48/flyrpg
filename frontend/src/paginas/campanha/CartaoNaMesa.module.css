@@ -12,7 +12,7 @@
 .topo {
   display: flex;
   align-items: flex-start;
-  gap: var(--ds-3);
+  gap: var(--ds-2);
 }
 
 .retrato {
@@ -29,7 +29,8 @@
 }
 
 .quem strong {
-  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.1 var(--ds-fonte-titulo);
+  font: var(--ds-peso-titulo) 1.0625rem / 1.2 var(--ds-fonte-titulo);
+
 }
 
 .escudo {

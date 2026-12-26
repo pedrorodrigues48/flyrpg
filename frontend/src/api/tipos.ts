@@ -1,4 +1,5 @@
 // Os formatos que a API do FlyRPG devolve e recebe. Espelham os DTOs do Java.
+import type { Ameaca, ArmaDoAgente, ItemDoAgente, OrigemDoAgente, PoderDoAgente, Ritual, TrilhaDoAgente } from './op'
 
 export type Atributo = 'FORCA' | 'DESTREZA' | 'CONSTITUICAO' | 'INTELIGENCIA' | 'SABEDORIA' | 'CARISMA'
 
@@ -199,8 +200,12 @@ export type Conteudo<D> = {
 export type SituacaoNaCampanha = 'PENDENTE' | 'APROVADO'
 /** Uma campanha minha e como está o meu conteúdo nela; null é não liberado. */
 export type CampanhaDoConteudo = { campanhaId: number; campanha: string; souMestre: boolean; situacao: SituacaoNaCampanha | null }
-/** Qualquer conteúdo: o tipo diz o formato dos dados. */
-export type QualquerConteudo = { [T in keyof DadosPorTipo]: Conteudo<DadosPorTipo[T]> & { tipo: T } }[keyof DadosPorTipo]
+type DadosDoOp = {
+  ORIGEM: OrigemDoAgente; PODER: PoderDoAgente; TRILHA: TrilhaDoAgente; RITUAL: Ritual; ARMA: ArmaDoAgente; EQUIPAMENTO: ItemDoAgente; AMEACA: Ameaca
+}
+type DeCadaTipo<D> = { [T in keyof D & TipoDeConteudo]: Conteudo<D[T]> & { tipo: T } }[keyof D & TipoDeConteudo]
+/** Qualquer conteúdo, de qualquer sistema: o tipo diz o formato dos dados. */
+export type QualquerConteudo = DeCadaTipo<DadosPorTipo> | DeCadaTipo<DadosDoOp>
 /** Um campo que mudou. "antes" vazio: não existia; "depois" vazio: foi tirado. */
 export type Mudanca = { campo: string; antes: string; depois: string }
 /** "mudancas": o que o dono editou depois de o mestre aprovar. */

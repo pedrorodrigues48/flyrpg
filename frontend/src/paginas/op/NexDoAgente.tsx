@@ -12,6 +12,7 @@ export function NexDoAgente(props: DoAgente) {
   return (
     <div className={estilo.nex}>
       <span className={estilo.etiqueta}>NEX {agente.ficha.nex}%</span>
+      {agente.nexLiberadoAte && <p className={estilo.liberado}>O mestre liberou até {agente.nexLiberadoAte}%</p>}
       {agente.proximoNex && (
         <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" onClick={() => setSubindo(true)}>
           Subir para {agente.proximoNex.nex}%

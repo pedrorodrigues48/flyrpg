@@ -17,8 +17,13 @@ export function Mundo() {
         partes={[
           { caminho: 'wiki', nome: 'Wiki', oQueE: 'Pessoas, lugares, facções e a linha do tempo.' },
           { caminho: 'calendario', nome: 'Calendário', oQueE: 'Que dia é no mundo e o que está marcado.' },
-          { caminho: 'tesouros', nome: 'Tesouros e baú', oQueE: 'O que o grupo achou e o que ainda divide.' },
-          { caminho: 'lojas', nome: 'Lojas', oQueE: 'Onde o grupo compra e vende.' },
+          // No OP o equipamento vem da patente, na ficha de cada um
+          ...(campanha.sistema === 'DND_5E'
+            ? [
+                { caminho: 'tesouros', nome: 'Tesouros e baú', oQueE: 'O que o grupo achou e o que ainda divide.' },
+                { caminho: 'lojas', nome: 'Lojas', oQueE: 'Onde o grupo compra e vende.' },
+              ]
+            : []),
         ]}
       />
     </>

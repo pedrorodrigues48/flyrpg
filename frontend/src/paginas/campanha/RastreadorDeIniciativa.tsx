@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { combate as api, encontros } from '../../api/fly'
-import type { Combatente, Modo, MudancaDeCombatente } from '../../api/tipos'
+import type { Combatente, Modo, MudancaDeCombatente, Sistema } from '../../api/tipos'
 import { BarraDePv } from '../../componentes/BarraDePv'
 import { Erro } from '../../componentes/Erro'
 import { FAIXAS } from '../../componentes/faixas'
+import { PALAVRAS } from '../../sistemas/palavras'
+import { AmeacaNoCombate } from '../op/mesa/AmeacaNoCombate'
+import { AplicarDanoNoOp } from '../op/mesa/AplicarDanoNoOp'
+import { CondicaoNoOp } from '../op/mesa/CondicaoNoOp'
+import { IniciativaNoOp } from '../op/mesa/IniciativaNoOp'
 import { AplicarDano } from './AplicarDano'
 import { CondicaoNoCombate } from './CondicaoNoCombate'
 import { FichaNoCombate } from './FichaNoCombate'
@@ -15,14 +20,22 @@ import estilo from './RastreadorDeIniciativa.module.css'
 /** Até a mesa ao vivo (WebSocket) chegar, o combate é buscado de novo de tempos em tempos. */
 const SEGUNDOS_ENTRE_BUSCAS = 4
 
+/** O que cada sistema faz do seu jeito no combate. A ordem, a vez, o PV e o registro são iguais. */
+const PARTES = {
+  DND_5E: { Dano: AplicarDano, Ficha: FichaNoCombate, Condicao: CondicaoNoCombate, Iniciativa: MinhaIniciativa },
+  OP: { Dano: AplicarDanoNoOp, Ficha: AmeacaNoCombate, Condicao: CondicaoNoOp, Iniciativa: IniciativaNoOp },
+}
+
 /** A ordem de iniciativa. O mestre conduz; os jogadores só acompanham (sem os números dos monstros). */
 export function RastreadorDeIniciativa({
   campanhaId,
+  sistema = 'DND_5E',
   souMestre,
   semCombate,
   aoChamar,
 }: {
   campanhaId: number
+  sistema?: Sistema
   souMestre: boolean
   /** O que ocupa o lugar enquanto ninguém luta. */
   semCombate?: ReactNode
@@ -32,6 +45,8 @@ export function RastreadorDeIniciativa({
   const atual = useCarregar(() => api.ver(campanhaId), `combate-${campanhaId}`)
   const acao = useAcao()
   const [aplicando, setAplicando] = useState(false)
+  const { Dano, Iniciativa } = PARTES[sistema]
+  const palavras = PALAVRAS[sistema]
 
   const recarregar = useRef(atual.recarregar)
   useEffect(() => {
@@ -69,7 +84,7 @@ export function RastreadorDeIniciativa({
     return (
       <div className={estilo.rastreador}>
         {semCombate}
-        <NovoCombate campanhaId={campanhaId} depois={atual.recarregar} />
+        <NovoCombate campanhaId={campanhaId} sistema={sistema} depois={atual.recarregar} />
         <RegistroDoCombate campanhaId={campanhaId} souMestre emAndamento={false} />
       </div>
     )
@@ -90,7 +105,7 @@ export function RastreadorDeIniciativa({
               type="button"
               className="ds-botao ds-botao--perigo ds-botao--pequeno"
               onClick={() => {
-                if (window.confirm('Encerrar o combate? A ordem e os PV dos monstros somem.')) void executar(() => api.encerrar(campanhaId))
+                if (window.confirm(`Encerrar o combate? A ordem e os PV ${palavras.adversario === 'Monstro' ? 'dos monstros' : 'das ameaças'} somem.`)) void executar(() => api.encerrar(campanhaId))
               }}
             >
               Encerrar
@@ -101,12 +116,12 @@ export function RastreadorDeIniciativa({
       <Erro erro={acao.erro} />
       {souMestre && aplicando && (
         <div data-painel-largo="">
-          <AplicarDano campanhaId={campanhaId} combatentes={combate.combatentes} depois={atual.recarregar} fechar={() => setAplicando(false)} />
+          <Dano campanhaId={campanhaId} combatentes={combate.combatentes} depois={atual.recarregar} fechar={() => setAplicando(false)} />
         </div>
       )}
 
       {meu && meu.iniciativa === null && (
-        <MinhaIniciativa nome={meu.nome} ocupado={acao.ocupado} rolar={(modo) => void executar(() => api.minhaIniciativa(campanhaId, modo))} />
+        <Iniciativa nome={meu.nome} ocupado={acao.ocupado} rolar={(como) => void executar(() => api.minhaIniciativa(campanhaId, como))} />
       )}
       {meu && meu.id === combate.turnoAtualId && <p className={estilo.suaVez}>É a sua vez, {meu.nome}.</p>}
 
@@ -115,6 +130,7 @@ export function RastreadorDeIniciativa({
           <Linha
             key={c.id}
             campanhaId={campanhaId}
+            sistema={sistema}
             combatente={c}
             todos={combate.combatentes}
             recarregar={atual.recarregar}
@@ -143,7 +159,7 @@ export function RastreadorDeIniciativa({
 }
 
 /** Quem joga rola a própria iniciativa. O servidor soma o bônus da ficha e o que as condições mudam. */
-function MinhaIniciativa({ nome, ocupado, rolar }: { nome: string; ocupado: boolean; rolar: (modo: Modo) => void }) {
+function MinhaIniciativa({ nome, ocupado, rolar }: { nome: string; ocupado: boolean; rolar: (como: { modo: Modo }) => void }) {
   const [modo, setModo] = useState<Modo>('NORMAL')
   return (
     <div className={estilo.minha} role="group" aria-label="A sua iniciativa">
@@ -157,7 +173,7 @@ function MinhaIniciativa({ nome, ocupado, rolar }: { nome: string; ocupado: bool
             <option value="DESVANTAGEM">Desvantagem</option>
           </select>
         </label>
-        <button type="button" className="ds-botao" disabled={ocupado} onClick={() => rolar(modo)}>
+        <button type="button" className="ds-botao" disabled={ocupado} onClick={() => rolar({ modo })}>
           Rolar iniciativa
         </button>
       </div>
@@ -165,7 +181,8 @@ function MinhaIniciativa({ nome, ocupado, rolar }: { nome: string; ocupado: bool
   )
 }
 
-function NovoCombate({ campanhaId, depois }: { campanhaId: number; depois: () => void }) {
+function NovoCombate({ campanhaId, sistema, depois }: { campanhaId: number; sistema: Sistema; depois: () => void }) {
+  const palavras = PALAVRAS[sistema]
   const salvos = useCarregar(() => encontros.listar(campanhaId), `encontros-${campanhaId}`)
   const acao = useAcao()
   const [encontroId, setEncontroId] = useState('')
@@ -186,7 +203,7 @@ function NovoCombate({ campanhaId, depois }: { campanhaId: number; depois: () =>
         <label className="ds-campo">
           <span>Encontro</span>
           <select value={encontroId} onChange={(e) => setEncontroId(e.target.value)}>
-            <option value="">Sem monstros (adiciono depois)</option>
+            <option value="">Sem {palavras.adversarios.toLowerCase()}, só o grupo</option>
             {salvos.dados?.map((e) => (
               <option key={e.id} value={e.id ?? ''}>
                 {e.nome}
@@ -196,7 +213,7 @@ function NovoCombate({ campanhaId, depois }: { campanhaId: number; depois: () =>
         </label>
         <label className={estilo.marcar}>
           <input type="checkbox" checked={grupo} onChange={(e) => setGrupo(e.target.checked)} />
-          Incluir os personagens da mesa
+          Incluir os {palavras.personagens.toLowerCase()} da mesa
         </label>
         <button type="button" className="ds-botao" disabled={acao.ocupado} onClick={() => void comecar()}>
           Começar combate
@@ -209,6 +226,7 @@ function NovoCombate({ campanhaId, depois }: { campanhaId: number; depois: () =>
 
 type LinhaProps = {
   campanhaId: number
+  sistema: Sistema
   todos: Combatente[]
   recarregar: () => void
   combatente: Combatente
@@ -220,13 +238,15 @@ type LinhaProps = {
   tirar: () => void
 }
 
-function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre, mudar, darCondicao, tirarCondicao, tirar }: LinhaProps) {
+function Linha({ campanhaId, sistema, todos, recarregar, combatente: c, daVez, souMestre, mudar, darCondicao, tirarCondicao, tirar }: LinhaProps) {
   // Quem está na vez já vem com os botões; os outros abrem com um toque
   const [mexeu, setMexeu] = useState<boolean | null>(null)
   const opcoes = mexeu ?? daVez
   const [ficha, setFicha] = useState(false)
   const [condicionando, setCondicionando] = useState(false)
   const monstro = c.tipo === 'MONSTRO'
+  const palavras = PALAVRAS[sistema]
+  const { Ficha, Condicao } = PARTES[sistema]
   const comNumeros = c.pvAtual !== null && c.pvMaximo !== null
 
   return (
@@ -250,35 +270,10 @@ function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre,
       <div className={estilo.quem}>
         <strong>{c.nome}</strong>
         <span className="ds-rotulo">
-          {monstro ? 'Monstro' : 'Personagem'}
-          {souMestre && c.classeDeArmadura !== null && `, CA ${c.classeDeArmadura}`}
+          {monstro ? palavras.adversario : palavras.personagem}
+          {souMestre && c.classeDeArmadura !== null && `, ${palavras.defesa} ${c.classeDeArmadura}`}
         </span>
         {c.concentracao && <span className="ds-rotulo">Concentração: {c.concentracao}</span>}
-        {c.condicoes.length > 0 && (
-          <ul className={estilo.condicoes} aria-label={`Condições de ${c.nome}`}>
-            {c.condicoes.map((nome, i) => (
-              <li key={nome}>
-                {souMestre ? (
-                  <button
-                    type="button"
-                    className="ds-etiqueta"
-                    title="Tirar a condição"
-                    aria-label={`Tirar ${nome} de ${c.nome}`}
-                    onClick={() => tirarCondicao(c.codigosDasCondicoes[i]!)}
-                  >
-                    {nome}
-                    {prazo(c.rodadasDasCondicoes[i])} ×
-                  </button>
-                ) : (
-                  <span className="ds-etiqueta">
-                    {nome}
-                    {prazo(c.rodadasDasCondicoes[i])}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
 
       <div className={estilo.vida}>
@@ -292,6 +287,31 @@ function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre,
       </div>
       {souMestre && (
         <button type="button" className={estilo.abrir} aria-expanded={opcoes} aria-label={`Opções de ${c.nome}`} onClick={() => setMexeu(!opcoes)} />
+      )}
+      {c.condicoes.length > 0 && (
+        <ul className={estilo.condicoes} aria-label={`Condições de ${c.nome}`}>
+          {c.condicoes.map((nome, i) => (
+            <li key={nome}>
+              {souMestre && c.codigosDasCondicoes[i] ? (
+                <button
+                  type="button"
+                  className="ds-etiqueta"
+                  title="Tirar a condição"
+                  aria-label={`Tirar ${nome} de ${c.nome}`}
+                  onClick={() => tirarCondicao(c.codigosDasCondicoes[i]!)}
+                >
+                  {nome}
+                  {prazo(c.rodadasDasCondicoes[i])} ×
+                </button>
+              ) : (
+                <span className="ds-etiqueta">
+                  {nome}
+                  {prazo(c.rodadasDasCondicoes[i])}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
       <div className={estilo.barraDePv}>
         <BarraDePv faixa={c.faixa} atual={c.pvAtual} maximo={c.pvMaximo} />
@@ -340,7 +360,7 @@ function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre,
       )}
       {souMestre && opcoes && condicionando && (
         <div className={estilo.aberta}>
-          <CondicaoNoCombate
+          <Condicao
             combatente={c}
             dar={(condicao, rodadas) => {
               darCondicao(condicao, rodadas)
@@ -355,7 +375,7 @@ function Linha({ campanhaId, todos, recarregar, combatente: c, daVez, souMestre,
       )}
       {souMestre && opcoes && ficha && c.temFicha && (
         <div className={estilo.aberta} data-painel-largo="">
-          <FichaNoCombate campanhaId={campanhaId} combatente={c} todos={todos} recarregar={recarregar} />
+          <Ficha campanhaId={campanhaId} combatente={c} todos={todos} recarregar={recarregar} />
         </div>
       )}
     </li>

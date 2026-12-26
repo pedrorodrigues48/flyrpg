@@ -1,4 +1,5 @@
 import type { QualquerConteudo } from '../../api/tipos'
+import { ConteudoDoOpEmDetalhe } from '../../paginas/op/conteudo/ConteudoDoOpEmDetalhe'
 import { DetalheDaMagia } from './DetalheDaMagia'
 import { DetalheDaRaca, DetalheDoAntecedente } from './DetalheDaOrigem'
 import { DetalheDaSubclasse } from './DetalheDaSubclasse'
@@ -31,5 +32,7 @@ export function DetalheDoConteudo({ conteudo: c }: { conteudo: QualquerConteudo 
       return <DetalheDoAntecedente antecedente={c} />
     case 'TALENTO':
       return <DetalheDoTalento talento={c} />
+    default:
+      return <ConteudoDoOpEmDetalhe conteudo={c} />
   }
 }

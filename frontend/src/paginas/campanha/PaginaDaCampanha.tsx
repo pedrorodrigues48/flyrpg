@@ -48,8 +48,8 @@ function Abas({ campanha, trocar, recarregar }: { campanha: Campanha; trocar: (c
   const souMestre = campanha.meuPapel === 'MESTRE'
   const parte = semSistema(useLocation().pathname).split('/')[3] ?? ''
   const atual = DENTRO[parte] ?? parte
-  // O dano do combate muda o PV dos cartões
-  useAoVivo(['combate', 'reconectou'], recarregar)
+  // O dano do combate e o que o mestre dá mudam os cartões
+  useAoVivo(['combate', 'ficha', 'reconectou'], recarregar)
 
   const aba = (caminho: string, nome: string) => (
     <NavLink to={`/campanhas/${campanha.id}${caminho && `/${caminho}`}`} end className={atual === caminho ? estilo.ativa : undefined}>

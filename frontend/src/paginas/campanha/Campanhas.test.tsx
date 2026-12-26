@@ -88,7 +88,7 @@ describe('campanhas', () => {
 
     expect(await screen.findByRole('heading', { name: 'A Mina Perdida' })).toBeInTheDocument()
     expect(document.documentElement).toHaveAttribute('data-theme', 'dnd5e')
-    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ nome: 'A Mina Perdida', descricao: '' })
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ nome: 'A Mina Perdida', descricao: '', sistema: 'DND_5E' })
   })
 
   it('pelo convite, o jogador escolhe o personagem e entra', async () => {

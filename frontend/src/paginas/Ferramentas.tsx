@@ -1,15 +1,23 @@
 import { useState } from 'react'
 import { ferramentas } from '../api/fly'
+import { ferramentasDoOp } from '../api/mesaDoOp'
+import type { Sistema } from '../api/tipos'
 import { Carregando } from '../componentes/Carregando'
 import { Erro } from '../componentes/Erro'
 import { useAcao, useCarregar } from '../util/usarDados'
 import { MinhasTabelas } from './MinhasTabelas'
 import estilo from './Ferramentas.module.css'
 
+const DE_CADA_SISTEMA: Record<Sistema, { api: typeof ferramentas; exemplo: string }> = {
+  DND_5E: { api: ferramentas, exemplo: 'nomes, tavernas ou ganchos de aventura' },
+  OP: { api: ferramentasDoOp, exemplo: 'testemunhas, pistas ou casos para investigar' },
+}
+
 /** Ferramentas rápidas do mestre: geradores para improvisar e tabelas para consultar na mesa. */
-export function Ferramentas() {
-  const geradores = useCarregar(ferramentas.geradores, 'geradores')
-  const tabelas = useCarregar(ferramentas.tabelas, 'tabelas')
+export function Ferramentas({ sistema = 'DND_5E' }: { sistema?: Sistema }) {
+  const { api, exemplo } = DE_CADA_SISTEMA[sistema]
+  const geradores = useCarregar(api.geradores, `geradores-${sistema}`)
+  const tabelas = useCarregar(api.tabelas, `tabelas-${sistema}`)
   const acao = useAcao()
   const [resultados, setResultados] = useState<{ nome: string; linhas: string[] } | null>(null)
 
@@ -18,7 +26,7 @@ export function Ferramentas() {
   if (!geradores.dados || !tabelas.dados) return <Carregando />
 
   async function gerar(codigo: string, nome: string) {
-    const linhas = await acao.executar(() => ferramentas.gerar(codigo))
+    const linhas = await acao.executar(() => api.gerar(codigo))
     if (linhas) setResultados({ nome, linhas })
   }
 
@@ -49,7 +57,7 @@ export function Ferramentas() {
             <p className="ds-rotulo">Clique de novo no gerador para sortear outras.</p>
           </div>
         ) : (
-          <p>Escolha um gerador para sortear nomes, tavernas ou ganchos de aventura.</p>
+          <p>Escolha um gerador para sortear {exemplo}.</p>
         )}
       </section>
 

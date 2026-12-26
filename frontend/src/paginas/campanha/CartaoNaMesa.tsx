@@ -2,12 +2,13 @@ import type { ReactNode } from 'react'
 import type { MembroDaCampanha, PvNaMesa, Sistema } from '../../api/tipos'
 import { BarraDePv } from '../../componentes/BarraDePv'
 import { FAIXAS } from '../../componentes/faixas'
+import { PALAVRAS } from '../../sistemas/palavras'
 import { EmblemaDoMembro } from './EmblemaDoMembro'
 import estilo from './CartaoNaMesa.module.css'
 
 type Props = { campanhaId: number; sistema: Sistema; membro: MembroDaCampanha; children?: ReactNode }
 
-/** O personagem de alguém da mesa: retrato, nome, PV, CA e condições. `children` são as ações do cartão. */
+/** O personagem de alguém da mesa: retrato, nome, PV, defesa e condições. `children` são as ações do cartão. */
 export function CartaoNaMesa({ campanhaId, sistema, membro, children }: Props) {
   const personagem = membro.personagem
 
@@ -18,7 +19,7 @@ export function CartaoNaMesa({ campanhaId, sistema, membro, children }: Props) {
         <div className={estilo.quem}>
           <strong>{personagem?.nome ?? membro.nome}</strong>
           <span className="ds-rotulo">
-            {personagem ? `${personagem.raca}, ${personagem.classe.toLowerCase()}, nível ${personagem.nivel}` : 'Ainda sem personagem'}
+            {personagem ? PALAVRAS[sistema].quem(personagem) : 'Ainda sem personagem'}
           </span>
           {personagem && (
             <span className="ds-rotulo">
@@ -30,7 +31,7 @@ export function CartaoNaMesa({ campanhaId, sistema, membro, children }: Props) {
         {personagem && (
           <div className={estilo.escudo}>
             <span className="ds-numero">{personagem.classeDeArmadura}</span>
-            <span className="ds-rotulo">CA</span>
+            <span className="ds-rotulo">{PALAVRAS[sistema].defesa}</span>
           </div>
         )}
       </div>

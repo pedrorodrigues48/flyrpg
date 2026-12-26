@@ -44,7 +44,7 @@ export function MinhasTabelas() {
       {lista.erro && <Erro erro={lista.erro} />}
       {!lista.dados && !lista.erro && <Carregando />}
       {lista.dados?.length === 0 && !rascunho && (
-        <p>Você ainda não tem tabelas. Crie uma para sortear o clima, os encontros da estrada ou o que tem no bolso do goblin.</p>
+        <p>Você ainda não tem tabelas. Crie uma para sortear o clima, os encontros da estrada ou o que tem num bolso.</p>
       )}
       {!rascunho && <Erro erro={acao.erro} />}
       <ul className={estilo.minhas}>

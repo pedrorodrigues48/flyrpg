@@ -1,0 +1,9 @@
+.quanto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-3) var(--ds-6);
+}
+
+.dar {
+  justify-self: start;
+}

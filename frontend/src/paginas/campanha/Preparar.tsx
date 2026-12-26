@@ -2,6 +2,7 @@ import { campanhas } from '../../api/fly'
 import type { Sistema } from '../../api/tipos'
 import { useAoVivo } from '../../mesa/contextoDaMesa'
 import { Navigate } from '../../sistemas/navegacao'
+import { PALAVRAS } from '../../sistemas/palavras'
 import { useCarregar } from '../../util/usarDados'
 import { avisosDoConteudo } from './avisosDoConteudo'
 import { useCampanha } from './contextoDaCampanha'
@@ -24,8 +25,8 @@ function ParaOMestre({ campanhaId, sistema }: { campanhaId: number; sistema: Sis
       <Partes
         campanhaId={campanhaId}
         partes={[
-          { caminho: 'encontros', nome: 'Encontros', oQueE: 'Junte monstros e veja a dificuldade para o grupo.' },
-          { caminho: 'bestiario', nome: 'Bestiário', oQueE: 'Os monstros do SRD e os que você criar.' },
+          { caminho: 'encontros', nome: 'Encontros', oQueE: sistema === 'OP' ? 'Junte ameaças e deixe prontas para o combate.' : 'Junte monstros e veja a dificuldade para o grupo.' },
+          { caminho: 'bestiario', nome: PALAVRAS[sistema].lista, oQueE: sistema === 'OP' ? 'As que você criar para a sua história.' : 'Os monstros do SRD e os que você criar.' },
           {
             caminho: 'conteudo',
             nome: `Conteúdo${texto && ` (${texto})`}`,

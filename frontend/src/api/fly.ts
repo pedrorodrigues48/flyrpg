@@ -225,8 +225,8 @@ export const retrato = {
 
 export const campanhas = {
   listar: () => chamar<ResumoDeCampanha[]>('/campanhas'),
-  criar: (nome: string, descricao: string) =>
-    chamar<Campanha>('/campanhas', { metodo: 'POST', corpo: { nome, descricao } }),
+  criar: (nome: string, descricao: string, sistema: Sistema) =>
+    chamar<Campanha>('/campanhas', { metodo: 'POST', corpo: { nome, descricao, sistema } }),
   ver: (id: number) => chamar<Campanha>(`/campanhas/${id}`),
   editar: (id: number, nome: string, descricao: string) =>
     chamar<Campanha>(`/campanhas/${id}`, { metodo: 'PUT', corpo: { nome, descricao } }),
@@ -336,8 +336,9 @@ export const combate = {
     chamar<Combate>(`/campanhas/${campanhaId}/combate/rolar-iniciativa`, { metodo: 'POST' }),
   proximoTurno: (campanhaId: number) =>
     chamar<Combate>(`/campanhas/${campanhaId}/combate/proximo-turno`, { metodo: 'POST' }),
-  minhaIniciativa: (campanhaId: number, modo: Modo) =>
-    chamar<Combate>(`/campanhas/${campanhaId}/combate/minha-iniciativa`, { metodo: 'POST', corpo: { modo } }),
+  /** @param como no D&D, a vantagem; no OP, os dados a mais */
+  minhaIniciativa: (campanhaId: number, como: { modo: Modo } | { dadosAMais: number }) =>
+    chamar<Combate>(`/campanhas/${campanhaId}/combate/minha-iniciativa`, { metodo: 'POST', corpo: como }),
   registro: (campanhaId: number) => chamar<LinhaDoRegistro[]>(`/campanhas/${campanhaId}/combate/registro`),
   desfazer: (campanhaId: number) => chamar<CombateDesfeito>(`/campanhas/${campanhaId}/combate/desfazer`, { metodo: 'POST' }),
   /** @param rodadas null para durar até alguém tirar */
