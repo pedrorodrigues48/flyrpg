@@ -115,7 +115,7 @@ export function ConteudoDaMesa() {
         <h2 id="aprovados" className="ds-titulo">
           Na mesa
         </h2>
-        <p className="ds-rotulo">Todos da campanha veem nas listas, menos os monstros: esses só você vê, no bestiário.</p>
+        <p className="ds-rotulo">{campanha.dados.sistema === 'OP' ? 'Todos da campanha veem nas listas, menos as ameaças: essas só você vê.' : 'Todos da campanha veem nas listas, menos os monstros: esses só você vê, no bestiário.'}</p>
         {aprovados.length === 0 ? (
           <p>Nada liberado ainda. O que é seu, você libera no próprio item, em "Liberar para a campanha".</p>
         ) : (

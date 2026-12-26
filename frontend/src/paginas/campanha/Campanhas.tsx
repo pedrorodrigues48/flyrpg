@@ -54,6 +54,7 @@ export function Campanhas() {
 }
 
 function NovaCampanha() {
+  const sistema = useSistema()
   const navegar = useNavigate()
   const acao = useAcao()
   const [nome, setNome] = useState('')
@@ -61,7 +62,7 @@ function NovaCampanha() {
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault()
-    const nova = await acao.executar(() => campanhas.criar(nome, descricao))
+    const nova = await acao.executar(() => campanhas.criar(nome, descricao, sistema))
     if (nova) navegar(`/campanhas/${nova.id}`)
   }
 

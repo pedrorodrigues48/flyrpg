@@ -48,7 +48,7 @@ export function PaginaDoConvite() {
         )}
         {dados && !dados.jaParticipo && (
           <form className={estilo.formulario} onSubmit={entrar}>
-            <EscolhaDePersonagem escolhido={personagem} escolher={setPersonagem} ocupado={acao.ocupado} />
+            <EscolhaDePersonagem sistema={dados.sistema} escolhido={personagem} escolher={setPersonagem} ocupado={acao.ocupado} />
             <Erro erro={acao.erro} />
             <button className="ds-botao" disabled={acao.ocupado}>
               Entrar na campanha

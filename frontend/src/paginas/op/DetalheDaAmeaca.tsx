@@ -6,8 +6,16 @@ import estilo from './DetalheDaAmeaca.module.css'
 
 const COMO = { RESISTENTE: 'Resiste', IMUNE: 'Imune', VULNERAVEL: 'Vulnerável' }
 
+type Props = {
+  ameaca: Ameaca
+  catalogo: CatalogoDoOp
+  /** Se vier, cada ação com dados ganha um botão de rolar. Recebe o lugar dela na ficha. */
+  aoRolar?: (posicao: number) => void
+  ocupado?: boolean
+}
+
 /** A ficha da ameaça, só para quem mestra. */
-export function DetalheDaAmeaca({ ameaca: a, catalogo }: { ameaca: Ameaca; catalogo: CatalogoDoOp }) {
+export function DetalheDaAmeaca({ ameaca: a, catalogo, aoRolar, ocupado }: Props) {
   const nomeDoDano = (codigo: string) => (catalogo.danos.find((d) => d.codigo === codigo)?.nome ?? codigo).toLowerCase()
   const defesas = (classe: keyof typeof COMO) =>
     a.defesas.filter((d) => d.classe === classe).map((d) => `${d.danos.map(nomeDoDano).join(', ')}${classe === 'RESISTENTE' ? ` ${d.valor}` : ''}`).join('; ')
@@ -50,6 +58,11 @@ export function DetalheDaAmeaca({ ameaca: a, catalogo }: { ameaca: Ameaca; catal
               {acao.execucao && ` (${acao.execucao.toLowerCase()})`}
               {oQueRola(acao, nomeDoDano)}
               {acao.descricao && <span className={estilo.texto}>{acao.descricao}</span>}
+              {aoRolar && (acao.ataque || acao.dano) && (
+                <button type="button" className="ds-botao ds-botao--pequeno" aria-label={`Rolar ${acao.nome}`} disabled={ocupado} onClick={() => aoRolar(i)}>
+                  Rolar
+                </button>
+              )}
             </li>
           ))}
         </ul>

@@ -76,6 +76,12 @@
   white-space: nowrap;
 }
 
+.liberado {
+  width: 100%;
+  font-weight: 600;
+  text-align: right;
+}
+
 .confirma {
   display: flex;
   flex-wrap: wrap;
@@ -257,6 +263,10 @@
 
   .folha {
     column-gap: var(--ds-4);
+  }
+
+  .liberado {
+    text-align: left;
   }
 
   .nex {

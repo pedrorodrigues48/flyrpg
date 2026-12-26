@@ -1,0 +1,4 @@
+/* Some assim que a ficha de alguma aparece no mesmo lugar */
+.dica:not(:only-child) {
+  display: none;
+}

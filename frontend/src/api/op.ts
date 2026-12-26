@@ -117,6 +117,8 @@ export type Agente = {
   usosDaClasse: UsoDaClasse[]; rituais: RitualNaFicha[]; itens: ItemNaFicha[]
   condicoes: { codigo: string; nome: string; descricao: string }[]
   proximoNex: ProximoNex | null; podeDesfazer: boolean; dtParaEstabilizar: number; dtParaAcalmar: number
+  /** Até que NEX o mestre já deu; null se não há nada para escolher. */
+  nexLiberadoAte?: number | null
 }
 export type AgenteNaLista = {
   id: number; nome: string; conceito: string | null; classe: ClasseDoOp; nomeDaClasse: string; origem: string | null; nex: number

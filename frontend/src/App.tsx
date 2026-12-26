@@ -21,6 +21,9 @@ import { EscolhaDoSistema } from './paginas/EscolhaDoSistema'
 import { Ferramentas } from './paginas/Ferramentas'
 import { MinhaConta } from './paginas/MinhaConta'
 import { PaginaDeDados } from './paginas/PaginaDeDados'
+import { AgenteEmLeitura } from './paginas/op/mesa/AgenteEmLeitura'
+import { AmeacasDaCampanha } from './paginas/op/mesa/AmeacasDaCampanha'
+import { EncontrosDoOp } from './paginas/op/mesa/EncontrosDoOp'
 import { AgenteParaImprimir } from './paginas/op/AgenteParaImprimir'
 import { Agentes } from './paginas/op/Agentes'
 import { AgentesProntos } from './paginas/op/AgentesProntos'
@@ -109,7 +112,22 @@ export function App() {
           </Route>
           <Route path="op" element={<Moldura sistema="OP" />}>
             <Route index element={<Agentes />} />
+            <Route path="ferramentas" element={<Ferramentas key="op" sistema="OP" />} />
             <Route path="dados" element={<PaginaDeDados />} />
+            <Route path="campanhas" element={<Campanhas />} />
+            <Route path="campanhas/:id" element={<PaginaDaCampanha />}>
+              <Route index element={<Mesa />} />
+              <Route path="grupo" element={<Grupo />} />
+              <Route path="preparar" element={<Preparar />} />
+              <Route path="mundo" element={<Mundo />} />
+              <Route path="ajustes" element={<Ajustes />} />
+              <Route path="bestiario" element={<AmeacasDaCampanha />} />
+              <Route path="encontros" element={<EncontrosDoOp />} />
+              <Route path="conteudo" element={<ConteudoDaMesa />} />
+              <Route path="wiki" element={<Wiki />} />
+              <Route path="calendario" element={<CalendarioDoMundo />} />
+              <Route path="membros/:membroId" element={<AgenteEmLeitura />} />
+            </Route>
             <Route path="personagens" element={<Navigate to=".." replace />} />
             <Route path="personagens/novo" element={<CriarAgente />} />
             <Route path="personagens/prontos" element={<AgentesProntos />} />

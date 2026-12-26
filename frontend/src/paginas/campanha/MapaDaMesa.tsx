@@ -3,6 +3,7 @@ import { mapa as api } from '../../api/fly'
 import type { FichaNoMapa, MembroDaCampanha, Sistema } from '../../api/tipos'
 import { Erro } from '../../componentes/Erro'
 import { useAoVivo, useBuscaDeReserva, useMesa } from '../../mesa/contextoDaMesa'
+import { PALAVRAS } from '../../sistemas/palavras'
 import { formatarNumero } from '../../util/formato'
 import { casasEntre, iniciais, type Casa } from '../../util/mapa'
 import { useAcao, useCarregar } from '../../util/usarDados'
@@ -239,7 +240,7 @@ export function MapaDaMesa({ campanhaId, souMestre, membros, sistema, extra }: P
 
       {mapa.monstrosFora.length > 0 && (
         <div className={estilo.fora}>
-          <span className="ds-rotulo">Monstros do combate:</span>
+          <span className="ds-rotulo">{PALAVRAS[sistema].adversarios} do combate:</span>
           {mapa.monstrosFora.map((m) => (
             <button
               key={m.combatenteId}

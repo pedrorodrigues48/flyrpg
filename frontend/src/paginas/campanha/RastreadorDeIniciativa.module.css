@@ -148,6 +148,7 @@
 }
 
 .condicoes {
+  grid-column: 2 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--ds-1);

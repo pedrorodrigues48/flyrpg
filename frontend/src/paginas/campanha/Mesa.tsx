@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useCampanha } from './contextoDaCampanha'
+import { EscudoDoOp } from '../op/mesa/EscudoDoOp'
 import { DadosDaMesa } from './DadosDaMesa'
 import { EscudoDoMestre } from './EscudoDoMestre'
 import { GrupoNaMesa } from './GrupoNaMesa'
@@ -31,6 +32,7 @@ export function Mesa() {
       <div className={`ds-folha ${estilo.ordem}`}>
         <RastreadorDeIniciativa
           campanhaId={campanha.id}
+          sistema={campanha.sistema}
           souMestre={souMestre}
           semCombate={<GrupoNaMesa />}
           aoChamar={setChamando}
@@ -38,7 +40,7 @@ export function Mesa() {
       </div>
 
       <div className={estilo.meio}>
-        {souMestre && escudo && <EscudoDoMestre campanhaId={campanha.id} />}
+        {souMestre && escudo && (campanha.sistema === 'OP' ? <EscudoDoOp campanhaId={campanha.id} /> : <EscudoDoMestre campanhaId={campanha.id} />)}
         <MapaDaMesa
           campanhaId={campanha.id}
           souMestre={souMestre}
@@ -59,7 +61,7 @@ export function Mesa() {
         />
       </div>
 
-      <DadosDaMesa campanhaId={campanha.id} souMestre={souMestre} className={estilo.dados} aberto={painel === 'dados'} />
+      <DadosDaMesa campanhaId={campanha.id} sistema={campanha.sistema} souMestre={souMestre} className={estilo.dados} aberto={painel === 'dados'} />
     </div>
   )
 }

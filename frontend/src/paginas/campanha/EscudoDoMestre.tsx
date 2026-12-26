@@ -1,11 +1,10 @@
-import { useEffect, useRef } from 'react'
 import { campanhas } from '../../api/fly'
 import type { LinhaDoEscudo } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { NOME_DO_TIPO } from '../../componentes/conteudo/tipos'
 import { Erro } from '../../componentes/Erro'
 import { Link } from '../../sistemas/navegacao'
-import { useCarregar } from '../../util/usarDados'
+import { useCarregar, useRepetir } from '../../util/usarDados'
 import estilo from './EscudoDoMestre.module.css'
 
 /** O PV muda sozinho durante a sessão: o escudo busca de novo de tempos em tempos. */
@@ -14,12 +13,7 @@ const SEGUNDOS_ENTRE_BUSCAS = 5
 /** O que importa de cada personagem numa tabela só. Só busca enquanto está aberto. */
 export function EscudoDoMestre({ campanhaId }: { campanhaId: number }) {
   const escudo = useCarregar(() => campanhas.escudo(campanhaId), `escudo-${campanhaId}`)
-
-  const recarregar = useRef(escudo.recarregar)
-  useEffect(() => {
-    const relogio = setInterval(() => recarregar.current(), SEGUNDOS_ENTRE_BUSCAS * 1000)
-    return () => clearInterval(relogio)
-  }, [])
+  useRepetir(escudo.recarregar, SEGUNDOS_ENTRE_BUSCAS)
 
   return (
     <section className={`ds-folha ${estilo.escudo}`} aria-labelledby="escudo">

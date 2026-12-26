@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { chat, rolagens } from '../../api/fly'
-import type { MensagemDoChat, RolagemNaMesa } from '../../api/tipos'
+import type { MensagemDoChat, RolagemNaMesa, Sistema } from '../../api/tipos'
 import { Erro } from '../../componentes/Erro'
 import { BotoesDeDado } from '../../dados/BotoesDeDado'
 import { useBandeja, useDestinoDaRolagem } from '../../dados/contexto'
 import { ModoDoD20 } from '../../dados/ModoDoD20'
 import { Resultado } from '../../dados/Resultado'
 import { useAoVivo, useBuscaDeReserva } from '../../mesa/contextoDaMesa'
+import { ResultadoDoOp } from '../../sistemas/op/BandejaDoOp'
+import { TesteLivre } from '../../sistemas/op/TesteLivre'
 import { horario, sinal } from '../../util/formato'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './DadosDaMesa.module.css'
@@ -16,6 +18,7 @@ const SEGUNDOS_ENTRE_BUSCAS = 5
 
 type Props = {
   campanhaId: number
+  sistema?: Sistema
   souMestre: boolean
   className?: string
   /** No celular, se este é o painel na tela. */
@@ -23,7 +26,7 @@ type Props = {
 }
 
 /** Rolar na mesa, ver o que todo mundo rolou e conversar, numa coluna só. */
-export function DadosDaMesa({ campanhaId, souMestre, className, aberto = true }: Props) {
+export function DadosDaMesa({ campanhaId, sistema = 'DND_5E', souMestre, className, aberto = true }: Props) {
   useDestinoDaRolagem(undefined, campanhaId)
   const bandeja = useBandeja()
   const roladas = useCarregar(() => rolagens.daMesa(campanhaId), `rolagens-${campanhaId}`)
@@ -71,14 +74,18 @@ export function DadosDaMesa({ campanhaId, souMestre, className, aberto = true }:
               {ultima.personagem ?? ultima.quem}
               {ultima.secreta && ' (só você vê)'}
             </span>
-            <Resultado rolagem={ultima.rolagem} parada={ultima.rolagem.id === noComeco} />
+            {sistema === 'OP' ? (
+              <ResultadoDoOp rolagem={ultima.rolagem} parada={ultima.rolagem.id === noComeco} />
+            ) : (
+              <Resultado rolagem={ultima.rolagem} parada={ultima.rolagem.id === noComeco} />
+            )}
           </>
         ) : (
           <p className="ds-rotulo">Role um dado: o resultado aparece aqui para a mesa toda.</p>
         )}
       </output>
 
-      <ModoDoD20 />
+      {sistema === 'OP' ? <TesteLivre secreta={secreta} /> : <ModoDoD20 />}
       <BotoesDeDado secreta={secreta} />
       {souMestre && (
         <label className={estilo.secreta}>

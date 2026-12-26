@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState } from 'react'
 import type { Rolagem } from '../../api/tipos'
 import { Erro } from '../../componentes/Erro'
 import { Boiando } from '../../dados/Boiando'
@@ -10,7 +10,7 @@ import { UltimasRolagens } from '../../dados/UltimasRolagens'
 import { useBoiando } from '../../dados/usarBoiando'
 import { nomeDoModo, sinal } from '../../util/formato'
 import estilo from './BandejaDoOp.module.css'
-import { Passos } from './Passos'
+import { TesteLivre } from './TesteLivre'
 
 /** Todos os dados que caíram, com o que valeu em destaque, e o total. */
 export function ResultadoDoOp({ rolagem: r, parada }: { rolagem: Rolagem; parada?: boolean }) {
@@ -44,15 +44,7 @@ export function BandejaDoOp() {
   const resultado = useRef<HTMLOutputElement>(null)
   const { boiando, noComeco } = useBoiando(ultima, resultado)
   const [aberto, setAberto] = useState(!ultima)
-  const [quantos, setQuantos] = useState(2)
-  const [menor, setMenor] = useState(false)
-  const [bonus, setBonus] = useState(0)
   const [expressao, setExpressao] = useState('')
-
-  function rolarTeste(evento: FormEvent) {
-    evento.preventDefault()
-    void bandeja.rolar(`${quantos}d20${bonus === 0 ? '' : bonus > 0 ? `+${bonus}` : bonus}`, undefined, false, menor ? 'FICA_O_MENOR' : 'FICA_O_MAIOR')
-  }
 
   return (
     <section id="bandeja" className={`ds-folha ${estilo.bandeja}`} aria-labelledby="titulo-dados">
@@ -82,20 +74,7 @@ export function BandejaDoOp() {
 
       {aberto && (
         <div className={estilo.outro}>
-          <form className={estilo.teste} onSubmit={rolarTeste}>
-            <Passos rotulo="Quantos d20" valor={quantos} minimo={1} maximo={10} mudar={setQuantos} />
-            <Passos rotulo="Bônus" valor={bonus} minimo={-20} maximo={40} mudar={setBonus} mostrar={sinal(bonus)} />
-            <label className="ds-campo">
-              <span>Vale</span>
-              <select value={menor ? 'menor' : 'maior'} onChange={(e) => setMenor(e.target.value === 'menor')}>
-                <option value="maior">o maior</option>
-                <option value="menor">o menor</option>
-              </select>
-            </label>
-            <button type="submit" className="ds-botao" disabled={bandeja.ocupado}>
-              Rolar {quantos}d20
-            </button>
-          </form>
+          <TesteLivre />
           <BotoesDeDado />
           <form
             className={estilo.livre}

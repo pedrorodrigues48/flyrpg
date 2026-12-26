@@ -12,8 +12,9 @@ import { formatarNumero } from '../../util/formato'
 import { NDS, normalizar } from '../../util/monstros'
 import { comoErro, useAcao, useCarregar } from '../../util/usarDados'
 import type { ErroDaApi } from '../../api/cliente'
-import estilo from './Encontros.module.css'
 import folha from './Campanha.module.css'
+import estilo from './Encontros.module.css'
+import { CriaturasDoEncontro, EncontrosSalvos, SalvarEncontro } from './PartesDoEncontro'
 
 const DIFICULDADES: Record<Dificuldade, string> = {
   FACIL: 'Fácil',
@@ -36,7 +37,6 @@ export function Encontros() {
   const acao = useAcao()
 
   const [busca, setBusca] = useState('')
-  const [nome, setNome] = useState('')
   const [linhas, setLinhas] = useState<Linha[]>([])
   const [novo, setNovo] = useState<Rascunho | null>(null)
   const criacao = useAcao()
@@ -94,30 +94,19 @@ export function Encontros() {
     setNovo(rascunhoNovo(CAMPOS_DO_MONSTRO, nomeDele))
   }
 
-  function mudar(alvo: Linha, quantidade: number) {
+  function mudar(chave: string, quantidade: number) {
     setLinhas((atual) =>
-      quantidade < 1 ? atual.filter((l) => l !== alvo) : atual.map((l) => (l === alvo ? { ...l, quantidade: Math.min(50, quantidade) } : l)),
+      atual.filter((l) => chaveDe(l.monstro) !== chave || quantidade > 0).map((l) => (chaveDe(l.monstro) === chave ? { ...l, quantidade: Math.min(50, quantidade) } : l)),
     )
   }
 
-  async function salvar() {
+  async function salvar(nome: string) {
     const salvo = await acao.executar(() => encontros.criar(campanhaId, nome, linhas.map(pedidoDe)))
-    if (salvo) {
-      setNome('')
-      setLinhas([])
-      setMedido(null)
-      salvos.recarregar()
-    }
-  }
-
-  async function apagar(e: Encontro) {
-    if (e.id === null || !window.confirm(`Apagar o encontro "${e.nome}"?`)) return
-    const id = e.id
-    const feito = await acao.executar(async () => {
-      await encontros.apagar(campanhaId, id)
-      return true
-    })
-    if (feito) salvos.recarregar()
+    if (!salvo) return false
+    setLinhas([])
+    setMedido(null)
+    salvos.recarregar()
+    return true
   }
 
   const atual = linhas.length > 0 ? medido : null
@@ -174,74 +163,24 @@ export function Encontros() {
           {linhas.length === 0 ? !novo && (
             <p>Busque um monstro acima para começar. A dificuldade aparece conforme você adiciona.</p>
           ) : (
-            <ul className={estilo.linhas} aria-label="Criaturas do encontro">
-              {linhas.map((l) => (
-                <li key={chaveDe(l.monstro)}>
-                  <span className={estilo.nomeDaLinha}>{l.monstro.nome}</span>
-                  <span className="ds-rotulo">{formatarNumero(l.monstro.xp * l.quantidade)} XP</span>
-                  <span className={estilo.quantidade}>
-                    <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" aria-label={`Menos um ${l.monstro.nome}`} onClick={() => mudar(l, l.quantidade - 1)}>
-                      −
-                    </button>
-                    <span className="ds-numero" aria-label={`Quantidade de ${l.monstro.nome}`}>
-                      {l.quantidade}
-                    </span>
-                    <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" aria-label={`Mais um ${l.monstro.nome}`} onClick={() => mudar(l, l.quantidade + 1)}>
-                      +
-                    </button>
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <CriaturasDoEncontro
+              linhas={linhas.map((l) => ({
+                chave: chaveDe(l.monstro), nome: l.monstro.nome, quantidade: l.quantidade, nota: `${formatarNumero(l.monstro.xp * l.quantidade)} XP`,
+              }))}
+              mudar={mudar}
+            />
           )}
 
           <Erro erro={erroDaMedida ?? acao.erro} />
           {atual && <Dificuldade encontro={atual} />}
 
-          {linhas.length > 0 && (
-            <form
-              className={estilo.salvar}
-              onSubmit={(e) => {
-                e.preventDefault()
-                void salvar()
-              }}
-            >
-              <label className="ds-campo">
-                <span>Nome do encontro</span>
-                <input value={nome} required maxLength={120} onChange={(e) => setNome(e.target.value)} placeholder="Emboscada na estrada" />
-              </label>
-              <button className="ds-botao" disabled={acao.ocupado}>
-                Salvar encontro
-              </button>
-            </form>
-          )}
+          {linhas.length > 0 && <SalvarEncontro salvar={salvar} ocupado={acao.ocupado} exemplo="Emboscada na estrada" />}
         </section>
 
-        <section className={`ds-folha ${folha.folha}`} aria-labelledby="salvos">
-          <h2 id="salvos" className="ds-titulo">
-            Encontros salvos
-          </h2>
-          {salvos.dados.length === 0 ? (
-            <p>Nenhum encontro salvo ainda. Monte um acima e salve: ele aparece pronto na hora de começar o combate.</p>
-          ) : (
-            <ul className={folha.linhas}>
-              {salvos.dados.map((e) => (
-                <li key={e.id}>
-                  <div className={folha.principal}>
-                    <strong>{e.nome}</strong>
-                    <span className="ds-rotulo">
-                      {e.criaturas.map((c) => `${c.quantidade}× ${c.nome}`).join(', ')} · {formatarNumero(e.xpTotal)} XP
-                    </span>
-                  </div>
-                  {e.avaliacao && <span className="ds-etiqueta">{DIFICULDADES[e.avaliacao.dificuldade]}</span>}
-                  <button type="button" className="ds-botao ds-botao--perigo ds-botao--pequeno" onClick={() => void apagar(e)}>
-                    Apagar
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <EncontrosSalvos
+          campanhaId={campanhaId} salvos={salvos} nota={(e) => ` · ${formatarNumero(e.xpTotal)} XP`}
+          etiqueta={(e) => e.avaliacao && <span className="ds-etiqueta">{DIFICULDADES[e.avaliacao.dificuldade]}</span>}
+        />
       </div>
     </div>
   )
