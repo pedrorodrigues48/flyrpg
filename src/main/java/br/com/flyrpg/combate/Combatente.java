@@ -1,8 +1,6 @@
 package br.com.flyrpg.combate;
 
-import br.com.flyrpg.regras.dnd5e.Condicao;
-import br.com.flyrpg.regras.dnd5e.Condicoes;
-import br.com.flyrpg.regras.dnd5e.DuracaoDasCondicoes;
+import br.com.flyrpg.regras.DuracaoDasCondicoes;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,10 +11,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.TreeSet;
 
 /** Alguém no combate: um monstro ou um personagem do grupo. */
 @Entity
@@ -69,7 +66,7 @@ public class Combatente {
     /** Quantas rodadas faltam, só para as que têm prazo. Vale para monstro e para personagem. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false)
-    private Map<Condicao, Integer> duracoes = Map.of();
+    private Map<String, Integer> duracoes = Map.of();
 
     /** A magia em que o monstro se concentra, escrita pelo mestre. */
     private String concentracao;
@@ -107,7 +104,7 @@ public class Combatente {
         this.iniciativa = valor;
     }
 
-    void definirPv(int atual) {
+    public void definirPv(int atual) {
         this.pvAtual = Math.max(0, Math.min(pvMaximo, atual));
         if (pvAtual == 0) {
             this.concentracao = null;
@@ -115,10 +112,9 @@ public class Combatente {
     }
 
     /** De um monstro. Quem fica sem poder agir para de se concentrar. */
-    void definirCondicoes(Condicoes novas) {
-        this.condicoes = Arrays.stream(Condicao.values()).filter(novas.marcadas()::contains).map(Enum::name)
-                .collect(Collectors.joining(","));
-        if (novas.incapacitado()) {
+    void definirCondicoes(Set<String> novas, boolean naoAge) {
+        this.condicoes = String.join(",", new TreeSet<>(novas));
+        if (naoAge) {
             this.concentracao = null;
         }
     }
@@ -149,9 +145,8 @@ public class Combatente {
     }
 
     /** As de um monstro. As do personagem estão na ficha dele. */
-    Condicoes condicoes() {
-        return new Condicoes(condicoes.isBlank() ? Set.of()
-                : Arrays.stream(condicoes.split(",")).map(Condicao::valueOf).collect(Collectors.toSet()), 0);
+    public Set<String> condicoes() {
+        return condicoes.isBlank() ? Set.of() : Set.of(condicoes.split(","));
     }
 
     public boolean ehMonstro() {

@@ -8,6 +8,7 @@ import br.com.flyrpg.regras.dnd5e.GeradorDeTesouro;
 import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.tesouro.dto.PedidoDeSorteio;
 import br.com.flyrpg.tesouro.dto.SorteioDto;
+import br.com.flyrpg.regras.Sistema;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +29,7 @@ public class SorteioService {
 
     @Transactional(readOnly = true)
     public SorteioDto sortear(long campanhaId, long usuarioId, PedidoDeSorteio pedido) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         var regras = new GeradorDeTesouro.Pedido(pedido.valorEmPo(), pedido.objetos(), pedido.magicos(), pedido.raridades());
         List<Item> catalogo = conteudos.doSrd(TipoDeConteudo.ITEM).stream()
                 .map(c -> conteudos.paraRegra(c, Item.class)).toList();

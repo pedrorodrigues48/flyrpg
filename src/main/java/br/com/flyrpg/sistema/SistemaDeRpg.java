@@ -2,16 +2,13 @@ package br.com.flyrpg.sistema;
 
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.regras.FaixaDePv;
-import br.com.flyrpg.regras.Sistema;
 import java.util.List;
 
 /**
  * O que o portal pergunta a qualquer sistema de RPG para mostrar um personagem na campanha, no combate e nas listas.
  * O que só um sistema tem (moedas, Sanidade...) não entra aqui: fica nas telas e nos serviços dele.
  */
-public interface SistemaDeRpg {
-
-    Sistema sistema();
+public interface SistemaDeRpg extends DeUmSistema {
 
     Resumo resumo(Personagem personagem);
 

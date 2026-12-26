@@ -193,6 +193,24 @@ public class CampanhaService {
         return eu;
     }
 
+    /** Para o que só um sistema tem: na campanha de outro, não existe. */
+    @Transactional(readOnly = true)
+    public Membro membroDe(long campanhaId, long usuarioId, Sistema sistema) {
+        return daMesmaRegra(membroDe(campanhaId, usuarioId), sistema);
+    }
+
+    @Transactional(readOnly = true)
+    public Membro doMestre(long campanhaId, long usuarioId, Sistema sistema) {
+        return daMesmaRegra(doMestre(campanhaId, usuarioId), sistema);
+    }
+
+    private Membro daMesmaRegra(Membro eu, Sistema sistema) {
+        if (sistemaDa(eu.getCampanhaId()) != sistema) {
+            throw new NaoEncontradoException("Isso não existe no sistema desta campanha");
+        }
+        return eu;
+    }
+
     @Transactional(readOnly = true)
     public Sistema sistemaDa(long campanhaId) {
         return campanhas.findById(campanhaId).map(Campanha::getSistema)

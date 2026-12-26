@@ -1,16 +1,14 @@
 package br.com.flyrpg.encontro;
 
-import br.com.flyrpg.bestiario.BestiarioService;
-import br.com.flyrpg.bestiario.dto.MonstroDto;
 import br.com.flyrpg.campanha.CampanhaService;
 import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.encontro.dto.EncontroDto;
 import br.com.flyrpg.encontro.dto.EncontroDto.CriaturaDto;
 import br.com.flyrpg.encontro.dto.PedidoDeEncontro;
 import br.com.flyrpg.encontro.dto.PedidoDeEncontro.PedidoDeCriatura;
-import br.com.flyrpg.personagem.PersonagemDnd5e;
-import br.com.flyrpg.regras.dnd5e.OrcamentoDeEncontro;
-import br.com.flyrpg.regras.dnd5e.OrcamentoDeEncontro.Avaliacao;
+import br.com.flyrpg.encontro.Inimigos.Inimigo;
+import br.com.flyrpg.sistema.PorSistema;
+import java.util.Collections;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,12 +19,12 @@ public class EncontroService {
 
     private final EncontroRepository encontros;
     private final CampanhaService campanhas;
-    private final BestiarioService bestiario;
+    private final PorSistema<Inimigos> inimigos;
 
-    public EncontroService(EncontroRepository encontros, CampanhaService campanhas, BestiarioService bestiario) {
+    public EncontroService(EncontroRepository encontros, CampanhaService campanhas, List<Inimigos> inimigos) {
         this.encontros = encontros;
         this.campanhas = campanhas;
-        this.bestiario = bestiario;
+        this.inimigos = new PorSistema<>(inimigos);
     }
 
     @Transactional(readOnly = true)
@@ -64,27 +62,33 @@ public class EncontroService {
         return montar(campanhaId, null, "", conferir(campanhaId, usuarioId, pedidas, List.of()));
     }
 
-    /** As criaturas do encontro já resolvidas em monstros, para o rastreador de iniciativa. */
+    /** As criaturas do encontro, uma por uma, para o rastreador de iniciativa. */
     @Transactional(readOnly = true)
-    public List<MonstroDto> monstrosDoEncontro(long campanhaId, long encontroId) {
-        Encontro encontro = daCampanha(campanhaId, encontroId);
-        return encontro.getCriaturas().stream()
-                .flatMap(c -> java.util.Collections.nCopies(c.getQuantidade(),
-                        bestiario.monstroEmUso(c.getCodigoSrd(), c.getConteudoId())).stream())
+    public List<Inimigo> inimigosDoEncontro(long campanhaId, long encontroId) {
+        Inimigos daqui = daqui(campanhaId);
+        return daCampanha(campanhaId, encontroId).getCriaturas().stream()
+                .flatMap(c -> Collections.nCopies(c.getQuantidade(), daqui.emUso(c.getCodigoSrd(), c.getConteudoId())).stream())
                 .toList();
+    }
+
+    /** Os inimigos do sistema desta campanha. */
+    @Transactional(readOnly = true)
+    public Inimigos daqui(long campanhaId) {
+        return inimigos.de(campanhas.sistemaDa(campanhaId));
     }
 
     /** 404 se um monstro não existe ou não é da campanha, a não ser que já estivesse no encontro. */
     private List<Criatura> conferir(long campanhaId, long mestreId, List<PedidoDeCriatura> pedidas,
                                     List<Criatura> jaNoEncontro) {
+        Inimigos daqui = daqui(campanhaId);
         return pedidas.stream().map(p -> {
             boolean jaEstava = p.codigo() == null && p.monstroId() != null
                     && jaNoEncontro.stream().anyMatch(c -> p.monstroId().equals(c.getConteudoId()));
-            MonstroDto monstro = jaEstava ? bestiario.monstroEmUso(null, p.monstroId())
-                    : bestiario.monstro(campanhaId, mestreId, p.codigo(), p.monstroId());
-            return p.codigo() != null
-                    ? new Criatura(monstro.codigo(), null, p.quantidade())
-                    : new Criatura(null, monstro.id(), p.quantidade());
+            Inimigo inimigo = jaEstava ? daqui.emUso(null, p.monstroId())
+                    : daqui.daMesa(campanhaId, mestreId, p.codigo(), p.monstroId());
+            return inimigo.codigo() != null
+                    ? new Criatura(inimigo.codigo(), null, p.quantidade())
+                    : new Criatura(null, inimigo.conteudoId(), p.quantidade());
         }).toList();
     }
 
@@ -98,14 +102,12 @@ public class EncontroService {
     }
 
     private EncontroDto montar(long campanhaId, Long id, String nome, List<Criatura> criaturas) {
+        Inimigos daqui = daqui(campanhaId);
         List<CriaturaDto> linhas = criaturas.stream().map(c -> {
-            MonstroDto m = bestiario.monstroEmUso(c.getCodigoSrd(), c.getConteudoId());
-            return new CriaturaDto(c.getCodigoSrd(), c.getConteudoId(), m.nome(), m.nd(), m.xp(), c.getQuantidade());
+            Inimigo i = daqui.emUso(c.getCodigoSrd(), c.getConteudoId());
+            return new CriaturaDto(c.getCodigoSrd(), c.getConteudoId(), i.nome(), i.desafio(), i.xp(), c.getQuantidade());
         }).toList();
         int xpTotal = linhas.stream().mapToInt(l -> l.xp() * l.quantidade()).sum();
-        List<Integer> niveis = campanhas.personagensDaMesa(campanhaId).stream().map(PersonagemDnd5e::de)
-                .map(PersonagemDnd5e::getNivel).toList();
-        Avaliacao avaliacao = niveis.isEmpty() ? null : OrcamentoDeEncontro.avaliar(niveis, xpTotal);
-        return new EncontroDto(id, nome, linhas, xpTotal, avaliacao);
+        return new EncontroDto(id, nome, linhas, xpTotal, daqui.avaliar(campanhas.personagensDaMesa(campanhaId), xpTotal));
     }
 }

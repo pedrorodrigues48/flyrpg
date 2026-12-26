@@ -17,6 +17,7 @@ import br.com.flyrpg.condicao.dto.DanoDto;
 import br.com.flyrpg.dados.Modo;
 import br.com.flyrpg.dados.RolagemService;
 import br.com.flyrpg.dados.dto.RolagemDto;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Concentracao;
@@ -28,6 +29,7 @@ import br.com.flyrpg.regras.dnd5e.DanoNoAlvo;
 import br.com.flyrpg.regras.dnd5e.Defesa;
 import br.com.flyrpg.regras.dnd5e.Habilidade;
 import br.com.flyrpg.regras.dnd5e.TipoDeDano;
+import br.com.flyrpg.regras.Sistema;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -61,7 +63,7 @@ public class GolpeService {
     /** A ficha do monstro que está no combate: vale mesmo se ele foi apagado do bestiário. */
     @Transactional(readOnly = true)
     public MonstroDto monstro(long campanhaId, long combatenteId, long usuarioId) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         return monstroDe(combates.combatente(combates.doCampanha(campanhaId), combatenteId));
     }
 
@@ -69,7 +71,7 @@ public class GolpeService {
     @Transactional
     public HabilidadeRoladaDto rolar(long campanhaId, long combatenteId, int posicao, long usuarioId,
                                      PedidoDeHabilidade pedido) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         Combatente quem = combates.combatente(combates.doCampanha(campanhaId), combatenteId);
         List<Habilidade> habilidades = monstroDe(quem).habilidades();
         if (posicao < 0 || posicao >= habilidades.size()) {
@@ -84,7 +86,7 @@ public class GolpeService {
         RolagemDto ataque = null;
         if (habilidade.ataque() != null) {
             ataque = rolagens.rolarNaCampanha(usuarioId, campanhaId, titulo, Dano.somar("1d20", habilidade.ataque()),
-                    modo(quem.condicoes(), pedido.modo()), !pedido.naVistaDaMesa());
+                    modo(CombateDoDnd5e.condicoes(quem.condicoes()), pedido.modo()), !pedido.naVistaDaMesa());
         }
         boolean critico = ataque != null && ataque.vinteNatural();
         boolean errou = ataque != null && ataque.umNatural(); // Regra: 1 natural erra sempre
@@ -102,7 +104,7 @@ public class GolpeService {
 
     @Transactional
     public DanoAplicadoDto aplicar(long campanhaId, long usuarioId, PedidoDeDano pedido) {
-        Membro eu = campanhas.doMestre(campanhaId, usuarioId);
+        Membro eu = campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         Combate combate = combates.paraMudar(campanhaId);
         if (pedido.alvos().stream().map(PedidoDeDano.Alvo::combatenteId).distinct().count() < pedido.alvos().size()) {
             throw new RegraVioladaException(List.of("O mesmo alvo veio duas vezes"));
@@ -129,7 +131,7 @@ public class GolpeService {
         List<Aplicada> conta = DanoNoAlvo.calcular(parcelas, alvo.metade(), defesas(c, alvo.ajuste()), pedido.golpe());
         int total = conta.stream().mapToInt(Aplicada::sofrido).sum();
         if (!c.ehMonstro()) {
-            DanoDto dano = estados.sofrerDanoNaMesa(combates.personagem(c), total, pedido.critico());
+            DanoDto dano = estados.sofrerDanoNaMesa(personagem(c), total, pedido.critico());
             return new DanoAplicadoDto.NoAlvo(c.getId(), c.getNome(), conta, total, dano.salvaguardaDeConcentracao(),
                     dano.concentracaoEncerrada() == null ? null : dano.concentracaoEncerrada().nome(), null);
         }
@@ -141,7 +143,7 @@ public class GolpeService {
     }
 
     private String paraOMestre(Combatente c, DanoAplicadoDto.NoAlvo sofreu) {
-        int pv = c.ehMonstro() ? c.getPvAtual() : combates.personagem(c).getPontosDeVida().atual();
+        int pv = c.ehMonstro() ? c.getPvAtual() : personagem(c).getPontosDeVida().atual();
         return c.getNome() + " sofreu " + sofreu.total() + " (PV " + pv + ")" + concentracao(sofreu);
     }
 
@@ -150,7 +152,7 @@ public class GolpeService {
         if (sofreu.total() == 0) {
             return c.getNome() + " não sofreu dano";
         }
-        boolean caiu = c.ehMonstro() ? c.getPvAtual() == 0 : combates.personagem(c).getPontosDeVida().atual() == 0;
+        boolean caiu = c.ehMonstro() ? c.getPvAtual() == 0 : personagem(c).getPontosDeVida().atual() == 0;
         return c.getNome() + (caiu ? " sofreu dano e caiu" : " sofreu dano") + (c.ehMonstro() ? "" : concentracao(sofreu));
     }
 
@@ -164,12 +166,12 @@ public class GolpeService {
         if (c.getConteudoId() != null) {
             defesas.addAll(bestiario.monstroEmUso(c.getConteudoId()).defesas());
         }
-        Condicoes condicoes = c.ehMonstro() ? c.condicoes() : combates.personagem(c).getCondicoes();
+        Condicoes condicoes = c.ehMonstro() ? CombateDoDnd5e.condicoes(c.condicoes()) : personagem(c).getCondicoes();
         if (condicoes.tem(Condicao.PETRIFICADO)) { // Regra: petrificado resiste a todo dano
             defesas.add(Defesa.contraTudo(Defesa.Tipo.RESISTENTE));
         }
         if (!c.ehMonstro()) {
-            Set<TipoDeDano> daFicha = personagens.calcularFicha(combates.personagem(c)).resistencias();
+            Set<TipoDeDano> daFicha = personagens.calcularFicha(personagem(c)).resistencias();
             if (!daFicha.isEmpty()) { // um anel, a Fúria...
                 defesas.add(new Defesa(Defesa.Tipo.RESISTENTE, daFicha, Defesa.Quando.SEMPRE));
             }
@@ -178,6 +180,10 @@ public class GolpeService {
             defesas.add(Defesa.contraTudo(ajuste));
         }
         return defesas;
+    }
+
+    private PersonagemDnd5e personagem(Combatente c) {
+        return PersonagemDnd5e.de(combates.personagem(c));
     }
 
     private MonstroDto monstroDe(Combatente c) {

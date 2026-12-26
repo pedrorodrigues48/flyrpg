@@ -14,6 +14,7 @@ import br.com.flyrpg.regras.dnd5e.Ficha;
 import br.com.flyrpg.regras.dnd5e.srd.Conjuracoes;
 import br.com.flyrpg.sistema.SistemaDeRpg;
 import br.com.flyrpg.sistema.Sistemas;
+import br.com.flyrpg.regras.Sistema;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -48,7 +49,7 @@ public class EscudoService {
 
     @Transactional(readOnly = true)
     public EscudoDto ver(long campanhaId, long usuarioId) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         List<Membro> comPersonagem = membros.findByCampanhaIdOrderByIdAsc(campanhaId).stream()
                 .filter(m -> m.getPersonagemId() != null).toList();
         Map<Long, PersonagemDnd5e> porId = todos.porIds(comPersonagem.stream().map(Membro::getPersonagemId).toList())
@@ -69,7 +70,7 @@ public class EscudoService {
     /** A ficha de quem joga na campanha, para o mestre só olhar. */
     @Transactional(readOnly = true)
     public FichaDto fichaDe(long campanhaId, long usuarioId, long membroId) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         Membro alvo = membros.findById(membroId).filter(m -> m.getCampanhaId() == campanhaId)
                 .orElseThrow(() -> new NaoEncontradoException("Essa pessoa não está na campanha"));
         if (alvo.getPersonagemId() == null) {
