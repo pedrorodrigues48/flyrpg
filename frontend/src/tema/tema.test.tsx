@@ -26,6 +26,7 @@ const componentes = css('styles/componentes.css')
 const base = css('estilo/base.css')
 const flyrpg = css('styles/temas/flyrpg.css')
 const dnd5e = css('styles/temas/dnd5e.css')
+const op = css('styles/temas/op.css')
 
 function tokensDefinidos(css: string) {
   return new Set([...css.matchAll(/(--ds-[a-z0-9-]+)\s*:/g)].map((m) => m[1]))
@@ -34,7 +35,7 @@ function tokensDefinidos(css: string) {
 describe('temas', () => {
   it('o tema de um sistema só troca tokens que existem no do portal', () => {
     const doPortal = tokensDefinidos(flyrpg)
-    expect([...tokensDefinidos(dnd5e)].filter((t) => !doPortal.has(t))).toEqual([])
+    for (const tema of [dnd5e, op]) expect([...tokensDefinidos(tema)].filter((t) => !doPortal.has(t))).toEqual([])
   })
 
   it('todo token que as telas usam existe em todos os temas', () => {
@@ -44,6 +45,16 @@ describe('temas', () => {
         // Os temas de sistema herdam do portal, então basta existir lá
         const existe = comuns.has(token!) || tokensDefinidos(flyrpg).has(token!)
         expect(existe, `${token} (usado em ${arquivo}) não existe`).toBe(true)
+      }
+    }
+  })
+
+  it('os tokens só do OP existem no tema dele, e só as telas dele usam', () => {
+    const doOp = new Set([...op.matchAll(/(--op-[a-z0-9-]+)\s*:/g)].map((m) => m[1]))
+    for (const [arquivo, css] of Object.entries(TODO_CSS)) {
+      for (const [, token] of css.matchAll(/var\((--op-[a-z0-9-]+)/g)) {
+        expect(doOp.has(token!), `${token} (usado em ${arquivo}) não existe`).toBe(true)
+        expect(arquivo, `${token} fora das telas do OP`).toMatch(/(^|\/)op[/.]/)
       }
     }
   })
@@ -58,12 +69,14 @@ describe('temas', () => {
 
   it('o sistema do personagem escolhe o tema; sem sistema, o neutro', () => {
     expect(temaDoSistema('DND_5E')).toBe('dnd5e')
+    expect(temaDoSistema('OP')).toBe('op')
     expect(temaDoSistema(undefined)).toBe(TEMA_NEUTRO)
   })
 
   it('o endereço diz o tema: o mapa é só do D&D e da tela de entrar', () => {
     expect(['/', '/conta', '/convite/ABCD2345', '/dnd5estranho'].map(temaDoEndereco)).toEqual(Array(4).fill(TEMA_NEUTRO))
     expect(['/dnd5e', '/dnd5e/campanhas/3', '/entrar', '/cadastrar'].map(temaDoEndereco)).toEqual(Array(4).fill('dnd5e'))
+    expect(['/op', '/op/personagens/7'].map(temaDoEndereco)).toEqual(['op', 'op'])
   })
 })
 

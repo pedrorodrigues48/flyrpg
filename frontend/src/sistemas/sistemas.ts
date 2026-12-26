@@ -2,6 +2,8 @@ import type { ComponentType } from 'react'
 import type { Sistema } from '../api/tipos'
 import { Brasao } from './dnd5e/Brasao'
 import { CartaLacrada } from './dnd5e/CartaLacrada'
+import { Cracha } from './op/Cracha'
+import { Envelope } from './op/Envelope'
 
 /**
  * O que cada sistema de RPG desenha no portal, além das cores e letras do tema.
@@ -21,6 +23,7 @@ export type VisualDoSistema = { Emblema: ComponentType<PropsDoEmblema>; Carta: C
 /** Aparecem na escolha, mas ainda não abrem. */
 export const EM_CONSTRUCAO: Sistema[] = ['OP']
 
-export const VISUAIS: Partial<Record<Sistema, VisualDoSistema>> = {
+export const VISUAIS: Record<Sistema, VisualDoSistema> = {
   DND_5E: { Emblema: Brasao, Carta: CartaLacrada },
+  OP: { Emblema: Cracha, Carta: Envelope },
 }
