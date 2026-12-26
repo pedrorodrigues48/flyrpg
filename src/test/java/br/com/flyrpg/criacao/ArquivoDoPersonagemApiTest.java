@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.ResultActions;
 class ArquivoDoPersonagemApiTest extends ApiTest {
 
     /** O que não é do personagem em si: a mesa onde ele joga, e as rolagens que já aconteceram. */
-    private static final Set<String> FORA_DA_COPIA = Set.of("membro_campanha", "combatente", "mapa_ficha", "tesouro_entregue", "rolagem");
+    private static final Set<String> FORA_DA_COPIA = Set.of("personagem_op", "membro_campanha", "combatente", "mapa_ficha", "tesouro_entregue", "rolagem");
 
     private String pedro;
     private String ana;

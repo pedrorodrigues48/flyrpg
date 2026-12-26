@@ -59,6 +59,13 @@ class QuemPodeOQueTest extends ApiTest {
             LOGADO POST /api/contas/eu/apagar | { "senha": "errada" }
             LOGADO GET /api/inicio
             LOGADO GET /api/inicio/sistemas
+            LOGADO GET /api/op/catalogo
+            LOGADO GET /api/op/agentes
+            LOGADO POST /api/op/agentes | { "nome": "Rui" }
+            LOGADO POST /api/op/agentes/previa | {}
+            LOGADO GET /api/op/agentes/prontos
+            LOGADO POST /api/op/agentes/prontos/{codigo} | {}
+            LOGADO POST /api/op/agentes/importacao | {}
             LOGADO GET /api/personagens
             LOGADO GET /api/personagens/previa
             LOGADO POST /api/personagens | THORIN
@@ -81,6 +88,23 @@ class QuemPodeOQueTest extends ApiTest {
 
             DONO GET /api/personagens/{id}
             DONO GET /api/personagens/{id}/ficha
+            DONO GET /api/personagens/{id}/sistema
+            DONO GET /api/op/agentes/{agenteId}
+            DONO GET /api/op/agentes/{agenteId}/exportacao
+            DONO POST /api/op/agentes/{agenteId}/copias | {}
+            DONO POST /api/op/agentes/{agenteId}/recursos | { "acao": "DANO", "valor": 1 }
+            DONO POST /api/op/agentes/{agenteId}/condicoes | { "condicao": "CAIDO" }
+            DONO DELETE /api/op/agentes/{agenteId}/condicoes/{condicao}
+            DONO POST /api/op/agentes/{agenteId}/descansos | { "acoes": ["DORMIR"] }
+            DONO POST /api/op/agentes/{agenteId}/itens | { "nome": "Lanterna", "quantidade": 1 }
+            DONO PATCH /api/op/agentes/{agenteId}/itens/{item} | { "emUso": true }
+            DONO DELETE /api/op/agentes/{agenteId}/itens/{item}
+            DONO PUT /api/op/agentes/{agenteId}/prestigio | { "pontos": 20 }
+            DONO POST /api/op/agentes/{agenteId}/nex | { "trilha": "graduado" }
+            DONO DELETE /api/op/agentes/{agenteId}/nex
+            DONO POST /api/op/agentes/{agenteId}/pericias/{pericia}/rolagens | {}
+            DONO POST /api/op/agentes/{agenteId}/ataques | {}
+            DONO POST /api/op/agentes/{agenteId}/rituais/{ritual}/conjuracoes | {}
             DONO GET /api/personagens/{id}/exportacao
             DONO POST /api/personagens/{id}/copias | { "nome": "Cópia" }
             DONO GET /api/personagens/{id}/retrato
@@ -299,6 +323,9 @@ class QuemPodeOQueTest extends ApiTest {
         Map<String, String> ids = new HashMap<>();
         long personagem = criarPersonagem(jogador, ELARA);
         ids.put("personagemId", "" + personagem);
+        var agente = postar("/api/op/agentes/prontos/ocultista", jogador, "{}").andExpect(status().isCreated());
+        ids.put("agenteId", "" + ler(agente, "$.id"));
+        ids.put("item", ler(agente, "$.escolhas.itens[0].id"));
         var campanha = criado(mestre, "/api/campanhas", "{ \"nome\": \"A Mina\" }");
         String c = "/api/campanhas/" + campanha.id();
         ids.put("campanhaId", campanha.id());
@@ -436,7 +463,10 @@ class QuemPodeOQueTest extends ApiTest {
             daqui.put("tipo", "TAVERNA");
             daqui.put("condicao", "CAIDO");
             daqui.put("posicao", "0");
+            daqui.put("pericia", "INICIATIVA");
+            daqui.put("ritual", "eletrocussao");
             daqui.put("codigo", rota.caminho().contains("convites") ? ids.get("convite")
+                    : rota.caminho().contains("agentes/prontos") ? "ocultista"
                     : rota.caminho().contains("prontos") ? "guerreiro"
                     : rota.caminho().contains("equipamento-inicial") ? "guerreiro"
                     : rota.caminho().contains("magias") ? "misseis-magicos" : rota.caminho().contains("ataques") ? "desarmado" : "tocha");

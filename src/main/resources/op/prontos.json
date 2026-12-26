@@ -1,0 +1,47 @@
+[
+  {
+    "codigo": "combatente",
+    "resumo": "Vai na frente com um machado e aguenta pancada. O mais simples para começar.",
+    "agente": {
+      "nome": "Rui Nogueira", "conceito": "Ex-soldado que viu o que não devia numa patrulha",
+      "origem": "militar", "classe": "COMBATENTE",
+      "atributos": { "agilidade": 2, "forca": 3, "intelecto": 1, "presenca": 1, "vigor": 2 },
+      "pericias": ["LUTA", "FORTITUDE", "ATLETISMO", "INICIATIVA"],
+      "itens": [
+        { "codigo": "machado", "quantidade": 1 }, { "codigo": "protecao-leve", "quantidade": 1 },
+        { "codigo": "faca", "quantidade": 1 }, { "codigo": "corda", "quantidade": 1 }, { "codigo": "algemas", "quantidade": 1 }
+      ]
+    }
+  },
+  {
+    "codigo": "especialista",
+    "resumo": "Acha a pista que ninguém viu e abre a porta trancada. Boa em quase tudo.",
+    "agente": {
+      "nome": "Clara Medeiros", "conceito": "Detetive particular que não larga um caso",
+      "origem": "investigador", "classe": "ESPECIALISTA",
+      "atributos": { "agilidade": 2, "forca": 1, "intelecto": 3, "presenca": 2, "vigor": 1 },
+      "pericias": ["CRIME", "FURTIVIDADE", "TECNOLOGIA", "MEDICINA", "DIPLOMACIA", "INTUICAO", "REFLEXOS", "VONTADE", "PONTARIA", "CIENCIAS"],
+      "peritas": ["INVESTIGACAO", "TECNOLOGIA"],
+      "itens": [
+        { "codigo": "revolver", "quantidade": 1 }, { "codigo": "balas-curtas", "quantidade": 1 },
+        { "codigo": "utensilio", "quantidade": 1, "pericia": "INVESTIGACAO" }, { "codigo": "kit-de-pericia", "quantidade": 1 }
+      ]
+    }
+  },
+  {
+    "codigo": "ocultista",
+    "resumo": "Conhece três rituais e paga o preço deles. Fica atrás de quem apanha.",
+    "agente": {
+      "nome": "Davi Moura", "conceito": "Dono de um blog de mistérios que acertou um palpite",
+      "origem": "teorico-da-conspiracao", "classe": "OCULTISTA",
+      "atributos": { "agilidade": 1, "forca": 1, "intelecto": 3, "presenca": 3, "vigor": 1 },
+      "pericias": ["ATUALIDADES", "CIENCIAS", "PERCEPCAO", "RELIGIAO", "DIPLOMACIA", "MEDICINA", "INTUICAO"],
+      "rituais": ["eletrocussao", "decadencia", "terceiro-olho"],
+      "itens": [
+        { "codigo": "faca", "quantidade": 1 }, { "codigo": "cicatrizante", "quantidade": 1 },
+        { "codigo": "componentes-de-energia", "quantidade": 1 }, { "codigo": "componentes-de-morte", "quantidade": 1 },
+        { "codigo": "componentes-de-conhecimento", "quantidade": 1 }
+      ]
+    }
+  }
+]
