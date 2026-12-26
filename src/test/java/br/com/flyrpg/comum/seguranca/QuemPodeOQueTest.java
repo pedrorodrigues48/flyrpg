@@ -66,6 +66,9 @@ class QuemPodeOQueTest extends ApiTest {
             LOGADO GET /api/op/agentes/prontos
             LOGADO POST /api/op/agentes/prontos/{codigo} | {}
             LOGADO POST /api/op/agentes/importacao | {}
+            LOGADO GET /api/op/ferramentas/tabelas
+            LOGADO GET /api/op/ferramentas/geradores
+            LOGADO GET /api/op/ferramentas/geradores/{tipo}
             LOGADO GET /api/personagens
             LOGADO GET /api/personagens/previa
             LOGADO POST /api/personagens | THORIN
@@ -259,6 +262,15 @@ class QuemPodeOQueTest extends ApiTest {
             MESTRE POST /api/campanhas/{campanhaId}/wiki | { "tipo": "NPC", "titulo": "Sildar" }
             MESTRE PUT /api/campanhas/{campanhaId}/wiki/{entradaId} | { "tipo": "NPC", "titulo": "Sildar" }
 
+            MESTRE GET /api/op/campanhas/{campanhaId}/escudo
+            MESTRE GET /api/op/campanhas/{campanhaId}/membros/{membroId}/agente
+            MESTRE POST /api/op/campanhas/{campanhaId}/recompensas | { "membros": [{membroId}], "passos": 1 }
+            MESTRE GET /api/op/campanhas/{campanhaId}/ameacas
+            MESTRE GET /api/op/campanhas/{campanhaId}/combate/combatentes/{combatenteId}/ameaca
+            MESTRE POST /api/op/campanhas/{campanhaId}/combate/combatentes/{combatenteId}/acoes/{posicao}/rolar | {}
+            MESTRE POST /api/op/campanhas/{campanhaId}/combate/combatentes/{combatenteId}/presenca | {}
+            MESTRE POST /api/op/campanhas/{campanhaId}/combate/dano | { "alvos": [{ "combatenteId": {combatenteId} }], "danos": [{ "valor": 1 }] }
+
             MESTRE DELETE /api/campanhas/{campanhaId}/wiki/{entradaId}
             MESTRE DELETE /api/campanhas/{campanhaId}/sessoes/{sessaoId}
             MESTRE DELETE /api/campanhas/{campanhaId}/lojas/{lojaId}/itens/{itemId}
@@ -285,6 +297,11 @@ class QuemPodeOQueTest extends ApiTest {
             { "nome": "Goblin Chefe", "tamanho": "Pequeno", "tipo": "Humanoide", "classeDeArmadura": 17, "pv": 21,
               "deslocamento": 30, "forca": 10, "destreza": 14, "constituicao": 10, "inteligencia": 10,
               "sabedoria": 8, "carisma": 10, "nd": "1", "acoes": "Cimitarra. +4, 1d6+2 cortante." }
+            """;
+    private static final String AMEACA = """
+            { "nome": "Vulto", "dados": { "vd": 20, "tamanho": "MEDIO", "tipo": "CRIATURA", "defesa": 14, "pv": 30, "deslocamento": 9,
+              "atributos": { "agilidade": 2, "forca": 1, "intelecto": 0, "presenca": 1, "vigor": 2 },
+              "presenca": { "dt": 15, "dano": "2d6" }, "acoes": [{ "nome": "Garra", "dano": "1d8", "tipoDeDano": "CORTE" }] } }
             """;
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 0, 0, 0, 0};
 
@@ -360,7 +377,22 @@ class QuemPodeOQueTest extends ApiTest {
         trocar(c + "/mapa/nevoa", mestre, "{ \"ligada\": true }").andExpect(status().isOk());
         postar(c + "/mapa/fichas", mestre, "{ \"combatenteId\": " + ids.get("combatenteId") + " }").andExpect(status().is2xxSuccessful());
         ids.put("fichaId", ultimo("mapa_ficha"));
+        doOp(mestre, jogador, ids);
         return new Mesa(mestre, jogador, ids);
+    }
+
+    /** A campanha do OP dos mesmos dois, com uma ameaça no combate. Os ids dela começam com "op:". */
+    private void doOp(String mestre, String jogador, Map<String, String> ids) throws Exception {
+        var criada = postar("/api/campanhas", mestre, "{ \"nome\": \"O Farol\", \"sistema\": \"OP\" }").andExpect(status().isCreated());
+        String c = "/api/campanhas/" + ler(criada, "$.id");
+        ids.put("op:campanhaId", "" + ler(criada, "$.id"));
+        postar("/api/convites/" + ler(criada, "$.codigoDeConvite"), jogador, "{ \"personagemId\": " + ids.get("agenteId") + " }")
+                .andExpect(status().isOk());
+        ids.put("op:membroId", ultimo("membro_campanha"));
+        String ameaca = criado(mestre, "/api/conteudos?tipo=AMEACA", AMEACA).id();
+        postar(c + "/combate", mestre, "{ \"incluirGrupo\": true }").andExpect(status().is2xxSuccessful());
+        postar(c + "/combate/monstros", mestre, "{ \"monstroId\": " + ameaca + ", \"quantidade\": 1 }").andExpect(status().isOk());
+        ids.put("op:combatenteId", ultimo("combatente"));
     }
 
     private record Criado(String id) {
@@ -411,6 +443,7 @@ class QuemPodeOQueTest extends ApiTest {
     void idsTrocados() throws Exception {
         Map<String, String> trocados = new HashMap<>(mesa.ids());
         trocados.put("campanhaId", outraMesa.ids().get("campanhaId"));
+        trocados.put("op:campanhaId", outraMesa.ids().get("op:campanhaId"));
         trocados.put("personagemId", outraMesa.ids().get("personagemId"));
         List<Rota> comDoisIds = deAlguem().stream()
                 .filter(r -> (r.caminho() + r.corpo()).matches(".*\\{(?!id|campanhaId|personagemId|codigo|condicao|posicao)\\w+}.*")).toList();
@@ -420,7 +453,7 @@ class QuemPodeOQueTest extends ApiTest {
             String quem = rota.quem().equals("MESTRE") ? outraMesa.mestre() : outraMesa.jogador();
             // Nos tesouros, quem não é da mesa é uma regra quebrada (422), e nada é entregue
             erros.addAll(percorrer(List.of(rota), quem, trocados,
-                    (r, codigo) -> barrado(r, codigo) || codigo == 422 && r.caminho().contains("/tesouros")));
+                    (r, codigo) -> barrado(r, codigo) || codigo == 422 && (r.caminho().contains("/tesouros") || r.caminho().contains("/recompensas"))));
         }
         assertThat(erros).isEmpty();
     }
@@ -462,7 +495,14 @@ class QuemPodeOQueTest extends ApiTest {
             daqui.put("id", ids.get(rota.caminho().startsWith("/api/personagens") ? "personagemId"
                     : rota.caminho().startsWith("/api/conteudos") ? "conteudoId"
                     : rota.caminho().startsWith("/api/tabelas") ? "tabelaId" : "campanhaId"));
-            daqui.put("tipo", "TAVERNA");
+            if (rota.caminho().startsWith("/api/op/campanhas")) {
+                ids.forEach((nome, id) -> {
+                    if (nome.startsWith("op:")) {
+                        daqui.put(nome.substring(3), id);
+                    }
+                });
+            }
+            daqui.put("tipo", rota.caminho().startsWith("/api/op") ? "PISTA" : "TAVERNA");
             daqui.put("condicao", "CAIDO");
             daqui.put("posicao", "0");
             daqui.put("pericia", "INICIATIVA");

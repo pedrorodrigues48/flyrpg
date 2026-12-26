@@ -299,8 +299,11 @@ public class AgenteService {
         }
         Livro livro = estante.emUso(personagem);
         Agente agora = personagem.getFicha();
-        Agente antes = personagem.getAnteriores().getLast().comItens(agora.itens()).comPrestigio(agora.prestigio())
-                .comCondicoes(agora.condicoes());
+        Agente volta = personagem.getAnteriores().getLast();
+        // Se o passo foi um que o mestre deu, ele volta a estar para escolher
+        int liberado = agora.nexLiberado() + (volta.nexLiberado() > 0 ? 1 : 0);
+        Agente antes = volta.comItens(agora.itens()).comPrestigio(agora.prestigio()).comCondicoes(agora.condicoes())
+                .comNexLiberado(liberado);
         personagem.desfazer(antes.comRecursos(agora.recursos().comNovosMaximos(
                 CalculadoraDoAgente.calcular(agora, livro).maximos(), CalculadoraDoAgente.calcular(antes, livro).maximos())));
         return mostrar(personagem);

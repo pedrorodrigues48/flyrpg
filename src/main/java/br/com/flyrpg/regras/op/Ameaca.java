@@ -28,6 +28,11 @@ public record Ameaca(String codigo, String nome, int vd, Tamanho tamanho, Tipo t
         public String nome() {
             return nome;
         }
+
+        /** De lado, no mapa. */
+        public int casas() {
+            return AConferir.CASAS_POR_TAMANHO.get(ordinal());
+        }
     }
 
     public enum Tipo {
@@ -78,6 +83,13 @@ public record Ameaca(String codigo, String nome, int vd, Tamanho tamanho, Tipo t
 
     /** @param margem a partir de que número no d20 é crítico */
     public record Ataque(int dados, int bonus, int margem, int multiplicador, String alcance) {
+
+        /** Sem alcance escrito, é corpo a corpo. */
+        public Teste teste(Condicoes condicoes, int dadosAMais) {
+            boolean corpoACorpo = alcance == null || alcance.isBlank();
+            return Teste.de(dados, dadosAMais - condicoes.dadosAMenosNoAtaque(corpoACorpo ? Pericia.LUTA : Pericia.PONTARIA,
+                    corpoACorpo), bonus);
+        }
     }
 
     public Ameaca {
@@ -87,7 +99,11 @@ public record Ameaca(String codigo, String nome, int vd, Tamanho tamanho, Tipo t
     }
 
     public Teste teste(Pericia pericia) {
-        return Teste.de(atributos.de(pericia.atributo()), 0, pericias.getOrDefault(pericia, 0));
+        return teste(pericia, Condicoes.NENHUMA);
+    }
+
+    public Teste teste(Pericia pericia, Condicoes condicoes) {
+        return Teste.de(atributos.de(pericia.atributo()), -condicoes.dadosAMenosEm(pericia), pericias.getOrDefault(pericia, 0));
     }
 
     /** Quanto passa depois do que ela aguenta; sem saber o tipo, passa tudo. */

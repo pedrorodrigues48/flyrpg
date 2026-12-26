@@ -9,11 +9,12 @@ import java.util.Set;
  *
  * @param trilhaVersatil a trilha de onde veio a habilidade da Versatilidade; null se foi um poder
  * @param peritas        as duas do Perito, no especialista
+ * @param nexLiberado    quantos passos de NEX o mestre deu e a pessoa ainda não escolheu
  */
 public record Agente(String conceito, Classe classe, int passo, Atributos atributos, String origem, String trilha,
                      String trilhaVersatil, Map<Pericia, Treino> treinos, Set<Pericia> peritas,
                      List<PoderEscolhido> poderes, List<String> rituais, List<ItemNaMochila> itens, int prestigio,
-                     Recursos recursos, Set<Condicao> condicoes) {
+                     Recursos recursos, Set<Condicao> condicoes, int nexLiberado) {
 
     /**
      * @param passo   em que NEX foi escolhido
@@ -42,6 +43,15 @@ public record Agente(String conceito, Classe classe, int passo, Atributos atribu
         condicoes = condicoes == null ? Set.of() : Set.copyOf(condicoes);
     }
 
+    /** Sem NEX liberado pelo mestre. */
+    public Agente(String conceito, Classe classe, int passo, Atributos atributos, String origem, String trilha,
+                  String trilhaVersatil, Map<Pericia, Treino> treinos, Set<Pericia> peritas,
+                  List<PoderEscolhido> poderes, List<String> rituais, List<ItemNaMochila> itens, int prestigio,
+                  Recursos recursos, Set<Condicao> condicoes) {
+        this(conceito, classe, passo, atributos, origem, trilha, trilhaVersatil, treinos, peritas, poderes, rituais, itens,
+                prestigio, recursos, condicoes, 0);
+    }
+
     public Treino treinoEm(Pericia pericia) {
         return treinos.getOrDefault(pericia, Treino.DESTREINADO);
     }
@@ -57,21 +67,26 @@ public record Agente(String conceito, Classe classe, int passo, Atributos atribu
 
     public Agente comRecursos(Recursos novos) {
         return new Agente(conceito, classe, passo, atributos, origem, trilha, trilhaVersatil, treinos, peritas, poderes,
-                rituais, itens, prestigio, novos, condicoes);
+                rituais, itens, prestigio, novos, condicoes, nexLiberado);
     }
 
     public Agente comCondicoes(Set<Condicao> novas) {
         return new Agente(conceito, classe, passo, atributos, origem, trilha, trilhaVersatil, treinos, peritas, poderes,
-                rituais, itens, prestigio, recursos, novas);
+                rituais, itens, prestigio, recursos, novas, nexLiberado);
     }
 
     public Agente comItens(List<ItemNaMochila> novos) {
         return new Agente(conceito, classe, passo, atributos, origem, trilha, trilhaVersatil, treinos, peritas, poderes,
-                rituais, novos, prestigio, recursos, condicoes);
+                rituais, novos, prestigio, recursos, condicoes, nexLiberado);
     }
 
     public Agente comPrestigio(int novo) {
         return new Agente(conceito, classe, passo, atributos, origem, trilha, trilhaVersatil, treinos, peritas, poderes,
-                rituais, itens, novo, recursos, condicoes);
+                rituais, itens, novo, recursos, condicoes, nexLiberado);
+    }
+
+    public Agente comNexLiberado(int novo) {
+        return new Agente(conceito, classe, passo, atributos, origem, trilha, trilhaVersatil, treinos, peritas, poderes,
+                rituais, itens, prestigio, recursos, condicoes, Math.max(0, Math.min(Nex.ULTIMO_PASSO - passo, novo)));
     }
 }
