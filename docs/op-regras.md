@@ -1,4 +1,6 @@
-# Regras do OP
+# Regras do OP 1.3
+
+A referência é a **1ª edição, na versão 1.3**, de dezembro de 2024.
 
 Cada regra que o motor do OP usa, com o número e de onde ele veio. A caixa é para o Pedro marcar com o livro aberto.
 
@@ -24,8 +26,9 @@ Nenhum texto de livro entrou no projeto. As descrições de origens, poderes, tr
 | DO | Código aberto do op-dossie, de ULTRINH4, no GitHub |
 | GR | Código aberto de um grimório de rituais, no GitHub |
 | NE | Código aberto do New-Era, de Chacal0902, no GitHub |
+| RA | Registro de atualizações da 1.3, por resumo público |
 
-São 102 regras, 33 delas a conferir.
+São 112 regras, 43 delas a conferir.
 
 ## Atributos e testes
 
@@ -188,3 +191,20 @@ São 102 regras, 33 delas a conferir.
 | Efeitos iguais não somam. | vale o pior | DO, NE | confirmado | [ ] conferi no livro |
 | Lento anda a metade. | arredonda para baixo, de 1,5 em 1,5 m | DO, NE | confirmado | [ ] conferi no livro |
 | Em chamas e sangrando machucam por turno. | 1d6 | DO, NE | confirmado | [ ] conferi no livro |
+
+## O que a versão 1.3 mudou
+
+Todas vêm só de RA, o registro de atualizações da 1.3, por resumo público.
+
+| Regra | Número | No site | Situação | No livro |
+|---|---|---|---|---|
+| Golpe Pesado: a arma corpo a corpo causa mais um dado do mesmo tipo. | +1 dado | já estava assim | **a conferir** | [ ] conferi no livro |
+| Disparo Impactante: com arma de fogo, derruba, desarma, empurra ou quebra em vez de causar dano. | 2 PE | o texto não dizia "arma de fogo" | **a conferir** | [ ] conferi no livro |
+| Lâmina Maldita: quem já conhece o ritual paga a mais para conjurá-lo com ação de movimento. | +1 PE | o texto não ligava o custo ao movimento | **a conferir** | [ ] conferi no livro |
+| Transfigurar Água: evaporar não causa mais dano extra em criaturas de Morte. | nenhum extra | já estava assim | **a conferir** | [ ] conferi no livro |
+| Transfusão Vital: quem conjura perde os PV, e a resistência a dano não reduz. | até 30 PV | o texto não dizia | **a conferir** | [ ] conferi no livro |
+| Punhos Enraivecidos: soma no dano, em vez de causar só isso. | +1d8 | não existe no site | **a conferir** | [ ] conferi no livro |
+| Perda de vida é diferente de dano: a resistência a dano não reduz. | tudo passa | faltava; agora o mestre escolhe "Perda de vida" ao aplicar dano | **a conferir** | [ ] conferi no livro |
+| Enlouquecendo acaba com Diplomacia, mais difícil a cada vez na cena, ou com cura de Sanidade. | 3 turnos; DT 20, +5 por vez; 1 de Sanidade | já estava assim | **a conferir** | [ ] conferi no livro |
+| Sangrando: alguém estabiliza com uma ação completa e Medicina. | DT 20 | o texto não dizia | **a conferir** | [ ] conferi no livro |
+| Medidor de estabilidade da Membrana na lista de itens. | categoria II, 1 espaço | já estava na lista | **a conferir** | [ ] conferi no livro |

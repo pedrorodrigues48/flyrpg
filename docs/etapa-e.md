@@ -1,7 +1,7 @@
 # Etapa E: a escolha do sistema e o OP
 
 O FlyRPG passa a ter mais de um sistema de RPG. Fora de um sistema o site é neutro; dentro, tudo tem a cara dele.
-O segundo sistema é o **OP** (RPG de investigação paranormal, 1ª edição: d20 e cinco atributos).
+O segundo sistema é o **OP 1.3** (RPG de investigação paranormal, 1ª edição na versão 1.3: d20 e cinco atributos).
 
 Pronta, testada pelo Pedro e na `main` desde 26/12/2026. Foi feita na branch `feat/etapa-e`.
 
@@ -72,9 +72,9 @@ O sistema é usado sob uma licença de comunidade, gratuita, para conteúdo não
 | Avisar que há material gerado por IA | Junto do selo |
 | Avisar de conteúdo sensível | "Contém violência e terror", junto do selo |
 | Nenhum texto dos livros | Só contas, nomes gerais e descrições escritas aqui, do zero |
-| Nada de nomes próprios da história, logos ou identidade visual oficial | No portal o sistema se chama "OP"; os desenhos são do projeto, e a foto do cartão tem [autor e licença](creditos-das-imagens.md) |
+| Nada de nomes próprios da história, logos ou identidade visual oficial | No portal o sistema se chama "OP 1.3"; os desenhos são do projeto, e a foto do cartão tem [autor e licença](creditos-das-imagens.md) |
 
-O nome que aparece na tela fica num lugar só (`flyrpg.sistemas.nome-do-op`, em `application.yml`) e pode ser trocado por `FLYRPG_NOME_DO_OP` no `.env`, que não vai para o git. Sem a variável, aparece "OP".
+O nome que aparece na tela fica num lugar só (`flyrpg.sistemas.nome-do-op`, em `application.yml`) e pode ser trocado por `FLYRPG_NOME_DO_OP` no `.env`, que não vai para o git. A versão das regras fica ao lado do nome, em `NomesDosSistemas.java`, e é somada no fim: sem a variável, aparece "OP 1.3"; com outro nome, aparece ele e "1.3".
 
 ## Decisões tomadas no caminho
 
