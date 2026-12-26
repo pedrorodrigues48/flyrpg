@@ -9,6 +9,7 @@ import { ProvedorDaMesa } from '../../mesa/ProvedorDaMesa'
 import { ENDERECO, semSistema, sistemaDoEndereco } from '../../sistemas/endereco'
 import { NavLink } from '../../sistemas/navegacao'
 import { useCarregar } from '../../util/usarDados'
+import pasta from '../op/mesa/PastaDaCampanha.module.css'
 import { avisosDoConteudo } from './avisosDoConteudo'
 import { CartasNovas } from './CartasNovas'
 import type { CampanhaAberta } from './contextoDaCampanha'
@@ -52,13 +53,13 @@ function Abas({ campanha, trocar, recarregar }: { campanha: Campanha; trocar: (c
   useAoVivo(['combate', 'ficha', 'reconectou'], recarregar)
 
   const aba = (caminho: string, nome: string) => (
-    <NavLink to={`/campanhas/${campanha.id}${caminho && `/${caminho}`}`} end className={atual === caminho ? estilo.ativa : undefined}>
+    <NavLink to={`/campanhas/${campanha.id}${caminho && `/${caminho}`}`} end className={atual === caminho ? estilo.ativa : undefined} data-aberta={atual === caminho || undefined}>
       {nome}
     </NavLink>
   )
 
   return (
-    <div className={estilo.pagina} data-tela={atual === '' ? 'mesa' : undefined}>
+    <div className={`${estilo.pagina} ${pasta.pasta}`} data-tela={atual === '' ? 'mesa' : undefined}>
       <header className={estilo.topo}>
         <h1>{campanha.nome}</h1>
         <nav aria-label="Partes da campanha" className={estilo.abas}>
@@ -78,7 +79,9 @@ function Abas({ campanha, trocar, recarregar }: { campanha: Campanha; trocar: (c
         </nav>
         <NaMesaAgora />
       </header>
-      <Outlet context={{ campanha, souMestre, trocar, recarregar } satisfies CampanhaAberta} />
+      <div className={estilo.conteudo}>
+        <Outlet context={{ campanha, souMestre, trocar, recarregar } satisfies CampanhaAberta} />
+      </div>
     </div>
   )
 }

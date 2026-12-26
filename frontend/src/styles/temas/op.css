@@ -32,6 +32,9 @@
   --op-pasta-aba: #b98f58;
   --op-pasta-texto: #1f1b10;
   --op-pasta-borda: #a37d48;
+  --op-pasta-perigo: #6e180d;
+  /* O barbante do quadro de pistas */
+  --op-barbante: #5a3a08;
   /* A foto presa com clipe e a silhueta de quem não tem uma */
   --op-foto: #6f7f74;
   --op-foto-escura: #2c3a33;
@@ -156,6 +159,8 @@
   --op-pasta-aba: #a17a45;
   --op-pasta-texto: #17140b;
   --op-pasta-borda: #846234;
+  --op-pasta-perigo: #4f1007;
+  --op-barbante: #3f2805;
   --op-foto: #63736a;
   --op-clipe: #7d888b;
 
