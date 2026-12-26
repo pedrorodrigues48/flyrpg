@@ -8,9 +8,10 @@ import java.util.List;
  * A ficha tomando forma. O que ainda não dá para calcular vem null.
  *
  * @param pontosDeAtributo quantos faltam distribuir; negativo se passou
+ * @param peritas          quantas do Perito escolher
  * @param rituais          quantos escolher
  * @param faltam           o que impede de criar agora
  */
-public record PreviaDoAgenteDto(int pontosDeAtributo, CriacaoDeAgente.Pericias pericias, int rituais,
+public record PreviaDoAgenteDto(int pontosDeAtributo, List<String> errosDeAtributo, CriacaoDeAgente.Pericias pericias, int peritas, int rituais,
                                 boolean pedePoderParanormal, FichaDoAgente ficha, List<String> faltam) {
 }
