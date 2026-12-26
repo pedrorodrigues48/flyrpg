@@ -12,13 +12,17 @@ public interface PersonagemRepository extends JpaRepository<Personagem, Long> {
 
     long countByDonoIdAndSistema(long donoId, Sistema sistema);
 
-    List<Personagem> findByDonoIdOrderByNomeAsc(long donoId);
+    List<Personagem> findByDonoIdAndSistemaOrderByNomeAsc(long donoId, Sistema sistema);
 
     /**
      * Segura os personagens até o fim da transação: quem quiser mudar o mesmo espera e lê o que ficou.
      * Sempre na ordem do id, para duas pessoas não ficarem uma esperando a outra.
      */
+    @Query(nativeQuery = true, value = "select id from personagem where id in (:ids) order by id for update")
+    List<Long> segurar(Collection<Long> ids);
+
+    /** Só depois de {@link #segurar}. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Personagem p where p.id in :ids order by p.id")
-    List<Personagem> paraMudar(Collection<Long> ids);
+    List<Personagem> lerSegurados(Collection<Long> ids);
 }

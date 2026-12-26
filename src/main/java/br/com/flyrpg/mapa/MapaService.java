@@ -18,8 +18,8 @@ import br.com.flyrpg.mapa.dto.PedidoDeGrade;
 import br.com.flyrpg.mapa.dto.PedidoDeMovimento;
 import br.com.flyrpg.mapa.dto.PedidoDeNevoa;
 import br.com.flyrpg.personagem.Personagem;
-import br.com.flyrpg.personagem.PersonagemService;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.personagem.Personagens;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.retrato.Imagem;
 import java.util.Comparator;
 import java.util.List;
@@ -45,12 +45,12 @@ public class MapaService {
     private final FichaRepository fichas;
     private final CampanhaService campanhas;
     private final CombateService combates;
-    private final PersonagemService personagens;
+    private final Personagens personagens;
     private final UsuarioRepository usuarios;
     private final ApplicationEventPublisher eventos;
 
     public MapaService(MapaRepository mapas, MapaImagemRepository imagens, FichaRepository fichas, CampanhaService campanhas,
-                       CombateService combates, PersonagemService personagens, UsuarioRepository usuarios,
+                       CombateService combates, Personagens personagens, UsuarioRepository usuarios,
                        ApplicationEventPublisher eventos) {
         this.mapas = mapas;
         this.imagens = imagens;

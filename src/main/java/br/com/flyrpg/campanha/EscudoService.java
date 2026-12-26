@@ -6,13 +6,14 @@ import br.com.flyrpg.conta.Usuario;
 import br.com.flyrpg.conta.UsuarioRepository;
 import br.com.flyrpg.conteudo.LiberacaoService;
 import br.com.flyrpg.conteudo.dto.SemAprovacaoDto;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.personagem.Personagens;
 import br.com.flyrpg.personagem.dto.FichaDto;
-import br.com.flyrpg.regras.dnd5e.FaixaDePv;
 import br.com.flyrpg.regras.dnd5e.Ficha;
-import br.com.flyrpg.regras.dnd5e.PontosDeVida;
 import br.com.flyrpg.regras.dnd5e.srd.Conjuracoes;
+import br.com.flyrpg.sistema.SistemaDeRpg;
+import br.com.flyrpg.sistema.Sistemas;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -28,15 +29,20 @@ public class EscudoService {
     private final CampanhaService campanhas;
     private final MembroRepository membros;
     private final UsuarioRepository usuarios;
+    private final Personagens todos;
     private final PersonagemService personagens;
+    private final Sistemas sistemas;
     private final LiberacaoService liberacoes;
 
     public EscudoService(CampanhaService campanhas, MembroRepository membros, UsuarioRepository usuarios,
-                         PersonagemService personagens, LiberacaoService liberacoes) {
+                         Personagens todos, PersonagemService personagens, Sistemas sistemas,
+                         LiberacaoService liberacoes) {
         this.campanhas = campanhas;
         this.membros = membros;
         this.usuarios = usuarios;
+        this.todos = todos;
         this.personagens = personagens;
+        this.sistemas = sistemas;
         this.liberacoes = liberacoes;
     }
 
@@ -45,8 +51,8 @@ public class EscudoService {
         campanhas.doMestre(campanhaId, usuarioId);
         List<Membro> comPersonagem = membros.findByCampanhaIdOrderByIdAsc(campanhaId).stream()
                 .filter(m -> m.getPersonagemId() != null).toList();
-        Map<Long, Personagem> porId = personagens.porIds(comPersonagem.stream().map(Membro::getPersonagemId).toList())
-                .stream().collect(Collectors.toMap(Personagem::getId, Function.identity()));
+        Map<Long, PersonagemDnd5e> porId = todos.porIds(comPersonagem.stream().map(Membro::getPersonagemId).toList())
+                .stream().map(PersonagemDnd5e::de).collect(Collectors.toMap(PersonagemDnd5e::getId, Function.identity()));
         Map<Long, String> nomes = usuarios.findAllById(comPersonagem.stream().map(Membro::getUsuarioId).distinct().toList())
                 .stream().collect(Collectors.toMap(Usuario::getId, Usuario::getNome));
 
@@ -69,24 +75,24 @@ public class EscudoService {
         if (alvo.getPersonagemId() == null) {
             throw new NaoEncontradoException("Essa pessoa ainda não escolheu um personagem");
         }
-        Personagem personagem = personagens.porIds(List.of(alvo.getPersonagemId())).stream().findFirst()
+        PersonagemDnd5e personagem = todos.porIds(List.of(alvo.getPersonagemId())).stream().map(PersonagemDnd5e::de).findFirst()
                 .orElseThrow(() -> new NaoEncontradoException("Personagem não encontrado"));
         return personagens.fichaDe(personagem);
     }
 
-    private EscudoDto.Linha linha(Membro membro, Personagem p, String jogador, List<SemAprovacaoDto> semAprovacao) {
+    private EscudoDto.Linha linha(Membro membro, PersonagemDnd5e p, String jogador, List<SemAprovacaoDto> semAprovacao) {
         if (p == null) {
             return null;
         }
         Ficha ficha = personagens.calcularFicha(p);
-        PontosDeVida pv = p.getPontosDeVida();
-        int maximo = p.getCondicoes().pvMaximoCom(ficha.pvMaximo());
+        SistemaDeRpg sistema = sistemas.de(p);
+        SistemaDeRpg.Vida vida = sistema.vida(p);
         // Com duas classes que conjuram, a maior
         Integer cd = p.getClasses().stream().flatMap(c -> Conjuracoes.da(c.classe()).stream()).map(c -> c.cd(ficha))
                 .max(Integer::compare).orElse(null);
         return new EscudoDto.Linha(membro.getId(), jogador, p.getId(), p.getNome(), p.nomeDasClasses(),
-                p.getClasse().codigo(), p.getNivel(), pv.atual(), maximo, pv.temporarios(), FaixaDePv.de(pv, maximo),
+                p.getClasse().codigo(), p.getNivel(), vida.atual(), vida.maximo(), vida.temporarios(), vida.faixa(),
                 ficha.classeDeArmadura(), ficha.iniciativa(), ficha.deslocamento(), ficha.percepcaoPassiva(), cd,
-                CampanhaService.nomesDasCondicoes(p.getCondicoes()), semAprovacao);
+                sistema.condicoes(p).stream().map(SistemaDeRpg.CondicaoMarcada::nome).toList(), semAprovacao);
     }
 }

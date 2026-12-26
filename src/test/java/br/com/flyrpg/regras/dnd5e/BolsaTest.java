@@ -10,6 +10,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.List;
 
 import br.com.flyrpg.SrdDeTeste;

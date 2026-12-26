@@ -1,4 +1,4 @@
-package br.com.flyrpg.regras.dnd5e;
+package br.com.flyrpg.regras;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 class FaixaDePvTest {
 
     private static FaixaDePv com(int atual) {
-        return FaixaDePv.de(new PontosDeVida(atual, 0, 0, 0, false), 20);
+        return FaixaDePv.de(atual, 20, false);
     }
 
     @Test
@@ -31,11 +31,6 @@ class FaixaDePvTest {
     @Test
     void aZeroEstaCaidoEMortoEOutraCoisa() {
         assertEquals(FaixaDePv.CAIDO, com(0));
-        assertEquals(FaixaDePv.MORTO, FaixaDePv.de(new PontosDeVida(0, 0, 0, 0, true), 20));
-    }
-
-    @Test
-    void osTemporariosNaoMudamAFaixa() {
-        assertEquals(FaixaDePv.CRITICO, FaixaDePv.de(new PontosDeVida(5, 30, 0, 0, false), 20));
+        assertEquals(FaixaDePv.MORTO, FaixaDePv.de(0, 20, true));
     }
 }

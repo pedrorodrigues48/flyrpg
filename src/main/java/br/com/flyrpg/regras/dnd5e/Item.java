@@ -1,5 +1,6 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

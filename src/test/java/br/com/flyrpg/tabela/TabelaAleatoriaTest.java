@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.flyrpg.dados.FonteAleatoria;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.Iterator;
 import java.util.List;
 import org.junit.jupiter.api.Test;

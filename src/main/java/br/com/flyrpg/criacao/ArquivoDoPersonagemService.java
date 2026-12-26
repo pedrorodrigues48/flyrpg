@@ -24,9 +24,10 @@ import br.com.flyrpg.inventario.dto.PedidoDeUso;
 import br.com.flyrpg.magia.MagiaService;
 import br.com.flyrpg.magia.dto.PedidoDeMagias;
 import br.com.flyrpg.personagem.OrigemDoPersonagem;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.personagem.dto.PersonagemDto;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Estado;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Ganha;
@@ -36,7 +37,6 @@ import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.ItemNoInventario;
 import br.com.flyrpg.regras.dnd5e.Pericia;
 import br.com.flyrpg.regras.dnd5e.PontosDeVida;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Subclasse;
 import br.com.flyrpg.regras.dnd5e.Caracteristica.TipoDeEscolha;
 import br.com.flyrpg.saber.SaberService;
@@ -136,13 +136,13 @@ public class ArquivoDoPersonagemService {
 
     @Transactional
     public ArquivoDoPersonagem exportar(long personagemId, long usuarioId) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Dados dados = banco.ler(personagemId);
         return new ArquivoDoPersonagem(dados, proprios(personagem, dados, usuarioId));
     }
 
     /** O que ele usa e não é do SRD. Só segue os códigos que as regras já conferiram um dia. */
-    private List<Peca> proprios(Personagem personagem, Dados dados, long usuarioId) {
+    private List<Peca> proprios(PersonagemDnd5e personagem, Dados dados, long usuarioId) {
         Map<String, Conteudo> achados = new LinkedHashMap<>();
         juntar(achados, TipoDeConteudo.RACA, List.of(dados.raca()));
         juntar(achados, TipoDeConteudo.ANTECEDENTE, List.of(dados.antecedente()));
@@ -232,7 +232,7 @@ public class ArquivoDoPersonagemService {
                         new PedidoDeUso(item.emUso(), item.sintonizado())));
             }
         }
-        Personagem personagem = personagens.doDono(id, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(id, usuarioId);
         escolher(personagem, usuarioId, meus, recusadas);
         for (String classe : meus.magias().stream().map(MagiaDoArquivo::classe).distinct().toList()) {
             tentar(recusadas, "magias " + classe, "Escolha as magias de novo", () -> magias.escolher(id, usuarioId, classe, new PedidoDeMagias(
@@ -386,7 +386,7 @@ public class ArquivoDoPersonagemService {
     }
 
     /** Põe as escolhas das características, e tira as que a regra não aceita. */
-    private void escolher(Personagem personagem, long usuarioId, Dados dados, Map<String, String> recusadas) {
+    private void escolher(PersonagemDnd5e personagem, long usuarioId, Dados dados, Map<String, String> recusadas) {
         CaracteristicasDoPersonagem vazias = caracteristicas.de(personagem);
         Map<String, Integer> gastos = new HashMap<>();
         Set<String> ativas = new HashSet<>();
@@ -417,7 +417,7 @@ public class ArquivoDoPersonagemService {
         }
     }
 
-    private static CaracteristicasDoPersonagem com(CaracteristicasDoPersonagem atuais, Personagem personagem,
+    private static CaracteristicasDoPersonagem com(CaracteristicasDoPersonagem atuais, PersonagemDnd5e personagem,
                                                     Map<String, List<String>> escolhas, Map<String, Integer> gastos,
                                                     Set<String> ativas) {
         return new CaracteristicasDoPersonagem(atuais.origens(), new Estado(escolhas, gastos, ativas),

@@ -5,11 +5,11 @@ import br.com.flyrpg.inventario.CatalogoDeItens;
 import br.com.flyrpg.inventario.InventarioService;
 import br.com.flyrpg.inventario.InventarioService.Lote;
 import br.com.flyrpg.inventario.dto.PedidoDeItem;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.Inventario;
 import br.com.flyrpg.regras.dnd5e.ItemNoInventario;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.tesouro.dto.BauDto;
 import br.com.flyrpg.tesouro.dto.PedidoDoBau;
 import java.util.ArrayList;
@@ -46,7 +46,7 @@ public class BauService {
     public BauDto ver(long campanhaId, long usuarioId) {
         campanhas.membroDe(campanhaId, usuarioId);
         Bolsa moedas = baus.findById(campanhaId).map(Bau::getMoedas).orElse(Bolsa.VAZIA);
-        BauDto.Comigo comigo = campanhas.meuPersonagem(campanhaId, usuarioId).map(p -> {
+        BauDto.Comigo comigo = campanhas.meuPersonagem(campanhaId, usuarioId).map(PersonagemDnd5e::de).map(p -> {
             Inventario inventario = inventarios.doPersonagem(p);
             return new BauDto.Comigo(p.getNome(), inventario.bolsa(), linhas(inventario.itens()));
         }).orElse(null);
@@ -72,7 +72,7 @@ public class BauService {
 
     @Transactional
     public BauDto guardar(long campanhaId, long usuarioId, PedidoDoBau pedido) {
-        Personagem personagem = campanhas.meuPersonagemParaMudar(campanhaId, usuarioId);
+        PersonagemDnd5e personagem = PersonagemDnd5e.de(campanhas.meuPersonagemParaMudar(campanhaId, usuarioId));
         Bau bau = abrir(campanhaId, pedido);
         List<String> partes = new ArrayList<>();
         for (PedidoDeItem p : pedido.itens()) {
@@ -88,7 +88,7 @@ public class BauService {
 
     @Transactional
     public BauDto pegar(long campanhaId, long usuarioId, PedidoDoBau pedido) {
-        Personagem personagem = campanhas.meuPersonagemParaMudar(campanhaId, usuarioId);
+        PersonagemDnd5e personagem = PersonagemDnd5e.de(campanhas.meuPersonagemParaMudar(campanhaId, usuarioId));
         Bau bau = abrir(campanhaId, pedido);
         List<String> partes = new ArrayList<>();
         for (PedidoDeItem p : pedido.itens()) {
@@ -120,7 +120,8 @@ public class BauService {
     @Transactional
     public BauDto dividir(long campanhaId, long usuarioId) {
         campanhas.doMestre(campanhaId, usuarioId);
-        List<Personagem> grupo = campanhas.personagensDaMesaParaMudar(campanhaId);
+        List<PersonagemDnd5e> grupo = campanhas.personagensDaMesaParaMudar(campanhaId).stream()
+                .map(PersonagemDnd5e::de).toList();
         if (grupo.isEmpty()) {
             throw new RegraVioladaException(List.of("Nenhum jogador escolheu personagem ainda"));
         }
@@ -129,7 +130,7 @@ public class BauService {
         if (parte.totalDeMoedas() == 0) {
             throw new RegraVioladaException(List.of("Não há moedas que deem uma para cada um"));
         }
-        for (Personagem personagem : grupo) {
+        for (PersonagemDnd5e personagem : grupo) {
             personagem.guardarNaBolsa(personagem.getBolsa().mais(parte));
             tesouros.registrar(campanhaId, personagem, "Divisão do baú", parte.escrita());
         }

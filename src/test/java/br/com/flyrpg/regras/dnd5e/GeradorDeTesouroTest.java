@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.flyrpg.SrdDeTeste;
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;

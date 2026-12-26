@@ -1,6 +1,6 @@
 package br.com.flyrpg.conteudo;
 
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;

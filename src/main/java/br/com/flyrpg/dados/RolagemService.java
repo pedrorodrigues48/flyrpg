@@ -9,7 +9,7 @@ import br.com.flyrpg.dados.dto.PedidoDeRolagem;
 import br.com.flyrpg.dados.dto.RolagemDto;
 import br.com.flyrpg.dados.dto.RolagemNaMesaDto;
 import br.com.flyrpg.personagem.Personagem;
-import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.personagem.Personagens;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -29,12 +29,12 @@ public class RolagemService {
     private final RolagemSalvaRepository rolagens;
 
     private final CampanhaService campanhas;
-    private final PersonagemService personagens;
+    private final Personagens personagens;
     private final UsuarioRepository usuarios;
     private final ApplicationEventPublisher eventos;
 
     public RolagemService(Rolador rolador, RolagemSalvaRepository rolagens, CampanhaService campanhas,
-                          PersonagemService personagens, UsuarioRepository usuarios, ApplicationEventPublisher eventos) {
+                          Personagens personagens, UsuarioRepository usuarios, ApplicationEventPublisher eventos) {
         this.eventos = eventos;
         this.rolador = rolador;
         this.rolagens = rolagens;

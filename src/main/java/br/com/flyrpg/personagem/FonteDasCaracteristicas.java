@@ -9,7 +9,7 @@ import java.util.Optional;
 /** Quem sabe o que a classe e a subclasse dão. O módulo de características responde; a ficha só pergunta. */
 public interface FonteDasCaracteristicas {
 
-    CaracteristicasDoPersonagem de(Personagem personagem);
+    CaracteristicasDoPersonagem de(PersonagemDnd5e personagem);
 
     /**
      * De quem está sendo criado, no nível 1, sem nada escolhido nem gasto.
@@ -19,5 +19,5 @@ public interface FonteDasCaracteristicas {
     CaracteristicasDoPersonagem deNovo(Classe classe, Optional<Caracteristica> daRaca, Optional<Caracteristica> doAntecedente);
 
     /** A subclasse que ele escolheu nesta classe. */
-    Optional<Subclasse> subclasseDe(Personagem personagem, String classe);
+    Optional<Subclasse> subclasseDe(PersonagemDnd5e personagem, String classe);
 }

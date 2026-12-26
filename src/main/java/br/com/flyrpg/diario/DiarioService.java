@@ -3,7 +3,7 @@ package br.com.flyrpg.diario;
 import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.diario.dto.AnotacaoDto;
 import br.com.flyrpg.diario.dto.PedidoDeAnotacao;
-import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.personagem.Personagens;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,10 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class DiarioService {
 
-    private final PersonagemService personagens;
+    private final Personagens personagens;
     private final AnotacaoRepository anotacoes;
 
-    public DiarioService(PersonagemService personagens, AnotacaoRepository anotacoes) {
+    public DiarioService(Personagens personagens, AnotacaoRepository anotacoes) {
         this.personagens = personagens;
         this.anotacoes = anotacoes;
     }

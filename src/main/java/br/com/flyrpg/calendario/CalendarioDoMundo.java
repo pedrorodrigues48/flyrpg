@@ -1,6 +1,6 @@
 package br.com.flyrpg.calendario;
 
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.List;
 
 /**

@@ -100,7 +100,7 @@ class ItensEmUsoApiTest extends ApiTest {
         ganhar("amuleto-da-saude");
         usar("amuleto-da-saude", true, true);
         buscar(ficha, pedro).andExpect(jsonPath("$.ficha.pvMaximo").value(15));
-        banco.update("update personagem set pv_atual = 15 where id = ?", thorin);
+        banco.update("update personagem_dnd5e set pv_atual = 15 where personagem_id = ?", thorin);
 
         apagar(inventario + "/itens/amuleto-da-saude", pedro).andExpect(status().isOk());
 

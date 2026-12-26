@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import br.com.flyrpg.SrdDeTeste;
 import br.com.flyrpg.conteudo.ArquivoDoSrd;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Atributo;
 import br.com.flyrpg.regras.dnd5e.Condicao;
 import br.com.flyrpg.regras.dnd5e.Defesa;
@@ -17,7 +18,6 @@ import br.com.flyrpg.regras.dnd5e.Habilidade.Onde;
 import br.com.flyrpg.regras.dnd5e.Monstro;
 import br.com.flyrpg.regras.dnd5e.NivelDeDesafio;
 import br.com.flyrpg.regras.dnd5e.Pericia;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.TipoDeDano;
 import java.util.ArrayList;
 import java.util.HashMap;

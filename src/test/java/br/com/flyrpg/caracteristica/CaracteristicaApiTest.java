@@ -26,7 +26,7 @@ class CaracteristicaApiTest extends ApiTest {
 
     /** Muda o personagem direto no banco, para não subir nível por nível. */
     private void virar(long id, String classe, int nivel) {
-        banco.update("update personagem set classe = ?, nivel = ?, pv_base = ? where id = ?", classe, nivel, nivel * 6, id);
+        banco.update("update personagem_dnd5e set classe = ?, nivel = ?, pv_base = ? where personagem_id = ?", classe, nivel, nivel * 6, id);
     }
 
     private String de(long id, String resto) {
@@ -121,7 +121,7 @@ class CaracteristicaApiTest extends ApiTest {
     @Test
     void personagemAntigoAbreComOsMesmosNumerosEEAvisado() throws Exception {
         virar(thorin, "barbaro", 5);
-        banco.update("update personagem set caracteristicas_na_conta = false where id = ?", thorin);
+        banco.update("update personagem_dnd5e set caracteristicas_na_conta = false where personagem_id = ?", thorin);
 
         buscar(de(thorin, "/ficha"), pedro).andExpect(jsonPath("$.ficha.deslocamento").value(25));
         buscar(de(thorin, "/caracteristicas"), pedro)
@@ -138,7 +138,7 @@ class CaracteristicaApiTest extends ApiTest {
     @Test
     void quemNaoTinhaNadaForaDaContaPassaAReceberAoSubir() throws Exception {
         virar(thorin, "barbaro", 4);
-        banco.update("update personagem set caracteristicas_na_conta = false where id = ?", thorin);
+        banco.update("update personagem_dnd5e set caracteristicas_na_conta = false where personagem_id = ?", thorin);
         postar(de(thorin, "/subir-de-nivel"), pedro, "{ \"metodoDePv\": \"MEDIA\" }").andExpect(status().isOk());
         buscar(de(thorin, "/ficha"), pedro).andExpect(jsonPath("$.ficha.deslocamento").value(35));
     }

@@ -11,8 +11,9 @@ import br.com.flyrpg.dados.dto.RolagemDto;
 import br.com.flyrpg.inventario.ItensDoPersonagem;
 import br.com.flyrpg.magia.MagiaService;
 import br.com.flyrpg.personagem.FonteDasCaracteristicas;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Ataque;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeAtaques;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeAtaques.ArmaCarregada;
@@ -25,7 +26,6 @@ import br.com.flyrpg.regras.dnd5e.Equipamento.Peca;
 import br.com.flyrpg.regras.dnd5e.Espacos;
 import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.MagiasDoPersonagem;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.TipoDeEfeito;
 import br.com.flyrpg.regras.dnd5e.srd.Treinos;
 import java.util.ArrayList;
@@ -59,7 +59,7 @@ public class AtaqueService {
 
     @Transactional(readOnly = true)
     public AtaquesDto ver(long personagemId, long usuarioId) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Condicoes condicoes = personagem.getCondicoes();
         List<Extra> extras = caracteristicas.de(personagem).danosExtras();
         List<AtaquesDto.AtaqueDto> ataques = calcular(personagem).stream()
@@ -69,7 +69,7 @@ public class AtaqueService {
                 condicoes.incapacitado(), ataques, espacosDaDestruicao(personagem));
     }
 
-    private List<AtaquesDto.EspacoDaDestruicao> espacosDaDestruicao(Personagem personagem) {
+    private List<AtaquesDto.EspacoDaDestruicao> espacosDaDestruicao(PersonagemDnd5e personagem) {
         MagiasDoPersonagem dele = magias.doPersonagem(personagem).orElse(null);
         if (dele == null || !temDestruicaoDivina(personagem)) {
             return null;
@@ -88,14 +88,14 @@ public class AtaqueService {
                         DestruicaoDivina.dano(c, false, false)));
     }
 
-    private boolean temDestruicaoDivina(Personagem personagem) {
+    private boolean temDestruicaoDivina(PersonagemDnd5e personagem) {
         return caracteristicas.de(personagem).ganhas().stream().anyMatch(g -> g.chave().equals(DestruicaoDivina.CHAVE));
     }
 
     /** Regra: o Paladino decide depois de ver que acertou. Gasta o espaço e rola o dano radiante. */
     @Transactional
     public RolagemDto destruicaoDivina(long personagemId, long usuarioId, String codigo, PedidoDeDestruicao pedido) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         if (!temDestruicaoDivina(personagem)) {
             throw new RegraVioladaException(List.of("Destruição Divina é do Paladino, a partir do 2º nível"));
         }
@@ -113,7 +113,7 @@ public class AtaqueService {
                 DestruicaoDivina.dano(pedido.circulo(), pedido.mortoVivoOuInfero(), pedido.critico()), Modo.NORMAL);
     }
 
-    private Ataque achar(Personagem personagem, String codigo) {
+    private Ataque achar(PersonagemDnd5e personagem, String codigo) {
         return calcular(personagem).stream().filter(a -> a.codigo().equals(codigo)).findFirst()
                 .orElseThrow(() -> new NaoEncontradoException("Essa arma não está no inventário"));
     }
@@ -125,7 +125,7 @@ public class AtaqueService {
 
     @Transactional
     public AtaqueRoladoDto rolar(long personagemId, long usuarioId, String codigo, PedidoDeAtaque pedido) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Condicoes condicoes = personagem.getCondicoes();
         if (condicoes.incapacitado()) {
             throw new RegraVioladaException(List.of("Quem está incapacitado não pode atacar"));
@@ -168,7 +168,7 @@ public class AtaqueService {
     }
 
     /** Os de sempre e os que a pessoa marcou, se cabem neste ataque. */
-    private List<Extra> extrasPedidos(Personagem personagem, Ataque ataque, Ataque.Forma forma, List<String> pedidos) {
+    private List<Extra> extrasPedidos(PersonagemDnd5e personagem, Ataque ataque, Ataque.Forma forma, List<String> pedidos) {
         List<Extra> todos = caracteristicas.de(personagem).danosExtras();
         for (String chave : pedidos) {
             Extra extra = todos.stream().filter(e -> e.chave().equals(chave)).findFirst()
@@ -188,7 +188,7 @@ public class AtaqueService {
                 .filter(e -> !e.jeitos().isEmpty()).toList();
     }
 
-    private List<Ataque> calcular(Personagem personagem) {
+    private List<Ataque> calcular(PersonagemDnd5e personagem) {
         List<ArmaCarregada> armas = itens.pecas(personagem.getId()).stream()
                 .filter(p -> p.item().arma() != null)
                 .map(AtaqueService::carregada)

@@ -3,6 +3,7 @@ package br.com.flyrpg.regras.dnd5e;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.OrcamentoDeEncontro.Dificuldade;
 import br.com.flyrpg.regras.dnd5e.OrcamentoDeEncontro.Orcamento;
 import java.util.List;

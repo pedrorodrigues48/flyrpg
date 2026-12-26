@@ -1,8 +1,8 @@
 package br.com.flyrpg.loja;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Moeda;
 import br.com.flyrpg.regras.dnd5e.Preco;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

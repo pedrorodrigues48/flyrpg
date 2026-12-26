@@ -2,7 +2,7 @@ package br.com.flyrpg.conta;
 
 import br.com.flyrpg.conta.dto.OQueSomeDto;
 import br.com.flyrpg.conta.dto.OQueSomeDto.MesaComOutros;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.List;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -71,7 +71,7 @@ public class ApagarContaService {
     /** Roda depois de apagar os personagens e as mesas da pessoa: o que sobrar é uso dos outros. */
     private static final String ALGUEM_USA = """
             exists (
-                select 1 from personagem p where c.codigo in (p.raca, p.antecedente, p.subclasse)
+                select 1 from personagem_dnd5e p where c.codigo in (p.raca, p.antecedente, p.subclasse)
                 union all select 1 from classe_do_personagem x where x.subclasse = c.codigo
                 union all select 1 from talento_do_personagem x where x.talento = c.codigo
                 union all select 1 from magia_do_personagem x where x.magia = c.codigo

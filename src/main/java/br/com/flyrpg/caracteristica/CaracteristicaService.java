@@ -15,9 +15,10 @@ import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.conteudo.Conteudo;
 import br.com.flyrpg.conteudo.ConteudoService;
 import br.com.flyrpg.conteudo.TipoDeConteudo;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.personagem.dto.Referencia;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Atributos;
 import br.com.flyrpg.regras.dnd5e.Caracteristica.Escolha;
 import br.com.flyrpg.regras.dnd5e.Caracteristica.TipoDeEscolha;
@@ -29,7 +30,6 @@ import br.com.flyrpg.regras.dnd5e.Efeito.DescansoQueDevolve;
 import br.com.flyrpg.regras.dnd5e.GuiaDaClasse;
 import br.com.flyrpg.regras.dnd5e.Magia;
 import br.com.flyrpg.regras.dnd5e.Pericia;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Subclasse;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import br.com.flyrpg.regras.dnd5e.srd.Conjuracoes;
@@ -78,7 +78,7 @@ public class CaracteristicaService {
 
     @Transactional
     public CaracteristicasDto escolherSubclasse(long personagemId, long usuarioId, String codigo) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Conteudo conteudo = conteudos.visivel(TipoDeConteudo.SUBCLASSE, codigo, usuarioId)
                 .orElseThrow(() -> new NaoEncontradoException("Subclasse não encontrada"));
         Subclasse subclasse = conteudos.paraRegra(conteudo, Subclasse.class);
@@ -106,7 +106,7 @@ public class CaracteristicaService {
     /** O que dá para escolher em uma característica, com o motivo do que ainda não dá. */
     @Transactional(readOnly = true)
     public OpcoesDto opcoes(long personagemId, long usuarioId, String chave) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         CaracteristicasDoPersonagem atuais = guardadas.de(personagem);
         Ganha ganha = atuais.ganha(chave);
         Escolha escolha = ganha.caracteristica().escolha();
@@ -171,7 +171,7 @@ public class CaracteristicaService {
     /** O dono do personagem antigo aceitou: o que a classe dá sozinha passa a entrar nos números. */
     @Transactional
     public CaracteristicasDto aplicar(long personagemId, long usuarioId) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         personagens.mudarFicha(personagem, personagem::porCaracteristicasNaConta);
         return mostrar(personagem);
     }
@@ -179,13 +179,13 @@ public class CaracteristicaService {
     // ---------- Para os outros módulos ----------
 
     @Transactional
-    public void descansar(Personagem personagem, DescansoQueDevolve tipo) {
+    public void descansar(PersonagemDnd5e personagem, DescansoQueDevolve tipo) {
         guardadas.guardar(personagem, guardadas.de(personagem).aposDescanso(tipo));
     }
 
     /** Quem fica inconsciente ou morre não continua em fúria. */
     @Transactional
-    public void encerrarTudo(Personagem personagem) {
+    public void encerrarTudo(PersonagemDnd5e personagem) {
         CaracteristicasDoPersonagem atuais = guardadas.de(personagem);
         if (!atuais.estado().ativas().isEmpty()) {
             guardadas.guardar(personagem, atuais.encerrarTudo());
@@ -193,13 +193,13 @@ public class CaracteristicaService {
     }
 
     @Transactional(readOnly = true)
-    public Set<String> ativas(Personagem personagem) {
+    public Set<String> ativas(PersonagemDnd5e personagem) {
         return guardadas.de(personagem).estado().ativas();
     }
 
     /** Desfazer: liga de novo o que tinha parado, sem gastar outro uso. */
     @Transactional
-    public void voltarAtivas(Personagem personagem, Set<String> ativas) {
+    public void voltarAtivas(PersonagemDnd5e personagem, Set<String> ativas) {
         CaracteristicasDoPersonagem atuais = guardadas.de(personagem);
         if (!atuais.estado().ativas().equals(ativas)) {
             guardadas.guardar(personagem, atuais.comAtivas(ativas));
@@ -207,21 +207,21 @@ public class CaracteristicaService {
     }
 
     @Transactional
-    public void gastarComMagia(Personagem personagem, String chave) {
+    public void gastarComMagia(PersonagemDnd5e personagem, String chave) {
         guardadas.guardar(personagem, guardadas.de(personagem).usar(chave, 1, valores(personagem)));
     }
 
     // ---------- Por dentro ----------
 
     private CaracteristicasDto mudar(long personagemId, long usuarioId,
-                                     Function<Personagem, UnaryOperator<CaracteristicasDoPersonagem>> mudanca) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+                                     Function<PersonagemDnd5e, UnaryOperator<CaracteristicasDoPersonagem>> mudanca) {
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         CaracteristicasDoPersonagem novas = mudanca.apply(personagem).apply(guardadas.de(personagem));
         personagens.mudarFicha(personagem, () -> guardadas.guardar(personagem, novas));
         return mostrar(personagem);
     }
 
-    private Atributos valores(Personagem personagem) {
+    private Atributos valores(PersonagemDnd5e personagem) {
         return personagens.calcularFicha(personagem).valores();
     }
 
@@ -229,7 +229,7 @@ public class CaracteristicaService {
         return Classes.porCodigo(ganha.origem().classe()).flatMap(Conjuracoes::da).map(c -> c.espacosNo(ganha.origem().nivel()).circuloMaisAlto()).orElse(0);
     }
 
-    private CaracteristicasDto mostrar(Personagem personagem) {
+    private CaracteristicasDto mostrar(PersonagemDnd5e personagem) {
         CaracteristicasDoPersonagem atuais = guardadas.de(personagem);
         List<Contador> contadores = atuais.contadores(valores(personagem));
         Map<String, String> nomesDasMagias = nomesDasMagias(atuais);

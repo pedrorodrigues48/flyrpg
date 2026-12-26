@@ -23,7 +23,7 @@ class MulticlasseApiTest extends ApiTest {
         pedro = novoJogador("Pedro");
         elara = criarPersonagem(pedro, ELARA);
         // Atributos que servem para todas as classes
-        banco.update("update personagem set forca = 14, carisma = 14, sabedoria = 14 where id = ?", elara);
+        banco.update("update personagem_dnd5e set forca = 14, carisma = 14, sabedoria = 14 where personagem_id = ?", elara);
     }
 
     private String de(String resto) {
@@ -64,7 +64,7 @@ class MulticlasseApiTest extends ApiTest {
 
     @Test
     void asOpcoesDizemPorQueNaoPode() throws Exception {
-        banco.update("update personagem set forca = 8 where id = ?", elara);
+        banco.update("update personagem_dnd5e set forca = 8 where personagem_id = ?", elara);
 
         buscar(de("/nivel"), pedro).andExpect(status().isOk())
                 .andExpect(jsonPath("$.opcoes", hasSize(12)))
@@ -227,7 +227,7 @@ class MulticlasseApiTest extends ApiTest {
 
     @Test
     void nivelDeAntesDoFlyRpgGuardarNaoDaParaDesfazer() throws Exception {
-        banco.update("update personagem set nivel = 5 where id = ?", elara);
+        banco.update("update personagem_dnd5e set nivel = 5 where personagem_id = ?", elara);
 
         postar(de("/desfazer-nivel"), pedro, "{}").andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.erros[0]", containsString("não dá para desfazer")));

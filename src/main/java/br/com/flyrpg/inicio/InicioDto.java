@@ -1,8 +1,8 @@
 package br.com.flyrpg.inicio;
 
 import br.com.flyrpg.campanha.Papel;
+import br.com.flyrpg.regras.FaixaDePv;
 import br.com.flyrpg.regras.Sistema;
-import br.com.flyrpg.regras.dnd5e.FaixaDePv;
 import java.time.Instant;
 import java.util.List;
 

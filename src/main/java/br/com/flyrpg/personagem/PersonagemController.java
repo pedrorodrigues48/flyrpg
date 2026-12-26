@@ -22,10 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class PersonagemController {
 
     private final PersonagemService personagens;
+    private final Personagens todos;
     private final PreviaService previas;
 
-    public PersonagemController(PersonagemService personagens, PreviaService previas) {
+    public PersonagemController(PersonagemService personagens, Personagens todos, PreviaService previas) {
         this.personagens = personagens;
+        this.todos = todos;
         this.previas = previas;
     }
 
@@ -61,6 +63,6 @@ public class PersonagemController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void apagar(UsuarioLogado eu, @PathVariable long id) {
-        personagens.apagar(id, eu.id());
+        todos.apagar(id, eu.id());
     }
 }

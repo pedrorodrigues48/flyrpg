@@ -3,7 +3,7 @@ package br.com.flyrpg.tabela;
 import br.com.flyrpg.dados.ExpressaoDeDados;
 import br.com.flyrpg.dados.FonteAleatoria;
 import br.com.flyrpg.dados.Rolador;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;

@@ -23,12 +23,12 @@ public class OrigemDoPersonagem {
     }
 
     /** A que ele usa, mesmo se quem criou apagou ou tirou da campanha. */
-    public Raca raca(Personagem personagem) {
+    public Raca raca(PersonagemDnd5e personagem) {
         return Racas.porCodigo(personagem.getCodigoDaRaca())
                 .orElseGet(() -> regra(emUso(TipoDeConteudo.RACA, personagem.getCodigoDaRaca()), Raca.class));
     }
 
-    public Antecedente antecedente(Personagem personagem) {
+    public Antecedente antecedente(PersonagemDnd5e personagem) {
         return Antecedentes.porCodigo(personagem.getCodigoDoAntecedente()).orElseGet(
                 () -> regra(emUso(TipoDeConteudo.ANTECEDENTE, personagem.getCodigoDoAntecedente()), Antecedente.class));
     }
@@ -44,7 +44,7 @@ public class OrigemDoPersonagem {
     }
 
     /** O que a raça que alguém criou faz na ficha. */
-    public Optional<Caracteristica> daRaca(Personagem personagem) {
+    public Optional<Caracteristica> daRaca(PersonagemDnd5e personagem) {
         if (Racas.porCodigo(personagem.getCodigoDaRaca()).isPresent()) {
             return Optional.empty();
         }
@@ -52,7 +52,7 @@ public class OrigemDoPersonagem {
         return regra(conteudo, Raca.class).caracteristica(conteudo.getEfeitos());
     }
 
-    public Optional<Caracteristica> doAntecedente(Personagem personagem) {
+    public Optional<Caracteristica> doAntecedente(PersonagemDnd5e personagem) {
         if (Antecedentes.porCodigo(personagem.getCodigoDoAntecedente()).isPresent()) {
             return Optional.empty();
         }

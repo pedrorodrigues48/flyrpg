@@ -1,6 +1,6 @@
 package br.com.flyrpg.retrato;
 
-import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.personagem.Personagens;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
@@ -11,10 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RetratoService {
 
-    private final PersonagemService personagens;
+    private final Personagens personagens;
     private final RetratoRepository retratos;
 
-    public RetratoService(PersonagemService personagens, RetratoRepository retratos) {
+    public RetratoService(Personagens personagens, RetratoRepository retratos) {
         this.personagens = personagens;
         this.retratos = retratos;
     }

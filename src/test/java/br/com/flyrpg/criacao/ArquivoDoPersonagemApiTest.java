@@ -81,9 +81,9 @@ class ArquivoDoPersonagemApiTest extends ApiTest {
         banco.update("insert into retrato values (?, 'image/png', decode('89504e470d0a1a0a', 'hex'), now())", id);
         banco.update("update item_inventario set em_uso = true where personagem_id = ? and codigo = 'proprio-concha-do-farol'", id);
         banco.update("""
-                update personagem set nivel = 2, pv_base = 15, pv_atual = 7, pv_temporario = 4, exaustao = 1, inspiracao = true, avanco = 'XP',
+                update personagem_dnd5e set nivel = 2, pv_base = 15, pv_atual = 7, pv_temporario = 4, exaustao = 1, inspiracao = true, avanco = 'XP',
                   xp = 320, pp = 5, pc = 2, pe = 1, pl = 3, dados_de_vida_gastos = 1, sucessos_contra_morte = 1, falhas_contra_morte = 2,
-                  concentrando_em = 'proprio-onda-de-sal' where id = ?""", id);
+                  concentrando_em = 'proprio-onda-de-sal' where personagem_id = ?""", id);
         return id;
     }
 

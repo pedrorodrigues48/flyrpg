@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.flyrpg.SrdDeTeste;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeAtaques.ArmaCarregada;
 import br.com.flyrpg.regras.dnd5e.Caracteristica.QuandoDoExtra;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Contador;

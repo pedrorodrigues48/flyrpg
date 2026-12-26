@@ -13,9 +13,10 @@ import br.com.flyrpg.magia.dto.PedidoDeConjuracao;
 import br.com.flyrpg.magia.dto.PedidoDeMagias;
 import br.com.flyrpg.magia.dto.PedidoDeRolagemDaMagia;
 import br.com.flyrpg.personagem.FonteDasCaracteristicas;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.personagem.dto.Referencia;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Condicoes;
 import br.com.flyrpg.regras.dnd5e.Conjuracao;
 import br.com.flyrpg.regras.dnd5e.Conjurador;
@@ -26,7 +27,6 @@ import br.com.flyrpg.regras.dnd5e.Magia;
 import br.com.flyrpg.regras.dnd5e.MagiasConcedidas;
 import br.com.flyrpg.regras.dnd5e.MagiasDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.Multiclasse;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.ResultadoDaConjuracao;
 import br.com.flyrpg.regras.dnd5e.RolagemDaMagia;
 import br.com.flyrpg.regras.dnd5e.TabelaDeEspacos;
@@ -73,14 +73,14 @@ public class MagiaService {
 
     @Transactional(readOnly = true)
     public MagiasDto ver(long personagemId, long usuarioId, String classe) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Conjuracao conjuracao = conjuracaoDe(personagem, classe);
         return mostrar(personagem, conjuracao, carregar(personagem, conjuracao));
     }
 
     @Transactional
     public MagiasDto escolher(long personagemId, long usuarioId, String classe, PedidoDeMagias pedido) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Conjuracao conjuracao = conjuracaoDe(personagem, classe);
         MagiasDoPersonagem atual = carregar(personagem, conjuracao);
 
@@ -103,7 +103,7 @@ public class MagiaService {
 
     @Transactional
     public ConjuracaoDto conjurar(long personagemId, long usuarioId, PedidoDeConjuracao pedido) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Conjuracao conjuracao = conjuracaoDe(personagem, pedido.classe());
 
         exigirQuePodeAgir(personagem);
@@ -130,7 +130,7 @@ public class MagiaService {
     /** Rola uma magia que já está ativa: não gasta espaço nem muda a concentração. */
     @Transactional
     public MagiaRoladaDto rolar(long personagemId, long usuarioId, String codigo, PedidoDeRolagemDaMagia pedido) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Conjuracao conjuracao = conjuracaoDe(personagem, pedido.classe());
         exigirQuePodeAgir(personagem);
         MagiasDoPersonagem atual = carregar(personagem, conjuracao);
@@ -147,7 +147,7 @@ public class MagiaService {
         return rolar(personagem, usuarioId, conjuracao, magia, pedido.circulo(), pedido.modo());
     }
 
-    private MagiaRoladaDto rolar(Personagem personagem, long usuarioId, Conjuracao conjuracao, Magia magia, int circulo,
+    private MagiaRoladaDto rolar(PersonagemDnd5e personagem, long usuarioId, Conjuracao conjuracao, Magia magia, int circulo,
                                  Modo modo) {
         Ficha ficha = personagens.calcularFicha(personagem);
         int passos = magia.passos(circulo, personagem.getNivel());
@@ -163,7 +163,7 @@ public class MagiaService {
     }
 
     /** Como na arma: 20 natural dobra os dados do dano, 1 natural erra e não tem dano. */
-    private MagiaRoladaDto.GolpeDto golpe(Personagem personagem, Ficha ficha, long usuarioId, Conjuracao conjuracao,
+    private MagiaRoladaDto.GolpeDto golpe(PersonagemDnd5e personagem, Ficha ficha, long usuarioId, Conjuracao conjuracao,
                                           Magia magia, String nome, int passos, Modo pedido) {
         RolagemDto ataque = null;
         if (magia.ataque() != null) {
@@ -206,7 +206,7 @@ public class MagiaService {
         };
     }
 
-    private static void exigirQuePodeAgir(Personagem personagem) {
+    private static void exigirQuePodeAgir(PersonagemDnd5e personagem) {
         if (personagem.getCondicoes().incapacitado()) {
             throw new RegraVioladaException(List.of("Quem está incapacitado não pode conjurar"));
         }
@@ -216,7 +216,7 @@ public class MagiaService {
         return new Conjurador(codigo -> Optional.ofNullable(catalogo.get(codigo)));
     }
 
-    private MagiasConcedidas concedidas(Personagem personagem, Conjuracao conjuracao) {
+    private MagiasConcedidas concedidas(PersonagemDnd5e personagem, Conjuracao conjuracao) {
         return fonte.de(personagem).magias(conjuracao.codigoDaClasse());
     }
 
@@ -232,7 +232,7 @@ public class MagiaService {
 
     @Transactional
     public MagiasDto encerrarConcentracao(long personagemId, long usuarioId, String classe) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Conjuracao conjuracao = conjuracaoDe(personagem, classe);
         MagiasDoPersonagem depois = carregar(personagem, conjuracao).semConcentracao();
         guardarGastos(personagem, depois);
@@ -243,7 +243,7 @@ public class MagiaService {
      * As magias da primeira classe que conjura, ou vazio se nenhuma conjura. Os espaços e a concentração são do
      * personagem inteiro: é o que os descansos e o dano mudam, e guardam com {@link #guardarGastos}.
      */
-    public Optional<MagiasDoPersonagem> doPersonagem(Personagem personagem) {
+    public Optional<MagiasDoPersonagem> doPersonagem(PersonagemDnd5e personagem) {
         return conjuracoes(personagem).stream().findFirst().map(conjuracao -> carregar(personagem, conjuracao));
     }
 
@@ -253,7 +253,7 @@ public class MagiaService {
                 .map(m -> new Referencia(m.codigo(), m.nome())).findFirst().orElse(null);
     }
 
-    private MagiasDoPersonagem carregar(Personagem personagem, Conjuracao conjuracao) {
+    private MagiasDoPersonagem carregar(PersonagemDnd5e personagem, Conjuracao conjuracao) {
         Set<String> truques = new HashSet<>();
         Set<String> magias = new HashSet<>();
         for (MagiaConhecida conhecida : daClasse(personagem, conjuracao)) {
@@ -277,12 +277,12 @@ public class MagiaService {
         return new Espacos(cheios.maximo(), usados, cheios.dePacto());
     }
 
-    private List<MagiaConhecida> daClasse(Personagem personagem, Conjuracao conjuracao) {
+    private List<MagiaConhecida> daClasse(PersonagemDnd5e personagem, Conjuracao conjuracao) {
         return conhecidas.findByChavePersonagemIdAndChaveClasse(personagem.getId(), conjuracao.codigoDaClasse());
     }
 
     /** Deixa o banco igual ao estado novo: só cria ou apaga o que mudou. */
-    private void guardar(Personagem personagem, Conjuracao conjuracao, MagiasDoPersonagem novas) {
+    private void guardar(PersonagemDnd5e personagem, Conjuracao conjuracao, MagiasDoPersonagem novas) {
         Map<String, MagiaConhecida> noBanco = new HashMap<>();
         daClasse(personagem, conjuracao).forEach(conhecida -> noBanco.put(conhecida.getMagia(), conhecida));
         novas.truques().forEach(codigo -> manterOuCriar(noBanco, personagem, conjuracao, codigo, true));
@@ -292,7 +292,7 @@ public class MagiaService {
     }
 
     /** Guarda os espaços gastos e a concentração, sem mexer nas listas de magias. */
-    public void guardarGastos(Personagem personagem, MagiasDoPersonagem novas) {
+    public void guardarGastos(PersonagemDnd5e personagem, MagiasDoPersonagem novas) {
         long id = personagem.getId();
         Map<EspacoUsado.Chave, EspacoUsado> gastosNoBanco = new HashMap<>();
         espacosUsados.findByChavePersonagemId(id).forEach(usado -> gastosNoBanco.put(usado.getChave(), usado));
@@ -316,7 +316,7 @@ public class MagiaService {
         personagem.concentrarEm(novas.concentrandoEm());
     }
 
-    private void manterOuCriar(Map<String, MagiaConhecida> noBanco, Personagem personagem, Conjuracao conjuracao,
+    private void manterOuCriar(Map<String, MagiaConhecida> noBanco, PersonagemDnd5e personagem, Conjuracao conjuracao,
                                String codigo, boolean truque) {
         if (noBanco.remove(codigo) == null) {
             conhecidas.save(new MagiaConhecida(personagem.getId(), conjuracao.codigoDaClasse(), codigo, truque));
@@ -329,12 +329,12 @@ public class MagiaService {
     public record Aprendida(String classe, String magia, boolean truque) {
     }
 
-    public List<Aprendida> aprendidas(Personagem personagem) {
+    public List<Aprendida> aprendidas(PersonagemDnd5e personagem) {
         return conhecidas.findByChavePersonagemId(personagem.getId()).stream()
                 .map(m -> new Aprendida(m.getClasse(), m.getMagia(), m.isTruque())).toList();
     }
 
-    public void voltarA(Personagem personagem, List<Aprendida> antes) {
+    public void voltarA(PersonagemDnd5e personagem, List<Aprendida> antes) {
         List<MagiaConhecida> agora = conhecidas.findByChavePersonagemId(personagem.getId());
         conhecidas.deleteAll(agora.stream()
                 .filter(m -> !antes.contains(new Aprendida(m.getClasse(), m.getMagia(), m.isTruque()))).toList());
@@ -344,26 +344,26 @@ public class MagiaService {
                 .forEach(a -> conhecidas.save(new MagiaConhecida(personagem.getId(), a.classe(), a.magia(), a.truque())));
     }
 
-    private static int nivelEm(Personagem personagem, Conjuracao conjuracao) {
+    private static int nivelEm(PersonagemDnd5e personagem, Conjuracao conjuracao) {
         return personagem.nivelEm(conjuracao.codigoDaClasse());
     }
 
-    private static List<Conjuracao> conjuracoes(Personagem personagem) {
+    private static List<Conjuracao> conjuracoes(PersonagemDnd5e personagem) {
         return personagem.getClasses().stream().flatMap(c -> Conjuracoes.da(c.classe()).stream()).toList();
     }
 
-    private static Conjuracao conjuracaoDe(Personagem personagem, String classe) {
+    private static Conjuracao conjuracaoDe(PersonagemDnd5e personagem, String classe) {
         return conjuracoes(personagem).stream().filter(c -> classe == null || c.codigoDaClasse().equals(classe)).findFirst()
                 .orElseThrow(() -> new RegraVioladaException(List.of(personagem.nomeDasClasses() + " não conjura magias"
                         + (classe == null ? "" : " de " + classe))));
     }
 
-    private MagiasDto mostrar(Personagem personagem, Conjuracao conjuracao, MagiasDoPersonagem magias) {
+    private MagiasDto mostrar(PersonagemDnd5e personagem, Conjuracao conjuracao, MagiasDoPersonagem magias) {
         MagiasConcedidas concedidas = concedidas(personagem, conjuracao);
         return mostrar(personagem, conjuracao, magias, concedidas, conteudos.magiasEmUso(codigos(magias, concedidas)));
     }
 
-    private MagiasDto mostrar(Personagem personagem, Conjuracao conjuracao, MagiasDoPersonagem magias,
+    private MagiasDto mostrar(PersonagemDnd5e personagem, Conjuracao conjuracao, MagiasDoPersonagem magias,
                               MagiasConcedidas concedidas, Map<String, Magia> catalogo) {
         // Os truques crescem com o nível do personagem; os limites, com o da classe
         int nivel = personagem.getNivel();

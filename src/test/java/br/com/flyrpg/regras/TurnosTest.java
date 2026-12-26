@@ -1,10 +1,10 @@
-package br.com.flyrpg.regras.dnd5e;
+package br.com.flyrpg.regras;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import br.com.flyrpg.regras.dnd5e.Turnos.Participante;
-import br.com.flyrpg.regras.dnd5e.Turnos.Vez;
+import br.com.flyrpg.regras.Turnos.Participante;
+import br.com.flyrpg.regras.Turnos.Vez;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

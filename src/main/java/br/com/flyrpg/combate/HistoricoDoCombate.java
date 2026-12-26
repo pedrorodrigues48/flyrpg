@@ -5,9 +5,9 @@ import br.com.flyrpg.combate.RetratoDoCombate.DoPersonagem;
 import br.com.flyrpg.combate.dto.LinhaDoRegistroDto;
 import br.com.flyrpg.condicao.EstadoService;
 import br.com.flyrpg.condicao.RetratoDoEstado;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -71,8 +71,8 @@ class HistoricoDoCombate {
         int rodada = combate.getRodada();
         Long turno = combate.getTurnoAtualId();
         List<DoCombatente> antes = todos(combate).stream().map(HistoricoDoCombate::retratar).toList();
-        List<Personagem> grupo = personagensDe(combate);
-        Map<Long, RetratoDoEstado> estadoAntes = grupo.stream().collect(Collectors.toMap(Personagem::getId, estados::retratar));
+        List<PersonagemDnd5e> grupo = personagensDe(combate);
+        Map<Long, RetratoDoEstado> estadoAntes = grupo.stream().collect(Collectors.toMap(PersonagemDnd5e::getId, estados::retratar));
 
         Linha linha = acao.get();
         if (linha == null) {
@@ -106,10 +106,10 @@ class HistoricoDoCombate {
             }
         }
         List<String> avisos = new ArrayList<>();
-        Map<Long, Personagem> grupo = personagensDe(combate).stream()
-                .collect(Collectors.toMap(Personagem::getId, Function.identity()));
+        Map<Long, PersonagemDnd5e> grupo = personagensDe(combate).stream()
+                .collect(Collectors.toMap(PersonagemDnd5e::getId, Function.identity()));
         for (DoPersonagem mudou : antes.personagens()) {
-            Personagem personagem = grupo.get(mudou.id());
+            PersonagemDnd5e personagem = grupo.get(mudou.id());
             if (personagem != null && !estados.voltarA(personagem, mudou.depois(), mudou.antes())) {
                 avisos.add(personagem.getNome() + " mudou a ficha depois disso: acerte o PV e as condições nela");
             }
@@ -136,7 +136,7 @@ class HistoricoDoCombate {
         return combatentes.findByCombateIdOrderByIdAsc(combate.getId());
     }
 
-    private List<Personagem> personagensDe(Combate combate) {
+    private List<PersonagemDnd5e> personagensDe(Combate combate) {
         return personagens.paraMudar(todos(combate).stream().map(Combatente::getPersonagemId).filter(Objects::nonNull).toList());
     }
 

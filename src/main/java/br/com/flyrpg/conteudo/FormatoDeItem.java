@@ -1,9 +1,9 @@
 package br.com.flyrpg.conteudo;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.CategoriaDeItem;
 import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.ItemNoInventario;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
 import java.util.LinkedHashMap;
 import java.util.List;

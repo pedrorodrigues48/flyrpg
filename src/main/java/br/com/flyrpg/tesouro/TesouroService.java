@@ -5,10 +5,10 @@ import br.com.flyrpg.campanha.Membro;
 import br.com.flyrpg.comum.EventoDaMesa;
 import br.com.flyrpg.inventario.InventarioService;
 import br.com.flyrpg.nivel.NivelService;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.tesouro.dto.EntregaDto;
 import br.com.flyrpg.tesouro.dto.PedidoDeRecompensa;
 import br.com.flyrpg.tesouro.dto.PedidoDeTesouro;
@@ -59,10 +59,10 @@ public class TesouroService {
         campanhas.doMestre(campanhaId, usuarioId);
         List<Membro> daMesa = campanhas.membrosDaMesa(campanhaId);
         List<EntregaDto> feitas = new ArrayList<>();
-        Map<Long, Personagem> porMembro = personagensDe(daMesa, pedido.entregas().stream().map(PedidoDeTesouro.Entrega::membroId).toList());
+        Map<Long, PersonagemDnd5e> porMembro = personagensDe(daMesa, pedido.entregas().stream().map(PedidoDeTesouro.Entrega::membroId).toList());
 
         for (PedidoDeTesouro.Entrega e : pedido.entregas()) {
-            Personagem personagem = porMembro.get(e.membroId());
+            PersonagemDnd5e personagem = porMembro.get(e.membroId());
             String entregue = inventarios.receberTesouro(usuarioId, personagem,
                     new Bolsa(e.pc(), e.pp(), e.pe(), e.po(), e.pl()), e.itens());
             if (entregue.isBlank()) {
@@ -85,9 +85,9 @@ public class TesouroService {
         List<Membro> daMesa = campanhas.membrosDaMesa(campanhaId);
         List<EntregaDto> feitas = new ArrayList<>();
         List<String> avisos = new ArrayList<>();
-        Map<Long, Personagem> porMembro = personagensDe(daMesa, pedido.membros());
+        Map<Long, PersonagemDnd5e> porMembro = personagensDe(daMesa, pedido.membros());
         for (Long membroId : pedido.membros().stream().sorted().toList()) {
-            Personagem personagem = porMembro.get(membroId);
+            PersonagemDnd5e personagem = porMembro.get(membroId);
             List<String> ganhou = new ArrayList<>();
             if (pedido.xp() > 0) {
                 if (niveis.receberXp(personagem, pedido.xp())) {
@@ -115,7 +115,7 @@ public class TesouroService {
 
     /** Uma linha no registro, para o que não passa pela entrega do mestre (o baú e a loja). */
     @Transactional
-    public void registrar(long campanhaId, Personagem personagem, String descricao, String oQue) {
+    public void registrar(long campanhaId, PersonagemDnd5e personagem, String descricao, String oQue) {
         entregas.save(new Entrega(campanhaId, personagem.getId(), personagem.getNome(), descricao, oQue));
         eventos.publishEvent(EventoDaMesa.de(campanhaId, "tesouro"));
     }
@@ -127,16 +127,16 @@ public class TesouroService {
     }
 
     /** O personagem de cada membro, todos presos de uma vez antes de mudar o primeiro. */
-    private Map<Long, Personagem> personagensDe(List<Membro> daMesa, Collection<Long> membros) {
+    private Map<Long, PersonagemDnd5e> personagensDe(List<Membro> daMesa, Collection<Long> membros) {
         Map<Long, Long> personagemDoMembro = new HashMap<>();
         for (Long membroId : membros) {
             Membro membro = daMesa.stream().filter(m -> m.getId().equals(membroId)).findFirst()
                     .orElseThrow(() -> new RegraVioladaException(List.of("Essa pessoa não está na campanha")));
             personagemDoMembro.put(membroId, membro.getPersonagemId());
         }
-        Map<Long, Personagem> porId = personagens.paraMudar(personagemDoMembro.values().stream().filter(Objects::nonNull).toList())
-                .stream().collect(Collectors.toMap(Personagem::getId, Function.identity()));
-        Map<Long, Personagem> porMembro = new HashMap<>();
+        Map<Long, PersonagemDnd5e> porId = personagens.paraMudar(personagemDoMembro.values().stream().filter(Objects::nonNull).toList())
+                .stream().collect(Collectors.toMap(PersonagemDnd5e::getId, Function.identity()));
+        Map<Long, PersonagemDnd5e> porMembro = new HashMap<>();
         personagemDoMembro.forEach((membro, personagem) -> porMembro.put(membro, porId.get(personagem)));
         if (porMembro.containsValue(null)) {
             throw new RegraVioladaException(List.of("Um dos jogadores ainda não escolheu personagem"));
