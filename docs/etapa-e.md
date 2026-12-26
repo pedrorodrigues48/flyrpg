@@ -8,7 +8,7 @@ Branch `feat/etapa-e`, saindo de `feat/visual`. Sem merge na `main` até o Pedro
 ## Blocos
 
 - [x] **E1 · Escolha do sistema e visual neutro.** Tema neutro, tela de escolha, endereços por sistema, menu e listas separadas, botão de sol e lua. O D&D fica com o tema de mapa. O OP aparece "em construção".
-- [ ] **E2 · Separar o motor.** Mapa do que é comum e do que é de cada sistema, uma interface pequena, o D&D respondendo por ela. Nada muda para quem joga D&D.
+- [x] **E2 · Separar o motor.** Mapa do que é comum e do que é de cada sistema, uma interface pequena, o D&D respondendo por ela. Nada muda para quem joga D&D.
 - [ ] **E3 · Regras do OP.** Motor separado, um teste para cada regra e [op-regras.md](op-regras.md) completo.
 - [ ] **E4 · Agente.** Criar, ficha, inventário com carga, diário, retrato, subir de NEX com desfazer, três prontos, PDF, duplicar, exportar e importar.
 - [ ] **E5 · Dados.** Vários d20, fica o maior ou o menor; a tela mostra todos. O crítico segue a arma.
@@ -87,3 +87,5 @@ Escolhidas pela mais simples e fácil de desfazer.
 | E1 | O convite que não existe e o carregamento usam o visual neutro | Não pertencem a um sistema |
 | E1 | O cartão do OP também avisa "Contém violência e terror" | A licença pede aviso de conteúdo sensível |
 | E1 | O nome do OP chega às telas pela API e fica guardado no aparelho | Um lugar só para trocar, e funciona sem internet |
+| E2 | A ficha de cada sistema fica numa tabela própria (`personagem_dnd5e`, V35), ligada a `personagem` | Nenhuma coluna de um sistema vazia no outro. Ensaiada numa cópia: os 43 personagens e as outras 43 tabelas ficaram idênticos |
+| E2 | Quem muda um personagem primeiro segura a linha comum e só depois lê a ficha | Com duas tabelas, ler junto poderia trazer a ficha de antes da espera |
