@@ -158,6 +158,10 @@ As imagens usam contas e personagens inventados.
 
 O código do FlyRPG está sob a licença MIT: veja [LICENSE](LICENSE).
 
+### Imagens
+
+A licença MIT **não vale** para as três imagens da tela de escolha do sistema: a pintura do cartão do D&D está sob a GNU GPL v2 ou posterior, e as duas fotos, sob a CC BY 2.0. Autores, origens e licenças: [docs/creditos-das-imagens.md](docs/creditos-das-imagens.md).
+
 ### Conteúdo de jogo
 
 This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.

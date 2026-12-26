@@ -72,7 +72,7 @@ O sistema é usado sob uma licença de comunidade, gratuita, para conteúdo não
 | Avisar que há material gerado por IA | Junto do selo |
 | Avisar de conteúdo sensível | "Contém violência e terror", junto do selo |
 | Nenhum texto dos livros | Só contas, nomes gerais e descrições escritas aqui, do zero |
-| Nada de nomes próprios da história, logos ou identidade visual oficial | No portal o sistema se chama "OP"; os desenhos são do projeto |
+| Nada de nomes próprios da história, logos ou identidade visual oficial | No portal o sistema se chama "OP"; os desenhos são do projeto, e a foto do cartão tem [autor e licença](creditos-das-imagens.md) |
 
 O nome que aparece na tela fica num lugar só (`flyrpg.sistemas.nome-do-op`, em `application.yml`) e pode ser trocado por `FLYRPG_NOME_DO_OP` no `.env`, que não vai para o git. Sem a variável, aparece "OP".
 
