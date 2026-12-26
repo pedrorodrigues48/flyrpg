@@ -65,3 +65,21 @@ export async function novaMesa(api: APIRequestContext, nome = 'A Mina Perdida') 
 export async function novoAgente(api: APIRequestContext, dono: Pessoa, codigo: 'combatente' | 'especialista' | 'ocultista', nome = '') {
   return ((await certo(chamar(api, dono, 'POST', `/op/agentes/prontos/${codigo}`, { nome }))) as { id: number }).id
 }
+
+/** Uma mesa do OP: o mestre com uma ameaça num encontro pronto, e uma jogadora com agente. */
+export async function novaMesaDoOp(api: APIRequestContext) {
+  const mestre = await novaPessoa(api, 'Marina')
+  const jogador = await novaPessoa(api, 'Bia')
+  const agenteId = await novoAgente(api, jogador, 'combatente', 'Teresa')
+  const { id, codigoDeConvite } = (await certo(chamar(api, mestre, 'POST', '/campanhas', { nome: 'O Sanatório', sistema: 'OP' }))) as { id: number; codigoDeConvite: string }
+  await certo(chamar(api, jogador, 'POST', `/convites/${codigoDeConvite}`, { personagemId: agenteId }))
+  const dados = {
+    vd: 20, tamanho: 'MEDIO', tipo: 'CRIATURA', elemento: 'MORTE', defesa: 14, pv: 30, deslocamento: 9,
+    atributos: { agilidade: 2, forca: 1, intelecto: 0, presenca: 1, vigor: 2 }, pericias: {}, defesas: [], presenca: { dt: 99, dano: '1d4', nexImune: null },
+    acoes: [{ nome: 'Mão Fria', execucao: 'Padrão', ataque: { dados: 2, bonus: 5, margem: 20, multiplicador: 2, alcance: null }, dano: '1d8+2', tipoDeDano: 'MORTE', descricao: null }],
+    descricao: null,
+  }
+  const ameaca = (await certo(chamar(api, mestre, 'POST', '/conteudos?tipo=AMEACA', { nome: 'Vulto do Porão', fonte: '', dados, efeitos: [] }))) as { id: number }
+  await certo(chamar(api, mestre, 'POST', `/campanhas/${id}/encontros`, { nome: 'O corredor', criaturas: [{ codigo: null, monstroId: ameaca.id, quantidade: 1 }] }))
+  return { mestre, jogador, agenteId, campanhaId: id }
+}
