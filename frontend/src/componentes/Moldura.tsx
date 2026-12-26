@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link as LinkSimples, Outlet, useLocation } from 'react-router'
 import type { Sistema } from '../api/tipos'
+import { CompendioDoOp } from '../paginas/op/conteudo/CompendioDoOp'
 import { useSessao } from '../sessao/contexto'
 import { semSistema } from '../sistemas/endereco'
 import { Link, NavLink } from '../sistemas/navegacao'
@@ -71,7 +72,7 @@ export function Moldura({ sistema }: { sistema: Sistema }) {
             <IconeCampanhas className={estilo.icone} />
             Campanhas
           </NavLink>
-          {sistema === 'DND_5E' && <CompendioLateral classeDoIcone={estilo.icone} />}
+          {sistema === 'OP' ? <CompendioDoOp classeDoIcone={estilo.icone} /> : <CompendioLateral classeDoIcone={estilo.icone} />}
           <NavLink to="/ferramentas" className={classe}>
             <IconeFerramentas className={estilo.icone} />
             Ferramentas

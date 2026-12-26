@@ -1,14 +1,12 @@
 import { useState } from 'react'
-import { agentes, type ArmaDoAgente, type ItemDoAgente, type ItemNaFicha } from '../../api/op'
-import { ListaDeConteudo, type Entrada } from '../../componentes/conteudo/ListaDeConteudo'
+import { agentes, type ItemNaFicha } from '../../api/op'
 import { Passos } from '../../sistemas/op/Passos'
 import { NumeroEditavel } from '../personagem/NumeroEditavel'
 import { useDoAgente, type DoAgente } from './contexto'
-import { DetalheDaArma, DetalheDoItem } from './Detalhes'
+import { ListaDeEquipamento } from './conteudo/ListaDeEquipamento'
 import dossie from './Dossie.module.css'
-import { entradaDeArma, entradaDeItem } from './entradas'
 import estilo from './Mochila.module.css'
-import { armaEscrita, categoria, espacos, TIPOS_DE_ITEM } from './nomes'
+import { armaEscrita, categoria, espacos } from './nomes'
 
 export function Mochila() {
   const contexto = useDoAgente()
@@ -152,27 +150,16 @@ function LinhaDoItem({ linha: { item, tipo, descricao, arma, pedePericia }, cont
   )
 }
 
-const GRUPOS = Object.fromEntries(Object.values(TIPOS_DE_ITEM).map((g) => [g, g]))
-
 function PorNaMochila({ contexto: { agente, catalogo, mudar } }: Props) {
-  const [busca, setBusca] = useState('')
-  const [aberta, setAberta] = useState<string | null>(null)
   const [livre, setLivre] = useState({ nome: '', espacos: '1', categoria: '0' })
-  const entradas: Entrada<ArmaDoAgente | ItemDoAgente>[] = [...catalogo.armas.map(entradaDeArma), ...catalogo.itens.map(entradaDeItem)]
   return (
     <div className={estilo.por}>
-      <ListaDeConteudo
-        singular="item" entradas={entradas} busca={busca} aoBuscar={setBusca} exemplo="lanterna, pistola" grupos={GRUPOS} nomeDosGrupos="O quê"
-        aberta={aberta} aoAbrir={setAberta}
-        detalhe={(i) => (
-          <>
-            {'dano' in i ? <DetalheDaArma arma={i} catalogo={catalogo} /> : <DetalheDoItem item={i} />}
-            <div>
-              <button type="button" className="ds-botao ds-botao--pequeno" onClick={() => void mudar(() => agentes.porItem(agente.id, { codigo: i.codigo, quantidade: 1 }))}>
-                Pôr {i.nome} na mochila
-              </button>
-            </div>
-          </>
+      <ListaDeEquipamento
+        catalogo={catalogo}
+        acao={(i) => (
+          <button type="button" className="ds-botao ds-botao--pequeno" onClick={() => void mudar(() => agentes.porItem(agente.id, { codigo: i.codigo, quantidade: 1 }))}>
+            Pôr {i.nome} na mochila
+          </button>
         )}
       />
       <form

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { agentes, type AtributosDoOp, type ClasseDoOp, type PedidoDeAgente } from '../../api/op'
 import { Carregando } from '../../componentes/Carregando'
-import { ListaDeConteudo } from '../../componentes/conteudo/ListaDeConteudo'
 import { Erro } from '../../componentes/Erro'
 import { useNavigate } from '../../sistemas/navegacao'
 import { MarcaDaClasse } from '../../sistemas/op/Cracha'
@@ -9,12 +8,14 @@ import { Passos } from '../../sistemas/op/Passos'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import { useCabeAoLado } from '../../util/usarJanela'
 import estilo from './CriarAgente.module.css'
-import { DetalheDaArma, DetalheDaOrigem, DetalheDoItem, DetalheDoPoder, DetalheDoRitual } from './Detalhes'
-import { entradaDeArma, entradaDeItem, entradaDeOrigem, entradaDePoder, entradaDeRitual } from './entradas'
+import { ListaDeEquipamento } from './conteudo/ListaDeEquipamento'
+import { DetalheDaOrigem, DetalheDoPoder, DetalheDoRitual } from './Detalhes'
+import { entradaDeOrigem, entradaDePoder, entradaDeRitual } from './entradas'
 import { Escolher } from './Escolher'
 import { FichaEmBranco } from './FichaEmBranco'
 import { MarcarPericias } from './MarcarPericias'
-import { ATRIBUTOS_DO_OP, ELEMENTOS, nomeDaPericia, nomesDePericias, TIPOS_DE_ITEM } from './nomes'
+import { ATRIBUTOS_DO_OP, ELEMENTOS, nomeDaPericia, nomesDePericias } from './nomes'
+import { useCatalogoDoOp } from './usarCatalogo'
 
 const NOME_MAXIMO = 60
 const CONCEITO_MAXIMO = 200
@@ -25,14 +26,13 @@ const PARA_QUE: Record<keyof AtributosDoOp, string> = {
   intelecto: 'investigar, conhecimentos e mais perícias', presenca: 'pontos de Esforço, vontade, percepção e conversa',
   vigor: 'pontos de Vida e resistir ao corpo',
 }
-const GRUPOS_DE_ITEM = Object.fromEntries(Object.values(TIPOS_DE_ITEM).map((g) => [g, g]))
 
 type Passo = 'Conceito' | 'Atributos' | 'Origem' | 'Classe' | 'Perícias' | 'Rituais' | 'Equipamento' | 'Nome'
 
 /** Do conceito ao nome, com a ficha se preenchendo do lado. A API diz os números e confere tudo de novo ao criar. */
 export function CriarAgente() {
   const navegar = useNavigate()
-  const catalogo = useCarregar(agentes.catalogo, 'catalogo-do-op')
+  const catalogo = useCatalogoDoOp()
   const criacao = useAcao()
   const cabeAoLado = useCabeAoLado()
   const [lugar, setLugar] = useState<HTMLElement | null>(null)
@@ -150,13 +150,13 @@ export function CriarAgente() {
           {passo === 'Origem' && (
             <>
               <Escolher
-                titulo="Origem" singular="origem" itens={cat.origens} entrada={entradaDeOrigem(cat)} exemplo="médica, polícia"
+                titulo="Origem" tipo="ORIGEM" catalogo={cat} itens={cat.origens} entrada={entradaDeOrigem(cat)} exemplo="médica, polícia"
                 detalhe={(o) => <DetalheDaOrigem origem={o} catalogo={cat} />} aoLado={aoLado}
                 escolhidos={escolhas.origem ? [escolhas.origem] : []} mudar={([o]) => mudar({ origem: o, poderParanormal: undefined, ...semPericias })}
               />
               {previa?.pedePoderParanormal && (
                 <Escolher
-                  titulo="Poder paranormal da origem" singular="poder" itens={cat.poderes.filter((p) => p.tipo === 'PARANORMAL')} entrada={entradaDePoder}
+                  titulo="Poder paranormal da origem" tipo="PODER" catalogo={cat} padroes={{ tipo: 'PARANORMAL' }} itens={cat.poderes.filter((p) => p.tipo === 'PARANORMAL')} entrada={entradaDePoder}
                   detalhe={(p) => <DetalheDoPoder poder={p} />} grupos={ELEMENTOS} nomeDosGrupos="Elemento"
                   escolhidos={escolhas.poderParanormal ? [escolhas.poderParanormal] : []} mudar={([p]) => mudar({ poderParanormal: p })}
                 />
@@ -210,7 +210,7 @@ export function CriarAgente() {
 
           {passo === 'Rituais' && (
             <Escolher
-              titulo="Rituais" singular="ritual" itens={cat.rituais.filter((r) => r.circulo === 1)} entrada={entradaDeRitual} limite={previa?.rituais ?? 3}
+              titulo="Rituais" tipo="RITUAL" catalogo={cat} itens={cat.rituais.filter((r) => r.circulo === 1)} entrada={entradaDeRitual} limite={previa?.rituais ?? 3}
               detalhe={(r) => <DetalheDoRitual ritual={r} />} grupos={ELEMENTOS} nomeDosGrupos="Elemento" aoLado={aoLado}
               escolhidos={rituais} mudar={(r) => mudar({ rituais: r })}
             />
@@ -231,7 +231,17 @@ export function CriarAgente() {
                   ))}
                 </ul>
               )}
-              <ListaDeEquipamento catalogo={cat} leva={itens.map((i) => i.codigo)} por={(codigo) => mudarItem(codigo, (itens.find((i) => i.codigo === codigo)?.quantidade ?? 0) + 1)} />
+              <ListaDeEquipamento
+                catalogo={cat}
+                acao={({ codigo, nome }) => {
+                  const leva = itens.find((i) => i.codigo === codigo)?.quantidade ?? 0
+                  return (
+                    <button type="button" className="ds-botao ds-botao--pequeno" onClick={() => mudarItem(codigo, leva + 1)}>
+                      {leva > 0 ? `Mais um: ${nome}` : `Levar ${nome}`}
+                    </button>
+                  )
+                }}
+              />
               <p>Vestimentas e utensílios ajudam numa perícia: escolha qual depois, no inventário.</p>
             </>
           )}
@@ -280,28 +290,4 @@ function sobram(pontos: number) {
   if (pontos === 0) return 'Todos os pontos no lugar.'
   if (pontos < 0) return `Passou ${-pontos}.`
   return pontos === 1 ? 'Sobra 1 ponto.' : `Sobram ${pontos} pontos.`
-}
-
-function ListaDeEquipamento({ catalogo, leva, por }: { catalogo: Parameters<typeof FichaEmBranco>[0]['catalogo']; leva: string[]; por: (codigo: string) => void }) {
-  const [busca, setBusca] = useState('')
-  const [aberta, setAberta] = useState<string | null>(null)
-  return (
-    <ListaDeConteudo
-      singular="item" entradas={[...catalogo.armas.map(entradaDeArma), ...catalogo.itens.map(entradaDeItem)] as ReturnType<typeof entradaDeItem>[]}
-      busca={busca} aoBuscar={setBusca} exemplo="lanterna, pistola" grupos={GRUPOS_DE_ITEM} nomeDosGrupos="O quê" aberta={aberta} aoAbrir={setAberta}
-      detalhe={(item) => {
-        const arma = catalogo.armas.find((a) => a.codigo === item.codigo)
-        return (
-          <>
-            {arma ? <DetalheDaArma arma={arma} catalogo={catalogo} /> : <DetalheDoItem item={item} />}
-            <div>
-              <button type="button" className="ds-botao ds-botao--pequeno" onClick={() => por(item.codigo)}>
-                {leva.includes(item.codigo) ? `Mais um: ${item.nome}` : `Levar ${item.nome}`}
-              </button>
-            </div>
-          </>
-        )
-      }}
-    />
-  )
 }

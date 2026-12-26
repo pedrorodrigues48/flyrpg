@@ -1,8 +1,7 @@
-import { useCallback, useRef, useState, type Ref } from 'react'
-import { createPortal } from 'react-dom'
 import { compendio } from '../api/fly'
 import { useCarregar } from '../util/usarDados'
 import { Carregando } from './Carregando'
+import { CompendioNoMenu, type PropsDaLista } from './CompendioNoMenu'
 import { camposDoItem } from './conteudo/campos'
 import { DetalheDaMagia } from './conteudo/DetalheDaMagia'
 import { DetalheDaRaca, DetalheDoAntecedente } from './conteudo/DetalheDaOrigem'
@@ -18,8 +17,6 @@ import { camposDaRaca, camposDoAntecedente, entradaDeAntecedente, entradaDeRaca 
 import { camposDaSubclasseDe, entradaDeSubclasse } from './conteudo/subclasses'
 import { CAMPOS_DO_TALENTO, entradaDeTalento } from './conteudo/talentos'
 import { Erro } from './Erro'
-import { IconeCompendio } from './icones/Icones'
-import estilo from './PainelDoCompendio.module.css'
 
 const ABAS = [
   { aba: 'MAGIAS', nome: 'Magias' },
@@ -33,88 +30,16 @@ const ABAS = [
 
 type Aba = (typeof ABAS)[number]['aba']
 
-/** O botão do topo e o painel lateral: o jogador consulta o SRD sem sair da ficha. */
+/** Os tipos do D&D no compêndio do menu. */
 export function CompendioLateral({ classeDoIcone }: { classeDoIcone?: string }) {
-  const [aberto, setAberto] = useState(false)
-  const botao = useRef<HTMLButtonElement>(null)
-
-  return (
-    <>
-      <button
-        ref={botao}
-        type="button"
-        aria-expanded={aberto}
-        aria-controls="compendio-lateral"
-        onClick={() => setAberto((a) => !a)}
-      >
-        <IconeCompendio className={classeDoIcone} />
-        Compêndio
-      </button>
-      {aberto &&
-        createPortal(
-          <Painel
-            fechar={() => {
-              setAberto(false)
-              botao.current?.focus()
-            }}
-          />,
-          document.body,
-        )}
-    </>
-  )
-}
-
-function Painel({ fechar }: { fechar: () => void }) {
-  const [aba, setAba] = useState<Aba>('MAGIAS')
-  const [busca, setBusca] = useState('')
-  const jaFocou = useRef(false)
-
-  /** A busca só existe depois que a lista carrega: aí ela pega o foco, uma vez só. */
-  const campo = useCallback((input: HTMLInputElement | null) => {
-    if (input && !jaFocou.current) {
-      jaFocou.current = true
-      input.focus()
-    }
-  }, [])
-
-  return (
-    <aside
-      id="compendio-lateral"
-      className={`ds-folha ${estilo.painel}`}
-      aria-label="Compêndio"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') fechar()
-      }}
-    >
-      <div className={estilo.topo}>
-        <h2>Compêndio</h2>
-        <button type="button" className="botao-texto" onClick={fechar}>
-          Fechar
-        </button>
-      </div>
-
-      <div role="tablist" aria-label="O que buscar" className={estilo.abas}>
-        {ABAS.map((a) => (
-          <button key={a.aba} type="button" role="tab" aria-selected={a.aba === aba} onClick={() => setAba(a.aba)}>
-            {a.nome}
-          </button>
-        ))}
-      </div>
-
-      <div role="tabpanel" aria-label={ABAS.find((a) => a.aba === aba)!.nome} className={estilo.resultados}>
-        <DaAba key={aba} aba={aba} busca={busca} aoBuscar={setBusca} campoDeBusca={campo} />
-      </div>
-    </aside>
-  )
+  return <CompendioNoMenu abas={ABAS} classeDoIcone={classeDoIcone} Lista={DaAba} />
 }
 
 const CAMPOS_DA_MAGIA = camposDaMagia()
 const CAMPOS_DO_ITEM = camposDoItem('KG')
 
-type PropsDaAba = { busca: string; aoBuscar: (b: string) => void; campoDeBusca: Ref<HTMLInputElement> }
-
 /** Todos os tipos na mesma lista: buscar, criar, duplicar, editar e apagar funcionam igual. */
-function DaAba({ aba, ...comum }: PropsDaAba & { aba: Aba }) {
+function DaAba({ aba, ...comum }: PropsDaLista & { aba: Aba }) {
   switch (aba) {
     case 'MAGIAS':
       return (
@@ -159,7 +84,7 @@ async function opcoesDosFormularios() {
 }
 
 /** Os tipos cujo formulário precisa das listas de classes, idiomas e ferramentas. */
-function ComOpcoes({ aba, ...comum }: PropsDaAba & { aba: 'RACAS' | 'ANTECEDENTES' | 'SUBCLASSES' }) {
+function ComOpcoes({ aba, ...comum }: PropsDaLista & { aba: 'RACAS' | 'ANTECEDENTES' | 'SUBCLASSES' }) {
   const { dados, erro } = useCarregar(opcoesDosFormularios, 'opcoes-dos-formularios')
   if (!dados) return erro ? <Erro erro={erro} /> : <Carregando />
   if (aba === 'RACAS') {

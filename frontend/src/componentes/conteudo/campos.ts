@@ -1,9 +1,12 @@
 // O que cada tipo de conteúdo pergunta no formulário. A API confere tudo; aqui é só o que aparece.
+import type { ComponentType } from 'react'
 import type { Efeito, PedidoDeConteudo, PropriedadeDeArma, TipoDeEfeito, UnidadeDePeso } from '../../api/tipos'
 import { TODOS_OS_EFEITOS } from './efeitos'
 import { RARIDADES, TIPOS_DE_ARMADURA, TIPOS_MAGICOS } from './itens'
 import { QUEM_CONJURA } from './quemConjura'
 import { MOEDAS, PROPRIEDADES, TIPOS_DE_DANO } from '../../util/formato'
+
+export type PropsDoEditor = { rotulo: string; valor: string; aoMudar: (valor: string) => void }
 
 export type Campo = {
   /** Onde fica em "dados"; com ponto, dentro de um grupo ("atributos.forca") ou de uma lista ("rolagens.0.dados"). */
@@ -13,7 +16,9 @@ export type Campo = {
    * "habilidades", "defesas" e "caracteristicas" são listas, guardadas como JSON no valor; "magiasPorNivel" é um mapa em JSON; "grupo" é um sim ou não que cria o grupo inteiro;
    * "oculto" não aparece: só leva junto, ao duplicar ou editar, o que o formulário não pergunta. */
   tipo: 'texto' | 'numero' | 'selecao' | 'area' | 'marcas' | 'simNao' | 'efeitos' | 'habilidades' | 'defesas' | 'grupo' | 'oculto'
-    | 'caracteristicas' | 'magiasPorNivel'
+    | 'caracteristicas' | 'magiasPorNivel' | 'lista'
+  /** Quem desenha uma "lista" que só um sistema tem. O valor é a lista em JSON, como em "habilidades". */
+  editor?: ComponentType<PropsDoEditor>
   /** Vazio some do pedido. */
   opcional?: boolean
   /** Vazio leva junto o grupo em que o campo está: preço sem quantidade é item sem preço. */
@@ -186,7 +191,7 @@ export function rascunhoDe(campos: Campo[], existente: Existente, id: number | n
   }
 }
 
-const ehLista = (tipo: Campo['tipo']) => tipo === 'habilidades' || tipo === 'defesas' || tipo === 'caracteristicas'
+const ehLista = (tipo: Campo['tipo']) => tipo === 'habilidades' || tipo === 'defesas' || tipo === 'caracteristicas' || tipo === 'lista'
 /** Lista vazia é valor vazio, como nos outros campos. */
 export const emLista = (lista: unknown[]) => (lista.length === 0 ? '' : JSON.stringify(lista))
 export const daLista = <T,>(valor: string): T[] => (valor ? (JSON.parse(valor) as T[]) : [])

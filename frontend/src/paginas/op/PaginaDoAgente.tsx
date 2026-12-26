@@ -18,6 +18,7 @@ import { useFichaGuardada } from '../personagem/usarFichaGuardada'
 import { CabecalhoDoAgente } from './CabecalhoDoAgente'
 import type { DoAgente } from './contexto'
 import { Pistas } from './Pistas'
+import { useAoMudarCatalogo, useCatalogoDoOp } from './usarCatalogo'
 import estilo from './Dossie.module.css'
 
 /** O mestre aplica dano direto na ficha: o que resta precisa aparecer sem recarregar a página. */
@@ -42,7 +43,8 @@ function Pasta() {
   useDestinoDaRolagem(id)
   useFichaGuardada(id, guardarTudo)
   const agente = useCarregar(() => agentes.ver(id), `agente-${id}`)
-  const catalogo = useCarregar(agentes.catalogo, 'catalogo-do-op')
+  const catalogo = useCatalogoDoOp()
+  useAoMudarCatalogo(agente.recarregar)
   const [dadosAMais, mudarDadosAMais] = useState(0)
   const noDiario = /\/diario$/.test(useLocation().pathname)
   useBuscaDeReserva(agente.recarregar, SEGUNDOS_ENTRE_BUSCAS)

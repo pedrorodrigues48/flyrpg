@@ -1,5 +1,5 @@
 // Como o OP escreve as coisas na tela. Só apresentação: as contas vêm da API.
-import type { AtributoDoOp, AtributosDoOp, CatalogoDoOp, Elemento, FormaDoRitual, TesteDoOp, TipoDeItemDoOp, Treino } from '../../api/op'
+import type { Ameaca, AtributoDoOp, AtributosDoOp, CatalogoDoOp, Elemento, FormaDoRitual, TesteDoOp, TipoDeItemDoOp, Treino } from '../../api/op'
 
 /** Na ordem da ficha: a Agilidade no alto e o resto no sentido do relógio. */
 export const ATRIBUTOS_DO_OP: { codigo: AtributoDoOp; chave: keyof AtributosDoOp; nome: string; sigla: string }[] = [
@@ -19,6 +19,8 @@ export const TIPOS_DE_ITEM: Record<TipoDeItemDoOp | 'ARMA', string> = {
   ARMA: 'Armas', PROTECAO_LEVE: 'Proteções', PROTECAO_PESADA: 'Proteções', ESCUDO: 'Proteções', MUNICAO: 'Munição', ACESSORIO: 'Acessórios',
   EXPLOSIVO: 'Explosivos', OPERACIONAL: 'Itens operacionais', PARANORMAL: 'Itens paranormais',
 }
+
+export const TIPOS_DE_AMEACA: Record<Ameaca['tipo'], string> = { CRIATURA: 'Criatura', PESSOA: 'Pessoa', ANIMAL: 'Animal' }
 
 /** "3d20+5" */
 export function testeEscrito({ dados, bonus }: TesteDoOp) {
