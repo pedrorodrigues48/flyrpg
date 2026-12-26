@@ -10,8 +10,8 @@ Branch `feat/etapa-e`, saindo de `feat/visual`. Sem merge na `main` até o Pedro
 - [x] **E1 · Escolha do sistema e visual neutro.** Tema neutro, tela de escolha, endereços por sistema, menu e listas separadas, botão de sol e lua. O D&D fica com o tema de mapa. O OP aparece "em construção".
 - [x] **E2 · Separar o motor.** Mapa do que é comum e do que é de cada sistema, uma interface pequena, o D&D respondendo por ela. Nada muda para quem joga D&D.
 - [x] **E3 · Regras do OP.** Motor separado, um teste para cada regra e [op-regras.md](op-regras.md) completo.
-- [ ] **E4 · Agente.** Criar, ficha, inventário com carga, diário, retrato, subir de NEX com desfazer, três prontos, PDF, duplicar, exportar e importar.
-- [ ] **E5 · Dados.** Vários d20, fica o maior ou o menor; a tela mostra todos. O crítico segue a arma.
+- [x] **E4 · Agente.** Criar, ficha, inventário com carga, diário, retrato, subir de NEX com desfazer, três prontos, PDF, duplicar, exportar e importar.
+- [x] **E5 · Dados.** Vários d20, fica o maior ou o menor; a tela mostra todos. O crítico segue a arma.
 - [ ] **E6 · Conteúdo próprio, junto de cada coisa.** Origens, poderes, trilhas, rituais, armas, itens e ameaças. O OP sai de "em construção".
 - [ ] **E7 · Campanha.** Tudo o que a campanha tem, com as regras do OP. O que é só do D&D some.
 - [ ] **E8 · Visual e revisão.** O dossiê em todas as telas do OP, emblema por classe, os três visuais revisados, README e [como-testar.md](como-testar.md).
@@ -41,7 +41,7 @@ flowchart LR
         D2["regras/dnd5e, magias, loja, baú,<br/>descansos, orçamento de XP, tesouro"]
     end
     subgraph OP["OP"]
-        A1["agente<br/>origem, classe, NEX, PV, Sanidade, Esforço"]
+        A1["personagem_op<br/>origem, classe, NEX, PV, Sanidade, Esforço"]
         A2["regras/op, rituais, carga,<br/>patente, ameaças"]
     end
     Portal --> I
@@ -51,7 +51,7 @@ flowchart LR
 
 | Comum | De cada sistema |
 |---|---|
-| Dono, nome, sistema e data (`personagem`) | Tudo o que está na ficha (`personagem_dnd5e`, `agente`), numa tabela só dele: nenhuma coluna de um sobra vazia no outro |
+| Dono, nome, sistema e data (`personagem`) | Tudo o que está na ficha (`personagem_dnd5e`, `personagem_op`), numa tabela só dele: nenhuma coluna de um sobra vazia no outro |
 | Campanha, convite, papéis, "só personagem do mesmo sistema" | O que aparece no cartão de cada personagem |
 | Quem pode ver os números: o mestre e o dono. Os outros veem só a faixa | O que são esses números |
 | Mapa, conversa, handouts, wiki, sessões, agenda, calendário | Tamanho das ameaças no mapa |
@@ -93,3 +93,6 @@ Escolhidas pela mais simples e fácil de desfazer.
 | E3 | O que só uma fonte diz entrou mesmo assim, marcado "a conferir" em [op-regras.md](op-regras.md) | O jogo funciona hoje, e você sabe onde olhar no livro |
 | E3 | Afinidade, modificações de arma e rajada estão só escritas; o site ainda não calcula | As fontes não dão os detalhes |
 | E3 | A origem Patrocinador perdeu o nome de uma organização, e nomes da história ficaram de fora | A licença não deixa |
+| E4 | A ficha do agente é um documento só (JSON em `personagem_op`), com uma cópia de antes de cada passo de NEX | Desfazer vira só voltar à cópia, e nenhuma conta se repete |
+| E4 | No NEX 50% a pessoa escolhe entre um poder e o começo de outra trilha | As fontes são vagas; é o mais comum entre elas |
+| E5 | "Dados a mais na próxima" vale para uma rolagem e volta a zero | É como ajuda e penalidade do momento funcionam na mesa |
