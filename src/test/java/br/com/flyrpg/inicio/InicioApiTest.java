@@ -89,7 +89,7 @@ class InicioApiTest extends ApiTest {
         buscar("/api/inicio/sistemas", pedro)
                 .andExpect(jsonPath("$[0].sistema").value("DND_5E")).andExpect(jsonPath("$[0].nome").value("D&D 5e"))
                 .andExpect(jsonPath("$[0].personagens").value(1)).andExpect(jsonPath("$[0].campanhas").value(1))
-                .andExpect(jsonPath("$[1].sistema").value("OP")).andExpect(jsonPath("$[1].nome").value("OP"))
+                .andExpect(jsonPath("$[1].sistema").value("OP")).andExpect(jsonPath("$[1].nome").value("OP 1.3"))
                 .andExpect(jsonPath("$[1].personagens").value(0)).andExpect(jsonPath("$[1].campanhas").value(0));
         // A mestra tem a campanha, mas o personagem é do outro
         buscar("/api/inicio/sistemas", ana).andExpect(jsonPath("$[0].personagens").value(0))

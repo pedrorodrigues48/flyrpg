@@ -5,11 +5,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { guardarToken } from './api/cliente'
 import { App } from './App'
 import { ProvedorDeSessao } from './sessao/ProvedorDeSessao'
+import { guardarNomes } from './sistemas/nomes'
 import { apiFalsa, quando } from './testes/apiFalsa'
 
 const SISTEMAS = [
   { sistema: 'DND_5E', nome: 'D&D 5e', personagens: 3, campanhas: 1 },
-  { sistema: 'OP', nome: 'OP', personagens: 0, campanhas: 0 },
+  { sistema: 'OP', nome: 'OP 1.3', personagens: 0, campanhas: 0 },
 ]
 const EU = quando('GET', '/contas/eu', { corpo: { id: 1, nome: 'Caio', email: 'caio@exemplo.dev' } })
 
@@ -88,6 +89,14 @@ describe('a escolha do sistema', () => {
 })
 
 describe('os endereços', () => {
+  it('quem entra direto no OP troca o nome antigo guardado pelo novo', async () => {
+    guardarNomes([{ ...SISTEMAS[1]!, sistema: 'OP', nome: 'OP' }])
+    apiFalsa(EU, quando('GET', '/inicio/sistemas', { corpo: SISTEMAS }))
+    abrir('/op')
+    expect(await screen.findByRole('link', { name: 'OP 1.3: trocar de sistema' })).toBeInTheDocument()
+    expect(localStorage.getItem('flyrpg.sistemas')).toContain('OP 1.3')
+  })
+
   it.each([
     ['/personagens/7', '/dnd5e/personagens/7'],
     ['/personagens/7/diario', '/dnd5e/personagens/7/diario'],

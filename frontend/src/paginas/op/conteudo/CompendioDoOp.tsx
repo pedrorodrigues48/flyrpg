@@ -4,6 +4,7 @@ import { ImportarEExportar } from '../../../componentes/conteudo/ImportarEExport
 import { Erro } from '../../../componentes/Erro'
 import type { CatalogoDoOp } from '../../../api/op'
 import type { TipoDoOp } from '../../../api/tipos'
+import { useNomeDoSistema } from '../../../sistemas/nomes'
 import { DetalheDaAmeaca } from '../DetalheDaAmeaca'
 import { DetalheDaArma, DetalheDaOrigem, DetalheDaTrilha, DetalheDoItem, DetalheDoPoder, DetalheDoRitual } from '../Detalhes'
 import { entradaDeAmeaca, entradaDeArma, entradaDeItem, entradaDeOrigem, entradaDePoder, entradaDeRitual, entradaDeTrilha } from '../entradas'
@@ -33,6 +34,7 @@ function DaAba({ aba: tipo, ...comum }: PropsDaLista & { aba: TipoDoOp }) {
 }
 
 function Lista({ tipo, catalogo, ...comum }: PropsDaLista & { tipo: TipoDoOp; catalogo: CatalogoDoOp }) {
+  const nomeDoSistema = useNomeDoSistema('OP')
   switch (tipo) {
     case 'RITUAL':
       return (
@@ -79,7 +81,7 @@ function Lista({ tipo, catalogo, ...comum }: PropsDaLista & { tipo: TipoDoOp; ca
       return (
         <>
           {catalogo.ameacas.length === 0 && (
-            <p>O FlyRPG não traz ameaças prontas do OP. Crie as da sua história: elas ficam só com você e vão para o combate das suas campanhas.</p>
+            <p>O FlyRPG não traz ameaças prontas do {nomeDoSistema}. Crie as da sua história: elas ficam só com você e vão para o combate das suas campanhas.</p>
           )}
           <ListaDoOp
             {...comum} tipos={[tipo]} catalogo={catalogo} itens={catalogo.ameacas} entrada={entradaDeAmeaca}

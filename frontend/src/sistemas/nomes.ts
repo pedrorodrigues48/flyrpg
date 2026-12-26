@@ -1,8 +1,11 @@
-// Como cada sistema se chama na tela. O nome certo vem da API (GET /inicio/sistemas): o do OP pode ser trocado lá.
-import { useSyncExternalStore } from 'react'
+// Como cada sistema se chama na tela. O nome certo vem da API (GET /inicio/sistemas): o do OP pode ser trocado lá,
+// e a versão das regras já vem junto.
+import { useEffect, useSyncExternalStore } from 'react'
+import { inicio } from '../api/fly'
 import type { Sistema, SistemaNaEscolha } from '../api/tipos'
 
 const CHAVE = 'flyrpg.sistemas'
+/** Só até a API responder pela primeira vez neste aparelho. */
 const PADRAO: Record<Sistema, string> = { DND_5E: 'D&D 5e', OP: 'OP' }
 
 /** A linha de baixo do nome. */
@@ -29,6 +32,14 @@ export function guardarNomes(sistemas: SistemaNaEscolha[]) {
   nomes = novos
   localStorage.setItem(CHAVE, JSON.stringify(nomes))
   ouvintes.forEach((avisar) => avisar())
+}
+
+/** Para quem abre uma tela de dentro sem passar pela escolha: o nome guardado pode ser antigo. */
+export function useNomesEmDia() {
+  useEffect(() => {
+    // Sem internet, continua o que está guardado
+    inicio.sistemas().then(guardarNomes, () => undefined)
+  }, [])
 }
 
 export function useNomeDoSistema(sistema: Sistema) {

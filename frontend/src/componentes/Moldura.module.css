@@ -209,7 +209,7 @@
 
   /* Com a letra maior, o menu não pode espremer o nome do sistema nem o da pessoa */
   .menu :is(a, button) {
-    padding-inline: 6px;
+    padding-inline: 5px;
     font-size: min(1.125rem, 2.1vw);
   }
 
@@ -244,7 +244,8 @@
     align-content: center;
     min-height: 44px;
     padding-bottom: 2px;
-    font-size: 1.75rem;
+    /* Com a letra maior, sobra lugar para o nome do sistema e o da pessoa */
+    font-size: min(1.75rem, 7.2vw);
   }
 
   .menu {
