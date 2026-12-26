@@ -37,6 +37,22 @@ test('a noite e a letra maior continuam depois de recarregar', async ({ page, re
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('20px')
 })
 
+test('num tablet em pé, o topo mostra inteiros o sistema e a pessoa', async ({ page, request }) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await entrarComo(page, await novaPessoa(request, 'Marina'))
+  for (const letra of ['normal', 'maior']) {
+    await page.evaluate((l) => localStorage.setItem('flyrpg.aparencia', JSON.stringify({ letra: l })), letra)
+    for (const inicio of ['/dnd5e', '/op']) {
+      await page.goto(inicio)
+      const topo = page.getByRole('banner')
+      for (const nome of [topo.getByRole('link', { name: /trocar de sistema/ }), topo.getByText('Marina')]) {
+        await expect(nome).toBeVisible()
+        expect(await nome.evaluate((n) => n.scrollWidth - n.clientWidth), `${inicio}, letra ${letra}`).toBeLessThanOrEqual(0)
+      }
+    }
+  }
+})
+
 test.describe('no celular', () => {
   test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch })
 

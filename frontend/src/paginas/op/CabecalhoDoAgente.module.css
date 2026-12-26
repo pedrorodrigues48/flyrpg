@@ -43,7 +43,8 @@
 }
 
 .quem h1 {
-  font-size: min(2.375rem, 9vw);
+  font-size: min(2.375rem, 7.4vw);
+  hyphens: auto;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
