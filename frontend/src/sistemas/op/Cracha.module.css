@@ -1,0 +1,37 @@
+.cracha {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fundo {
+  fill: var(--op-foto);
+}
+
+.reguas {
+  stroke: var(--op-foto-escura);
+  stroke-width: 0.6;
+  opacity: 0.45;
+}
+
+.corpo {
+  fill: var(--op-foto-escura);
+}
+
+.cabelo {
+  fill: var(--op-foto-mais-escura);
+}
+
+.carimbo circle {
+  fill: var(--ds-folha-campo);
+  stroke: var(--ds-tinta);
+  stroke-width: 1.4;
+}
+
+.carimbo path {
+  fill: none;
+  stroke: var(--ds-tinta);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -10,7 +10,7 @@ function cores(tema: string, noite: boolean): Record<string, string> {
   const ler = (arquivo: string) => {
     const css = readFileSync(`src/styles/temas/${arquivo}.css`, 'utf8')
     const [dia, soDaNoite = ''] = css.split("[data-modo='escuro'] {")
-    const pares = (texto: string) => Object.fromEntries([...texto.matchAll(/--ds-([a-z0-9-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1]!, m[2]!]))
+    const pares = (texto: string) => Object.fromEntries([...texto.matchAll(/--(?:ds|op)-([a-z0-9-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1]!, m[2]!]))
     return { ...pares(dia!), ...(noite && pares(soDaNoite)) }
   }
   return { ...ler('flyrpg'), ...(tema !== 'flyrpg' && ler(tema)) }
@@ -63,13 +63,20 @@ const REGRAS = [
   ...pares(['mapa-traco', 'tinta'], ['mapa-terra', 'mapa-claro'], 4.5),
 ]
 
-describe.each(['flyrpg', 'dnd5e'])('contraste do tema %s', (tema) => {
+// Só do OP: a pasta, a etiqueta do NEX e as barras de Sanidade e Esforço
+const REGRAS_DO_OP = [
+  ...pares(['pasta-texto'], ['pasta', 'pasta-aba'], 4.5),
+  ...pares(['sobre-etiqueta'], ['etiqueta'], 4.5),
+  ...pares(['sanidade', 'esforco'], FOLHAS, 4.5),
+]
+
+describe.each(['flyrpg', 'dnd5e', 'op'])('contraste do tema %s', (tema) => {
   it.each([
     ['dia', false],
     ['noite', true],
   ])('de %s dá para ler tudo', (_nome, noite) => {
     const cor = cores(tema, noite)
-    const ruins = REGRAS.map((r) => ({ ...r, valor: contraste(cor[r.letra]!, cor[r.fundo]!) }))
+    const ruins = [...REGRAS, ...(tema === 'op' ? REGRAS_DO_OP : [])].map((r) => ({ ...r, valor: contraste(cor[r.letra]!, cor[r.fundo]!) }))
       .filter((r) => !(r.valor >= r.minimo))
       .map((r) => `${r.letra} em ${r.fundo}: ${r.valor.toFixed(2)} (mínimo ${r.minimo})`)
     expect(ruins).toEqual([])

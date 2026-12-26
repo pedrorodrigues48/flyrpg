@@ -9,17 +9,18 @@ import { pintarBarraDoNavegador } from './aparencia'
  * das partes do portal que não são de um sistema (a escolha, Minha conta, erros).
  * As cores e fontes de cada um estão em styles/temas/<tema>.css.
  */
-export type Tema = 'flyrpg' | 'dnd5e'
+export type Tema = 'flyrpg' | 'dnd5e' | 'op'
 
 export const TEMA_NEUTRO: Tema = 'flyrpg'
 
-const TEMA_DO_SISTEMA: Partial<Record<Sistema, Tema>> = {
+const TEMA_DO_SISTEMA: Record<Sistema, Tema> = {
   DND_5E: 'dnd5e',
+  OP: 'op',
 }
 
-/** O tema de um sistema; sem sistema (ou um que ainda não tem tema), o neutro. */
+/** O tema de um sistema; sem sistema, o neutro. */
 export function temaDoSistema(sistema: Sistema | undefined): Tema {
-  return (sistema && TEMA_DO_SISTEMA[sistema]) ?? TEMA_NEUTRO
+  return sistema ? TEMA_DO_SISTEMA[sistema] : TEMA_NEUTRO
 }
 
 /** O endereço diz o sistema, e o sistema diz o tema. Entrar e criar conta usam o do mapa: o desenho delas é ele. */

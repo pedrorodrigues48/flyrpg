@@ -1,0 +1,209 @@
+/*
+  O tema do OP: um dossiê sobre a mesa do investigador. A mesa é verde-tinta, com a luz do abajur;
+  em cima dela, uma pasta parda com abas e folhas datilografadas. O vermelho só aparece no perigo.
+  O dia é a mesma mesa, clara. O que não está aqui vem do neutro (flyrpg.css).
+  Os --op- só existem aqui: a pasta, a etiqueta e os recursos do agente. Só as telas do OP usam.
+*/
+:root[data-theme='op'] {
+  /* A mesa: o topo, o tampo e o que é escrito direto nele */
+  --ds-mesa-funda: #f4efe1;
+  --ds-mesa: #c9d6cb;
+  --ds-mesa-alta: #dbe4d9;
+  --ds-mesa-realce: #dfe0cb;
+  --ds-mesa-borda: #97aa9d;
+  --ds-mesa-texto: #1a231e;
+  --ds-mesa-texto-fraco: #3f4d45;
+  /* A luz: um clarão no alto da mesa */
+  --ds-mesa-curvas: radial-gradient(ellipse 75% 60% at 50% 12%, rgb(255 255 246 / 0.55), transparent 70%), linear-gradient(transparent 55%, rgb(60 92 76 / 0.22));
+
+  /* A folha datilografada */
+  --ds-papel: #ffffff;
+  --ds-folha-esquema: light;
+  --ds-folha: #f1ead9;
+  --ds-folha-campo: #fffdf5;
+  --ds-folha-realce: #e2d9c2;
+  --ds-tinta: #1c231e;
+  --ds-tinta-fraca: #54553f;
+  --ds-fio: #cbbf9f;
+  --ds-contorno: #857b5e;
+
+  /* A pasta parda */
+  --op-pasta: #cda975;
+  --op-pasta-aba: #b98f58;
+  --op-pasta-texto: #1f1b10;
+  --op-pasta-borda: #a37d48;
+  /* A foto presa com clipe e a silhueta de quem não tem uma */
+  --op-foto: #6f7f74;
+  --op-foto-escura: #2c3a33;
+  --op-foto-mais-escura: #1b2520;
+  --op-clipe: #6d777a;
+
+  /* O acento: verde-tinta no papel, ocre queimado na mesa */
+  --ds-acento: #234c3d;
+  --ds-acento-forte: #163428;
+  --ds-acento-claro: #6a3f02;
+  --ds-acento-mais-claro: #512f00;
+  --ds-acento-fundo: #ece2bd;
+  --ds-folha-acento-fundo: #d5dfca;
+  --ds-sobre-acento: #fffdf5;
+
+  --ds-mesa-botao: #234c3d;
+  --ds-mesa-botao-forte: #163428;
+  --ds-mesa-sobre-botao: #fffdf5;
+
+  --ds-perigo: #8f2417;
+  --ds-perigo-fundo: #f5d9cd;
+  --ds-pv-cheio: #1f5530;
+  --ds-pv-baixo: #6a3f02;
+  --ds-pv-critico: #8f2417;
+  --ds-pv-temporario: #33505a;
+  --ds-ouro: #6a3f02;
+  --ds-folha-perigo: #982a1b;
+  --ds-folha-perigo-fundo: #f3d6c9;
+  --ds-folha-pv-cheio: #2c6a3d;
+  --ds-folha-pv-baixo: #7c4a05;
+  --ds-folha-pv-critico: #982a1b;
+  --ds-folha-pv-temporario: #43616b;
+  --ds-folha-ouro: #764805;
+  /* Os outros dois recursos do agente */
+  --op-sanidade: #3f5196;
+  --op-esforco: #7f5304;
+  /* A etiqueta adesiva do NEX */
+  --op-etiqueta: #e8bf52;
+  --op-sobre-etiqueta: #221d0c;
+
+  /* O que é desenhado: a trilha, os avisos */
+  --ds-mapa-mar: #c9d6cb;
+  --ds-mapa-onda: #7f988a;
+  --ds-mapa-espuma: #1c231e;
+  --ds-mapa-terra: #f1ead9;
+  --ds-mapa-claro: #fffdf5;
+  --ds-mapa-sombra: #cda975;
+  --ds-mapa-traco: #1c231e;
+  --ds-mapa-escuro: #1c231e;
+  --ds-mapa-rio: #a9bdb0;
+  --ds-mapa-mata: #6f8f79;
+  --ds-mapa-mata-escura: #3f6350;
+  --ds-mapa-serpente: #4f7560;
+  --ds-mapa-serpente-escura: #355443;
+  --ds-mapa-vermelho: #8a5b06;
+  --ds-mapa-madeira: #a37d48;
+  --ds-mapa-luz: #e8bf52;
+
+  --ds-chao: #14191a;
+  --ds-chao-alto: #5c6a60;
+  --ds-chao-linha: #a9c2b2;
+  --ds-chao-texto: #fffdf5;
+
+  --ds-dado-mar: #234c3d;
+
+  /* O fecho do envelope: barbante e cartão, sem vermelho */
+  --ds-lacre: #5b4520;
+  --ds-lacre-forte: #402f13;
+  --ds-sobre-lacre: #fbf1d8;
+
+  /* Letras: máquina de escrever nos títulos, IBM Plex Sans no texto e nos números, à mão nas pistas */
+  --ds-fonte-titulo: 'Special Elite', 'Courier New', monospace;
+  --ds-fonte-dados: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --ds-fonte-marca: 'Alegreya', Georgia, serif;
+  --op-fonte-mao: 'Kalam', 'Segoe Print', cursive;
+  --ds-peso-titulo: 400;
+
+  /* Papel cortado não tem canto redondo, e a sombra é a da folha na mesa */
+  --ds-raio: 1px;
+  --ds-raio-caixa: 1px;
+  --ds-raio-painel: 0px;
+  --ds-traco: 1.25px;
+  --ds-borda-painel: #d9cfb8;
+  --ds-moldura: 0 1px 2px rgb(44 32 10 / 0.3), 0 5px 12px rgb(44 32 10 / 0.16);
+  --ds-moldura-baixo: var(--ds-moldura);
+  --ds-moldura-critico: var(--ds-moldura);
+  --ds-moldura-caido: var(--ds-moldura);
+  --ds-topo-linha: #b9ae93;
+  --ds-topo-sombra: none;
+  --ds-sombra: 0 12px 30px rgb(24 40 31 / 0.34);
+  --ds-sombra-faixa: 0 6px 14px rgb(24 40 31 / 0.22);
+  --ds-veu: rgb(18 30 24 / 0.6);
+  --ds-textura-folha: linear-gradient(rgb(120 96 48 / 0.05), transparent 30%, rgb(120 96 48 / 0.07));
+  --ds-textura-mesa: none;
+  --ds-rolagem: #7f988a;
+
+  --ds-icone-traco: 1.75;
+}
+
+/* A noite: o abajur aceso numa mesa verde-tinta. O papel escurece pouco: ainda é papel. */
+:root[data-theme='op'][data-modo='escuro'] {
+  color-scheme: dark;
+
+  --ds-mesa-funda: #141d19;
+  --ds-mesa: #1d2a24;
+  --ds-mesa-alta: #283830;
+  --ds-mesa-realce: #2f4138;
+  --ds-mesa-borda: #587063;
+  --ds-mesa-texto: #f1ebda;
+  --ds-mesa-texto-fraco: #bcc9bf;
+  --ds-mesa-curvas: radial-gradient(ellipse 60% 55% at 50% 8%, rgb(232 191 82 / 0.13), transparent 72%), linear-gradient(transparent 50%, rgb(6 12 9 / 0.5));
+
+  --ds-folha: #ddd4bd;
+  --ds-folha-campo: #ece4d1;
+  --ds-folha-realce: #cdc3a6;
+  --ds-tinta: #1a211c;
+  --ds-tinta-fraca: #47493a;
+  --ds-fio: #b5a985;
+  --ds-contorno: #746a4e;
+
+  --op-pasta: #b69160;
+  --op-pasta-aba: #a17a45;
+  --op-pasta-texto: #17140b;
+  --op-pasta-borda: #846234;
+  --op-foto: #63736a;
+  --op-clipe: #7d888b;
+
+  --ds-acento: #214838;
+  --ds-acento-forte: #142f24;
+  --ds-acento-claro: #e8bf52;
+  --ds-acento-mais-claro: #f3d684;
+  --ds-acento-fundo: #3b3d26;
+  --ds-folha-acento-fundo: #c3ceb5;
+  --ds-sobre-acento: #fbf5e4;
+
+  --ds-mesa-botao: #e8bf52;
+  --ds-mesa-botao-forte: #f3d684;
+  --ds-mesa-sobre-botao: #221d0c;
+
+  --ds-perigo: #f9b9a6;
+  --ds-perigo-fundo: #4b2c26;
+  --ds-pv-cheio: #9ed892;
+  --ds-pv-baixo: #f0b95a;
+  --ds-pv-critico: #f9b9a6;
+  --ds-pv-temporario: #bfd3d0;
+  --ds-ouro: #f0c860;
+  --ds-folha-perigo: #862417;
+  --ds-folha-perigo-fundo: #ebc6b3;
+  --ds-folha-pv-cheio: #235632;
+  --ds-folha-pv-baixo: #693e02;
+  --ds-folha-pv-critico: #862417;
+  --ds-folha-pv-temporario: #37525b;
+  --ds-folha-ouro: #633b02;
+  --op-sanidade: #384985;
+  --op-esforco: #714902;
+
+  --ds-mapa-mar: #1d2a24;
+  --ds-mapa-onda: #587063;
+  --ds-mapa-espuma: #f1ebda;
+  --ds-mapa-terra: #ddd4bd;
+  --ds-mapa-claro: #ece4d1;
+  --ds-mapa-sombra: #a17a45;
+  --ds-mapa-rio: #4b6556;
+
+  --ds-chao: #0c1210;
+  --ds-chao-linha: #6d8f7d;
+
+  --ds-borda-painel: #ddd4bd;
+  --ds-moldura: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 14px rgb(0 0 0 / 0.28);
+  --ds-topo-linha: #3c5045;
+  --ds-sombra: 0 12px 30px rgb(0 0 0 / 0.5);
+  --ds-sombra-faixa: 0 6px 14px rgb(0 0 0 / 0.36);
+  --ds-veu: rgb(6 12 9 / 0.72);
+  --ds-rolagem: #587063;
+}

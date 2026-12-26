@@ -1,0 +1,49 @@
+.passos {
+  display: grid;
+  grid-template-columns: 40px minmax(2.4em, auto) 40px;
+  align-items: center;
+  justify-content: start;
+  row-gap: var(--ds-1);
+}
+
+.rotulo {
+  grid-column: 1 / -1;
+  color: var(--ds-sup-fraco);
+  font: 700 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+}
+
+.passos button {
+  height: 40px;
+  border: 1px solid var(--ds-sup-contorno);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-campo);
+  color: var(--ds-sup-texto);
+  font: 700 1.25rem / 1 var(--ds-fonte-dados);
+  cursor: pointer;
+}
+
+.passos button:hover:not(:disabled) {
+  border-color: var(--ds-sup-texto);
+}
+
+.passos button:disabled {
+  color: var(--ds-sup-fraco);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.valor {
+  padding: 0 var(--ds-1);
+  font-size: 1.375rem;
+  text-align: center;
+}
+
+@media (pointer: coarse) {
+  .passos {
+    grid-template-columns: 44px minmax(2.4em, auto) 44px;
+  }
+
+  .passos button {
+    height: 44px;
+  }
+}
