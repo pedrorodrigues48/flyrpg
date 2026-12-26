@@ -1,0 +1,78 @@
+.pentagono {
+  --lado: 62px;
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+
+.pentagono[data-pequeno] {
+  --lado: 48px;
+  max-width: 240px;
+}
+
+.pentagono svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.borda,
+.raios {
+  fill: none;
+  stroke: var(--ds-sup-texto);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.raios {
+  stroke: var(--ds-sup-contorno);
+  stroke-width: 1;
+}
+
+.forma {
+  fill: color-mix(in srgb, var(--ds-sup-acento) 34%, transparent);
+  stroke: var(--ds-sup-acento);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.atributo {
+  position: absolute;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: var(--lado);
+  height: calc(var(--lado) * 0.94);
+  padding: 0;
+  border: var(--ds-traco) solid var(--ds-sup-texto);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-campo);
+  color: var(--ds-sup-texto);
+  translate: -50% -50%;
+}
+
+.atributo :global(.ds-numero) {
+  font-size: 1.75rem;
+}
+
+.atributo abbr {
+  font: 400 var(--ds-tam-mini) / 1 var(--ds-fonte-titulo);
+  text-decoration: none;
+}
+
+[data-pequeno] .atributo :global(.ds-numero) {
+  font-size: 1.25rem;
+}
+
+button.atributo {
+  cursor: pointer;
+}
+
+button.atributo:hover {
+  background: var(--ds-sup-acento-fundo);
+}

@@ -1,0 +1,54 @@
+.janela {
+  width: min(680px, calc(100vw - 24px));
+}
+
+.partes {
+  display: grid;
+  gap: var(--ds-4);
+  min-width: 0;
+}
+
+.ou {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-1) var(--ds-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ou legend {
+  margin-bottom: var(--ds-1);
+  font-weight: 700;
+}
+
+.ou label {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ds-2);
+}
+
+.mudou {
+  margin: 0;
+}
+
+.mudou > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-4);
+  padding: var(--ds-2) 0;
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.mudou dd {
+  margin: 0;
+}

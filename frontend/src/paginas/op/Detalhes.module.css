@@ -1,0 +1,15 @@
+.fatos {
+  display: grid;
+  gap: var(--ds-2);
+  margin: 0;
+}
+
+.fatos dt {
+  color: var(--ds-sup-fraco);
+  font: 700 var(--ds-tam-pequeno) / 1.4 var(--ds-fonte-dados);
+}
+
+.fatos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
