@@ -1,7 +1,5 @@
 package br.com.flyrpg.combate;
 
-import br.com.flyrpg.bestiario.BestiarioService;
-import br.com.flyrpg.bestiario.dto.MonstroDto;
 import br.com.flyrpg.campanha.CampanhaService;
 import br.com.flyrpg.campanha.Membro;
 import br.com.flyrpg.combate.HistoricoDoCombate.Linha;
@@ -11,38 +9,33 @@ import br.com.flyrpg.combate.dto.DesfeitoDto;
 import br.com.flyrpg.combate.dto.LinhaDoRegistroDto;
 import br.com.flyrpg.combate.dto.PedidoDeCombate;
 import br.com.flyrpg.combate.dto.PedidoDeCombatente;
+import br.com.flyrpg.combate.dto.PedidoDeIniciativa;
 import br.com.flyrpg.combate.dto.PedidoDeMonstroNoCombate;
 import br.com.flyrpg.comum.EventoDaMesa;
 import br.com.flyrpg.comum.NaoEncontradoException;
-import br.com.flyrpg.condicao.EstadoService;
-import br.com.flyrpg.dados.FonteAleatoria;
-import br.com.flyrpg.dados.Modo;
-import br.com.flyrpg.dados.RolagemService;
 import br.com.flyrpg.encontro.EncontroService;
+import br.com.flyrpg.encontro.Inimigos;
+import br.com.flyrpg.encontro.Inimigos.Inimigo;
 import br.com.flyrpg.personagem.Personagem;
-import br.com.flyrpg.personagem.PersonagemDnd5e;
-import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.personagem.Personagens;
+import br.com.flyrpg.sistema.PorSistema;
 import br.com.flyrpg.sistema.SistemaDeRpg;
 import br.com.flyrpg.sistema.Sistemas;
+import br.com.flyrpg.regras.DuracaoDasCondicoes;
 import br.com.flyrpg.regras.FaixaDePv;
 import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.Turnos;
-import br.com.flyrpg.regras.dnd5e.Condicao;
-import br.com.flyrpg.regras.dnd5e.Condicoes;
-import br.com.flyrpg.regras.dnd5e.Dano;
-import br.com.flyrpg.regras.dnd5e.DuracaoDasCondicoes;
-import br.com.flyrpg.regras.dnd5e.Modificadores;
-import br.com.flyrpg.regras.dnd5e.Monstro;
 import br.com.flyrpg.regras.Turnos.Participante;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
@@ -59,34 +52,24 @@ public class CombateService {
     private final CombatenteRepository combatentes;
     private final CampanhaService campanhas;
     private final EncontroService encontros;
-    private final BestiarioService bestiario;
-    private final Personagens todos;
-    private final PersonagemService personagens;
+    private final Personagens personagens;
     private final Sistemas sistemas;
-    private final FonteAleatoria fonte;
+    private final PorSistema<RegrasDoCombate> regras;
     private final ApplicationEventPublisher eventos;
     private final HistoricoDoCombate historico;
-    private final EstadoService estados;
-    private final RolagemService rolagens;
 
     public CombateService(CombateRepository combates, CombatenteRepository combatentes, CampanhaService campanhas,
-                          EncontroService encontros, BestiarioService bestiario, Personagens todos,
-                          PersonagemService personagens, Sistemas sistemas,
-                          FonteAleatoria fonte, ApplicationEventPublisher eventos, HistoricoDoCombate historico,
-                          EstadoService estados, RolagemService rolagens) {
-        this.historico = historico;
-        this.estados = estados;
-        this.rolagens = rolagens;
+                          EncontroService encontros, Personagens personagens, Sistemas sistemas,
+                          List<RegrasDoCombate> regras, ApplicationEventPublisher eventos, HistoricoDoCombate historico) {
         this.combates = combates;
         this.combatentes = combatentes;
         this.campanhas = campanhas;
         this.encontros = encontros;
-        this.bestiario = bestiario;
-        this.todos = todos;
         this.personagens = personagens;
         this.sistemas = sistemas;
-        this.fonte = fonte;
+        this.regras = new PorSistema<>(regras);
         this.eventos = eventos;
+        this.historico = historico;
     }
 
     @Transactional(readOnly = true)
@@ -101,11 +84,11 @@ public class CombateService {
         if (combates.findByCampanhaId(campanhaId).isPresent()) {
             throw new RegraVioladaException(List.of("Já existe um combate nesta campanha: encerre-o antes de começar outro"));
         }
-        List<MonstroDto> monstros = pedido.encontroId() == null
-                ? List.of() : encontros.monstrosDoEncontro(campanhaId, pedido.encontroId());
+        List<Inimigo> inimigos = pedido.encontroId() == null
+                ? List.of() : encontros.inimigosDoEncontro(campanhaId, pedido.encontroId());
         Combate combate = combates.save(new Combate(campanhaId));
         historico.comecar(combate);
-        adicionarMonstros(combate, monstros);
+        adicionarInimigos(combate, inimigos);
         if (pedido.incluirGrupo()) {
             for (Personagem p : campanhas.personagensDaMesa(campanhaId)) {
                 int bonus = sistemas.de(p).iniciativa(p);
@@ -119,10 +102,10 @@ public class CombateService {
     public CombateDto adicionarMonstros(long campanhaId, long usuarioId, PedidoDeMonstroNoCombate pedido) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
         Combate combate = paraMudar(campanhaId);
-        MonstroDto monstro = bestiario.monstro(campanhaId, usuarioId, pedido.codigo(), pedido.monstroId());
+        Inimigo inimigo = encontros.daqui(campanhaId).daMesa(campanhaId, usuarioId, pedido.codigo(), pedido.monstroId());
         historico.fazer(combate, () -> {
-            adicionarMonstros(combate, Collections.nCopies(pedido.quantidade(), monstro));
-            return Linha.paraTodos("Entrou no combate: " + (pedido.quantidade() > 1 ? pedido.quantidade() + "× " : "") + monstro.nome());
+            adicionarInimigos(combate, Collections.nCopies(pedido.quantidade(), inimigo));
+            return Linha.paraTodos("Entrou no combate: " + (pedido.quantidade() > 1 ? pedido.quantidade() + "× " : "") + inimigo.nome());
         });
         return avisar(combate, eu);
     }
@@ -132,13 +115,17 @@ public class CombateService {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
         Combate combate = paraMudar(campanhaId);
         Combatente c = combatente(combate, combatenteId);
-        Condicoes condicoes = pedido.condicoes() == null || !c.ehMonstro() ? null
-                : new Condicoes(pedido.condicoes().stream().map(CombateService::condicao).collect(Collectors.toSet()), 0);
-        historico.fazer(combate, () -> mudancas(c, pedido, condicoes));
+        RegrasDoCombate daqui = regras(combate);
+        Set<String> condicoes = pedido.condicoes() == null || !c.ehMonstro() ? null : new HashSet<>(pedido.condicoes());
+        if (condicoes != null) {
+            condicoes.forEach(daqui::nomeDaCondicao); // recusa a que não existe
+        }
+        historico.fazer(combate, () -> mudancas(c, pedido, condicoes, daqui));
         return avisar(combate, eu);
     }
 
-    private static Linha mudancas(Combatente c, PedidoDeCombatente pedido, Condicoes condicoes) {
+    private static Linha mudancas(Combatente c, PedidoDeCombatente pedido, Set<String> condicoes,
+                                  RegrasDoCombate daqui) {
         List<String> doMestre = new ArrayList<>();
         List<String> daMesa = new ArrayList<>();
         if (pedido.iniciativa() != null && !pedido.iniciativa().equals(c.getIniciativa())) {
@@ -154,11 +141,11 @@ public class CombateService {
                 daMesa.add("caiu");
             }
         }
-        if (condicoes != null && !condicoes.marcadas().equals(c.condicoes().marcadas())) {
-            c.definirCondicoes(condicoes);
-            c.definir(c.duracoes().soDe(condicoes.marcadas()));
-            String nomes = condicoes.marcadas().isEmpty() ? "sem condições"
-                    : condicoes.marcadas().stream().map(Condicao::nome).sorted().collect(Collectors.joining(", "));
+        if (condicoes != null && !condicoes.equals(c.condicoes())) {
+            c.definirCondicoes(condicoes, daqui.naoAge(condicoes));
+            c.definir(c.duracoes().soDe(condicoes));
+            String nomes = condicoes.isEmpty() ? "sem condições"
+                    : condicoes.stream().map(daqui::nomeDaCondicao).sorted().collect(Collectors.joining(", "));
             doMestre.add(nomes);
             daMesa.add(nomes);
         }
@@ -177,12 +164,14 @@ public class CombateService {
     /** O mestre dá uma condição a quem está no combate, com prazo ou não. A do personagem vai para a ficha dele. */
     @Transactional
     public CombateDto darCondicao(long campanhaId, long combatenteId, String codigo, long usuarioId, Integer rodadas) {
-        return comCondicao(campanhaId, combatenteId, usuarioId, codigo, (c, condicao) -> {
-            c.definir(c.duracoes().com(condicao, rodadas));
+        return comCondicao(campanhaId, combatenteId, usuarioId, codigo, (c, daqui) -> {
+            Set<String> tinha = condicoesDe(c);
+            String ficou = daqui.vira(tinha, codigo);
+            c.definir(c.duracoes().com(codigo, null).com(ficou, rodadas));
             String mantinha = c.getConcentracao();
-            String perdeu = trocarCondicoes(c, atuais -> atuais.aplicar(condicao));
+            String perdeu = trocarCondicoes(c, daqui, atuais -> daqui.receber(atuais, codigo));
             String prazo = rodadas == null ? "" : rodadas == 1 ? ", por 1 rodada" : ", por " + rodadas + " rodadas";
-            String texto = c.getNome() + ": " + condicao.nome() + prazo + semMagia(perdeu);
+            String texto = c.getNome() + ": " + daqui.nomeDaCondicao(ficou) + prazo + semMagia(perdeu);
             boolean monstroPerdeu = mantinha != null && c.getConcentracao() == null; // isso a mesa não sabe
             return new Linha(monstroPerdeu ? texto + semMagia(mantinha) : texto, texto);
         });
@@ -190,44 +179,64 @@ public class CombateService {
 
     @Transactional
     public CombateDto tirarCondicao(long campanhaId, long combatenteId, String codigo, long usuarioId) {
-        return comCondicao(campanhaId, combatenteId, usuarioId, codigo, (c, condicao) -> {
-            c.definir(c.duracoes().com(condicao, null));
-            trocarCondicoes(c, atuais -> atuais.remover(condicao));
-            return Linha.paraTodos(c.getNome() + ": " + condicao.nome() + " acabou");
+        return comCondicao(campanhaId, combatenteId, usuarioId, codigo, (c, daqui) -> {
+            c.definir(c.duracoes().com(codigo, null));
+            trocarCondicoes(c, daqui, atuais -> sem(atuais, List.of(codigo)));
+            return Linha.paraTodos(c.getNome() + ": " + daqui.nomeDaCondicao(codigo) + " acabou");
         });
     }
 
     private CombateDto comCondicao(long campanhaId, long combatenteId, long usuarioId, String codigo,
-                                   BiFunction<Combatente, Condicao, Linha> acao) {
+                                   BiFunction<Combatente, RegrasDoCombate, Linha> acao) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
         Combate combate = paraMudar(campanhaId);
         Combatente c = combatente(combate, combatenteId);
-        Condicao condicao = condicao(codigo);
-        historico.fazer(combate, () -> acao.apply(c, condicao));
+        RegrasDoCombate daqui = regras(combate);
+        daqui.nomeDaCondicao(codigo); // recusa a que não existe
+        historico.fazer(combate, () -> acao.apply(c, daqui));
         return avisar(combate, eu);
     }
 
+    private static Set<String> sem(Set<String> atuais, List<String> quais) {
+        Set<String> ficam = new HashSet<>(atuais);
+        quais.forEach(ficam::remove);
+        return ficam;
+    }
+
+    private Set<String> condicoesDe(Combatente c) {
+        return c.ehMonstro() ? c.condicoes() : marcadas(personagem(c));
+    }
+
+    private Set<String> marcadas(Personagem personagem) {
+        return sistemas.de(personagem).condicoes(personagem).stream().map(SistemaDeRpg.CondicaoMarcada::codigo)
+                .filter(Objects::nonNull).collect(Collectors.toSet());
+    }
+
     /** @return a magia que o personagem parou de manter, ou null; a do monstro só o mestre sabe */
-    private String trocarCondicoes(Combatente c, UnaryOperator<Condicoes> mudanca) {
+    private String trocarCondicoes(Combatente c, RegrasDoCombate daqui, UnaryOperator<Set<String>> mudanca) {
         if (c.ehMonstro()) {
-            c.definirCondicoes(mudanca.apply(c.condicoes()));
+            Set<String> novas = mudanca.apply(c.condicoes());
+            c.definirCondicoes(novas, daqui.naoAge(novas));
             return null;
         }
-        return estados.mudarCondicoesNaMesa(personagem(c), mudanca);
+        return daqui.mudarCondicoes(personagem(c), mudanca);
+    }
+
+    private RegrasDoCombate regras(Combate combate) {
+        return regras.de(campanhas.sistemaDa(combate.getCampanhaId()));
     }
 
     static String semMagia(String magia) {
         return magia == null ? "" : ". Perdeu a concentração em " + magia;
     }
 
-    PersonagemDnd5e personagem(Combatente c) {
+    public Personagem personagem(Combatente c) {
         return personagemSeHouver(c)
                 .orElseThrow(() -> new NaoEncontradoException("O personagem " + c.getNome() + " não existe mais"));
     }
 
-    private Optional<PersonagemDnd5e> personagemSeHouver(Combatente c) {
-        return todos.porIds(c.getPersonagemId() == null ? List.of() : List.of(c.getPersonagemId())).stream().findFirst()
-                .map(PersonagemDnd5e::de);
+    public Optional<Personagem> personagemSeHouver(Combatente c) {
+        return personagens.porIds(c.getPersonagemId() == null ? List.of() : List.of(c.getPersonagemId())).stream().findFirst();
     }
 
     @Transactional
@@ -249,14 +258,17 @@ public class CombateService {
         return avisar(combate, eu);
     }
 
-    /** Rola 1d20 mais o modificador para quem ainda não tem iniciativa. */
+    /** Rola para quem ainda não tem iniciativa. */
     @Transactional
     public CombateDto rolarIniciativa(long campanhaId, long usuarioId) {
         Membro eu = campanhas.doMestre(campanhaId, usuarioId);
         Combate combate = paraMudar(campanhaId);
         historico.fazer(combate, () -> {
             List<Combatente> semIniciativa = noCombate(combate).stream().filter(c -> c.getIniciativa() == null).toList();
-            semIniciativa.forEach(c -> c.definirIniciativa(fonte.rolar(20) + c.getModificador()));
+            RegrasDoCombate daqui = regras(combate);
+            for (Combatente c : semIniciativa) {
+                c.definirIniciativa(daqui.rolarIniciativa(c, personagemSeHouver(c).orElse(null)));
+            }
             return semIniciativa.isEmpty() ? null : Linha.paraTodos("Iniciativa: " + semIniciativa.stream()
                     .map(c -> c.getNome() + " " + c.getIniciativa()).collect(Collectors.joining(", ")));
         });
@@ -270,9 +282,10 @@ public class CombateService {
     /** Quem está no combate, para desenhar no mapa. Quem chama confere que a pessoa é da mesa. */
     @Transactional(readOnly = true)
     public List<NoMapa> paraOMapa(long campanhaId) {
+        Inimigos daqui = encontros.daqui(campanhaId);
         return combates.findByCampanhaId(campanhaId).map(combate -> noCombate(combate).stream()
                 .map(c -> new NoMapa(c.getId(), c.getPersonagemId(), c.getNome(),
-                        c.getConteudoId() == null ? 1 : Monstro.casasDe(bestiario.monstroEmUso(c.getConteudoId()).tamanho()),
+                        c.getConteudoId() == null ? 1 : daqui.emUso(null, c.getConteudoId()).casas(),
                         c.ehMonstro() ? FaixaDePv.deMonstro(c.getPvAtual(), c.getPvMaximo()) : null,
                         c.getId().equals(combate.getTurnoAtualId())))
                 .toList()).orElse(List.of());
@@ -280,25 +293,20 @@ public class CombateService {
 
     /** O jogador rola a do próprio personagem. A rolagem aparece para a mesa. */
     @Transactional
-    public CombateDto rolarMinhaIniciativa(long campanhaId, long usuarioId, Modo modo) {
+    public CombateDto rolarMinhaIniciativa(long campanhaId, long usuarioId, PedidoDeIniciativa pedido) {
         Membro eu = campanhas.membroDe(campanhaId, usuarioId);
         Combate combate = paraMudar(campanhaId);
-        Map<Long, PersonagemDnd5e> meus = personagens.paraMudar(noCombate(combate).stream().map(Combatente::getPersonagemId)
+        Map<Long, Personagem> meus = personagens.paraMudar(noCombate(combate).stream().map(Combatente::getPersonagemId)
                         .filter(Objects::nonNull).toList()).stream().filter(p -> p.ehDe(usuarioId))
-                .collect(Collectors.toMap(PersonagemDnd5e::getId, Function.identity()));
+                .collect(Collectors.toMap(Personagem::getId, Function.identity()));
         Combatente c = noCombate(combate).stream().filter(x -> x.getPersonagemId() != null && meus.containsKey(x.getPersonagemId()))
                 .findFirst().orElseThrow(() -> new NaoEncontradoException("Você não tem personagem neste combate"));
         if (c.getIniciativa() != null) {
             throw new RegraVioladaException(List.of("A iniciativa de " + c.getNome() + " já saiu: " + c.getIniciativa()));
         }
-        PersonagemDnd5e personagem = meus.get(c.getPersonagemId());
-        // Regra: a iniciativa é um teste de Destreza, então as condições pesam nela
-        Modo dasCondicoes = personagem.getCondicoes().modoDeTeste();
-        Modo comTudo = Condicoes.combinar(modo == Modo.VANTAGEM || dasCondicoes == Modo.VANTAGEM,
-                modo == Modo.DESVANTAGEM || dasCondicoes == Modo.DESVANTAGEM);
-        int bonus = personagens.calcularFicha(personagem).iniciativa();
+        Personagem personagem = meus.get(c.getPersonagemId());
         historico.fazer(combate, () -> {
-            c.definirIniciativa(rolagens.rolar(usuarioId, personagem.getId(), "Iniciativa", Dano.somar("1d20", bonus), comTudo).total());
+            c.definirIniciativa(regras(combate).rolarIniciativaDoDono(personagem, usuarioId, pedido));
             return Linha.paraTodos(personagem.getNome() + " rolou a iniciativa: " + c.getIniciativa());
         });
         return avisar(combate, eu);
@@ -344,58 +352,54 @@ public class CombateService {
      */
     private String passar(Combate combate) {
         int rodadaDeAntes = combate.getRodada();
+        RegrasDoCombate daqui = regras(combate);
         List<Combatente> todos = noCombate(combate);
         String acabaram = todos.stream().filter(c -> c.getId().equals(combate.getTurnoAtualId())).findFirst()
-                .map(this::acabarOTurno).orElse("");
+                .map(c -> acabarOTurno(c, daqui)).orElse("");
         List<Participante> participantes = todos.stream()
                 .map(c -> new Participante(c.getId(), c.getIniciativa(), c.ativo())).toList();
         Turnos.Vez vez = Turnos.proxima(participantes, combate.getTurnoAtualId(), combate.getRodada());
         combate.passarAVez(vez.participanteId(), vez.rodada());
         String daVez = todos.stream().filter(c -> c.getId().equals(vez.participanteId())).findFirst()
-                .map(c -> "Vez de " + c.getNome()).orElse("Ninguém com iniciativa para jogar");
+                .map(c -> "Vez de " + c.getNome() + comecarOTurno(c, daqui)).orElse("Ninguém com iniciativa para jogar");
         return acabaram + (vez.rodada() > rodadaDeAntes ? "Rodada " + vez.rodada() + ". " : "") + daVez;
     }
 
-    private String acabarOTurno(Combatente c) {
-        PersonagemDnd5e personagem = c.ehMonstro() ? null
-                : personagemSeHouver(c).orElse(null);
+    /** O que acontece sozinho no começo da vez, para pôr junto do nome. */
+    private String comecarOTurno(Combatente c, RegrasDoCombate daqui) {
+        return personagemSeHouver(c).map(daqui::comecarTurno).map(texto -> ". " + texto).orElse("");
+    }
+
+    private String acabarOTurno(Combatente c, RegrasDoCombate daqui) {
+        Personagem personagem = c.ehMonstro() ? null : personagemSeHouver(c).orElse(null);
         if (personagem == null && !c.ehMonstro()) { // apagado no meio do combate
             return "";
         }
-        Condicoes atuais = personagem == null ? c.condicoes() : personagem.getCondicoes();
-        DuracaoDasCondicoes.FimDoTurno fim = c.duracoes().soDe(atuais.marcadas()).fimDoTurno();
+        DuracaoDasCondicoes.FimDoTurno fim = c.duracoes().soDe(condicoesDe(c)).fimDoTurno();
         c.definir(fim.restam());
-        // Quem está a 0 PV continua inconsciente, com ou sem o prazo da magia
-        List<Condicao> acabaram = fim.acabaram().stream()
-                .filter(x -> x != Condicao.INCONSCIENTE || personagem == null || !personagem.getPontosDeVida().caido()).toList();
+        List<String> acabaram = fim.acabaram().stream()
+                .filter(x -> personagem == null || !daqui.continua(personagem, x)).toList();
         if (acabaram.isEmpty()) {
             return "";
         }
-        trocarCondicoes(c, condicoes -> {
-            for (Condicao condicao : acabaram) {
-                condicoes = condicoes.remover(condicao);
-            }
-            return condicoes;
-        });
-        return c.getNome() + ": " + acabaram.stream().map(Condicao::nome).collect(Collectors.joining(", ")) + " acabou. ";
+        trocarCondicoes(c, daqui, atuais -> sem(atuais, acabaram));
+        return c.getNome() + ": " + acabaram.stream().map(daqui::nomeDaCondicao).collect(Collectors.joining(", ")) + " acabou. ";
     }
 
-    private List<Combatente> noCombate(Combate combate) {
+    public List<Combatente> noCombate(Combate combate) {
         return combatentes.findByCombateIdAndForaFalseOrderByIdAsc(combate.getId());
     }
 
-    private void adicionarMonstros(Combate combate, List<MonstroDto> monstros) {
+    private void adicionarInimigos(Combate combate, List<Inimigo> inimigos) {
         List<Combatente> existentes = combatentes.findByCombateIdOrderByIdAsc(combate.getId());
-        Map<String, Long> contagem = monstros.stream().collect(Collectors.groupingBy(MonstroDto::nome, Collectors.counting()));
+        Map<String, Long> contagem = inimigos.stream().collect(Collectors.groupingBy(Inimigo::nome, Collectors.counting()));
         Map<String, Integer> jaNumerados = existentes.stream().filter(Combatente::ehMonstro)
                 .collect(Collectors.toMap(c -> semNumero(c.getNome()), c -> 1, Integer::sum));
-        for (MonstroDto m : monstros) {
-            int antes = jaNumerados.merge(m.nome(), 1, Integer::sum) - 1;
-            boolean varios = contagem.get(m.nome()) > 1 || antes > 0;
-            String nome = varios ? m.nome() + " " + (antes + 1) : m.nome();
-            int modificador = Modificadores.de(m.atributos().destreza());
-            combatentes.save(Combatente.monstro(combate.getId(), m.conteudoId(), nome, modificador, m.pv(),
-                    m.classeDeArmadura()));
+        for (Inimigo i : inimigos) {
+            int antes = jaNumerados.merge(i.nome(), 1, Integer::sum) - 1;
+            boolean varios = contagem.get(i.nome()) > 1 || antes > 0;
+            String nome = varios ? i.nome() + " " + (antes + 1) : i.nome();
+            combatentes.save(Combatente.monstro(combate.getId(), i.conteudoId(), nome, i.modificador(), i.pv(), i.defesa()));
         }
     }
 
@@ -404,11 +408,11 @@ public class CombateService {
     }
 
     /** Para ler. Quem muda alguma coisa no combate usa {@link #paraMudar}. */
-    Combate doCampanha(long campanhaId) {
+    public Combate doCampanha(long campanhaId) {
         return combates.findByCampanhaId(campanhaId).orElseThrow(CombateService::semCombate);
     }
 
-    Combate paraMudar(long campanhaId) {
+    public Combate paraMudar(long campanhaId) {
         return combates.paraMudar(campanhaId).orElseThrow(CombateService::semCombate);
     }
 
@@ -416,47 +420,40 @@ public class CombateService {
         return new NaoEncontradoException("Não há combate em andamento nesta campanha");
     }
 
-    Combatente combatente(Combate combate, long id) {
+    public Combatente combatente(Combate combate, long id) {
         return combatentes.findByIdAndCombateIdAndForaFalse(id, combate.getId())
                 .orElseThrow(() -> new NaoEncontradoException("Essa pessoa não está no combate"));
     }
 
-    private static Condicao condicao(String codigo) {
-        try {
-            return Condicao.valueOf(codigo);
-        } catch (IllegalArgumentException e) {
-            throw new RegraVioladaException(List.of("Condição desconhecida: " + codigo));
-        }
-    }
-
-    CombateDto avisar(Combate combate, Membro eu) {
+    public CombateDto avisar(Combate combate, Membro eu) {
         eventos.publishEvent(EventoDaMesa.de(combate.getCampanhaId(), "combate"));
         return mostrar(combate, eu);
     }
 
     private CombateDto mostrar(Combate combate, Membro eu) {
         List<Combatente> todos = noCombate(combate);
-        Map<Long, PersonagemDnd5e> personagensDaMesa = this.todos.porIds(todos.stream()
+        RegrasDoCombate daqui = regras(combate);
+        Map<Long, Personagem> personagensDaMesa = personagens.porIds(todos.stream()
                         .map(Combatente::getPersonagemId).filter(Objects::nonNull).toList()).stream()
-                .map(PersonagemDnd5e::de).collect(Collectors.toMap(PersonagemDnd5e::getId, Function.identity()));
+                .collect(Collectors.toMap(Personagem::getId, Function.identity()));
         Map<Long, Combatente> porId = todos.stream().collect(Collectors.toMap(Combatente::getId, Function.identity()));
 
         List<CombatenteDto> ordem = Turnos.ordenar(todos.stream()
                         .map(c -> new Participante(c.getId(), c.getIniciativa(), c.ativo())).toList()).stream()
                 .map(p -> porId.get(p.id()))
-                .map(c -> combatenteDto(c, personagensDaMesa.get(c.getPersonagemId()), eu))
+                .map(c -> combatenteDto(c, personagensDaMesa.get(c.getPersonagemId()), eu, daqui))
                 .toList();
         return new CombateDto(true, combate.getRodada(), combate.getTurnoAtualId(), ordem);
     }
 
-    private CombatenteDto combatenteDto(Combatente c, PersonagemDnd5e personagem, Membro eu) {
+    private CombatenteDto combatenteDto(Combatente c, Personagem personagem, Membro eu, RegrasDoCombate daqui) {
         boolean mestre = eu.ehMestre();
         if (c.ehMonstro()) {
-            List<String> codigos = c.getCondicoes().isBlank() ? List.of() : Arrays.asList(c.getCondicoes().split(","));
+            List<String> codigos = List.copyOf(new TreeSet<>(c.condicoes()));
             return new CombatenteDto(c.getId(), c.getNome(), "MONSTRO", null, mestre && c.getConteudoId() != null, c.getIniciativa(),
                     mestre ? c.getPvAtual() : null, mestre ? c.getPvMaximo() : null,
                     FaixaDePv.deMonstro(c.getPvAtual(), c.getPvMaximo()), mestre ? c.getClasseDeArmadura() : null,
-                    codigos.stream().map(k -> Condicao.valueOf(k).nome()).toList(), codigos, rodadas(c, codigos),
+                    codigos.stream().map(daqui::nomeDaCondicao).toList(), codigos, rodadas(c, codigos),
                     mestre ? c.getConcentracao() : null, false);
         }
         if (personagem == null) { // o personagem foi apagado: sobra só o nome
@@ -472,11 +469,11 @@ public class CombateService {
                 veOsNumeros ? vida.atual() : null, veOsNumeros ? vida.maximo() : null, vida.faixa(),
                 mestre ? sistema.defesa(personagem) : null,
                 condicoes.stream().map(SistemaDeRpg.CondicaoMarcada::nome).toList(),
-                codigos, rodadas(c, codigos), estados.concentracaoDe(personagem), personagem.ehDe(eu.getUsuarioId()));
+                codigos, rodadas(c, codigos), daqui.concentracaoDe(personagem), personagem.ehDe(eu.getUsuarioId()));
     }
 
     private static List<Integer> rodadas(Combatente c, List<String> codigos) {
-        return codigos.stream().map(k -> c.duracoes().rodadas().get(Condicao.valueOf(k))).toList();
+        return codigos.stream().map(k -> c.duracoes().rodadas().get(k)).toList();
     }
 
     /** Quantas rodadas teve o combate destas horas, se houve um. Só o último fica registrado. */

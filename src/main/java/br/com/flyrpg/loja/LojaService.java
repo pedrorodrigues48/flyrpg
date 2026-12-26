@@ -23,6 +23,7 @@ import br.com.flyrpg.regras.dnd5e.ItemNoInventario;
 import br.com.flyrpg.regras.dnd5e.Preco;
 import br.com.flyrpg.regras.dnd5e.Revenda;
 import br.com.flyrpg.tesouro.TesouroService;
+import br.com.flyrpg.regras.Sistema;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -62,7 +63,7 @@ public class LojaService {
     /** O jogador só recebe as lojas abertas. */
     @Transactional(readOnly = true)
     public LojasDto ver(long campanhaId, long usuarioId) {
-        Membro eu = campanhas.membroDe(campanhaId, usuarioId);
+        Membro eu = campanhas.membroDe(campanhaId, usuarioId, Sistema.DND_5E);
         List<Loja> visiveis = lojas.findByCampanhaIdOrderByNomeAscIdAsc(campanhaId).stream()
                 .filter(l -> eu.ehMestre() || l.isAberta()).toList();
         List<ItemDaLoja> aVenda = prateleiras.findByLojaIdInOrderByNomeAscIdAsc(visiveis.stream().map(Loja::getId).toList());
@@ -84,7 +85,7 @@ public class LojaService {
 
     @Transactional
     public LojasDto criar(long campanhaId, long usuarioId, PedidoDeLoja pedido) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         lojas.save(new Loja(campanhaId, pedido));
         return avisar(campanhaId, usuarioId);
     }
@@ -196,7 +197,7 @@ public class LojaService {
     }
 
     private Loja doMestre(long campanhaId, long lojaId, long usuarioId) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         return lojas.paraMudar(lojaId, campanhaId).orElseThrow(LojaService::naoEncontrada);
     }
 

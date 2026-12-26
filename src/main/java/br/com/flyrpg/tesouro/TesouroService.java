@@ -13,6 +13,7 @@ import br.com.flyrpg.tesouro.dto.EntregaDto;
 import br.com.flyrpg.tesouro.dto.PedidoDeRecompensa;
 import br.com.flyrpg.tesouro.dto.PedidoDeTesouro;
 import br.com.flyrpg.tesouro.dto.RecompensaDto;
+import br.com.flyrpg.regras.Sistema;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -49,14 +50,14 @@ public class TesouroService {
     /** O registro da mesa: qualquer participante lê. */
     @Transactional(readOnly = true)
     public List<EntregaDto> listar(long campanhaId, long usuarioId) {
-        campanhas.membroDe(campanhaId, usuarioId);
+        campanhas.membroDe(campanhaId, usuarioId, Sistema.DND_5E);
         return entregas.findTop50ByCampanhaIdOrderByIdDesc(campanhaId).stream().map(EntregaDto::de).toList();
     }
 
     /** Tudo ou nada: se uma entrega falhar (item que não existe, membro sem personagem), nenhuma vale. */
     @Transactional
     public List<EntregaDto> entregar(long campanhaId, long usuarioId, PedidoDeTesouro pedido) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         List<Membro> daMesa = campanhas.membrosDaMesa(campanhaId);
         List<EntregaDto> feitas = new ArrayList<>();
         Map<Long, PersonagemDnd5e> porMembro = personagensDe(daMesa, pedido.entregas().stream().map(PedidoDeTesouro.Entrega::membroId).toList());
@@ -78,7 +79,7 @@ public class TesouroService {
     /** XP e inspiração para o grupo. Quem avança por marcos recebe a inspiração e fica sem o XP, com um aviso. */
     @Transactional
     public RecompensaDto recompensar(long campanhaId, long usuarioId, PedidoDeRecompensa pedido) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         if (pedido.xp() == 0 && !pedido.inspiracao()) {
             throw new RegraVioladaException(List.of("Escolha quanto XP dar, ou marque inspiração"));
         }

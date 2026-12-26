@@ -12,6 +12,7 @@ import br.com.flyrpg.regras.dnd5e.Inventario;
 import br.com.flyrpg.regras.dnd5e.ItemNoInventario;
 import br.com.flyrpg.tesouro.dto.BauDto;
 import br.com.flyrpg.tesouro.dto.PedidoDoBau;
+import br.com.flyrpg.regras.Sistema;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,7 @@ public class BauService {
 
     @Transactional(readOnly = true)
     public BauDto ver(long campanhaId, long usuarioId) {
-        campanhas.membroDe(campanhaId, usuarioId);
+        campanhas.membroDe(campanhaId, usuarioId, Sistema.DND_5E);
         Bolsa moedas = baus.findById(campanhaId).map(Bau::getMoedas).orElse(Bolsa.VAZIA);
         BauDto.Comigo comigo = campanhas.meuPersonagem(campanhaId, usuarioId).map(PersonagemDnd5e::de).map(p -> {
             Inventario inventario = inventarios.doPersonagem(p);
@@ -56,7 +57,7 @@ public class BauService {
     /** O mestre põe um tesouro no baú, do catálogo. */
     @Transactional
     public BauDto colocar(long campanhaId, long usuarioId, PedidoDoBau pedido) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         Bau bau = abrir(campanhaId, pedido);
         List<String> partes = new ArrayList<>();
         for (PedidoDeItem p : pedido.itens()) {
@@ -105,7 +106,7 @@ public class BauService {
     /** O mestre tira do jogo: o baú foi roubado, ou ele pôs errado. */
     @Transactional
     public BauDto tirar(long campanhaId, long usuarioId, PedidoDoBau pedido) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         Bau bau = abrir(campanhaId, pedido);
         List<String> partes = new ArrayList<>();
         for (PedidoDeItem p : pedido.itens()) {
@@ -119,7 +120,7 @@ public class BauService {
     /** As moedas em partes iguais para os personagens da mesa. O que não divide certo continua no baú. */
     @Transactional
     public BauDto dividir(long campanhaId, long usuarioId) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         List<PersonagemDnd5e> grupo = campanhas.personagensDaMesaParaMudar(campanhaId).stream()
                 .map(PersonagemDnd5e::de).toList();
         if (grupo.isEmpty()) {

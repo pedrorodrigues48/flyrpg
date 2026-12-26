@@ -9,6 +9,7 @@ import br.com.flyrpg.conteudo.ConteudoService;
 import br.com.flyrpg.conteudo.TipoDeConteudo;
 import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Monstro;
+import br.com.flyrpg.regras.Sistema;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,14 +36,14 @@ public class BestiarioService {
 
     @Transactional(readOnly = true)
     public List<MonstroDto> listar(long campanhaId, long usuarioId) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         return conteudos.naMaoDoMestre(campanhaId, usuarioId, TipoDeConteudo.MONSTRO).stream()
                 .map(c -> mostrar(c, usuarioId)).toList();
     }
 
     @Transactional
     public MonstroDto criar(long campanhaId, long usuarioId, PedidoDeMonstro pedido) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         Conteudo conteudo = conteudos.guardar(usuarioId, TipoDeConteudo.MONSTRO, pedido.paraConteudo());
         conteudos.liberarAprovado(conteudo, campanhaId);
         return mostrar(conteudo, usuarioId);
@@ -50,14 +51,14 @@ public class BestiarioService {
 
     @Transactional
     public MonstroDto editar(long campanhaId, long monstroId, long usuarioId, PedidoDeMonstro pedido) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         daMesa(campanhaId, usuarioId, monstroId);
         return mostrar(conteudos.reescrever(monstroId, usuarioId, pedido.paraConteudo()), usuarioId);
     }
 
     @Transactional
     public void apagar(long campanhaId, long monstroId, long usuarioId) {
-        campanhas.doMestre(campanhaId, usuarioId);
+        campanhas.doMestre(campanhaId, usuarioId, Sistema.DND_5E);
         daMesa(campanhaId, usuarioId, monstroId);
         conteudos.apagar(monstroId, usuarioId);
     }

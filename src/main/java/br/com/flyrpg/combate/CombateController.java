@@ -70,8 +70,9 @@ public class CombateController {
 
     /** O jogador rola a do próprio personagem. */
     @PostMapping("/minha-iniciativa")
-    public CombateDto rolarMinhaIniciativa(UsuarioLogado eu, @PathVariable long campanhaId, @RequestBody PedidoDeIniciativa pedido) {
-        return combate.rolarMinhaIniciativa(campanhaId, eu.id(), pedido.modo());
+    public CombateDto rolarMinhaIniciativa(UsuarioLogado eu, @PathVariable long campanhaId,
+                                           @Valid @RequestBody PedidoDeIniciativa pedido) {
+        return combate.rolarMinhaIniciativa(campanhaId, eu.id(), pedido);
     }
 
     /** O que aconteceu, do mais novo para o mais antigo. Continua aqui depois que o combate acaba, até o próximo. */

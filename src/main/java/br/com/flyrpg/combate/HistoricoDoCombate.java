@@ -3,11 +3,10 @@ package br.com.flyrpg.combate;
 import br.com.flyrpg.combate.RetratoDoCombate.DoCombatente;
 import br.com.flyrpg.combate.RetratoDoCombate.DoPersonagem;
 import br.com.flyrpg.combate.dto.LinhaDoRegistroDto;
-import br.com.flyrpg.condicao.EstadoService;
-import br.com.flyrpg.condicao.RetratoDoEstado;
-import br.com.flyrpg.personagem.PersonagemDnd5e;
-import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.Personagens;
 import br.com.flyrpg.regras.RegraVioladaException;
+import br.com.flyrpg.sistema.PorSistema;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +21,7 @@ import org.springframework.stereotype.Component;
 
 /** O registro do combate: cada ação deixa uma linha e um retrato de como estava, para poder desfazer. */
 @Component
-class HistoricoDoCombate {
+public class HistoricoDoCombate {
 
     private static final int LINHAS = 100;
 
@@ -31,9 +30,9 @@ class HistoricoDoCombate {
      *
      * @param daMesa o mesmo, sem os números que só o mestre vê; null quando a mesa não deve saber
      */
-    record Linha(String doMestre, String daMesa) {
+    public record Linha(String doMestre, String daMesa) {
 
-        static Linha paraTodos(String texto) {
+        public static Linha paraTodos(String texto) {
             return new Linha(texto, texto);
         }
 
@@ -44,15 +43,15 @@ class HistoricoDoCombate {
 
     private final RegistroDoCombateRepository registros;
     private final CombatenteRepository combatentes;
-    private final PersonagemService personagens;
-    private final EstadoService estados;
+    private final Personagens personagens;
+    private final PorSistema<RegrasDoCombate> regras;
 
     HistoricoDoCombate(RegistroDoCombateRepository registros, CombatenteRepository combatentes,
-                       PersonagemService personagens, EstadoService estados) {
+                       Personagens personagens, List<RegrasDoCombate> regras) {
         this.registros = registros;
         this.combatentes = combatentes;
         this.personagens = personagens;
-        this.estados = estados;
+        this.regras = new PorSistema<>(regras);
     }
 
     /** O registro do combate anterior some: fica só o do último. */
@@ -67,19 +66,19 @@ class HistoricoDoCombate {
     }
 
     /** Faz a ação e guarda como estava antes dela. Se ela devolver null, nada mudou e não vira linha. */
-    void fazer(Combate combate, Supplier<Linha> acao) {
+    public void fazer(Combate combate, Supplier<Linha> acao) {
         int rodada = combate.getRodada();
         Long turno = combate.getTurnoAtualId();
         List<DoCombatente> antes = todos(combate).stream().map(HistoricoDoCombate::retratar).toList();
-        List<PersonagemDnd5e> grupo = personagensDe(combate);
-        Map<Long, RetratoDoEstado> estadoAntes = grupo.stream().collect(Collectors.toMap(PersonagemDnd5e::getId, estados::retratar));
+        List<Personagem> grupo = personagensDe(combate);
+        Map<Long, Map<String, Object>> estadoAntes = grupo.stream().collect(Collectors.toMap(Personagem::getId, this::retratar));
 
         Linha linha = acao.get();
         if (linha == null) {
             return;
         }
         List<DoPersonagem> mudaram = grupo.stream()
-                .map(p -> new DoPersonagem(p.getId(), p.getNome(), estadoAntes.get(p.getId()), estados.retratar(p)))
+                .map(p -> new DoPersonagem(p.getId(), p.getNome(), estadoAntes.get(p.getId()), retratar(p)))
                 .filter(p -> !p.antes().equals(p.depois())).toList();
         registros.save(new RegistroDoCombate(combate, linha.doMestre(), linha.daMesa(),
                 new RetratoDoCombate(rodada, turno, antes, mudaram)));
@@ -106,11 +105,11 @@ class HistoricoDoCombate {
             }
         }
         List<String> avisos = new ArrayList<>();
-        Map<Long, PersonagemDnd5e> grupo = personagensDe(combate).stream()
-                .collect(Collectors.toMap(PersonagemDnd5e::getId, Function.identity()));
+        Map<Long, Personagem> grupo = personagensDe(combate).stream()
+                .collect(Collectors.toMap(Personagem::getId, Function.identity()));
         for (DoPersonagem mudou : antes.personagens()) {
-            PersonagemDnd5e personagem = grupo.get(mudou.id());
-            if (personagem != null && !estados.voltarA(personagem, mudou.depois(), mudou.antes())) {
+            Personagem personagem = grupo.get(mudou.id());
+            if (personagem != null && !regras.de(personagem.getSistema()).voltarA(personagem, mudou.depois(), mudou.antes())) {
                 avisos.add(personagem.getNome() + " mudou a ficha depois disso: acerte o PV e as condições nela");
             }
         }
@@ -136,8 +135,12 @@ class HistoricoDoCombate {
         return combatentes.findByCombateIdOrderByIdAsc(combate.getId());
     }
 
-    private List<PersonagemDnd5e> personagensDe(Combate combate) {
+    private List<Personagem> personagensDe(Combate combate) {
         return personagens.paraMudar(todos(combate).stream().map(Combatente::getPersonagemId).filter(Objects::nonNull).toList());
+    }
+
+    private Map<String, Object> retratar(Personagem personagem) {
+        return regras.de(personagem.getSistema()).retratar(personagem);
     }
 
     private static DoCombatente retratar(Combatente c) {
