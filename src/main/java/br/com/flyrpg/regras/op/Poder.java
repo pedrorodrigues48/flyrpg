@@ -26,6 +26,19 @@ public record Poder(String codigo, String nome, Tipo tipo, List<String> de, Stri
         return tipo == Tipo.CLASSE && (de.isEmpty() || de.contains(classe.name()));
     }
 
+    /** O que se escolhe junto com o poder. */
+    public enum Escolha { ELEMENTO, RITUAL, PERICIAS }
+
+    /** O que este pede para escolher; null se nada. */
+    public Escolha pede() {
+        return switch (codigo) {
+            case "resistir-a-elemento", "especialista-em-elemento", "mestre-em-elemento" -> Escolha.ELEMENTO;
+            case "ritual-predileto" -> Escolha.RITUAL;
+            case TREINAMENTO_EM_PERICIA -> Escolha.PERICIAS;
+            default -> null;
+        };
+    }
+
     /** Os que podem ser escolhidos mais de uma vez. */
     public boolean repete() {
         return List.of(TRANSCENDER, TREINAMENTO_EM_PERICIA, APRENDER_RITUAL, "resistir-a-elemento",

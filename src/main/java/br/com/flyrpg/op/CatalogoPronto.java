@@ -55,6 +55,7 @@ public final class CatalogoPronto implements Livro {
         return List.copyOf(origens.values());
     }
 
+    @Override
     public Collection<Poder> poderes() {
         return List.copyOf(poderes.values());
     }

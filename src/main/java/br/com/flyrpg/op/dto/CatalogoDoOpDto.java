@@ -11,7 +11,7 @@ import java.util.List;
 
 /** Tudo o que as telas do OP escolhem e consultam, numa resposta só: cabe guardado para usar sem internet. */
 public record CatalogoDoOpDto(List<ClasseDoOpDto> classes, List<PericiaDoOpDto> pericias, List<CondicaoDoOpDto> condicoes,
-                              List<PatenteDoOpDto> patentes, List<TipoDeEfeitoDoOpDto> efeitos,
+                              List<PatenteDoOpDto> patentes, List<OpcaoDoOpDto> proficiencias, List<TipoDeEfeitoDoOpDto> efeitos,
                               Collection<OrigemDoAgente> origens, Collection<Poder> poderes, Collection<Trilha> trilhas,
                               Collection<Ritual> rituais, Collection<ArmaDoAgente> armas, Collection<ItemDoAgente> itens) {
 
@@ -26,7 +26,10 @@ public record CatalogoDoOpDto(List<ClasseDoOpDto> classes, List<PericiaDoOpDto> 
     public record CondicaoDoOpDto(String codigo, String nome, String descricao) {
     }
 
-    public record PatenteDoOpDto(String nome, int prestigio, String credito, List<Integer> porCategoria) {
+    public record OpcaoDoOpDto(String codigo, String nome) {
+    }
+
+    public record PatenteDoOpDto(String codigo, String nome, int prestigio, String credito, List<Integer> porCategoria) {
     }
 
     /** Um tipo de efeito que quem cria conteúdo pode usar. */

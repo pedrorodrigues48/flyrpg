@@ -282,6 +282,11 @@ public class AgenteService {
         return mostrar(personagem);
     }
 
+    @Transactional(readOnly = true)
+    public SubidaDeNex.Opcoes opcoesDoNex(long id, long usuarioId) {
+        return SubidaDeNex.opcoes(doDono(id, usuarioId).getFicha(), estante.para(usuarioId));
+    }
+
     /** Volta as escolhas do último passo. Os itens, o prestígio e as condições ficam como estão agora. */
     @Transactional
     public AgenteDto desfazerNex(long id, long usuarioId) {

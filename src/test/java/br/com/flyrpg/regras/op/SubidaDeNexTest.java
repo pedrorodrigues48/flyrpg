@@ -146,6 +146,32 @@ class SubidaDeNexTest {
         assertThat(Requisito.oQueFalta("coisa que só o mestre sabe", soLuta, LIVRO)).isEmpty();
     }
 
+    @Test
+    void asOpcoesDizemOQueFaltaEmCadaPoder() {
+        Agente agente = UmAgente.de(Classe.COMBATENTE).nex(10).trilha("guerreiro").pronto();
+        SubidaDeNex.Opcoes opcoes = SubidaDeNex.opcoes(agente, LIVRO);
+        assertThat(opcoes.poderes().get("golpe-pesado").falta()).isEmpty();
+        assertThat(opcoes.poderes().get("combate-defensivo").falta()).containsExactly("Intelecto 2");
+        assertThat(opcoes.poderes().get("golpe-de-sorte").falta()).containsExactly("um poder de Energia");
+        assertThat(opcoes.poderes().get("treinamento-em-pericia").pede()).isEqualTo(Poder.Escolha.PERICIAS);
+        assertThat(opcoes.poderes()).doesNotContainKey("hacker");
+        assertThat(opcoes.circulo()).isEqualTo(1);
+        // No 35% quem é treinado já chega a veterano; antes, só as destreinadas sobem
+        assertThat(opcoes.periciasQueSobem()).noneMatch(p -> agente.treinoEm(p) == Treino.TREINADO);
+        assertThat(SubidaDeNex.opcoes(UmAgente.de(Classe.COMBATENTE).nex(30).trilha("guerreiro").pronto(), LIVRO).periciasQueSobem())
+                .hasSize(Pericia.values().length);
+    }
+
+    @Test
+    void oPoderDeElementoPedeUmElemento() {
+        Agente agente = UmAgente.de(Classe.OCULTISTA).nex(10).trilha("graduado").pronto();
+        String novo = ritual(1, 0);
+        assertThatThrownBy(() -> subir(agente, new Pedido(null, "especialista-em-elemento", null, null, null, null, null, List.of(novo))))
+                .hasMessageContaining("pede um elemento");
+        assertThat(subir(agente, new Pedido(null, "especialista-em-elemento", null, "MORTE", null, null, null, List.of(novo)))
+                .poderes()).extracting(Agente.PoderEscolhido::escolha).containsExactly("MORTE");
+    }
+
     private static Agente subir(Agente agente, Pedido pedido) {
         return SubidaDeNex.subir(agente, pedido, LIVRO);
     }

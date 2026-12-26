@@ -4,7 +4,9 @@ import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.op.Agente.PoderEscolhido;
 import br.com.flyrpg.regras.op.Nex.Ganho;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,7 +37,40 @@ public final class SubidaDeNex {
                           boolean podeAumentarAtributo) {
     }
 
+    /**
+     * O que dá para escolher no próximo passo.
+     *
+     * @param poderes        cada poder da classe ou paranormal, com o que falta para poder escolher (vazio: pode)
+     * @param periciasQueSobem as que ainda têm grau para subir neste NEX
+     * @param circulo        o maior círculo dos rituais que aprende
+     */
+    public record Opcoes(Map<String, OpcaoDePoder> poderes, List<Pericia> periciasQueSobem, int circulo) {
+    }
+
+    /** @param pede o que se escolhe junto; null se nada */
+    public record OpcaoDePoder(List<String> falta, Poder.Escolha pede) {
+    }
+
     private SubidaDeNex() {
+    }
+
+    /** O atributo que aumenta junto não conta aqui: na hora de subir ele conta. */
+    public static Opcoes opcoes(Agente agente, Livro livro) {
+        Proximo proximo = proximo(agente);
+        int passo = agente.passo() + 1;
+        Agente agora = new Agente(agente.conceito(), agente.classe(), passo, agente.atributos(), agente.origem(),
+                agente.trilha(), agente.trilhaVersatil(), agente.treinos(), agente.peritas(), agente.poderes(),
+                agente.rituais(), agente.itens(), agente.prestigio(), agente.recursos(), agente.condicoes());
+        Map<String, OpcaoDePoder> poderes = new LinkedHashMap<>();
+        livro.poderes().stream().filter(p -> p.tipo() == Poder.Tipo.PARANORMAL || p.serveParaAClasse(agente.classe()))
+                .forEach(p -> poderes.put(p.codigo(), new OpcaoDePoder(agora.temPoder(p.codigo()) && !p.repete()
+                        ? List.of("já tem") : Requisito.oQueFalta(p.requisito(), agora, livro), p.pede())));
+        List<Pericia> sobem = Arrays.stream(Pericia.values()).filter(p -> {
+            Treino atual = agente.treinoEm(p);
+            return atual.proximo() != atual && Nex.porcento(passo) >= atual.proximo().nexMinimo();
+        }).toList();
+        return new Opcoes(poderes, sobem,
+                agente.classe() == Classe.OCULTISTA ? proximo.circuloMaximo() : circuloDoPoder(passo));
     }
 
     public static Proximo proximo(Agente agente) {
@@ -156,6 +191,7 @@ public final class SubidaDeNex {
                 return 0;
             }
             conferir(paranormal, agente, erros, livro);
+            conferirEscolha(paranormal, pedido.escolhaDoPoder(), agente, erros);
             poderes.add(new PoderEscolhido(poder.codigo(), agente.passo(), null));
             poderes.add(new PoderEscolhido(paranormal.codigo(), agente.passo(), pedido.escolhaDoPoder()));
             return paranormal.codigo().equals(Poder.APRENDER_RITUAL) ? 1 : 0;
@@ -166,8 +202,19 @@ public final class SubidaDeNex {
             }
             pedido.pericias().forEach(p -> subirGrau(p, agente.passo(), treinos, erros));
         }
+        conferirEscolha(poder, pedido.escolhaDoPoder(), agente, erros);
         poderes.add(new PoderEscolhido(poder.codigo(), agente.passo(), pedido.escolhaDoPoder()));
         return 0;
+    }
+
+    private static void conferirEscolha(Poder poder, String escolha, Agente agente, List<String> erros) {
+        if (poder.pede() == Poder.Escolha.ELEMENTO && Arrays.stream(Elemento.values())
+                .noneMatch(e -> e != Elemento.MEDO && e.name().equals(escolha))) {
+            erros.add(poder.nome() + " pede um elemento: Conhecimento, Energia, Morte ou Sangue");
+        }
+        if (poder.pede() == Poder.Escolha.RITUAL && !agente.rituais().contains(escolha)) {
+            erros.add(poder.nome() + " pede um ritual que você já conhece");
+        }
     }
 
     private static void conferir(Poder poder, Agente agente, List<String> erros, Livro livro) {

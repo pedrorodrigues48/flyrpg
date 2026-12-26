@@ -15,11 +15,14 @@ import java.util.Map;
  * @param escolhas   o que está marcado na ficha
  * @param ficha      as contas
  * @param proximoNex o que o próximo passo pede; null no 99%
+ * @param dtParaEstabilizar a do teste de Medicina de quem socorre; cada socorro na cena deixa o próximo mais difícil
+ * @param dtParaAcalmar a do teste de Diplomacia
  */
 public record AgenteDto(long id, String nome, String nomeDaClasse, String origem, String trilha, Agente escolhas,
                         FichaDoAgente ficha, List<HabilidadeDto> habilidades, List<HabilidadeDaClasse.Uso> usosDaClasse,
                         List<RitualNaFichaDto> rituais, List<ItemNaFichaDto> itens, List<CondicaoNaFichaDto> condicoes,
-                        SubidaDeNex.Proximo proximoNex, boolean podeDesfazer) {
+                        SubidaDeNex.Proximo proximoNex, boolean podeDesfazer, int dtParaEstabilizar,
+                        int dtParaAcalmar) {
 
     /** @param de "Origem", "Combatente", "Trilha", "Poder" ou "Poder paranormal" */
     public record HabilidadeDto(String de, String nome, String custo, String descricao) {
