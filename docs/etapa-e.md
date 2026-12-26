@@ -12,7 +12,7 @@ Branch `feat/etapa-e`, saindo de `feat/visual`. Sem merge na `main` até o Pedro
 - [x] **E3 · Regras do OP.** Motor separado, um teste para cada regra e [op-regras.md](op-regras.md) completo.
 - [x] **E4 · Agente.** Criar, ficha, inventário com carga, diário, retrato, subir de NEX com desfazer, três prontos, PDF, duplicar, exportar e importar.
 - [x] **E5 · Dados.** Vários d20, fica o maior ou o menor; a tela mostra todos. O crítico segue a arma.
-- [ ] **E6 · Conteúdo próprio, junto de cada coisa.** Origens, poderes, trilhas, rituais, armas, itens e ameaças. O OP sai de "em construção".
+- [x] **E6 · Conteúdo próprio, junto de cada coisa.** Origens, poderes, trilhas, rituais, armas, itens e ameaças. O OP sai de "em construção".
 - [ ] **E7 · Campanha.** Tudo o que a campanha tem, com as regras do OP. O que é só do D&D some.
 - [ ] **E8 · Visual e revisão.** O dossiê em todas as telas do OP, emblema por classe, os três visuais revisados, README e [como-testar.md](como-testar.md).
 
@@ -95,4 +95,9 @@ Escolhidas pela mais simples e fácil de desfazer.
 | E3 | A origem Patrocinador perdeu o nome de uma organização, e nomes da história ficaram de fora | A licença não deixa |
 | E4 | A ficha do agente é um documento só (JSON em `personagem_op`), com uma cópia de antes de cada passo de NEX | Desfazer vira só voltar à cópia, e nenhuma conta se repete |
 | E4 | No NEX 50% a pessoa escolhe entre um poder e o começo de outra trilha | As fontes são vagas; é o mais comum entre elas |
+| E6 | Criar fica na própria lista (mochila, criação, subir de NEX) e no Compêndio do menu, que também importa e exporta | É onde se dá falta da coisa |
+| E6 | O FlyRPG não traz nenhuma ameaça pronta do OP | As dos livros não podem entrar; o mestre cria as dele |
+| E6 | Vulnerabilidade só avisa: não muda o dano sozinha. Resistência e imunidade descontam | As fontes não concordam no quanto ela soma |
+| E6 | A cópia de algo pronto deixa para trás o efeito que é regra de uma habilidade só | Esses efeitos não têm como ser editados num formulário |
+| E6 | Conteúdo do OP só é liberado para campanha do OP, e o do D&D para as de D&D | Um não tem o que fazer no outro |
 | E5 | "Dados a mais na próxima" vale para uma rolagem e volta a zero | É como ajuda e penalidade do momento funcionam na mesa |
