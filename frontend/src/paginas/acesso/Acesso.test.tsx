@@ -47,4 +47,22 @@ describe('Acesso', () => {
     expect(await screen.findByText('A senha precisa ter de 8 a 72 caracteres')).toBeInTheDocument()
     expect(screen.getByLabelText(/^Senha/)).toHaveAttribute('aria-invalid', 'true')
   })
+
+  it('mostra e esconde a senha sem enviar o formulário, e avisa o leitor de tela', async () => {
+    const chamadas = apiFalsa()
+    abrir('entrar')
+    const campo = screen.getByLabelText('Senha')
+    await userEvent.type(campo, 'dado-de-vinte')
+    expect(campo).toHaveAttribute('type', 'password')
+
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Mostrar' })).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+
+    expect(campo).toHaveAttribute('type', 'text')
+    expect(campo).toHaveValue('dado-de-vinte')
+    expect(screen.getByRole('status')).toHaveTextContent('Senha visível')
+    expect(screen.getByRole('button', { name: 'Ocultar' })).toHaveFocus()
+    expect(chamadas.filter((c) => c.metodo === 'POST')).toEqual([])
+  })
 })

@@ -9,7 +9,7 @@ import br.com.flyrpg.dados.dto.PedidoDeRolagem;
 import br.com.flyrpg.dados.dto.RolagemDto;
 import br.com.flyrpg.dados.dto.RolagemNaMesaDto;
 import br.com.flyrpg.personagem.Personagem;
-import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.personagem.Personagens;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -29,12 +29,12 @@ public class RolagemService {
     private final RolagemSalvaRepository rolagens;
 
     private final CampanhaService campanhas;
-    private final PersonagemService personagens;
+    private final Personagens personagens;
     private final UsuarioRepository usuarios;
     private final ApplicationEventPublisher eventos;
 
     public RolagemService(Rolador rolador, RolagemSalvaRepository rolagens, CampanhaService campanhas,
-                          PersonagemService personagens, UsuarioRepository usuarios, ApplicationEventPublisher eventos) {
+                          Personagens personagens, UsuarioRepository usuarios, ApplicationEventPublisher eventos) {
         this.eventos = eventos;
         this.rolador = rolador;
         this.rolagens = rolagens;
@@ -68,6 +68,13 @@ public class RolagemService {
     public RolagemDto rolar(long usuarioId, Long personagemId, String descricao, String expressao, Modo modo) {
         Long campanhaId = personagemId == null ? null : campanhas.campanhaDoPersonagem(personagemId).orElse(null);
         return salvar(usuarioId, personagemId, descricao, expressao, modo, campanhaId, false);
+    }
+
+    /** Uma rolagem do mestre na campanha dele. Quem chama confere que é o mestre. */
+    @Transactional
+    public RolagemDto rolarNaCampanha(long usuarioId, long campanhaId, String descricao, String expressao, Modo modo,
+                                      boolean secreta) {
+        return salvar(usuarioId, null, descricao, expressao, modo, campanhaId, secreta);
     }
 
     private RolagemDto salvar(long usuarioId, Long personagemId, String descricao, String expressao, Modo modo,

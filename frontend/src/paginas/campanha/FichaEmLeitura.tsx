@@ -1,10 +1,9 @@
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { campanhas } from '../../api/fly'
 import type { Bonus, Pericia } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
-import { temaDoSistema, useTema } from '../../tema/tema'
-import { ATRIBUTOS, PERICIAS, sinal } from '../../util/formato'
+import { ATRIBUTOS, classesENivel, metros, PERICIAS, sinal } from '../../util/formato'
 import { useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
 import estilo from './FichaEmLeitura.module.css'
@@ -19,7 +18,6 @@ export function FichaEmLeitura() {
   const campanhaId = Number(parametros.id)
   const membroId = Number(parametros.membroId)
   const dados = useCarregar(() => campanhas.fichaDoMembro(campanhaId, membroId), `ficha-${campanhaId}-${membroId}`)
-  useTema(temaDoSistema(dados.dados?.personagem.sistema))
 
   if (!dados.dados) return dados.erro ? <Erro erro={dados.erro} /> : <Carregando />
   const { personagem, ficha } = dados.dados
@@ -28,22 +26,19 @@ export function FichaEmLeitura() {
     <div className={folha.pagina}>
       <div className={folha.cabecalho}>
         <div>
-          <h1>{personagem.nome}</h1>
+          <h2>{personagem.nome}</h2>
           <p className="ds-rotulo">
-            {personagem.raca.nome}, {personagem.classe.nome.toLowerCase()} {personagem.nivel} · {personagem.antecedente.nome}
+            {personagem.raca.nome}, {classesENivel(personagem)} · {personagem.antecedente.nome}
           </p>
         </div>
         <span className="ds-etiqueta">Só leitura</span>
       </div>
-      <Link to={`/campanhas/${campanhaId}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
-        Voltar à campanha
-      </Link>
 
       <section className={`ds-folha ${folha.folha}`} aria-label="Números principais">
         <dl className={estilo.destaques}>
           <Destaque nome="CA" valor={ficha.classeDeArmadura} />
           <Destaque nome="Iniciativa" valor={sinal(ficha.iniciativa)} />
-          <Destaque nome="Deslocamento" valor={`${ficha.deslocamento} m`} />
+          <Destaque nome="Deslocamento" valor={metros(ficha.deslocamento)} />
           <Destaque nome="PV máx." valor={ficha.pvMaximo} />
           <Destaque nome="Proficiência" valor={sinal(ficha.bonusDeProficiencia)} />
           <Destaque nome="Percepção passiva" valor={ficha.percepcaoPassiva} />

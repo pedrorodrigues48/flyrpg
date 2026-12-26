@@ -1,15 +1,24 @@
 // Fala com a API: põe o token, transforma o JSON de erro (ProblemDetail) em mensagens legíveis.
+import { mostrouGuardado, naoRespondeu, respondeu } from './conexao'
+import { esquecerTudo, ficaGuardado, guardar, lerGuardado } from './guardado'
 
-const CHAVE_DO_TOKEN = 'flyrpg.token'
+export const CHAVE_DO_TOKEN = 'flyrpg.token'
 export const SESSAO_EXPIRADA = 'flyrpg:sessao-expirada'
+/** Algo foi salvo na API: a cópia da ficha no aparelho ficou velha. */
+export const MUDOU_ALGO = 'flyrpg:mudou-algo'
 
 export function tokenGuardado(): string | null {
   return localStorage.getItem(CHAVE_DO_TOKEN)
 }
 
+/** Sem token (saiu, venceu ou apagou a conta), a ficha guardada no aparelho some junto. */
 export function guardarToken(token: string | null) {
-  if (token) localStorage.setItem(CHAVE_DO_TOKEN, token)
-  else localStorage.removeItem(CHAVE_DO_TOKEN)
+  if (token) {
+    localStorage.setItem(CHAVE_DO_TOKEN, token)
+  } else {
+    localStorage.removeItem(CHAVE_DO_TOKEN)
+    void esquecerTudo()
+  }
 }
 
 /** Um erro que a API respondeu (ou a falta de resposta, com status 0). */
@@ -35,14 +44,18 @@ type Problema = {
   motivo?: string
 }
 
-export const API_FORA_DO_AR =
-  'A API não respondeu. Se você acabou de rodar o ./rodar.cmd, espere aparecer "Started FlyRpgApplication" e tente de novo.'
+export const API_FORA_DO_AR = import.meta.env.PROD
+  ? 'Não deu para falar com o FlyRPG. Confira a internet e tente de novo.'
+  : 'A API não respondeu. Se você acabou de rodar o ./rodar.cmd, espere aparecer "Started FlyRpgApplication" e tente de novo.'
+
+const ERRO_NOSSO = 'Algo deu errado no FlyRPG e nada foi salvo. Tente de novo; se continuar, recarregue a página.'
 
 /** Lê a resposta de erro da API e escolhe as mensagens mais úteis pra mostrar. */
 export function erroDaResposta(status: number, corpo: unknown): ErroDaApi {
   if (corpo === null || typeof corpo !== 'object') {
     return status >= 500 ? new ErroDaApi(status, [API_FORA_DO_AR]) : new ErroDaApi(status, [`Erro ${status}`])
   }
+  if (status >= 500) return new ErroDaApi(status, [ERRO_NOSSO])
   const problema = corpo as Problema
   const campos = problema.campos ?? {}
   let mensagens: string[]
@@ -53,13 +66,50 @@ export function erroDaResposta(status: number, corpo: unknown): ErroDaApi {
   return new ErroDaApi(status, mensagens, campos)
 }
 
-type Consulta = Record<string, string | number | boolean | undefined>
-type Opcoes = { metodo?: 'GET' | 'POST' | 'PUT' | 'DELETE'; corpo?: unknown; consulta?: Consulta }
+const FICHA_NAO_GUARDADA =
+  'Sem conexão, e esta parte da ficha ainda não está guardada neste aparelho. Abra o personagem uma vez com internet.'
 
-export async function chamar<T>(caminho: string, { metodo = 'GET', corpo, consulta }: Opcoes = {}): Promise<T> {
+/**
+ * Faz o pedido. Sem resposta da API, uma leitura da ficha devolve a cópia guardada no aparelho;
+ * o que muda alguma coisa falha na hora, para ninguém achar que salvou.
+ */
+async function pedir(url: string, pedido: RequestInit, token: string | null): Promise<Response> {
+  const daFicha = pedido.method === 'GET' && ficaGuardado(url)
+  const resposta = await fetch(url, pedido).catch(() => null)
+  // Um 5xx sem JSON não veio da nossa API: é o servidor da frente dizendo que ela não respondeu
+  const caiu = !resposta || (resposta.status >= 500 && !resposta.headers.get('Content-Type')?.includes('json'))
+
+  if (!caiu) {
+    respondeu()
+    // 422 também: é como a API diz que a classe não conjura
+    if (daFicha && (resposta.ok || resposta.status === 422)) {
+      void guardar(url, resposta.clone(), () => tokenGuardado() === token).catch(() => undefined)
+    }
+    if (pedido.method !== 'GET' && resposta.ok) window.dispatchEvent(new Event(MUDOU_ALGO))
+    return resposta
+  }
+
+  naoRespondeu()
+  if (daFicha) {
+    const guardado = await lerGuardado(url).catch(() => null)
+    if (guardado) {
+      mostrouGuardado(guardado.em)
+      return guardado.resposta
+    }
+    if (/^\/api\/(personagens|op\/agentes)\//.test(url)) throw new ErroDaApi(0, [FICHA_NAO_GUARDADA])
+  }
+  if (!resposta) throw new ErroDaApi(0, [API_FORA_DO_AR])
+  return resposta
+}
+
+type Consulta = Record<string, string | number | boolean | undefined>
+/** "texto" manda o corpo como está: a API lê o arquivo da pessoa e diz a linha do erro. */
+type Opcoes = { metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; corpo?: unknown; texto?: string; consulta?: Consulta }
+
+export async function chamar<T>(caminho: string, { metodo = 'GET', corpo, texto: cru, consulta }: Opcoes = {}): Promise<T> {
   const token = tokenGuardado()
   const cabecalhos: Record<string, string> = { Accept: 'application/json' }
-  if (corpo !== undefined) cabecalhos['Content-Type'] = 'application/json'
+  if (corpo !== undefined || cru !== undefined) cabecalhos['Content-Type'] = 'application/json'
   if (token) cabecalhos.Authorization = `Bearer ${token}`
 
   let url = '/api' + caminho
@@ -71,16 +121,11 @@ export async function chamar<T>(caminho: string, { metodo = 'GET', corpo, consul
     if (parametros.size) url += '?' + parametros.toString()
   }
 
-  let resposta: Response
-  try {
-    resposta = await fetch(url, {
-      method: metodo,
-      headers: cabecalhos,
-      body: corpo === undefined ? undefined : JSON.stringify(corpo),
-    })
-  } catch {
-    throw new ErroDaApi(0, [API_FORA_DO_AR])
-  }
+  const resposta = await pedir(
+    url,
+    { method: metodo, headers: cabecalhos, body: corpo === undefined ? cru : JSON.stringify(corpo) },
+    token,
+  )
 
   const texto = await resposta.text()
   let json: unknown = null
@@ -109,12 +154,7 @@ export async function chamarArquivo(
   if (arquivo) cabecalhos['Content-Type'] = arquivo.type || 'application/octet-stream'
   if (token) cabecalhos.Authorization = `Bearer ${token}`
 
-  let resposta: Response
-  try {
-    resposta = await fetch('/api' + caminho, { method: metodo, headers: cabecalhos, body: arquivo })
-  } catch {
-    throw new ErroDaApi(0, [API_FORA_DO_AR])
-  }
+  const resposta = await pedir('/api' + caminho, { method: metodo, headers: cabecalhos, body: arquivo }, token)
   if (!resposta.ok) {
     if (resposta.status === 401 && token) window.dispatchEvent(new Event(SESSAO_EXPIRADA))
     const json: unknown = await resposta

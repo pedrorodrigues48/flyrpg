@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.flyrpg.ApiTest;
+import br.com.flyrpg.criacao.CriacaoController;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,7 @@ class PersonagemApiTest extends ApiTest {
 
         @Test
         void oExemploDoSwaggerCriaUmPersonagemDeVerdade() throws Exception {
-            postar("/api/personagens", pedro, PersonagemController.EXEMPLO_THORIN)
+            postar("/api/personagens", pedro, CriacaoController.EXEMPLO_THORIN)
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.nome").value("Thorin"));
         }

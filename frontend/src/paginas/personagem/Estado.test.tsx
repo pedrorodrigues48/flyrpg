@@ -19,7 +19,8 @@ const ELARA: EstadoDoPersonagem = {
     sucessosContraMorte: 0,
     falhasContraMorte: 0,
   },
-  dadosDeVida: { faces: 6, total: 1, disponiveis: 1 },
+  dadosDeVida: [{ faces: 6, total: 1, disponiveis: 1 }],
+  inspiracao: false,
   condicoes: [],
   exaustao: 0,
   incapacitado: false,
@@ -47,17 +48,22 @@ const SALVAGUARDA: Rolagem = {
   criadoEm: '2026-12-21T04:00:00Z',
 }
 
-function abrir() {
+function abrir(espioes: Partial<DoPersonagem> = {}) {
   const contexto: DoPersonagem = {
     id: 1,
     ficha: {} as FichaCompleta,
     estado: ELARA,
     magias: { dados: undefined, erro: undefined },
+    caracteristicas: { dados: undefined, erro: undefined },
+    recarregarCaracteristicas: () => {},
+    trocarCaracteristicas: () => {},
     recarregarFicha: () => {},
     recarregarEstado: () => {},
     recarregarMagias: () => {},
     trocarEstado: () => {},
     trocarMagias: () => {},
+    verMagiasDe: () => {},
+    ...espioes,
   }
   return render(
     <MemoryRouter>
@@ -82,9 +88,6 @@ describe('PV e condições', () => {
       concentracaoEncerrada: {
         codigo: 'detectar-magia',
         nome: 'Detectar Magia',
-        circulo: 1,
-        concentracao: true,
-        ritual: true,
       },
     }
     apiFalsa(
@@ -100,5 +103,22 @@ describe('PV e condições', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Salvaguarda de concentração (CD 10): tirou 3. Perdeu a concentração em Detectar Magia.',
     )
+  })
+
+  it('o descanso curto busca de novo os espaços de pacto e os usos das características', async () => {
+    const recarregarMagias = vi.fn()
+    const recarregarCaracteristicas = vi.fn()
+    apiFalsa(
+      quando('GET', '/api/rolagens', { corpo: [] }),
+      quando('GET', '/api/compendio/condicoes', { corpo: [] }),
+      quando('POST', '/descansos/curto', { corpo: { estado: ELARA, rolagens: [], pvRecuperados: 0 } }),
+    )
+    abrir({ recarregarMagias, recarregarCaracteristicas })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fazer descanso curto' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Descanso curto feito')
+    expect(recarregarMagias).toHaveBeenCalled()
+    expect(recarregarCaracteristicas).toHaveBeenCalled()
   })
 })

@@ -1,0 +1,226 @@
+.pagina {
+  display: grid;
+  gap: 24px;
+}
+
+.pagina h1 {
+  font-size: min(2.375rem, 9vw);
+}
+
+/* Cada mundo com o espaço que o desenho dele pede */
+.cartoes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr) minmax(0, 0.76fr);
+  gap: 18px;
+  min-height: max(520px, calc(100dvh - 196px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartao {
+  --papel: var(--ds-cartao-dnd);
+  --letra: var(--ds-cartao-dnd-texto);
+  --pe: var(--ds-cartao-dnd);
+  --letra-do-pe: var(--ds-cartao-dnd-texto);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(260px, 1fr) auto;
+  border-radius: 14px;
+  background: var(--papel);
+  color: var(--letra);
+  overflow: hidden;
+}
+
+.op {
+  --papel: var(--ds-cartao-op);
+  --letra: var(--ds-cartao-op-texto);
+  --pe: var(--ds-cartao-op-pe);
+  --letra-do-pe: var(--ds-cartao-op-pe-texto);
+}
+
+.outros {
+  --papel: var(--ds-cartao-outros);
+  --letra: var(--ds-cartao-outros-texto);
+  --pe: var(--ds-cartao-outros-pe);
+  --letra-do-pe: var(--ds-cartao-outros-texto);
+}
+
+.texto {
+  position: relative;
+  grid-row: 1;
+  padding: 28px 28px 14px;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.texto h2 {
+  margin-bottom: 6px;
+  font: 700 2.75rem / 1.05 var(--ds-fonte-marca);
+}
+
+.op .texto h2 {
+  font: 400 2.5rem / 1.1 var(--ds-fonte-maquina);
+}
+
+.outros .texto h2 {
+  font: 700 2.25rem / 1.05 var(--ds-fonte-dados);
+}
+
+.op .texto > p {
+  margin-bottom: 16px;
+}
+
+/* O desenho encosta no pé e some no papel do cartão antes de chegar ao texto */
+.cena {
+  grid-row: 2;
+  background: center bottom / cover no-repeat;
+  mask-image: linear-gradient(transparent, black 16%);
+}
+
+.pe {
+  position: relative;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 78px;
+  padding: 14px 28px;
+  border-top: 2px solid var(--letra);
+  background: var(--pe);
+  color: var(--letra-do-pe);
+  font-weight: 700;
+}
+
+.op .pe,
+.outros .pe {
+  border-top: 0;
+}
+
+.pe a {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 90px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 4px;
+  background: var(--ds-cartao-dnd-botao);
+  color: var(--ds-cartao-dnd-sobre);
+  text-decoration: none;
+}
+
+.op .pe a {
+  border-radius: 0;
+  background: var(--ds-cartao-op-pe-texto);
+  color: var(--ds-cartao-op-texto);
+}
+
+/* O cartão inteiro abre: o alvo do link cobre tudo */
+.pe a::after {
+  position: absolute;
+  inset: -2000px 0 0;
+  content: '';
+}
+
+.cartao:has(a:hover) .pe a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.pe a:focus-visible {
+  outline: 3px solid var(--letra-do-pe);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
+  .cartoes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* Sozinho na linha, ele fica baixo, com o desenho à direita */
+  .outros {
+    grid-column: 1 / -1;
+    grid-template-rows: minmax(200px, auto) auto;
+  }
+
+  .outros .cena,
+  .outros .texto {
+    grid-area: 1 / 1;
+  }
+
+  .outros .cena {
+    width: 50%;
+    justify-self: end;
+    mask-image: linear-gradient(90deg, transparent 5%, black 50%);
+  }
+
+  .outros .pe {
+    grid-row: 2;
+  }
+}
+
+/* No celular os cartões são baixos: o desenho fica à direita e some no papel antes de chegar ao texto */
+@media (max-width: 720px) {
+  .pagina {
+    gap: 16px;
+  }
+
+  .cartoes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .cartao {
+    grid-template-rows: minmax(160px, auto) auto;
+  }
+
+  .texto {
+    padding: 16px 18px;
+    font-size: 1rem;
+  }
+
+  .texto h2,
+  .outros .texto h2 {
+    font-size: 1.75rem;
+  }
+
+  .op .texto h2 {
+    font-size: 2rem;
+  }
+
+  .texto > p:first-of-type {
+    max-width: 60%;
+  }
+
+  .cena {
+    grid-area: 1 / 1;
+    width: 58%;
+    justify-self: end;
+    mask-image: linear-gradient(90deg, transparent 12%, black 60%);
+  }
+
+  .texto {
+    grid-area: 1 / 1;
+  }
+
+  /* No OP o texto da licença ocupa a largura toda: a rua fica só em cima, e ele tem o papel liso por trás */
+  .op .cena {
+    height: 170px;
+    background-position: center 62%;
+    mask-image: linear-gradient(90deg, transparent 12%, black 60%), linear-gradient(black 60%, transparent);
+    mask-composite: intersect;
+  }
+
+  .op .texto > p {
+    margin-bottom: 78px;
+  }
+
+  .pe {
+    grid-row: 2;
+    min-height: 62px;
+    padding: 8px 18px;
+  }
+}

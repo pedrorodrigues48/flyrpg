@@ -1,0 +1,27 @@
+.tela {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 100dvh;
+  padding: 24px 16px;
+}
+
+.tela > section {
+  width: min(100%, 26rem);
+}
+
+.espera {
+  animation: surgir 200ms ease-out 350ms both;
+}
+
+.marca {
+  font: 900 3rem / 1 var(--ds-fonte-marca);
+  letter-spacing: -0.01em;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}

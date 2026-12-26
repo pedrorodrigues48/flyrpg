@@ -2,50 +2,34 @@ package br.com.flyrpg.personagem;
 
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import br.com.flyrpg.personagem.dto.FichaDto;
-import br.com.flyrpg.personagem.dto.PedidoDePersonagem;
-import br.com.flyrpg.personagem.dto.PedidoDeSubidaDeNivel;
+import br.com.flyrpg.personagem.dto.PedidoDePrevia;
 import br.com.flyrpg.personagem.dto.PersonagemDto;
+import br.com.flyrpg.personagem.dto.PreviaDto;
 import br.com.flyrpg.personagem.dto.RolagemDeAtributosDto;
-import br.com.flyrpg.personagem.dto.SubidaDeNivelDto;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
+import br.com.flyrpg.regras.Sistema;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Criar fica no CriacaoController, que também entrega o equipamento. */
 @RestController
 @RequestMapping("/api/personagens")
 public class PersonagemController {
 
-    /** O exemplo do Swagger. O PersonagemApiTest cria um personagem com ele, pra garantir que funciona. */
-    public static final String EXEMPLO_THORIN = """
-            {
-              "nome": "Thorin",
-              "raca": "anao-da-colina",
-              "classe": "guerreiro",
-              "antecedente": "acolito",
-              "metodo": "VALORES_PADRAO",
-              "atributos": { "forca": 15, "destreza": 10, "constituicao": 14,
-                             "inteligencia": 8, "sabedoria": 13, "carisma": 12 },
-              "periciasDaClasse": ["ATLETISMO", "PERCEPCAO"],
-              "periciasDaRaca": [],
-              "atributosDaRaca": []
-            }
-            """;
-
     private final PersonagemService personagens;
-    private final NivelService niveis;
+    private final Personagens todos;
+    private final PreviaService previas;
 
-    public PersonagemController(PersonagemService personagens, NivelService niveis) {
+    public PersonagemController(PersonagemService personagens, Personagens todos, PreviaService previas) {
         this.personagens = personagens;
-        this.niveis = niveis;
+        this.todos = todos;
+        this.previas = previas;
     }
 
     /** Rola 4d6 seis vezes (descartando o menor) pro método de rolagem. */
@@ -55,18 +39,15 @@ public class PersonagemController {
         return personagens.rolarAtributos(eu.id());
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public PersonagemDto criar(UsuarioLogado eu,
-                               @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(
-                                       examples = @ExampleObject(name = "Thorin, anão guerreiro", value = EXEMPLO_THORIN)))
-                               @RequestBody PedidoDePersonagem pedido) {
-        return personagens.criar(eu.id(), pedido);
-    }
-
     @GetMapping
     public List<PersonagemDto> meus(UsuarioLogado eu) {
         return personagens.meus(eu.id());
+    }
+
+    /** A ficha tomando forma na criação, com o que já foi escolhido. Não grava nada. */
+    @GetMapping("/previa")
+    public PreviaDto previa(UsuarioLogado eu, PedidoDePrevia pedido) {
+        return previas.ver(eu.id(), pedido);
     }
 
     @GetMapping("/{id}")
@@ -80,19 +61,18 @@ public class PersonagemController {
         return personagens.ficha(id, eu.id());
     }
 
-    /** Sobe um nível: PV pela média ou rolado no servidor, e o aumento de atributo quando a classe dá. */
-    @PostMapping("/{id}/subir-de-nivel")
-    public SubidaDeNivelDto subirDeNivel(UsuarioLogado eu, @PathVariable long id,
-                                         @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(
-                                                 examples = @ExampleObject(name = "Pela média",
-                                                         value = "{ \"metodoDePv\": \"MEDIA\" }")))
-                                         @RequestBody PedidoDeSubidaDeNivel pedido) {
-        return niveis.subir(id, eu.id(), pedido);
+    /** De que sistema é: para abrir a ficha no lugar certo, seja qual for o endereço. */
+    @GetMapping("/{id}/sistema")
+    public SistemaDoPersonagem sistema(UsuarioLogado eu, @PathVariable long id) {
+        return new SistemaDoPersonagem(todos.doDono(id, eu.id()).getSistema());
+    }
+
+    public record SistemaDoPersonagem(Sistema sistema) {
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void apagar(UsuarioLogado eu, @PathVariable long id) {
-        personagens.apagar(id, eu.id());
+        todos.apagar(id, eu.id());
     }
 }

@@ -1,0 +1,32 @@
+.pericias {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pericias li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-2);
+  border-bottom: 1px solid var(--ds-sup-borda);
+  line-height: 1.5;
+}
+
+.pericias [data-treinada] {
+  font-weight: 700;
+}
+
+.pericias small {
+  color: var(--ds-sup-fraco);
+  font-size: 7.5pt;
+  font-weight: 400;
+}
+
+.poder {
+  margin-bottom: 2pt !important;
+  break-inside: avoid;
+}
+
+.atributos dd {
+  line-height: 1.3;
+}

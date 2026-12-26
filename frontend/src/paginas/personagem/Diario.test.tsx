@@ -1,10 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Outlet, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Anotacao, FichaCompleta } from '../../api/tipos'
+import type { Anotacao } from '../../api/tipos'
 import { apiFalsa, quando } from '../../testes/apiFalsa'
-import type { DoPersonagem } from './contexto'
 import { Diario } from './Diario'
 import { ProvedorDoSalvamento } from './Salvamento'
 
@@ -17,14 +16,11 @@ const SALVA: Anotacao = {
 }
 
 function abrir() {
-  const contexto = { id: 1, ficha: {} as FichaCompleta } as DoPersonagem
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={['/personagens/1/diario']}>
       <ProvedorDoSalvamento>
         <Routes>
-          <Route element={<Outlet context={contexto} />}>
-            <Route index element={<Diario />} />
-          </Route>
+          <Route path="/personagens/:id/diario" element={<Diario />} />
         </Routes>
       </ProvedorDoSalvamento>
     </MemoryRouter>,

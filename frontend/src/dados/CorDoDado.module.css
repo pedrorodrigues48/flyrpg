@@ -1,0 +1,45 @@
+.cores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cores label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: var(--ds-traco) solid transparent;
+  border-radius: var(--ds-raio);
+  cursor: pointer;
+}
+
+.cores label:hover {
+  background: var(--ds-sup-realce);
+}
+
+.cores label:has(:checked) {
+  border-color: var(--ds-sup-texto);
+}
+
+.cores label:has(:focus-visible) {
+  outline: 3px solid var(--ds-sup-acento);
+  outline-offset: 1px;
+}
+
+.dado {
+  width: 28px;
+  height: 28px;
+}
+
+@media (pointer: coarse) {
+  .cores label {
+    width: 44px;
+    height: 44px;
+  }
+}

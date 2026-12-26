@@ -34,6 +34,7 @@ public class EmissorDeToken {
                 .issuedAt(agora)
                 .expiresAt(agora.plus(propriedades.validade()))
                 .claim("nome", usuario.getNome())
+                .claim(ConferenciaDoLogin.VERSAO, usuario.getVersaoDoLogin())
                 .build();
         JwsHeader cabecalho = JwsHeader.with(MacAlgorithm.HS256).build();
 

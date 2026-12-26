@@ -11,14 +11,16 @@ export function ProvedorDaMesa({ campanhaId, children }: { campanhaId: number; c
   const ouvintes = useRef(new Set<Ouvinte>())
 
   useEffect(() => {
-    const token = tokenGuardado()
-    if (!token || typeof WebSocket === 'undefined') return
+    if (!tokenGuardado() || typeof WebSocket === 'undefined') return
     let vivo = true
     let conexao: WebSocket | null = null
     let espera: ReturnType<typeof setTimeout> | undefined
 
     function abrir() {
-      const nova = new WebSocket(enderecoDaMesa(campanhaId, token!))
+      // Lê de novo a cada vez: trocar a senha derruba a conexão e troca o token
+      const token = tokenGuardado()
+      if (!token) return
+      const nova = new WebSocket(enderecoDaMesa(campanhaId, token))
       conexao = nova
       nova.onopen = () => {
         if (!vivo) return

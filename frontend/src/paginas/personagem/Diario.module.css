@@ -23,21 +23,21 @@
   width: 100%;
   padding: 8px;
   border: 0;
-  border-bottom: 1px solid var(--linha-fraca);
+  border-bottom: 1px solid var(--ds-sup-borda);
   background: none;
-  color: var(--texto);
+  color: var(--ds-sup-texto);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .item:hover {
-  background: var(--painel-alto);
+  background: var(--ds-sup-realce);
 }
 
 .item[aria-current] {
-  background: var(--acao-fundo);
-  color: var(--acao-forte);
+  background: var(--ds-sup-acento-fundo);
+  color: var(--ds-sup-acento-forte);
 }
 
 .tituloDoItem {
@@ -50,12 +50,12 @@
 
 /* O texto do diário em linhas de caderno bem fracas */
 .texto {
-  min-height: calc(var(--q) * 14);
-  background-image: linear-gradient(transparent calc(var(--q) - 1px), var(--linha-fraca) calc(var(--q) - 1px));
-  background-size: 100% var(--q);
+  min-height: calc(24px * 14);
+  background-image: linear-gradient(transparent calc(24px - 1px), var(--ds-sup-borda) calc(24px - 1px));
+  background-size: 100% 24px;
   background-attachment: local;
   padding-top: 8px;
-  line-height: var(--q);
+  line-height: 24px;
 }
 
 @media (max-width: 760px) {

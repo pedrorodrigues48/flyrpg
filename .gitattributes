@@ -2,3 +2,8 @@
 mvnw text eol=lf
 *.sh text eol=lf
 *.cmd text eol=crlf
+
+# Dados do SRD: iguais aos da fonte e gerados por script
+src/test/resources/srd-fonte/** -text linguist-vendored
+src/main/resources/srd/*.json text eol=lf linguist-generated
+scripts/srd/** text eol=lf

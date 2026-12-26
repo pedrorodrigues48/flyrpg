@@ -6,15 +6,37 @@
   margin: 0;
 }
 
+/* Nome comprido demais termina em reticências; o nome inteiro está na dica */
+.linha > :global(.ds-etiqueta) {
+  display: block;
+  max-width: 15em;
+  overflow: hidden;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .linha {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .linha > * {
+    flex: none;
+  }
+}
+
 .luz {
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  border: 1px solid var(--ds-mesa-borda);
+  border: 1px solid var(--ds-sup-borda);
   background: transparent;
 }
 
 .ligada {
-  background: var(--ds-pv-cheio);
-  border-color: var(--ds-pv-cheio);
+  background: var(--ds-sup-pv-cheio);
+  border-color: var(--ds-sup-pv-cheio);
 }

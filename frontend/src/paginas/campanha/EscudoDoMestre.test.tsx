@@ -11,11 +11,12 @@ const GRUPO: Escudo = {
       membroId: 5, jogador: 'Pedro', personagemId: 1, nome: 'Thorin', classe: 'Guerreiro', codigoDaClasse: 'guerreiro',
       nivel: 1, pvAtual: 5, pvMaximo: 14, pvTemporarios: 0, faixa: 'BAIXO', classeDeArmadura: 10, iniciativa: 0,
       deslocamento: 7.5, percepcaoPassiva: 14, cdDeMagia: null, condicoes: ['Envenenado'],
+      semAprovacao: [{ tipo: 'ITEM', nome: 'Anel do Cais', pendente: false }, { tipo: 'RACA', nome: 'Povo do Sal', pendente: true }],
     },
     {
       membroId: 6, jogador: 'Bia', personagemId: 2, nome: 'Elara', classe: 'Mago', codigoDaClasse: 'mago',
       nivel: 1, pvAtual: 7, pvMaximo: 7, pvTemporarios: 0, faixa: 'CHEIO', classeDeArmadura: 12, iniciativa: 2,
-      deslocamento: 9, percepcaoPassiva: 11, cdDeMagia: 13, condicoes: [],
+      deslocamento: 9, percepcaoPassiva: 11, cdDeMagia: 13, condicoes: [], semAprovacao: [],
     },
   ],
 }
@@ -44,10 +45,12 @@ describe('Escudo do Mestre', () => {
     expect(within(thorin).getByText('Envenenado')).toBeInTheDocument()
     expect(within(thorin).getByText('14', { selector: 'td' })).toBeInTheDocument()
     expect(within(thorin).getByText('—')).toBeInTheDocument()
+    expect(within(thorin).getByText('Não aprovado: Anel do Cais (item), Povo do Sal (raça, pediu)')).toBeInTheDocument()
 
     const elara = screen.getByRole('link', { name: 'Elara' }).closest('tr')!
     expect(within(elara).getByText('13')).toBeInTheDocument()
     expect(within(elara).getByText('Nenhuma')).toBeInTheDocument()
+    expect(within(elara).queryByText(/Não aprovado/)).not.toBeInTheDocument()
   })
 
   it('o link do personagem abre a ficha em leitura', async () => {

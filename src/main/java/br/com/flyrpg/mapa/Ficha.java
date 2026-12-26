@@ -25,6 +25,14 @@ public class Ficha {
     @Column(name = "personagem_id", updatable = false)
     private Long personagemId;
 
+    /** O monstro do combate; o nome e o PV vêm de lá. */
+    @Column(name = "combatente_id", updatable = false)
+    private Long combatenteId;
+
+    /** Em casas de lado. */
+    @Column(nullable = false, updatable = false)
+    private int tamanho = 1;
+
     @Column(nullable = false)
     private int x;
 
@@ -34,8 +42,9 @@ public class Ficha {
     protected Ficha() {
     }
 
-    Ficha(long campanhaId, String nome, Long personagemId, int x, int y) {
-        GradeDoMapa.conferir(x, y);
+    Ficha(long campanhaId, String nome, Long personagemId, Long combatenteId, int tamanho, int x, int y) {
+        this.combatenteId = combatenteId;
+        this.tamanho = tamanho;
         this.campanhaId = campanhaId;
         this.nome = nome;
         this.personagemId = personagemId;
@@ -44,7 +53,6 @@ public class Ficha {
     }
 
     void mover(int x, int y) {
-        GradeDoMapa.conferir(x, y);
         this.x = x;
         this.y = y;
     }
@@ -59,6 +67,14 @@ public class Ficha {
 
     public Long getPersonagemId() {
         return personagemId;
+    }
+
+    public Long getCombatenteId() {
+        return combatenteId;
+    }
+
+    public int getTamanho() {
+        return tamanho;
     }
 
     public int getX() {

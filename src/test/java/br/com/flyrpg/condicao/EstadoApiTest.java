@@ -43,8 +43,8 @@ class EstadoApiTest extends ApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.pv.atual").value(14))
                 .andExpect(jsonPath("$.pv.maximo").value(14))
-                .andExpect(jsonPath("$.dadosDeVida.faces").value(10))
-                .andExpect(jsonPath("$.dadosDeVida.disponiveis").value(1))
+                .andExpect(jsonPath("$.dadosDeVida[0].faces").value(10))
+                .andExpect(jsonPath("$.dadosDeVida[0].disponiveis").value(1))
                 .andExpect(jsonPath("$.condicoes.length()").value(0))
                 .andExpect(jsonPath("$.deslocamento").value(25))
                 .andExpect(jsonPath("$.modos.ataques").value("NORMAL"));
@@ -280,7 +280,7 @@ class EstadoApiTest extends ApiTest {
                     .andExpect(jsonPath("$.rolagens[0]").value(9))
                     .andExpect(jsonPath("$.pvRecuperados").value(9))
                     .andExpect(jsonPath("$.estado.pv.atual").value(13))
-                    .andExpect(jsonPath("$.estado.dadosDeVida.disponiveis").value(0));
+                    .andExpect(jsonPath("$.estado.dadosDeVida[0].disponiveis").value(0));
 
             postar(de(thorin, "/descansos/curto"), pedro, """
                     { "dados": 1 }
@@ -301,7 +301,7 @@ class EstadoApiTest extends ApiTest {
             postar(de(thorin, "/descansos/longo"), pedro, null)
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.pv.atual").value(14))
-                    .andExpect(jsonPath("$.dadosDeVida.disponiveis").value(1))
+                    .andExpect(jsonPath("$.dadosDeVida[0].disponiveis").value(1))
                     .andExpect(jsonPath("$.exaustao").value(0));
         }
 

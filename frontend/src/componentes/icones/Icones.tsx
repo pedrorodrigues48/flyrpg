@@ -35,6 +35,64 @@ export function IconeD20(props: PropsDeIcone) {
   )
 }
 
+/** De dia, o toque leva para a noite. */
+export function IconeLua(props: PropsDeIcone) {
+  return (
+    <Svg {...props}>
+      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+    </Svg>
+  )
+}
+
+export function IconeSol(props: PropsDeIcone) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" />
+    </Svg>
+  )
+}
+
+/** Um capuz: quem se interpreta, em qualquer mundo. */
+export function IconePersonagens(props: PropsDeIcone) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="8" r="4.5" />
+      <path d="M3.5 20.5c.6-4.6 3.8-7 8.5-7s7.9 2.4 8.5 7Z" />
+    </Svg>
+  )
+}
+
+/** Um mapa dobrado com a trilha até o X. */
+export function IconeCampanhas(props: PropsDeIcone) {
+  return (
+    <Svg {...props}>
+      <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z" />
+      <path d="M6 14.5c1.5-2 3-2.5 4.5-1.5" strokeDasharray="1.5 2.5" />
+      <path d="m14 9.5 3 3M17 9.5l-3 3" />
+    </Svg>
+  )
+}
+
+export function IconeCompendio(props: PropsDeIcone) {
+  return (
+    <Svg {...props}>
+      <path d="M12 6.5C9.5 4.5 6.5 4 3 4.5v14c3.5-.5 6.5 0 9 2 2.5-2 5.5-2.5 9-2v-14c-3.5-.5-6.5 0-9 2Z" />
+      <path d="M12 6.5v14" />
+    </Svg>
+  )
+}
+
+/** Um compasso de navegação. */
+export function IconeFerramentas(props: PropsDeIcone) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="5" r="2" />
+      <path d="M11 7 6 20.5M13 7l5 13.5M8 15.5c2.5 1.5 5.5 1.5 8 0" />
+    </Svg>
+  )
+}
+
 /** O escudo da Classe de Armadura (sem desenho dentro: o número vai por cima). */
 export function FormaDeEscudo({ className }: { className?: string }) {
   return (

@@ -1,34 +1,43 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
-import { campanhas, compendio, tesouros } from '../../api/fly'
+import { useParams } from 'react-router'
+import { bau, campanhas, conteudos, tesouros } from '../../api/fly'
+import type { Bolsa } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
-import { temaDoSistema, useTema } from '../../tema/tema'
-import { MOEDAS, quando as formatarQuando } from '../../util/formato'
-import { normalizar } from '../../util/monstros'
-import { dividir } from '../../util/tesouro'
+import { useAoVivo } from '../../mesa/contextoDaMesa'
+import { quando as formatarQuando } from '../../util/formato'
+import { dividir, SEM_MOEDAS, temMoedas } from '../../util/tesouro'
 import { useAcao, useCarregar } from '../../util/usarDados'
+import { BauDoGrupo } from './BauDoGrupo'
+import { CamposDeMoedas } from './CamposDeMoedas'
+import { EscolherItem } from './EscolherItem'
+import { Recompensar } from './Recompensar'
+import { SortearTesouro } from './SortearTesouro'
 import folha from './Campanha.module.css'
 import estilo from './Tesouros.module.css'
-
-type Moedas = Record<'pc' | 'pp' | 'pe' | 'po' | 'pl', number>
-const SEM_MOEDAS: Moedas = { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 }
 
 /** Tesouros e recompensas: o mestre entrega, a mesa vê o registro. */
 export function Tesouros() {
   const campanhaId = Number(useParams().id)
+  return (
+      <TesourosDaMesa campanhaId={campanhaId} />
+  )
+}
+
+function TesourosDaMesa({ campanhaId }: { campanhaId: number }) {
   const campanha = useCarregar(() => campanhas.ver(campanhaId), `campanha-${campanhaId}`)
   const registro = useCarregar(() => tesouros.listar(campanhaId), `tesouros-${campanhaId}`)
-  const catalogo = useCarregar(() => compendio.itens('KG'), 'itens-kg')
+  const catalogo = useCarregar(() => conteudos.listar('ITEM'), 'conteudos-ITEM')
   const acao = useAcao()
-  useTema(temaDoSistema(campanha.dados?.sistema))
+  useAoVivo(['tesouro', 'reconectou'], registro.recarregar)
 
   const [descricao, setDescricao] = useState('')
-  const [moedas, setMoedas] = useState<Moedas>(SEM_MOEDAS)
+  const [moedas, setMoedas] = useState<Bolsa>(SEM_MOEDAS)
+  /** Sobe quando o mestre põe algo no baú, para ele buscar de novo. */
+  const [vezesNoBau, setVezesNoBau] = useState(0)
   const [quemRecebe, setQuemRecebe] = useState<number[]>([])
   const [quemLevaOsItens, setQuemLevaOsItens] = useState<number | ''>('')
   const [itens, setItens] = useState<{ codigo: string; nome: string; quantidade: number }[]>([])
-  const [busca, setBusca] = useState('')
 
   const erro = campanha.erro ?? registro.erro ?? catalogo.erro
   if (erro) return <Erro erro={erro} />
@@ -36,19 +45,41 @@ export function Tesouros() {
   const souMestre = campanha.dados.meuPapel === 'MESTRE'
   const jogadores = campanha.dados.membros.filter((m) => m.papel === 'JOGADOR' && m.personagem)
 
-  const termo = normalizar(busca.trim())
-  const candidatos = (catalogo.dados ?? []).filter((i) => termo && normalizar(i.nome).includes(termo)).slice(0, 6)
-
   function alternar(membroId: number) {
     setQuemRecebe((atual) => (atual.includes(membroId) ? atual.filter((id) => id !== membroId) : [...atual, membroId]))
+  }
+
+  function somar(codigo: string, nome: string) {
+    setItens((atual) =>
+      atual.some((x) => x.codigo === codigo)
+        ? atual.map((x) => (x.codigo === codigo ? { ...x, quantidade: x.quantidade + 1 } : x))
+        : [...atual, { codigo, nome, quantidade: 1 }],
+    )
+  }
+
+  function limpar() {
+    setDescricao('')
+    setMoedas(SEM_MOEDAS)
+    setItens([])
+    setQuemRecebe([])
+    setQuemLevaOsItens('')
+    registro.recarregar()
+  }
+
+  async function porNoBau() {
+    const pedido = { ...moedas, descricao, itens: itens.map((i) => ({ codigo: i.codigo, quantidade: i.quantidade })) }
+    if (await acao.executar(() => bau.mudar(campanhaId, 'colocar', pedido))) {
+      limpar()
+      setVezesNoBau((v) => v + 1)
+    }
   }
 
   async function entregar(evento: FormEvent) {
     evento.preventDefault()
     const levaItens = itens.length > 0 ? (quemLevaOsItens === '' ? quemRecebe[0] : quemLevaOsItens) : undefined
     const porMoeda = Object.fromEntries(
-      (Object.keys(moedas) as (keyof Moedas)[]).map((k) => [k, dividir(moedas[k], quemRecebe.length)]),
-    ) as Record<keyof Moedas, number[]>
+      (Object.keys(moedas) as (keyof Bolsa)[]).map((k) => [k, dividir(moedas[k], quemRecebe.length)]),
+    ) as Record<keyof Bolsa, number[]>
 
     const feito = await acao.executar(() =>
       tesouros.entregar(campanhaId, {
@@ -64,29 +95,20 @@ export function Tesouros() {
         })),
       }),
     )
-    if (feito) {
-      setDescricao('')
-      setMoedas(SEM_MOEDAS)
-      setItens([])
-      setQuemRecebe([])
-      setQuemLevaOsItens('')
-      registro.recarregar()
-    }
+    if (feito) limpar()
   }
 
-  const algoParaEntregar = quemRecebe.length > 0 && (itens.length > 0 || Object.values(moedas).some((v) => v > 0))
+  const temAlgo = itens.length > 0 || temMoedas(moedas)
 
   return (
     <div className={folha.pagina}>
       <div className={folha.cabecalho}>
-        <h1>Tesouros</h1>
-        <Link to={`/campanhas/${campanhaId}`} className="ds-botao ds-botao--contorno ds-botao--pequeno">
-          Voltar à campanha
-        </Link>
+        <h2>Tesouros</h2>
       </div>
 
       <div className={folha.colunas}>
         {souMestre && (
+          <div className={estilo.doMestre}>
           <form className={`ds-folha ${folha.folha}`} onSubmit={(e) => void entregar(e)} aria-labelledby="entregar">
             <h2 id="entregar" className="ds-titulo">
               Entregar tesouro
@@ -104,7 +126,9 @@ export function Tesouros() {
                 jogadores.map((m) => (
                   <label key={m.id} className={estilo.marcar}>
                     <input type="checkbox" checked={quemRecebe.includes(m.id)} onChange={() => alternar(m.id)} />
-                    {m.personagem!.nome} <span className="ds-rotulo">({m.nome})</span>
+                    <span>
+                      {m.personagem!.nome} <span className="ds-rotulo">({m.nome})</span>
+                    </span>
                   </label>
                 ))
               )}
@@ -112,50 +136,12 @@ export function Tesouros() {
 
             <fieldset className={estilo.grupo}>
               <legend className="ds-rotulo">Moedas (divididas igualmente entre quem recebe)</legend>
-              <div className={estilo.moedas}>
-                {[...MOEDAS].reverse().map((m) => (
-                  <label key={m.codigo} className="ds-campo">
-                    <span>{m.nome}</span>
-                    <input
-                      type="number"
-                      min={0}
-                      max={1000000}
-                      value={moedas[m.chave] || ''}
-                      placeholder="0"
-                      onChange={(e) => setMoedas({ ...moedas, [m.chave]: Math.max(0, Number(e.target.value) || 0) })}
-                    />
-                  </label>
-                ))}
-              </div>
+              <CamposDeMoedas valor={moedas} aoMudar={setMoedas} />
             </fieldset>
 
             <fieldset className={estilo.grupo}>
               <legend className="ds-rotulo">Itens</legend>
-              <label className="ds-campo">
-                <span>Buscar item do catálogo</span>
-                <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="corda, tocha, espada..." autoComplete="off" />
-              </label>
-              {candidatos.length > 0 && (
-                <ul className={estilo.candidatos} aria-label="Itens encontrados">
-                  {candidatos.map((i) => (
-                    <li key={i.codigo}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setItens((atual) =>
-                            atual.some((x) => x.codigo === i.codigo)
-                              ? atual.map((x) => (x.codigo === i.codigo ? { ...x, quantidade: x.quantidade + 1 } : x))
-                              : [...atual, { codigo: i.codigo, nome: i.nome, quantidade: 1 }],
-                          )
-                          setBusca('')
-                        }}
-                      >
-                        {i.nome}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <EscolherItem catalogo={catalogo.dados ?? []} aoEscolher={somar} />
               {itens.length > 0 && (
                 <>
                   <ul className={estilo.itens} aria-label="Itens a entregar">
@@ -188,15 +174,31 @@ export function Tesouros() {
             </fieldset>
 
             <Erro erro={acao.erro} />
-            <button className="ds-botao" disabled={acao.ocupado || !algoParaEntregar}>
-              Entregar
-            </button>
+            <div className={folha.acoes}>
+              <button className="ds-botao" disabled={acao.ocupado || !temAlgo || quemRecebe.length === 0}>
+                Entregar
+              </button>
+              <button type="button" className="ds-botao ds-botao--contorno" disabled={acao.ocupado || !temAlgo} onClick={() => void porNoBau()}>
+                Pôr no baú do grupo
+              </button>
+            </div>
           </form>
+            <SortearTesouro
+              campanhaId={campanhaId}
+              aoSortear={(t) => {
+                setMoedas(t.moedas)
+                setItens(t.itens)
+              }}
+            />
+            <Recompensar campanhaId={campanhaId} jogadores={jogadores} aoRecompensar={registro.recarregar} />
+          </div>
         )}
 
+        <div className={estilo.doMestre}>
+        <BauDoGrupo key={vezesNoBau} campanhaId={campanhaId} souMestre={souMestre} aoMudar={registro.recarregar} />
         <section className={`ds-folha ${folha.folha}`} aria-labelledby="registro">
           <h2 id="registro" className="ds-titulo">
-            O que a mesa já recebeu
+            Registro da mesa
           </h2>
           {registro.dados.length === 0 ? (
             <p>Nenhum tesouro entregue ainda.</p>
@@ -206,7 +208,7 @@ export function Tesouros() {
                 <li key={e.id}>
                   <div className={folha.principal}>
                     <strong>{e.personagem}</strong>
-                    <span>{e.entregue}</span>
+                    <span>{e.entregue}</span>{' '}
                     <span className="ds-rotulo">
                       {e.descricao && `${e.descricao} · `}
                       {formatarQuando(e.criadoEm)}
@@ -217,6 +219,7 @@ export function Tesouros() {
             </ul>
           )}
         </section>
+        </div>
       </div>
     </div>
   )

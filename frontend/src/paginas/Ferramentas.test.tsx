@@ -24,4 +24,24 @@ describe('ferramentas do mestre', () => {
     expect(await screen.findByText('O Gato Preto: a cerveja é ruim.')).toBeInTheDocument()
     expect(chamadas.some((c) => c.url.includes('/geradores/TAVERNA'))).toBe(true)
   })
+
+  it('cria uma tabela própria e sorteia nela', async () => {
+    const clima = { id: 4, nome: 'Clima', texto: '1-5: Sol\n6: Chuva', faces: 6 }
+    const chamadas = apiFalsa(
+      quando('GET', '/compendio/geradores', { corpo: [] }),
+      quando('GET', '/compendio/tabelas', { corpo: [] }),
+      quando('POST', '/tabelas/4/sorteio', { corpo: { dado: 6, faces: 6, texto: 'Chuva' } }),
+      quando('POST', '/tabelas', { status: 201, corpo: clima }),
+      quando('GET', '/api/tabelas', { corpo: [clima] }),
+    )
+    render(<Ferramentas />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Criar tabela' }))
+    await userEvent.type(screen.getByLabelText('Nome da tabela'), 'Clima')
+    await userEvent.type(screen.getByLabelText('Resultados, um por linha'), 'Sol{enter}Chuva')
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar tabela' }))
+    expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ nome: 'Clima', texto: 'Sol\nChuva' })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Rolar Clima' }))
+    expect(await screen.findByText(/: Chuva/)).toHaveTextContent('6: Chuva')
+  })
 })

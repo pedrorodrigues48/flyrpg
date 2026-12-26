@@ -1,16 +1,17 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
 import { campanhas } from '../../api/fly'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
-import { temaDoSistema, useTema } from '../../tema/tema'
+import { useSistema } from '../../sistemas/endereco'
+import { Link, useNavigate } from '../../sistemas/navegacao'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from './Campanha.module.css'
 
-/** As campanhas de quem está logado e o formulário para começar uma. */
+/** As campanhas de quem está logado, no sistema em que a pessoa está, e o formulário para começar uma. */
 export function Campanhas() {
+  const sistema = useSistema()
   const lista = useCarregar(campanhas.listar, 'campanhas')
-  useTema(temaDoSistema('DND_5E'))
+  const minhas = lista.dados?.filter((c) => c.sistema === sistema)
 
   return (
     <div className={estilo.pagina}>
@@ -23,12 +24,12 @@ export function Campanhas() {
             Suas mesas
           </h2>
           {!lista.dados && lista.carregando && <Carregando />}
-          {lista.dados?.length === 0 && (
+          {minhas?.length === 0 && (
             <p>Você ainda não está em nenhuma campanha. Crie uma para mestrar ou peça o link de convite ao seu mestre.</p>
           )}
-          {lista.dados && lista.dados.length > 0 && (
+          {minhas && minhas.length > 0 && (
             <ul className={estilo.linhas}>
-              {lista.dados.map((c) => (
+              {minhas.map((c) => (
                 <li key={c.id}>
                   <Link to={`/campanhas/${c.id}`} className={estilo.principal}>
                     <strong>{c.nome}</strong>
@@ -53,6 +54,7 @@ export function Campanhas() {
 }
 
 function NovaCampanha() {
+  const sistema = useSistema()
   const navegar = useNavigate()
   const acao = useAcao()
   const [nome, setNome] = useState('')
@@ -60,7 +62,7 @@ function NovaCampanha() {
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault()
-    const nova = await acao.executar(() => campanhas.criar(nome, descricao))
+    const nova = await acao.executar(() => campanhas.criar(nome, descricao, sistema))
     if (nova) navegar(`/campanhas/${nova.id}`)
   }
 

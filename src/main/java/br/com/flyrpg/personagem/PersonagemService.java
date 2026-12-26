@@ -1,19 +1,21 @@
 package br.com.flyrpg.personagem;
 
 import br.com.flyrpg.comum.NaoEncontradoException;
-import br.com.flyrpg.comum.ProibidoException;
 import br.com.flyrpg.dados.FonteAleatoria;
 import br.com.flyrpg.personagem.dto.FichaDto;
 import br.com.flyrpg.personagem.dto.PedidoDePersonagem;
 import br.com.flyrpg.personagem.dto.PersonagemDto;
 import br.com.flyrpg.personagem.dto.RolagemDeAtributosDto;
+import br.com.flyrpg.regras.RegraVioladaException;
+import br.com.flyrpg.regras.Sistema;
+import br.com.flyrpg.regras.dnd5e.Antecedente;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeFicha;
 import br.com.flyrpg.regras.dnd5e.CriadorDePersonagem;
 import br.com.flyrpg.regras.dnd5e.DadosDaFicha;
 import br.com.flyrpg.regras.dnd5e.Ficha;
 import br.com.flyrpg.regras.dnd5e.MetodoDeAtributos;
 import br.com.flyrpg.regras.dnd5e.PersonagemCriado;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.dnd5e.Raca;
 import br.com.flyrpg.regras.dnd5e.RolagemDeAtributos;
 import br.com.flyrpg.regras.dnd5e.srd.Progressoes;
 import java.util.Collection;
@@ -21,23 +23,33 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Criar, listar, ver a ficha e apagar. Só o dono mexe no personagem. */
+/** O personagem de D&D: criar, listar e ver a ficha. Só o dono mexe nele. */
 @Service
 public class PersonagemService {
 
     private final PersonagemRepository personagens;
+    private final Personagens todos;
     private final RolagemDeAtributosRepository rolagensDeAtributos;
     private final CriadorDePersonagem criador;
     private final CalculadoraDeFicha calculadora;
     private final FonteAleatoria fonte;
+    private final FonteDoEquipamento equipamentos;
+    private final FonteDasCaracteristicas caracteristicas;
+    private final OrigemDoPersonagem origens;
 
-    public PersonagemService(PersonagemRepository personagens, RolagemDeAtributosRepository rolagensDeAtributos,
-                             CriadorDePersonagem criador, CalculadoraDeFicha calculadora, FonteAleatoria fonte) {
+    public PersonagemService(PersonagemRepository personagens, Personagens todos, RolagemDeAtributosRepository rolagensDeAtributos,
+                             CriadorDePersonagem criador, CalculadoraDeFicha calculadora, FonteAleatoria fonte,
+                             FonteDoEquipamento equipamentos, FonteDasCaracteristicas caracteristicas,
+                             OrigemDoPersonagem origens) {
         this.personagens = personagens;
+        this.todos = todos;
         this.rolagensDeAtributos = rolagensDeAtributos;
         this.criador = criador;
         this.calculadora = calculadora;
         this.fonte = fonte;
+        this.equipamentos = equipamentos;
+        this.caracteristicas = caracteristicas;
+        this.origens = origens;
     }
 
     @Transactional
@@ -53,60 +65,92 @@ public class PersonagemService {
                 : null;
         List<Integer> valoresRolados = rolagem == null ? List.of() : rolagem.numeros();
 
-        PersonagemCriado criado = criador.criar(pedido.paraRegras(valoresRolados));
+        PersonagemCriado criado = criador.criar(pedido.paraRegras(valoresRolados),
+                codigo -> origens.racaVisivel(codigo, usuarioId), codigo -> origens.antecedenteVisivel(codigo, usuarioId));
         int pvMaximo = calculadora.calcular(DadosDaFicha.de(criado)).pvMaximo();
-        Personagem salvo = personagens.save(new Personagem(usuarioId, criado, pvMaximo));
+        PersonagemDnd5e salvo = personagens.save(new PersonagemDnd5e(usuarioId, criado, pvMaximo));
+        // A raça ou o antecedente que alguém criou pode dar PV
+        salvo.ajustarPv(pvMaximo, pvMaximo(salvo));
 
         if (rolagem != null) {
             rolagem.marcarComoUsada(); // o JPA grava a mudança no fim da transação
         }
-        return PersonagemDto.de(salvo);
+        return mostrar(salvo);
     }
 
     @Transactional(readOnly = true)
     public List<PersonagemDto> meus(long usuarioId) {
-        return personagens.findByDonoIdOrderByNomeAsc(usuarioId).stream().map(PersonagemDto::de).toList();
+        return personagens.findByDonoIdAndSistemaOrderByNomeAsc(usuarioId, Sistema.DND_5E).stream()
+                .map(PersonagemDnd5e::de).map(this::mostrar).toList();
     }
 
     @Transactional(readOnly = true)
     public PersonagemDto buscar(long personagemId, long usuarioId) {
-        return PersonagemDto.de(doDono(personagemId, usuarioId));
+        return mostrar(doDono(personagemId, usuarioId));
     }
 
     @Transactional(readOnly = true)
     public FichaDto ficha(long personagemId, long usuarioId) {
-        Personagem personagem = doDono(personagemId, usuarioId);
-        return new FichaDto(PersonagemDto.de(personagem), calcularFicha(personagem),
-                FichaDto.ProximoNivel.depoisDo(personagem.getNivel(), Progressoes.da(personagem.getClasse())));
+        return fichaDe(doDono(personagemId, usuarioId));
     }
 
+    /** Quem chama confere que a pessoa pode ver. */
+    @Transactional(readOnly = true)
+    public FichaDto fichaDe(PersonagemDnd5e personagem) {
+        return new FichaDto(mostrar(personagem), calcularFicha(personagem),
+                proximoNivel(personagem));
+    }
+
+    /** Na primeira classe, que é o caminho mais comum. As outras opções estão em GET /nivel. */
+    private FichaDto.ProximoNivel proximoNivel(PersonagemDnd5e personagem) {
+        String classe = personagem.getClasse().codigo();
+        return FichaDto.ProximoNivel.depoisDo(personagem.getNivel(), personagem.nivelEm(classe),
+                Progressoes.da(personagem.getClasse()), caracteristicas.subclasseDe(personagem, classe).orElse(null));
+    }
+
+    /** Como em {@link Personagens#doDono}. O personagem de outro sistema, aqui, não existe: 404. */
+    @Transactional(readOnly = true)
+    public PersonagemDnd5e doDono(long personagemId, long usuarioId) {
+        return PersonagemDnd5e.de(todos.doDono(personagemId, usuarioId));
+    }
+
+    /** Como em {@link Personagens#paraMudar}. */
     @Transactional
-    public void apagar(long personagemId, long usuarioId) {
-        personagens.delete(doDono(personagemId, usuarioId));
+    public List<PersonagemDnd5e> paraMudar(Collection<Long> ids) {
+        return todos.paraMudar(ids).stream().map(PersonagemDnd5e::de).toList();
     }
 
-    /**
-     * Busca o personagem e confere se é de quem pediu: 404 se não existe, 403 se é de outro.
-     * Os outros módulos (inventário, magias...) usam este método antes de mexer em qualquer coisa.
-     */
-    @Transactional(readOnly = true)
-    public Personagem doDono(long personagemId, long usuarioId) {
-        Personagem personagem = personagens.findById(personagemId)
-                .orElseThrow(() -> new NaoEncontradoException("Personagem não encontrado"));
-        if (!personagem.ehDe(usuarioId)) {
-            throw new ProibidoException("Esse personagem não é seu");
-        }
-        return personagem;
+    public PersonagemDto mostrar(PersonagemDnd5e personagem) {
+        return PersonagemDto.de(personagem, racaDe(personagem), antecedenteDe(personagem));
     }
 
-    /** Para a campanha mostrar quem está na mesa: ela já conferiu quem pode ver. */
-    @Transactional(readOnly = true)
-    public List<Personagem> porIds(Collection<Long> ids) {
-        return personagens.findAllById(ids);
+    public Raca racaDe(PersonagemDnd5e personagem) {
+        return origens.raca(personagem);
     }
 
-    public Ficha calcularFicha(Personagem personagem) {
-        return calculadora.calcular(personagem.dadosDaFicha());
+    public Antecedente antecedenteDe(PersonagemDnd5e personagem) {
+        return origens.antecedente(personagem);
+    }
+
+    public Ficha calcularFicha(PersonagemDnd5e personagem) {
+        return calculadora.calcular(dadosDaFicha(personagem));
+    }
+
+    /** Faz uma mudança que mexe na ficha e acerta o PV atual com o máximo novo. */
+    @Transactional
+    public void mudarFicha(PersonagemDnd5e personagem, Runnable mudanca) {
+        int antes = pvMaximo(personagem);
+        mudanca.run();
+        personagem.ajustarPv(antes, pvMaximo(personagem));
+    }
+
+    private int pvMaximo(PersonagemDnd5e personagem) {
+        return personagem.getCondicoes().pvMaximoCom(calcularFicha(personagem).pvMaximo());
+    }
+
+    /** As escolhas do personagem com o que ele está usando e o que ganhou das classes: a entrada de todas as contas. */
+    public DadosDaFicha dadosDaFicha(PersonagemDnd5e personagem) {
+        return personagem.dadosDaFicha(racaDe(personagem), equipamentos.vestidoPor(personagem.getId()), caracteristicas.de(personagem));
     }
 
     private RolagemDeAtributosSalva rolagemParaUsar(long usuarioId, Long rolagemId) {

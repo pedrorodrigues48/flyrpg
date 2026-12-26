@@ -159,10 +159,12 @@ class ContaApiTest extends ApiTest {
 
         @Test
         void tokenVencidoDevolve401() throws Exception {
+            cadastrar("pedro@flyrpg.dev", "dado-de-vinte", "Pedro"); // é o usuário 1: só o prazo está errado
             Instant ontem = Instant.now().minus(1, ChronoUnit.DAYS);
             String vencido = assinar(JwtClaimsSet.builder()
                     .issuer(ConfiguracaoDeSeguranca.EMISSOR)
                     .subject("1")
+                    .claim(ConferenciaDoLogin.VERSAO, 0)
                     .issuedAt(ontem)
                     .expiresAt(ontem.plus(8, ChronoUnit.HOURS))
                     .build());
@@ -173,15 +175,28 @@ class ContaApiTest extends ApiTest {
 
         @Test
         void tokenDeOutroEmissorDevolve401() throws Exception {
+            cadastrar("pedro@flyrpg.dev", "dado-de-vinte", "Pedro");
             Instant agora = Instant.now();
             String deOutro = assinar(JwtClaimsSet.builder()
                     .issuer("outro-site")
                     .subject("1")
+                    .claim(ConferenciaDoLogin.VERSAO, 0)
                     .issuedAt(agora)
                     .expiresAt(agora.plus(1, ChronoUnit.HOURS))
                     .build());
 
             api.perform(get("/api/contas/eu").header("Authorization", "Bearer " + deOutro))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        void tokenSemAVersaoDoLoginDevolve401() throws Exception {
+            cadastrar("pedro@flyrpg.dev", "dado-de-vinte", "Pedro");
+            Instant agora = Instant.now();
+            String antigo = assinar(JwtClaimsSet.builder().issuer(ConfiguracaoDeSeguranca.EMISSOR).subject("1")
+                    .issuedAt(agora).expiresAt(agora.plus(1, ChronoUnit.HOURS)).build());
+
+            api.perform(get("/api/contas/eu").header("Authorization", "Bearer " + antigo))
                     .andExpect(status().isUnauthorized());
         }
 
@@ -208,5 +223,13 @@ class ContaApiTest extends ApiTest {
     private String tokenDe(String email, String senha) throws Exception {
         String resposta = entrar(email, senha).andReturn().getResponse().getContentAsString();
         return JsonPath.read(resposta, "$.token");
+    }
+
+    /** 40 "é" são 40 letras, mas 80 bytes: mais do que o BCrypt aceita. */
+    @Test
+    void senhaComMuitosAcentosERecusadaEmPortugues() throws Exception {
+        postar("/api/contas", null, "{ \"email\": \"e@flyrpg.dev\", \"nome\": \"E\", \"senha\": \"" + "é".repeat(40) + "\" }")
+                .andExpect(status().is4xxClientError())
+                .andExpect(jsonPath("$.detail").value("Senha grande demais: use menos caracteres, acentos ou emojis"));
     }
 }

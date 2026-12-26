@@ -492,6 +492,7 @@ erDiagram
 ```
 
 - **`conteudo` é uma tabela só pra tudo do compêndio.** Uma magia e um monstro têm campos bem diferentes, então o que é específico vai em `dados` (JSON).
+- Na Etapa D ela nasceu com mais colunas que o desenho acima (dono, fonte, `efeitos`, `apagado_em`) e com a tabela `conteudo_na_campanha`, que diz onde foi liberado. Detalhes em `docs/etapa-d.md`.
 - Vantagem: a mesma tabela serve o SRD, o homebrew e outros sistemas.
 - Custo: o banco não confere o JSON. **Quem confere é o domínio** (com teste).
 - O mapa (Etapa C, "depois") ganha tabela quando chegar a vez dele.
@@ -569,6 +570,8 @@ sequenceDiagram
 - **Rolagem secreta do mestre:** vai pra um canal só dele (`/user/queue/...`), não pro tópico da sala.
 - O token do login também é conferido quando o WebSocket conecta.
 
+**Como ficou no código.** Sem STOMP: uma conexão por campanha (`/ws/mesa`), em que só o servidor fala. O jogador rola com um `POST` comum, e o aviso diz só o que mudou ("rolagem", "mapa", "combate"). Cada tela busca de novo o que pode ver, então nenhum segredo passa pelo socket. Está em [MesaHandler.java](../src/main/java/br/com/flyrpg/mesa/MesaHandler.java).
+
 **Pergunta do bloco:** por que a rolagem na mesa usa WebSocket e não um `POST` comum?
 
 ---
@@ -611,6 +614,46 @@ flyrpg/
     │       └── db/migration/   ← scripts que criam as tabelas (Flyway)
     └── test/java/br/com/flyrpg/  ← espelho do main
 ```
+
+**Como ficou no código.** O desenho acima é o plano do começo. Hoje as pastas são estas:
+
+```
+frontend/src/
+├── api/                   chamadas à API e os tipos das respostas
+├── sessao/                login, token e rotas protegidas
+├── dados/                 a bandeja de dados (rolar, vantagem, histórico)
+├── mesa/                  a conexão da mesa ao vivo (WebSocket) e quem está na mesa
+├── sistemas/              o que cada sistema mostra do seu jeito: emblema, carta, dados, endereços
+├── paginas/               uma pasta por tela: acesso, criar, personagem, campanha (escudo, iniciativa, chat, mapa...) e op
+├── componentes/           moldura do site, painel do compêndio, carregando, mensagem de erro
+├── styles/                design system: tokens, temas por sistema de RPG (dnd5e, op, flyrpg), componentes
+├── tema/                  troca do tema pelo sistema da campanha
+└── util/                  formatos, busca sem acento, divisão de tesouro, redução de imagem
+
+src/main/java/br/com/flyrpg/
+├── comum/                 segurança (JWT), erros da API, Swagger, o evento da mesa ao vivo
+├── conta/                 cadastro, login e token
+├── dados/                 rolador de dados e histórico de rolagens
+├── personagem/ criacao/ nivel/   a ficha, os personagens prontos, multiclasse e subir de nível
+├── inventario/ ataque/    itens, moedas, carga, o que está em uso e os ataques
+├── magia/                 magias escolhidas, espaços e concentração
+├── condicao/              PV, condições e descansos
+├── diario/ retrato/       anotações e retrato do personagem
+├── campanha/              campanhas, convites, membros e o escudo do mestre
+├── sessao/ bestiario/ encontro/ combate/ wiki/ tesouro/ ferramentas/   o lado do mestre
+├── mesa/                  WebSocket da mesa ao vivo: sala, entrada com token e avisos
+├── chat/ handout/ agenda/ mapa/                                         a mesa ao vivo
+├── tabela/ calendario/ loja/     tabelas aleatórias, calendário do mundo e lojas
+├── conteudo/ caracteristica/ saber/     SRD e conteúdo próprio, características, idiomas e ferramentas
+├── compendio/             listas públicas do SRD
+├── sistema/               o que o portal pergunta a cada sistema de RPG, e nada além disso
+├── op/                    agente, rolagens, ameaças e combate do OP
+└── regras/                regras do jogo, sem framework nem banco
+    ├── dnd5e/srd/         catálogos do SRD 5.1: raças, classes, armaduras, itens, magias, monstros
+    └── op/                regras do OP; os catálogos ficam em resources/op
+```
+
+As regras não dependem de Spring nem de banco de dados: guardam as escolhas do jogador e calculam o resto. Assim cada regra é testada sozinha, em milissegundos. As telas não calculam regra nenhuma: mostram o que a API devolve.
 
 **Pergunta do bloco:** se amanhã você for mexer em inventário, em quantas pastas vai precisar abrir arquivos?
 

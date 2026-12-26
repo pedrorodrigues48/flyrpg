@@ -1,0 +1,64 @@
+.ataque {
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--ds-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--ds-2) 4px;
+  border: 0;
+  background: none;
+  color: var(--ds-sup-texto);
+  font: 400 var(--ds-tam-texto) / 1.3 var(--ds-fonte-dados);
+  text-align: left;
+  cursor: pointer;
+}
+
+.linha:hover:not(:disabled) {
+  background: var(--ds-sup-realce);
+}
+
+.linha:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: -2px;
+}
+
+.linha:disabled {
+  color: var(--ds-sup-fraco);
+  cursor: default;
+}
+
+.nome,
+.teste {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.detalhe {
+  grid-column: 1 / -1;
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-pequeno);
+}
+
+.nome,
+.detalhe {
+  overflow-wrap: anywhere;
+}
+
+.resultado {
+  margin: 0 0 var(--ds-2);
+  padding: var(--ds-2) var(--ds-3);
+  background: var(--ds-sup-acento-fundo);
+}
+
+.resultado[data-critico] {
+  background: var(--op-etiqueta);
+  color: var(--op-sobre-etiqueta);
+}
+
+.dano {
+  font-size: 1.375rem;
+}

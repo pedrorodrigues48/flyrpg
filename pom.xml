@@ -119,6 +119,9 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <trimStackTrace>true</trimStackTrace>
+                    <!-- Dois processos, cada um com o seu banco: a suíte termina antes -->
+                    <forkCount>2</forkCount>
+                    <reuseForks>true</reuseForks>
                 </configuration>
             </plugin>
         </plugins>

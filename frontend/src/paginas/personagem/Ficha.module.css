@@ -3,7 +3,6 @@
 .folha {
   display: grid;
   gap: var(--ds-4);
-  margin-top: calc(-1 * var(--ds-4));
   padding: var(--ds-5);
   border-top-left-radius: 0;
 }
@@ -11,6 +10,7 @@
 .grade {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(290px, 1.15fr) minmax(0, 1.3fr);
+  grid-template-rows: auto 1fr;
   align-items: start;
   gap: var(--ds-5);
 }
@@ -24,7 +24,18 @@
 .tituloDaLista {
   margin-bottom: var(--ds-1);
   padding-bottom: var(--ds-1);
-  border-bottom: var(--ds-traco) solid var(--ds-tinta);
+  border-bottom: var(--ds-traco) solid var(--ds-sup-texto);
+}
+
+/* Os ataques ficam embaixo das salvaguardas e da roda, ao lado das perícias */
+.pericias {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+}
+
+.ataques {
+  grid-row: 2;
+  grid-column: 1 / span 2;
 }
 
 /* ---------- A roda de atributos ---------- */
@@ -34,6 +45,7 @@
   width: 100%;
   max-width: 380px;
   aspect-ratio: 1 / 1.08;
+  margin-top: 14px;
   justify-self: center;
 }
 
@@ -47,7 +59,7 @@
 
 .hexagono polygon {
   fill: none;
-  stroke: var(--ds-tinta-fraca);
+  stroke: var(--ds-sup-fraco);
   stroke-width: 1.5;
   stroke-dasharray: 4 4;
   vector-effect: non-scaling-stroke;
@@ -61,12 +73,12 @@
   display: grid;
   justify-items: center;
   gap: 2px;
-  color: var(--ds-tinta);
+  color: var(--ds-sup-texto);
 }
 
 .rotuloDoCentro {
   font: 500 var(--ds-tam-pequeno) / 1.2 var(--ds-fonte-dados);
-  color: var(--ds-tinta-fraca);
+  color: var(--ds-sup-fraco);
 }
 
 .centro :global(.ds-numero) {
@@ -76,8 +88,10 @@
 /* Cada atributo é uma caixa do design system, presa num vértice do hexágono */
 .atributo {
   position: absolute;
-  width: 96px;
+  width: 100px;
   margin: 0;
+  /* "Constituição" cabe inteira */
+  padding-inline: 2px;
   translate: -50% -55%;
 }
 
@@ -93,7 +107,7 @@
 .nota {
   font-size: var(--ds-tam-pequeno);
   font-weight: 600;
-  color: var(--ds-acento);
+  color: var(--ds-sup-perigo);
 }
 
 .legenda {
@@ -102,7 +116,7 @@
   align-items: center;
   gap: 6px;
   margin-top: var(--ds-2);
-  color: var(--ds-tinta-fraca);
+  color: var(--ds-sup-fraco);
   font-size: var(--ds-tam-mini);
 }
 
@@ -117,32 +131,66 @@
   justify-content: space-between;
   gap: var(--ds-2) var(--ds-4);
   padding-top: var(--ds-3);
-  border-top: 1px solid var(--ds-fio);
+  border-top: 1px solid var(--ds-sup-borda);
 }
 
 /* Tela média: a roda em cima, as duas listas lado a lado embaixo */
 @media (max-width: 1240px) {
   .grade {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: none;
   }
 
-  .roda {
+  /* Na ordem de uso: a roda, os ataques e depois as listas */
+  .roda,
+  .ataques {
     grid-column: 1 / -1;
     grid-row: 1;
   }
+
+  .ataques {
+    grid-row: 2;
+  }
+
+  .pericias {
+    grid-row: auto;
+    grid-column: auto;
+  }
 }
 
-/* Celular: tudo em uma coluna, a roda primeiro */
+/* Celular: a roda primeiro; as listas em duas colunas, ou em uma se a letra for grande */
 @media (max-width: 640px) {
+  .lista {
+    columns: 2 9.25rem;
+    column-gap: var(--ds-4);
+  }
+
+  .lista > li {
+    break-inside: avoid;
+  }
+
+  .lista :global(.ds-bonus) {
+    grid-template-columns: 10px minmax(0, 1fr) 3ch;
+    padding-inline: 2px;
+  }
+
+  .lista :global(:is(.ds-bonus__atributo, .ds-bonus__dado)) {
+    display: none;
+  }
+
   .folha {
     padding: var(--ds-3) var(--ds-3) var(--ds-4);
   }
 
   .grade {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .atributo {
-    width: 88px;
+    width: 90px;
+  }
+
+  .atributo :global(.ds-atributo__nome) {
+    font-size: 0.9375rem;
   }
 }

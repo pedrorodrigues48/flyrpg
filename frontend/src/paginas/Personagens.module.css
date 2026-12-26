@@ -1,7 +1,6 @@
 .pagina {
   display: grid;
   gap: 24px;
-  max-width: 860px;
 }
 
 .cabecalho {
@@ -16,59 +15,168 @@
   display: grid;
   gap: 12px;
   justify-items: start;
-  max-width: 34em;
+  max-width: 38em;
+  padding: var(--ds-4) var(--ds-5);
 }
 
+/* Os prontos ainda são uma lista de linhas */
 .lista {
   list-style: none;
   margin: 0;
   padding: 0;
-  background: var(--painel);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
 }
 
 .lista li + li {
-  border-top: 1px solid var(--linha);
+  border-top: 1px solid var(--ds-sup-borda);
 }
 
-.linha {
+.cartoes {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'nome pv'
-    'descricao pv';
-  align-items: center;
-  gap: 2px 18px;
-  padding: 14px 18px;
-  color: var(--texto);
-  text-decoration: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.linha:hover {
-  background: var(--acao-fundo);
+.cartao {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  justify-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 26px 22px 20px;
+  color: var(--ds-sup-texto);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.cartao:hover .nome {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+.emblema {
+  width: 104px;
+  height: 126px;
+  margin-bottom: 10px;
 }
 
 .nome {
-  grid-area: nome;
-  font: 800 2rem / 1 var(--fonte-titulo);
+  font: var(--ds-peso-titulo) 1.875rem / 1.1 var(--ds-fonte-titulo);
 }
 
 .descricao {
-  grid-area: descricao;
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
 }
 
-.pv {
-  grid-area: pv;
-  font-weight: 600;
-  color: var(--vida);
+.vida {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 4px 12px;
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
 }
 
-.pv[data-zerado] {
-  color: var(--dano-claro);
+.vida > :last-child:not(strong) {
+  grid-column: 1 / -1;
 }
 
-.pv :global(.numero) {
-  font-size: 1.75rem;
+@media (max-width: 560px) {
+  .cartao {
+    grid-template: auto auto auto / 76px minmax(0, 1fr);
+    justify-items: start;
+    column-gap: 16px;
+    padding: 16px;
+    text-align: left;
+  }
+
+  .emblema {
+    grid-row: 1 / span 4;
+    align-self: center;
+    width: 76px;
+    height: 92px;
+    margin: 0;
+  }
+
+  .cartao > :not(.emblema) {
+    grid-column: 2;
+  }
+
+  .nome {
+    font-size: 1.5rem;
+  }
+
+  .vida {
+    margin-top: 4px;
+  }
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.importado {
+  display: grid;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-fundo);
+}
+
+.importado p,
+.importado ul {
+  margin: 0;
+}
+
+/* Os prontos: a linha inteira escolhe, e o nome aparece embaixo da escolhida */
+.pronto {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 18px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  color: var(--ds-sup-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pronto:hover {
+  background: var(--ds-sup-acento-fundo);
+}
+
+.pronto[aria-expanded='true'] {
+  border-left-color: var(--ds-sup-acento);
+}
+
+.pronto small {
+  color: var(--ds-sup-fraco);
+  font-size: 0.9375rem;
+}
+
+.quem {
+  font: 800 1.5rem / 1.1 var(--ds-fonte-dados);
+}
+
+.comecar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 4px 18px 16px 21px;
+}
+
+.comecar label {
+  flex: 1 1 14em;
+  max-width: 22em;
 }

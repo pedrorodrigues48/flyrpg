@@ -24,9 +24,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * dados viciados. Todos os testes de API estendem esta classe, então o Spring
  * sobe uma vez só e o mesmo banco serve pra todos (limpo antes de cada teste).
  */
-@SpringBootTest
+// O nome que cada um põe no próprio .env não entra nos testes
+@SpringBootTest(properties = "flyrpg.sistemas.nome-do-op=OP")
 @AutoConfigureMockMvc
-@Import({BancoDeTeste.class, DadosViciados.Configuracao.class})
+@Import({BancoDeTeste.class, DadosViciados.Configuracao.class, SenhasRapidas.class, GuardaDoPersonagem.class})
 public abstract class ApiTest {
 
     protected static final String SENHA = "dado-de-vinte";
@@ -43,12 +44,19 @@ public abstract class ApiTest {
     @BeforeEach
     void comecarDoZero() {
         dados.esquecer();
+        // O SRD entrou quando a API subiu: fica uma cópia fora do "public" para voltar depois da limpeza
+        banco.execute("create schema if not exists copia");
+        banco.execute("create table if not exists copia.srd as select * from conteudo where origem = 'SRD'");
         List<String> tabelas = banco.queryForList(
                 "select tablename from pg_tables where schemaname = 'public' and tablename <> 'flyway_schema_history'",
                 String.class);
         if (!tabelas.isEmpty()) {
             banco.execute("truncate " + String.join(", ", tabelas) + " restart identity cascade");
         }
+        banco.execute("""
+                insert into conteudo (tipo, codigo, nome, origem, fonte, dados, efeitos)
+                select tipo, codigo, nome, origem, fonte, dados, efeitos from copia.srd order by id
+                """);
     }
 
     /** Cadastra "nome@flyrpg.dev", faz login e devolve o token pronto pro cabeçalho. */

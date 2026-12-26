@@ -1,0 +1,29 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte é opcional.",
+    "tipo: PROTECAO_LEVE, PROTECAO_PESADA, ESCUDO, MUNICAO, ACESSORIO, EXPLOSIVO, OPERACIONAL ou PARANORMAL.",
+    "Cada efeito tem tipo e valor: PV, PE, SANIDADE, DEFESA, DESLOCAMENTO (em metros), CARGA, PERICIA e outros. O alvo só entra em PERICIA e PROFICIENCIA. Com cada POR_NEX, o valor conta a cada passo de NEX."
+  ],
+  "conteudos": [
+    {
+      "tipo": "EQUIPAMENTO",
+      "nome": "Capa de Chuva Forrada",
+      "fonte": "Caderno da mesa, p. 3",
+      "dados": {
+        "tipo": "ACESSORIO",
+        "categoria": 1,
+        "espacos": 1,
+        "descricao": "Grossa, cheia de bolsos por dentro.",
+        "efeitos": [
+          {
+            "tipo": "CARGA",
+            "valor": 2
+          }
+        ]
+      }
+    }
+  ]
+}

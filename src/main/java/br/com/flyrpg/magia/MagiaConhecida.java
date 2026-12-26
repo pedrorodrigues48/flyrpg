@@ -12,9 +12,10 @@ import java.io.Serializable;
 @Table(name = "magia_do_personagem")
 public class MagiaConhecida {
 
-    /** A chave é o par (personagem, magia): a mesma magia não entra duas vezes. */
+    /** Cada classe tem a própria lista: a mesma magia pode estar em duas, mas não duas vezes na mesma. */
     @Embeddable
-    public record Chave(@Column(name = "personagem_id") long personagemId, @Column(name = "magia") String magia)
+    public record Chave(@Column(name = "personagem_id") long personagemId, @Column(name = "classe") String classe,
+                        @Column(name = "magia") String magia)
             implements Serializable {
     }
 
@@ -26,9 +27,13 @@ public class MagiaConhecida {
     protected MagiaConhecida() {
     }
 
-    MagiaConhecida(long personagemId, String magia, boolean truque) {
-        this.chave = new Chave(personagemId, magia);
+    MagiaConhecida(long personagemId, String classe, String magia, boolean truque) {
+        this.chave = new Chave(personagemId, classe, magia);
         this.truque = truque;
+    }
+
+    String getClasse() {
+        return chave.classe();
     }
 
     String getMagia() {

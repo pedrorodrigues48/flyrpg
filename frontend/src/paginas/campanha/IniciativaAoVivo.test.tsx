@@ -12,7 +12,7 @@ const COMBATE: Combate = {
   rodada: 1,
   turnoAtualId: 1,
   combatentes: [
-    { id: 1, nome: 'Thorin', tipo: 'PERSONAGEM', personagemId: 5, iniciativa: 15, pvAtual: 14, pvMaximo: 14, faixa: 'CHEIO', classeDeArmadura: 10, condicoes: [], codigosDasCondicoes: [] },
+    { id: 1, nome: 'Thorin', tipo: 'PERSONAGEM', personagemId: 5, iniciativa: 15, pvAtual: 14, pvMaximo: 14, faixa: 'CHEIO', classeDeArmadura: 10, condicoes: [], codigosDasCondicoes: [], rodadasDasCondicoes: [], concentracao: null, meu: false },
   ],
 }
 
@@ -36,12 +36,12 @@ afterEach(() => vi.unstubAllGlobals())
 describe('iniciativa ao vivo', () => {
   it('o combate aparece para o jogador assim que o mestre começa, sem esperar a busca de tempos em tempos', async () => {
     let atual = SEM_COMBATE
-    apiFalsa((url, init) =>
-      (init.method ?? 'GET') === 'GET' && url.includes('/campanhas/3/combate') ? { corpo: atual } : undefined,
-    quando('GET', '/compendio/condicoes', { corpo: [] }))
+    const chamadas = apiFalsa((url, init) =>
+      (init.method ?? 'GET') === 'GET' && url.endsWith('/campanhas/3/combate') ? { corpo: atual } : undefined,
+    quando('GET', '/combate/registro', { corpo: [] }), quando('GET', '/compendio/condicoes', { corpo: [] }))
     render(
       <ProvedorDaMesa campanhaId={3}>
-        <RastreadorDeIniciativa campanhaId={3} souMestre={false} emFolha />
+        <RastreadorDeIniciativa campanhaId={3} souMestre={false} />
       </ProvedorDaMesa>,
     )
     await vi.waitFor(() => expect(SocketFalso.ultimo).not.toBeNull())
@@ -51,6 +51,11 @@ describe('iniciativa ao vivo', () => {
     atual = COMBATE
     act(() => SocketFalso.ultimo?.onmessage?.({ data: JSON.stringify({ tipo: 'combate', dados: {} }) }))
 
-    expect(await screen.findByText('Iniciativa · rodada 1')).toBeInTheDocument()
+    // O registro chega depois do combate e entra na mesma tela
+    await vi.waitFor(() => expect(chamadas.some((c) => c.url.endsWith('/combate/registro'))).toBe(true))
+    await act(async () => {
+      await new Promise((pronto) => setTimeout(pronto, 20))
+    })
+    expect(await screen.findByText('Iniciativa, rodada 1')).toBeInTheDocument()
   })
 })

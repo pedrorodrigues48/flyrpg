@@ -1,0 +1,36 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte e efeitos são opcionais.",
+    "classe: barbaro, bardo, bruxo, clerigo, druida, feiticeiro, guerreiro, ladino, mago, monge, paladino ou patrulheiro.",
+    "Em efeitos e em usos.faixas, o nível diz desde quando vale. descanso: CURTO ou LONGO.",
+    "Se ela usa uma magia sua, importe a magia antes."
+  ],
+  "conteudos": [
+    {
+      "tipo": "SUBCLASSE",
+      "nome": "Sentinela do Porto",
+      "fonte": "Caderno da mesa, p. 15",
+      "dados": {
+        "classe": "guerreiro",
+        "descricao": "Quem guarda o cais à noite aprende a não recuar.",
+        "caracteristicas": [
+          {
+            "nome": "Muralha",
+            "nivel": 3,
+            "descricao": "Você ganha +1 na CA.",
+            "efeitos": [{ "nivel": 3, "efeitos": [{ "tipo": "CA", "valor": 1 }] }]
+          },
+          {
+            "nome": "Segurar a Linha",
+            "nivel": 7,
+            "descricao": "Você pode ficar de pé quando cairia.",
+            "usos": { "faixas": { "7": 1, "15": 2 }, "descanso": "LONGO" }
+          }
+        ]
+      }
+    }
+  ]
+}

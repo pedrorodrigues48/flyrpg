@@ -8,7 +8,7 @@ import java.util.TreeMap;
 
 /**
  * O que uma classe ganha em cada nível, do 1 ao 20.
- * Por enquanto só os nomes das características; o efeito de cada uma vem depois.
+ * Só os nomes; o texto e o efeito de cada uma ficam no {@link GuiaDaClasse}.
  *
  * @param caracteristicas         nível → características novas naquele nível (sem o aumento de atributo)
  * @param niveisDeAumentoDeAtributo níveis em que a classe dá Aumento de Valor de Atributo
@@ -18,6 +18,8 @@ public record ProgressaoDeClasse(String codigoDaClasse,
                                  Set<Integer> niveisDeAumentoDeAtributo) {
 
     public static final String AUMENTO = "Aumento de Valor de Atributo";
+
+    private static final String DA_SUBCLASSE = "Característica d";
 
     /** Os níveis em que quase todas as classes dão aumento de atributo. */
     public static final Set<Integer> AUMENTOS_PADRAO = Set.of(4, 8, 12, 16, 19);
@@ -45,6 +47,16 @@ public record ProgressaoDeClasse(String codigoDaClasse,
         if (niveisDeAumentoDeAtributo.contains(nivel)) {
             ganhos.add(AUMENTO);
         }
+        return List.copyOf(ganhos);
+    }
+
+    /** Com a subclasse escolhida, o nome de cada característica dela entra no lugar do "Característica do...". */
+    public List<String> ganhosNo(int nivel, Subclasse subclasse) {
+        if (subclasse == null) {
+            return ganhosNo(nivel);
+        }
+        List<String> ganhos = new ArrayList<>(ganhosNo(nivel).stream().filter(g -> !g.startsWith(DA_SUBCLASSE)).toList());
+        subclasse.caracteristicas().stream().filter(c -> c.nivel() == nivel).map(Caracteristica::nome).forEach(ganhos::add);
         return List.copyOf(ganhos);
     }
 

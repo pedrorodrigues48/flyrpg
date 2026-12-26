@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useParams } from 'react-router'
 import { diario as api } from '../../api/fly'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { quando } from '../../util/formato'
 import { useAcao, useCarregar } from '../../util/usarDados'
-import { useDoPersonagem } from './contexto'
 import { useSalvamento } from './contextoDoSalvamento'
 import estilo from './Diario.module.css'
 import secoes from './Secoes.module.css'
@@ -16,8 +16,9 @@ const NOVA: Rascunho = { id: null, titulo: '', texto: '' }
 /** Quanto tempo depois da última tecla a anotação salva sozinha. */
 const ESPERA = 800
 
+/** Serve ao personagem de qualquer sistema: só precisa saber de quem é. */
 export function Diario() {
-  const { id } = useDoPersonagem()
+  const id = Number(useParams().id)
   const anotacoes = useCarregar(() => api.listar(id), `diario-${id}`)
   const acao = useAcao()
   const { salvar } = useSalvamento()

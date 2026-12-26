@@ -13,7 +13,8 @@ import java.io.Serializable;
 public class EspacoUsado {
 
     @Embeddable
-    public record Chave(@Column(name = "personagem_id") long personagemId, @Column(name = "circulo") int circulo)
+    public record Chave(@Column(name = "personagem_id") long personagemId, @Column(name = "de_pacto") boolean dePacto,
+                        @Column(name = "circulo") int circulo)
             implements Serializable {
     }
 
@@ -25,13 +26,13 @@ public class EspacoUsado {
     protected EspacoUsado() {
     }
 
-    EspacoUsado(long personagemId, int circulo, int usados) {
-        this.chave = new Chave(personagemId, circulo);
+    EspacoUsado(Chave chave, int usados) {
+        this.chave = chave;
         this.usados = usados;
     }
 
-    int getCirculo() {
-        return chave.circulo();
+    Chave getChave() {
+        return chave;
     }
 
     int getUsados() {

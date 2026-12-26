@@ -1,0 +1,39 @@
+.partes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: var(--ds-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partes > li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: var(--ds-4) var(--ds-5);
+}
+
+.partes a {
+  color: var(--ds-sup-texto);
+  font: var(--ds-peso-titulo) 1.375rem / 1.2 var(--ds-fonte-titulo);
+  text-decoration: none;
+}
+
+/* O cartão inteiro abre a tela */
+.partes a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.partes > li:hover a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.partes p {
+  margin: 0;
+  color: var(--ds-sup-fraco);
+}

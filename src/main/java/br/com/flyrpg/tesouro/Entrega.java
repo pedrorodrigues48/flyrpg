@@ -8,7 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
-/** Uma linha do registro: o que um personagem recebeu do mestre. */
+/** Uma linha do registro: o que alguém recebeu, comprou, vendeu, guardou ou pegou do baú. */
 @Entity
 @Table(name = "tesouro_entregue")
 public class Entrega {
@@ -38,7 +38,8 @@ public class Entrega {
     protected Entrega() {
     }
 
-    Entrega(long campanhaId, long personagemId, String personagem, String descricao, String entregue) {
+    /** @param personagemId null quando foi para o baú do grupo */
+    Entrega(long campanhaId, Long personagemId, String personagem, String descricao, String entregue) {
         this.campanhaId = campanhaId;
         this.personagemId = personagemId;
         this.personagem = personagem;

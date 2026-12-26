@@ -1,10 +1,12 @@
-import { useState } from 'react'
 import { estado as api } from '../../api/fly'
 import type { Estado } from '../../api/tipos'
 import { useBandeja } from '../../dados/contexto'
+import { useAparencia } from '../../tema/aparencia'
+import { useAtalhos } from '../../util/usarAtalhos'
 import { useSalvamento } from './contextoDoSalvamento'
 import estilo from './ControleDePv.module.css'
 import { faixaDoPv } from './faixaDoPv'
+import { NumeroEditavel } from './NumeroEditavel'
 
 type Props = {
   id: number
@@ -66,6 +68,15 @@ export function ControleDePv({ id, pv, trocarEstado, anunciar, aoPerderConcentra
     if (novo) trocarEstado(novo)
   }
 
+  const podeCurar = !morto && pv.atual < pv.maximo
+  const { atalhos } = useAparencia()
+  const tecla = (qual: string) => (atalhos ? `Tecla ${qual}` : undefined)
+  useAtalhos({
+    ...(!morto && { '-': () => void danificar(1), '[': () => void danificar(5) }),
+    // O "=" é a tecla do "+" sem o Shift
+    ...(podeCurar && { '+': () => void curar(1), '=': () => void curar(1), ']': () => void curar(5) }),
+  })
+
   const faixa = morto ? 'critico' : faixaDoPv(pv.atual, pv.maximo)
   const largura = (n: number) => `${pv.maximo > 0 ? Math.min(100, (Math.max(0, n) / pv.maximo) * 100) : 0}%`
 
@@ -73,7 +84,8 @@ export function ControleDePv({ id, pv, trocarEstado, anunciar, aoPerderConcentra
     <div className={estilo.controle} data-faixa={faixa}>
       <div className={estilo.topo}>
         <span className={estilo.rotulo} id={`rotulo-pv-${id}`}>
-          Pontos de vida
+          <span className={estilo.longo}>Pontos de vida</span>
+          <span className={estilo.curto}>PV</span>
         </span>
         <NumeroEditavel
           valor={pv.atual}
@@ -92,7 +104,7 @@ export function ControleDePv({ id, pv, trocarEstado, anunciar, aoPerderConcentra
 
       <div className={estilo.botoes} role="group" aria-label="Mudar os pontos de vida">
         {[5, 1].map((n) => (
-          <button key={`-${n}`} type="button" className={estilo.menos} disabled={morto} onClick={() => void danificar(n)}>
+          <button key={`-${n}`} type="button" className={estilo.menos} disabled={morto} title={tecla(n === 5 ? '[' : '-')} onClick={() => void danificar(n)}>
             <span aria-hidden="true">−{n}</span>
             <span className="so-leitor">Sofrer {n} de dano</span>
           </button>
@@ -102,7 +114,8 @@ export function ControleDePv({ id, pv, trocarEstado, anunciar, aoPerderConcentra
             key={`+${n}`}
             type="button"
             className={estilo.mais}
-            disabled={morto || pv.atual >= pv.maximo}
+            disabled={!podeCurar}
+            title={tecla(n === 5 ? ']' : '+')}
             onClick={() => void curar(n)}
           >
             <span aria-hidden="true">+{n}</span>
@@ -112,7 +125,10 @@ export function ControleDePv({ id, pv, trocarEstado, anunciar, aoPerderConcentra
       </div>
 
       <div className={estilo.temporarios} data-tem={pv.temporarios > 0 || undefined}>
-        <span className={estilo.rotulo}>Temporários</span>
+        <span className={estilo.rotulo}>
+          <span className={estilo.longo}>Temporários</span>
+          <span className={estilo.curto}>Temp.</span>
+        </span>
         <NumeroEditavel
           valor={pv.temporarios}
           rotulo="PV temporários"
@@ -125,62 +141,5 @@ export function ControleDePv({ id, pv, trocarEstado, anunciar, aoPerderConcentra
         </span>
       </div>
     </div>
-  )
-}
-
-/** Um número que vira campo quando clicado. Enter ou sair do campo confirma; Esc desiste. */
-function NumeroEditavel(props: {
-  valor: number
-  maximo?: number
-  rotulo: string
-  desligado?: boolean
-  aoMudar: (novo: number) => void
-  className?: string
-}) {
-  const [editando, setEditando] = useState(false)
-  const [texto, setTexto] = useState('')
-
-  function confirmar() {
-    setEditando(false)
-    const n = Number(texto)
-    if (texto.trim() === '' || !Number.isInteger(n) || n < 0) return
-    const alvo = props.maximo === undefined ? n : Math.min(n, props.maximo)
-    if (alvo !== props.valor) props.aoMudar(alvo)
-  }
-
-  if (editando) {
-    return (
-      <input
-        className={`${props.className ?? ''} ${estilo.campo}`}
-        type="number"
-        inputMode="numeric"
-        min={0}
-        max={props.maximo}
-        aria-label={props.rotulo}
-        autoFocus
-        value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-        onFocus={(e) => e.target.select()}
-        onBlur={confirmar}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur()
-          if (e.key === 'Escape') setEditando(false)
-        }}
-      />
-    )
-  }
-  return (
-    <button
-      type="button"
-      className={`${props.className ?? ''} ${estilo.editavel}`}
-      disabled={props.desligado}
-      aria-label={`${props.valor} ${props.rotulo.toLowerCase()}. Clique para editar`}
-      onClick={() => {
-        setTexto(String(props.valor))
-        setEditando(true)
-      }}
-    >
-      {props.valor}
-    </button>
   )
 }

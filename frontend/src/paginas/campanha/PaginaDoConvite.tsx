@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { campanhas } from '../../api/fly'
-import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
+import { TelaDoMapa } from '../../componentes/mapa/TelaDoMapa'
+import { AbrindoOPortal, TelaSimples } from '../../componentes/TelaSimples'
+import { ENDERECO } from '../../sistemas/endereco'
 import { temaDoSistema, useTema } from '../../tema/tema'
 import { useAcao, useCarregar } from '../../util/usarDados'
-import estilo from './Campanha.module.css'
+import estilo from '../acesso/Acesso.module.css'
 import { EscolhaDePersonagem } from './EscolhaDePersonagem'
 
 /** A tela do link que o mestre mandou. */
@@ -15,40 +17,48 @@ export function PaginaDoConvite() {
   const convite = useCarregar(() => campanhas.verConvite(codigo), `convite-${codigo}`)
   const acao = useAcao()
   const [personagem, setPersonagem] = useState<number | null>(null)
-  useTema(temaDoSistema(convite.dados?.sistema))
-
-  if (!convite.dados) return convite.erro ? <Erro erro={convite.erro} /> : <Carregando />
-  const { campanhaId, nome, mestre, jaParticipo } = convite.dados
 
   async function entrar(evento: FormEvent) {
     evento.preventDefault()
     const campanha = await acao.executar(() => campanhas.aceitarConvite(codigo, personagem))
-    if (campanha) navegar(`/campanhas/${campanha.id}`)
+    if (campanha) navegar(`${ENDERECO[campanha.sistema]}/campanhas/${campanha.id}`)
   }
 
+  const dados = convite.dados
+  useTema(temaDoSistema(dados?.sistema))
+  if (!dados && !convite.erro) return <AbrindoOPortal />
+  const Tela = dados ? TelaDoMapa : TelaSimples
+  const base = dados ? ENDERECO[dados.sistema] : ''
   return (
-    <div className={estilo.pagina}>
-      <section className={`ds-folha ${estilo.folha}`} aria-labelledby="titulo-convite">
+    <Tela>
+      <section className={`ds-folha ${estilo.cartao}`} aria-labelledby="titulo-convite">
         <h1 id="titulo-convite" className="ds-titulo">
-          {nome}
+          {dados?.nome ?? 'Convite'}
         </h1>
-        <p>Mestre: {mestre}</p>
-        {jaParticipo ? (
-          <div className={estilo.acoes}>
-            <Link to={`/campanhas/${campanhaId}`} className="ds-botao">
-              Você já está nesta mesa: abrir
-            </Link>
-          </div>
-        ) : (
+        {!dados && convite.erro && <Erro erro={convite.erro} />}
+        {dados && (
+          <p>
+            {dados.mestre} chamou você para esta campanha.
+          </p>
+        )}
+        {dados?.jaParticipo && (
+          <Link to={`${base}/campanhas/${dados.campanhaId}`} className="ds-botao">
+            Você já está nesta mesa: abrir
+          </Link>
+        )}
+        {dados && !dados.jaParticipo && (
           <form className={estilo.formulario} onSubmit={entrar}>
-            <EscolhaDePersonagem escolhido={personagem} escolher={setPersonagem} ocupado={acao.ocupado} />
+            <EscolhaDePersonagem sistema={dados.sistema} escolhido={personagem} escolher={setPersonagem} ocupado={acao.ocupado} />
             <Erro erro={acao.erro} />
             <button className="ds-botao" disabled={acao.ocupado}>
               Entrar na campanha
             </button>
           </form>
         )}
+        <p className={estilo.troca}>
+          {dados ? <Link to={`${base}/campanhas`}>Ir para as minhas campanhas</Link> : <Link to="/">Ir para o começo</Link>}
+        </p>
       </section>
-    </div>
+    </Tela>
   )
 }

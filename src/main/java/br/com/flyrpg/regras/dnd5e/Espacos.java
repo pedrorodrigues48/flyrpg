@@ -1,5 +1,6 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,8 @@ import java.util.Map;
  * @param dePacto espaços do Bruxo, que voltam também no descanso curto
  */
 public record Espacos(Map<Integer, Integer> maximo, Map<Integer, Integer> usados, boolean dePacto) {
+
+    public static final Espacos NENHUM = new Espacos(Map.of(), Map.of(), false);
 
     public Espacos {
         maximo = Map.copyOf(maximo);

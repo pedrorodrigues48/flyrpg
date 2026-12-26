@@ -1,0 +1,21 @@
+EQUIP|O equipamento que %ele estiver vestindo ou carregando não se transforma. %Ele volta à forma verdadeira se morrer.
+MET|se falhar, ou metade desse dano se passar
+REP|A criatura pode repetir a salvaguarda no fim de cada turno dela e encerra o efeito sobre si se passar.
+REPA|O alvo pode repetir a salvaguarda no fim de cada turno dele e encerra o efeito sobre si se passar.
+IMUNE|Se a criatura passar na salvaguarda ou o efeito terminar para ela, ela fica imune
+INVIS|O equipamento que @o estiver vestindo ou carregando fica invisível junto.
+FIMFORMA|Ele volta à forma verdadeira se morrer. O equipamento que ele estiver vestindo ou carregando é absorvido ou vestido pela nova forma (à escolha d@o).
+FORMA|@O se transforma magicamente em um humanoide ou uma fera de nível de desafio igual ou menor que o dele, ou volta à forma verdadeira. {FIMFORMA}¶Na nova forma, @o mantém as estatísticas de jogo e a fala, mas
+ENG|Enquanto estiver engolida, a criatura fica cega e contida, tem cobertura total contra ataques e outros efeitos de fora d@o e sofre $1 de dano ácido no começo de cada turno d@o.
+VOMITO4|Se @o sofrer $2 ou mais de dano de uma criatura dentro dele em um único turno, @o precisa passar em uma salvaguarda de Constituição CD $3 no fim desse turno ou vomita todas as criaturas engolidas, que ficam caídas em um espaço a até $4m d@o.
+ESCAPA5|Se @o morrer, a criatura engolida deixa de estar contida e pode escapar do cadáver gastando $5m de movimento, e sai caída.
+ESCAPA2|Se @o morrer, a criatura engolida deixa de estar contida e pode escapar do cadáver gastando $2m de movimento, e sai caída.
+VEN4|Se o dano de veneno reduzir o alvo a $3 pontos de vida, ele fica estável, mas envenenado por $4 hora, mesmo depois de recuperar pontos de vida, e paralisado enquanto estiver envenenado assim.
+DRENA|O alvo precisa passar em uma salvaguarda de Constituição CD $1 ou os pontos de vida máximos dele são reduzidos em um valor igual ao dano sofrido. A redução dura até o alvo terminar um descanso longo. O alvo morre se o efeito reduzir os pontos de vida máximos dele a $2.
+SUGA|Os pontos de vida máximos do alvo são reduzidos em um valor igual ao dano necrótico sofrido, e @o recupera pontos de vida iguais a esse valor. A redução dura até o alvo terminar um descanso longo. O alvo morre se o efeito reduzir os pontos de vida máximos dele a $1.
+CARGA|Se @o se mover pelo menos $1m em linha reta na direção de um alvo e depois acertá-lo com
+CARGAF|no mesmo turno, o alvo precisa passar em uma salvaguarda de Força CD $2 ou fica caído.
+CARGAE|Se o alvo for uma criatura, precisa passar em uma salvaguarda de Força CD $3 ou é empurrado até $4m para longe e fica caído.
+CARGAC|Se o alvo for uma criatura, precisa passar em uma salvaguarda de Força CD $3 ou fica caído.
+FURIA|Sempre que @o começar o turno com $1 pontos de vida ou menos, role um d$2. Com $3, @o se enfurece. Em cada turno dele enquanto enfurecido, @o ataca a criatura mais próxima que possa ver. Se não houver nenhuma perto o bastante para alcançar e atacar, @o ataca um objeto, de preferência menor do que ele. Depois de se enfurecer, @o continua assim
+IMOVEL|Enquanto @o estiver imóvel, não dá para distingui-lo de

@@ -1,17 +1,22 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { handouts } from '../../api/fly'
-import type { Handout } from '../../api/tipos'
+import type { Handout, Sistema } from '../../api/tipos'
+import { Carta } from '../../componentes/Carta'
 import { Erro } from '../../componentes/Erro'
 import { useAoVivo } from '../../mesa/contextoDaMesa'
+import { abrirCarta, useCartasAbertas } from '../../util/cartasAbertas'
 import { reduzirImagem } from '../../util/imagem'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import folha from './Campanha.module.css'
+import { ConteudoDoHandout } from './ConteudoDoHandout'
 import estilo from './HandoutsDaMesa.module.css'
 
 const LADO_MAXIMO = 1024
 
+type Props = { campanhaId: number; sistema: Sistema; souMestre: boolean }
+
 /** Cartas, pistas e imagens: o mestre prepara e revela; a mesa vê na hora o que foi revelado. */
-export function HandoutsDaMesa({ campanhaId, souMestre }: { campanhaId: number; souMestre: boolean }) {
+export function HandoutsDaMesa({ campanhaId, sistema, souMestre }: Props) {
   const lista = useCarregar(() => handouts.listar(campanhaId), `handouts-${campanhaId}`)
   const acao = useAcao()
   useAoVivo(['handout', 'reconectou'], lista.recarregar)
@@ -78,13 +83,13 @@ export function HandoutsDaMesa({ campanhaId, souMestre }: { campanhaId: number; 
       )}
 
       {souMestre && itens.length === 0 && <p>Nenhum handout ainda. Crie uma carta ou pista e revele quando for a hora.</p>}
+      {souMestre ? (
       <ul className={estilo.lista}>
         {itens.map((h) => (
           <li key={h.id} className={`${estilo.item} ${h.revelado ? estilo.revelado : ''}`}>
             <div className={estilo.cabecalho}>
               <h3>{h.titulo}</h3>
-              {souMestre && (
-                <span className={estilo.botoes}>
+              <span className={estilo.botoes}>
                   <span className="ds-etiqueta">{h.revelado ? 'Revelado' : 'Escondido'}</span>
                   {h.revelado ? (
                     <button
@@ -106,35 +111,47 @@ export function HandoutsDaMesa({ campanhaId, souMestre }: { campanhaId: number; 
                   >
                     Apagar
                   </button>
-                </span>
-              )}
+              </span>
             </div>
-            {h.temImagem && <ImagemDoHandout campanhaId={campanhaId} handout={h} />}
-            {h.texto && <p className={estilo.corpo}>{h.texto}</p>}
+            <ConteudoDoHandout campanhaId={campanhaId} handout={h} />
           </li>
         ))}
       </ul>
+      ) : (
+        <CartasDoJogador campanhaId={campanhaId} sistema={sistema} cartas={itens} />
+      )}
     </section>
   )
 }
 
-function ImagemDoHandout({ campanhaId, handout }: { campanhaId: number; handout: Handout }) {
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    let ativo = true
-    let criada: string | null = null
-    handouts
-      .imagem(campanhaId, handout.id)
-      .then((imagem) => {
-        if (!ativo || !imagem) return
-        criada = URL.createObjectURL(imagem)
-        setUrl(criada)
-      })
-      .catch(() => undefined)
-    return () => {
-      ativo = false
-      if (criada) URL.revokeObjectURL(criada)
-    }
-  }, [campanhaId, handout.id])
-  return url ? <img className={estilo.imagem} src={url} alt={handout.titulo} /> : null
+/** Cada handout chega lacrado; a pessoa abre quando quiser, e ele fica aberto neste aparelho. */
+function CartasDoJogador({ campanhaId, sistema, cartas }: { campanhaId: number; sistema: Sistema; cartas: Handout[] }) {
+  const abertas = useCartasAbertas()
+  const [aberta, setAberta] = useState<number | null>(null)
+  return (
+    <ul className={estilo.cartas}>
+      {cartas.map((h) => (
+        <li key={h.id} className={abertas.includes(h.id) ? estilo.aberta : undefined} data-agora={h.id === aberta || undefined}>
+          {abertas.includes(h.id) ? (
+            <>
+              {/* O botão do lacre some: quem usa teclado segue do título da carta */}
+              <h3 tabIndex={-1} ref={h.id === aberta ? (titulo) => titulo?.focus() : undefined}>
+                {h.titulo}
+              </h3>
+              <ConteudoDoHandout campanhaId={campanhaId} handout={h} />
+            </>
+          ) : (
+            <Carta
+              sistema={sistema}
+              titulo={h.titulo}
+              aoAbrir={() => {
+                abrirCarta(h.id)
+                setAberta(h.id)
+              }}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
+  )
 }

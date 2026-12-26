@@ -9,6 +9,7 @@ import br.com.flyrpg.condicao.dto.PedidoDeCura;
 import br.com.flyrpg.condicao.dto.PedidoDeDano;
 import br.com.flyrpg.condicao.dto.PedidoDeDescansoCurto;
 import br.com.flyrpg.condicao.dto.PedidoDeExaustao;
+import br.com.flyrpg.condicao.dto.PedidoDeInspiracao;
 import br.com.flyrpg.condicao.dto.TesteContraMorteDto;
 import br.com.flyrpg.regras.dnd5e.Condicao;
 import jakarta.validation.Valid;
@@ -88,11 +89,16 @@ public class EstadoController {
         return estados.mudarExaustao(id, eu.id(), pedido.nivel());
     }
 
+    @PutMapping("/estado/inspiracao")
+    public EstadoDto mudarInspiracao(UsuarioLogado eu, @PathVariable long id, @RequestBody PedidoDeInspiracao pedido) {
+        return estados.mudarInspiracao(id, eu.id(), pedido.tem());
+    }
+
     /** Gasta dados de vida pra recuperar PV. O Bruxo recupera os espaços de pacto. */
     @PostMapping("/descansos/curto")
     public DescansoCurtoDto descansoCurto(UsuarioLogado eu, @PathVariable long id,
                                           @Valid @RequestBody PedidoDeDescansoCurto pedido) {
-        return estados.descansoCurto(id, eu.id(), pedido.dados());
+        return estados.descansoCurto(id, eu.id(), pedido);
     }
 
     /** PV cheio, metade dos dados de vida, todos os espaços e um nível de exaustão a menos. */

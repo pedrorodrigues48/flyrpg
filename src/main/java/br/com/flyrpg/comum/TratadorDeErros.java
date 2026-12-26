@@ -1,13 +1,17 @@
 package br.com.flyrpg.comum;
 
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -40,6 +44,34 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
         return problema;
     }
 
+    /**
+     * 409: o banco desistiu de uma de duas ações que se esperavam em círculo. Nada foi gravado, então
+     * dá para repetir. Não deve acontecer, porque todo mundo segura as coisas na mesma ordem.
+     */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    ProblemDetail aoMesmoTempo(PessimisticLockingFailureException erro) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Outra pessoa mudou a mesma coisa neste instante. Nada foi gravado: tente de novo");
+        problema.setTitle("Ao mesmo tempo");
+        return problema;
+    }
+
+    /**
+     * 409: dois pedidos iguais no mesmo instante (dois cliques em "Criar conta" ou em "Começar combate").
+     * Os dois viram que ainda não existia, e o banco só deixou o primeiro. Qualquer outra recusa do banco é erro nosso.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail repetido(DataIntegrityViolationException erro) {
+        if (!(erro.getCause() instanceof ConstraintViolationException recusa)
+                || recusa.getKind() != ConstraintViolationException.ConstraintKind.UNIQUE) {
+            throw erro;
+        }
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Isso acabou de ser feito por outro pedido. Atualize a página");
+        problema.setTitle("Já existe");
+        return problema;
+    }
+
     /** 400: as regras recusam valores impossíveis (ex.: "1d0", nível 21) com IllegalArgumentException. */
     @ExceptionHandler(IllegalArgumentException.class)
     ProblemDetail valorImpossivel(IllegalArgumentException erro) {
@@ -59,6 +91,16 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Confira os campos destacados");
         problema.setTitle("Dados inválidos");
         problema.setProperty("campos", campos);
+        return ResponseEntity.badRequest().body(problema);
+    }
+
+    /** 400 quando o endereço tem um valor impossível, como /personagens/abc. */
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(
+            TypeMismatchException erro, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "Endereço inválido: " + erro.getValue() + " não serve aqui");
+        problema.setTitle("Endereço inválido");
         return ResponseEntity.badRequest().body(problema);
     }
 

@@ -6,20 +6,18 @@ import br.com.flyrpg.campanha.dto.PedidoDeCampanha;
 import br.com.flyrpg.campanha.dto.ResumoDeCampanhaDto;
 import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.comum.ProibidoException;
+import br.com.flyrpg.comum.SaiuDaCampanha;
 import br.com.flyrpg.conta.Usuario;
 import br.com.flyrpg.conta.UsuarioRepository;
+import br.com.flyrpg.conteudo.LiberacaoRepository;
 import br.com.flyrpg.personagem.Personagem;
-import br.com.flyrpg.personagem.PersonagemService;
-import br.com.flyrpg.regras.dnd5e.Condicao;
-import br.com.flyrpg.regras.dnd5e.Condicoes;
-import br.com.flyrpg.regras.dnd5e.FaixaDePv;
-import br.com.flyrpg.regras.dnd5e.Ficha;
-import br.com.flyrpg.regras.dnd5e.PontosDeVida;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.personagem.Personagens;
+import br.com.flyrpg.regras.RegraVioladaException;
+import br.com.flyrpg.regras.Sistema;
 import br.com.flyrpg.retrato.Retrato;
 import br.com.flyrpg.retrato.RetratoService;
-import java.util.ArrayList;
-import java.util.Arrays;
+import br.com.flyrpg.sistema.SistemaDeRpg;
+import br.com.flyrpg.sistema.Sistemas;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -29,6 +27,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,13 +38,21 @@ public class CampanhaService {
     private final CampanhaRepository campanhas;
     private final MembroRepository membros;
     private final UsuarioRepository usuarios;
-    private final PersonagemService personagens;
+    private final Personagens personagens;
+    private final Sistemas sistemas;
     private final RetratoService retratos;
+    private final LiberacaoRepository liberacoes;
+    private final ApplicationEventPublisher eventos;
 
     public CampanhaService(CampanhaRepository campanhas, MembroRepository membros, UsuarioRepository usuarios,
-                           PersonagemService personagens, RetratoService retratos) {
+                           Personagens personagens, Sistemas sistemas, RetratoService retratos,
+                           LiberacaoRepository liberacoes,
+                           ApplicationEventPublisher eventos) {
+        this.eventos = eventos;
         this.personagens = personagens;
+        this.sistemas = sistemas;
         this.retratos = retratos;
+        this.liberacoes = liberacoes;
         this.campanhas = campanhas;
         this.membros = membros;
         this.usuarios = usuarios;
@@ -54,7 +61,7 @@ public class CampanhaService {
     /** Quem cria a campanha é o mestre dela. */
     @Transactional
     public CampanhaDto criar(long usuarioId, PedidoDeCampanha pedido) {
-        Campanha campanha = campanhas.save(new Campanha(pedido.nome(), pedido.descricao()));
+        Campanha campanha = campanhas.save(new Campanha(pedido.sistema(), pedido.nome(), pedido.descricao()));
         membros.save(new Membro(campanha.getId(), usuarioId, Papel.MESTRE, null));
         return mostrar(campanha, membroDe(campanha.getId(), usuarioId));
     }
@@ -99,6 +106,7 @@ public class CampanhaService {
         doMestre(campanhaId, usuarioId);
         // O banco apaga junto os membros e tudo que é da campanha
         campanhas.deleteById(campanhaId);
+        eventos.publishEvent(new SaiuDaCampanha(campanhaId, null));
     }
 
     @Transactional
@@ -143,7 +151,10 @@ public class CampanhaService {
         return mostrar(campanha, eu);
     }
 
-    /** O mestre tira um jogador; o jogador tira a si mesmo. O mestre não sai: apaga a campanha. */
+    /**
+     * O mestre tira um jogador; o jogador tira a si mesmo. O mestre não sai: apaga a campanha.
+     * O que a pessoa liberou para a mesa sai junto com ela.
+     */
     @Transactional
     public void remover(long campanhaId, long usuarioId, long membroId) {
         Membro eu = membroDe(campanhaId, usuarioId);
@@ -154,7 +165,9 @@ public class CampanhaService {
         if (alvo.ehMestre()) {
             throw new RegraVioladaException(List.of("O mestre não sai da campanha: se quiser encerrar, apague a campanha"));
         }
+        liberacoes.tirarOsDe(campanhaId, alvo.getUsuarioId());
         membros.delete(alvo);
+        eventos.publishEvent(new SaiuDaCampanha(campanhaId, alvo.getUsuarioId()));
     }
 
     /**
@@ -180,6 +193,30 @@ public class CampanhaService {
         return eu;
     }
 
+    /** Para o que só um sistema tem: na campanha de outro, não existe. */
+    @Transactional(readOnly = true)
+    public Membro membroDe(long campanhaId, long usuarioId, Sistema sistema) {
+        return daMesmaRegra(membroDe(campanhaId, usuarioId), sistema);
+    }
+
+    @Transactional(readOnly = true)
+    public Membro doMestre(long campanhaId, long usuarioId, Sistema sistema) {
+        return daMesmaRegra(doMestre(campanhaId, usuarioId), sistema);
+    }
+
+    private Membro daMesmaRegra(Membro eu, Sistema sistema) {
+        if (sistemaDa(eu.getCampanhaId()) != sistema) {
+            throw new NaoEncontradoException("Isso não existe no sistema desta campanha");
+        }
+        return eu;
+    }
+
+    @Transactional(readOnly = true)
+    public Sistema sistemaDa(long campanhaId) {
+        return campanhas.findById(campanhaId).map(Campanha::getSistema)
+                .orElseThrow(() -> new NaoEncontradoException("Campanha não encontrada"));
+    }
+
     /** Para onde vai a rolagem feita pela ficha: a campanha mais recente em que o personagem está. */
     @Transactional(readOnly = true)
     public Optional<Long> campanhaDoPersonagem(long personagemId) {
@@ -200,10 +237,26 @@ public class CampanhaService {
         return personagens.porIds(ids);
     }
 
-    /** Os níveis dos personagens que estão na mesa, para medir a dificuldade dos encontros. */
+    /** Os mesmos, presos até o fim da transação, para mudar. */
+    @Transactional
+    public List<Personagem> personagensDaMesaParaMudar(long campanhaId) {
+        return personagens.paraMudar(membros.findByCampanhaIdOrderByIdAsc(campanhaId).stream()
+                .map(Membro::getPersonagemId).filter(Objects::nonNull).toList());
+    }
+
+    /** O personagem que esta pessoa pôs na mesa; vazio para o mestre e para quem ainda não escolheu. */
     @Transactional(readOnly = true)
-    public List<Integer> niveisDoGrupo(long campanhaId) {
-        return personagensDaMesa(campanhaId).stream().map(Personagem::getNivel).toList();
+    public Optional<Personagem> meuPersonagem(long campanhaId, long usuarioId) {
+        Long id = membroDe(campanhaId, usuarioId).getPersonagemId();
+        return id == null ? Optional.empty() : personagens.porIds(List.of(id)).stream().findFirst();
+    }
+
+    /** Para o que muda o personagem pela campanha: comprar, vender, guardar e pegar do baú. */
+    @Transactional
+    public Personagem meuPersonagemParaMudar(long campanhaId, long usuarioId) {
+        Long id = membroDe(campanhaId, usuarioId).getPersonagemId();
+        return personagens.paraMudar(id == null ? List.of() : List.of(id)).stream().findFirst()
+                .orElseThrow(() -> new RegraVioladaException(List.of("Escolha primeiro o seu personagem nesta campanha")));
     }
 
     private Campanha comConvite(String codigo) {
@@ -243,32 +296,19 @@ public class CampanhaService {
         if (personagem == null) {
             return null;
         }
-        Ficha ficha = personagens.calcularFicha(personagem);
-        Condicoes condicoes = personagem.getCondicoes();
-        PontosDeVida pv = personagem.getPontosDeVida();
-        int maximo = condicoes.pvMaximoCom(ficha.pvMaximo());
+        SistemaDeRpg sistema = sistemas.de(personagem);
+        SistemaDeRpg.Resumo resumo = sistema.resumo(personagem);
+        SistemaDeRpg.Vida vida = sistema.vida(personagem);
         boolean veOsNumeros = eu.ehMestre() || personagem.ehDe(eu.getUsuarioId());
-        CampanhaDto.PvNaMesa pvNaMesa = new CampanhaDto.PvNaMesa(FaixaDePv.de(pv, maximo),
-                veOsNumeros ? pv.atual() : null,
-                veOsNumeros ? maximo : null,
-                veOsNumeros ? pv.temporarios() : null);
+        CampanhaDto.PvNaMesa pvNaMesa = new CampanhaDto.PvNaMesa(vida.faixa(),
+                veOsNumeros ? vida.atual() : null,
+                veOsNumeros ? vida.maximo() : null,
+                veOsNumeros ? vida.temporarios() : null);
 
-        return new CampanhaDto.PersonagemNaMesaDto(personagem.getId(), personagem.getNome(),
-                personagem.getRaca().nome(), personagem.getClasse().nome(), personagem.getClasse().codigo(),
-                personagem.getNivel(), ficha.classeDeArmadura(), pvNaMesa, nomesDasCondicoes(condicoes),
+        return new CampanhaDto.PersonagemNaMesaDto(personagem.getId(), personagem.getNome(), resumo.origem(), resumo.classe(),
+                resumo.codigoDaClasse(), resumo.nivel(), sistema.defesa(personagem), pvNaMesa,
+                sistema.condicoes(personagem).stream().map(SistemaDeRpg.CondicaoMarcada::nome).toList(),
                 comRetrato.contains(personagem.getId()));
-    }
-
-    /** Os nomes das condições marcadas, com a exaustão no fim. */
-    public static List<String> nomesDasCondicoes(Condicoes condicoes) {
-        List<String> nomes = new ArrayList<>(Arrays.stream(Condicao.values())
-                .filter(condicoes.marcadas()::contains)
-                .map(Condicao::nome)
-                .toList());
-        if (condicoes.exaustao() > 0) {
-            nomes.add("Exaustão " + condicoes.exaustao());
-        }
-        return nomes;
     }
 
     /**

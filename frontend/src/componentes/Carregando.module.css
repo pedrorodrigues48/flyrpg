@@ -1,0 +1,35 @@
+.esqueleto {
+  display: grid;
+  gap: var(--ds-3);
+  padding: var(--ds-4) 0;
+  animation: surgir 200ms ease-out 200ms both;
+}
+
+.titulo,
+.linha {
+  height: 1rem;
+  border-radius: var(--ds-raio);
+  background: var(--ds-sup-realce);
+  animation: respirar 1.4s ease-in-out infinite alternate;
+}
+
+.titulo {
+  width: 40%;
+  height: 1.75rem;
+}
+
+.linha:last-child {
+  width: 70%;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes respirar {
+  to {
+    opacity: 0.45;
+  }
+}

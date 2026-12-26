@@ -82,10 +82,16 @@ public record Condicoes(Set<Condicao> marcadas, int exaustao) {
 
     /** Como o personagem rola os próprios ataques. */
     public Modo modoDeAtaque() {
-        boolean vantagem = tem(Condicao.INVISIVEL);
-        boolean desvantagem = algumaDe(Condicao.CEGO, Condicao.AMEDRONTADO, Condicao.ENVENENADO,
+        return combinar(vantagemNoAtaque(), desvantagemNoAtaque());
+    }
+
+    public boolean vantagemNoAtaque() {
+        return tem(Condicao.INVISIVEL);
+    }
+
+    public boolean desvantagemNoAtaque() {
+        return algumaDe(Condicao.CEGO, Condicao.AMEDRONTADO, Condicao.ENVENENADO,
                 Condicao.CAIDO, Condicao.CONTIDO) || exaustao >= 3;
-        return combinar(vantagem, desvantagem);
     }
 
     /** Como o personagem rola testes de atributo (e de perícia). */
@@ -123,7 +129,7 @@ public record Condicoes(Set<Condicao> marcadas, int exaustao) {
     }
 
     /** Regra do 5e: vantagem e desvantagem juntas se anulam, não importa quantas de cada. */
-    static Modo combinar(boolean vantagem, boolean desvantagem) {
+    public static Modo combinar(boolean vantagem, boolean desvantagem) {
         if (vantagem == desvantagem) {
             return Modo.NORMAL;
         }

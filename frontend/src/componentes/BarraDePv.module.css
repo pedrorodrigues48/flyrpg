@@ -1,0 +1,23 @@
+.barra {
+  --cor-do-pv: var(--ds-sup-pv-cheio);
+  display: block;
+  height: 8px;
+  border: 1px solid var(--ds-sup-borda);
+  border-radius: 4px;
+  background: var(--ds-sup-campo);
+  overflow: hidden;
+}
+
+.barra[data-faixa='BAIXO'] {
+  --cor-do-pv: var(--ds-sup-pv-baixo);
+}
+
+.barra:is([data-faixa='CRITICO'], [data-faixa='CAIDO'], [data-faixa='MORTO']) {
+  --cor-do-pv: var(--ds-sup-pv-critico);
+}
+
+.barra > span {
+  display: block;
+  height: 100%;
+  background: var(--cor-do-pv);
+}

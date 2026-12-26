@@ -1,142 +1,171 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/capa-escura.svg">
+    <img src="docs/img/capa-clara.svg" width="100%" alt="FlyRPG: um mapa com montanhas, cidade, castelo, igreja, navio, foguete e serpente do mar">
+  </picture>
+</p>
+
+<!--
+Vídeo de demonstração. Depois de gravar: abra este arquivo no editor do GitHub, arraste o vídeo (.mp4, até 10 MB)
+para cá, deixe o endereço que aparecer sozinho numa linha e apague estas marcas de comentário.
+
+https://github.com/user-attachments/assets/COLE-AQUI
+-->
+
 # FlyRPG
 
-Portal para jogadores e mestres de RPG de mesa, do preparo da sessão até a mesa ao vivo. Começa com D&D 5e (SRD 5.1) e foi pensado para aceitar outros sistemas depois.
+Site para jogar RPG de mesa: a ficha faz as contas, o mestre prepara a sessão e o grupo joga junto, ao vivo.
 
-> Em construção. As Etapas A (jogador), B (mestre) e C (mesa ao vivo) estão prontas, com API e telas. A Etapa D (ecossistema) vem depois.
+[![Testes](https://github.com/pedrorodrigues48/flyrpg/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/pedrorodrigues48/flyrpg/actions/workflows/testes.yml)
+![Java 21](https://img.shields.io/badge/Java-21-175660)
+![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4-175660)
+![React 19](https://img.shields.io/badge/React-19-175660)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-175660)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-175660)](LICENSE)
 
-![A ficha do Thorin: PV, CA, iniciativa, roda de atributos, perícias e a bandeja de dados](docs/img/ficha.png)
+**[O que faz](#o-que-faz)** · **[Por dentro](#por-dentro)** · **[Como rodar](#como-rodar)**
 
-## O que já funciona
+O site ainda não está no ar: por enquanto, roda no seu computador.
 
-Uma API REST com login (JWT) em cima das regras do D&D 5e, que são Java puro. Cada regra tem testes JUnit, e cada endpoint tem testes contra um PostgreSQL de verdade:
+## Dois sistemas, duas caras
 
-- **Criação de personagem**: 9 raças, 12 classes, atributos por valores padrão, compra de pontos ou rolagem 4d6 (rolada no servidor)
-- **Ficha que calcula sozinha**: modificadores, perícias, salvaguardas, CA (com a armadura vestida), PV, iniciativa, deslocamento
-- **Subir de nível**: PV pela média ou rolagem, aumento de atributo, características de cada classe
-- **Inventário**: itens do SRD e próprios, moedas com troco, peso em kg ou lb, capacidade de carga
-- **Magias**: espaços de magia, preparadas e conhecidas, rituais, concentração (com a salvaguarda ao sofrer dano)
-- **PV, condições e descansos**: PV temporários, testes contra a morte, 14 condições e exaustão, descanso curto e longo
-- **Rolador de dados com histórico**: `2d6+3`, vantagem e desvantagem
-- **Diário do personagem** e **compêndio do SRD** público
+- **D&D 5e**, fantasia: a ficha é um pergaminho sobre um mapa, com a roda dos seis atributos.
+- **OP**, investigação paranormal: a ficha é um dossiê, com folhas datilografadas e foto presa com clipe.
 
-E as telas no navegador (React + TypeScript), que usam tudo isso: entrar, criar o personagem passo a passo, a ficha (clique numa perícia para rolar), PV e condições, inventário, magias, diário e a bandeja de dados com histórico. Funcionam no computador e no celular.
+<p>
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/img/ficha-recorte.png">
+    <img src="docs/img/ficha.png" width="376" alt="Ficha de D&D do Borin: vida, Classe de Armadura, iniciativa, atributos, perícias e dados">
+  </picture>
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/img/op-ficha-recorte.png">
+    <img src="docs/img/op-ficha.png" width="423" alt="Ficha de OP da Teresa: Vida, Sanidade, Esforço, pentágono de atributos, perícias e dados">
+  </picture>
+</p>
 
-### Etapa B · Mestre
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="frontend/src/sistemas/op/selo-branco.png">
+  <img src="frontend/src/sistemas/op/selo-preto.png" width="110" alt="Selo da licença: não oficial, não canônico">
+</picture>
 
-- **Campanhas**: criar, convidar por link, papéis de mestre e jogador, cartões dos personagens (só o mestre vê o PV exato)
-- **Escudo do Mestre**: PV, CA, percepção passiva, CD de magia e condições do grupo numa tela só, com a ficha de cada um em leitura
-- **Sessões**: agenda, resumo para a mesa e notas privadas do mestre
-- **Bestiário**: 21 monstros do SRD e monstros próprios por campanha (com variações), busca sem acento
-- **Construtor de encontros**: a dificuldade (fácil, baixa, moderada, alta) muda conforme o grupo
-- **Rastreador de iniciativa**: PV e condições dos monstros; o jogador só vê a faixa ("Ferido"), nunca o número
-- **Wiki da campanha**: NPCs, lugares, facções e linha do tempo, com revelar/esconder e notas do mestre
-- **Tesouros**: o mestre entrega moedas e itens e o inventário dos jogadores já recebe
-- **Ferramentas rápidas**: geradores (nomes, tavernas, ganchos de aventura) e tabelas de consulta
-- **Compêndio** em painel lateral, com busca instantânea, em qualquer tela
+Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal.
 
-![A campanha vista pelo mestre: Escudo do Mestre e rastreador de iniciativa](docs/img/campanha-mestre.png)
+Contém material gerado por inteligência artificial. Contém violência e terror.
 
-### Etapa C · Mesa ao vivo
+## O que faz
 
-Uma conexão WebSocket por campanha (`/ws/mesa`) avisa o que mudou; cada tela busca de novo o que é dela. Assim um jogador nunca recebe pelo socket o que só o mestre pode ver (rolagem secreta, notas privadas, PV dos monstros). Se a conexão cair, as telas voltam a buscar de tempos em tempos.
+### Para quem joga
 
-- **Sala da mesa**: quem está conectado agora
-- **Rolagens, iniciativa e sessões** aparecendo na hora para todos
-- **Chat** da mesa
-- **Handouts**: cartas, pistas e imagens que o mestre revela (e esconde) na hora
-- **Agenda**: cada um marca quando pode jogar e a mesa vê os melhores horários
-- **Mapa simples**: grade fixa com fichas; o mestre move tudo, cada jogador só o próprio personagem
+- Cria o personagem passo a passo ou começa com um pronto
+- A ficha calcula os bônus, a defesa, a vida e a carga
+- Um clique rola a perícia, o ataque ou a magia
+- Sobe de nível, e dá para desfazer
+- Funciona no celular e sai em PDF
 
-![O mapa da mesa](docs/img/mapa.png)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/magias-recorte.png">
+  <img src="docs/img/magias.png" width="800" alt="Magias da Elara, com a dificuldade, o ataque e o botão Conjurar em cada uma">
+</picture>
 
-![Handouts: o mestre vê o escondido, o jogador só o revelado](docs/img/handouts.png)
+### Para quem mestra
 
-Como rodar e testar (navegador, Postman ou `curl`): [docs/como-testar.md](docs/como-testar.md).
+- Campanha com convite por link
+- 334 monstros de D&D em português, e os que o mestre criar
+- Iniciativa, vida, condições e dano numa tela só, com desfazer
+- Sessões, wiki, agenda e notas que só o mestre lê
+- Lojas, tesouros e calendário do mundo nas campanhas de D&D
 
-## Planejado
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/campanha-mestre-recorte.png">
+  <img src="docs/img/campanha-mestre.png" width="800" alt="Tela do mestre: ordem de iniciativa com a vida de cada um, mapa, dados e conversa">
+</picture>
 
-| Etapa | O quê |
-|---|---|
-| A · Jogador | ✅ API REST e telas: login, ficha, inventário, magias, condições, descansos, diário, dados |
-| B · Mestre | ✅ Campanhas, escudo do mestre, sessões, bestiário, encontros, iniciativa, wiki, tesouros, ferramentas |
-| C · Mesa ao vivo | ✅ Sala em tempo real (WebSocket): rolagens, chat, iniciativa, handouts, agenda e mapa |
-| D · Ecossistema | Compêndio do SRD, conteúdo próprio (homebrew), outros sistemas, PDF da ficha |
+### Na mesa ao vivo
 
-A arquitetura está em [docs/arquitetura.md](docs/arquitetura.md).
+- Rolagens, conversa e turnos aparecem para todos na hora
+- O mestre revela cartas, pistas e imagens quando quiser
+- Mapa com grade, régua e névoa
+- Cada jogador move só o próprio personagem
+- Se a conexão cair, as telas continuam se atualizando de tempos em tempos
 
-## Stack
+O mesmo mapa, na mesma hora. Primeiro o do mestre, com os goblins G1 e G2 na parte escura; depois o do jogador, que não recebe nada dali:
 
-API: Java 21 · Spring Boot 4 · Spring Data JPA · Spring Security (JWT) · WebSocket · PostgreSQL 18 · Flyway · Swagger (springdoc) · JUnit 5 + Testcontainers.
+<p>
+  <img src="docs/img/mapa.png" width="396" alt="Mapa do mestre: a parte escondida aparece mais escura, com dois goblins">
+  <img src="docs/img/mapa-jogador.png" width="396" alt="Mapa do jogador: só a parte revelada, o resto preto e nenhum goblin">
+</p>
 
-Telas: React 19 · TypeScript · Vite · React Router · CSS Modules · Vitest + Testing Library · ESLint.
+## Por dentro
 
-Mesa ao vivo: WebSocket (Spring). Próximo passo da infraestrutura: deploy na AWS.
+```mermaid
+flowchart TB
+    T["Telas<br/>React + TypeScript"] -->|"HTTP: pede e muda"| A["API<br/>Spring Boot"]
+    A --> R["Regras do jogo<br/>Java puro"]
+    A --> B[("PostgreSQL")]
+    A --> M["Mesa ao vivo<br/>WebSocket"]
+    M -.->|"avisa o que mudou"| T
+```
 
-## Rodando
+**Regras em Java puro.** Uma ficha tem muitas contas, e testar cada uma com servidor e banco seria lento. As regras ficam num pacote que não importa Spring nem banco: recebem as escolhas do jogador e devolvem os números. [`regras/`](src/main/java/br/com/flyrpg/regras) · [testes](src/test/java/br/com/flyrpg/regras)
 
-Precisa do Java 21, do Docker e do Node.js 24 (o Maven vem junto, pelo wrapper). Na primeira vez, baixe as dependências das telas:
+**A névoa é cortada no servidor.** Esconder o mapa só na tela não basta: a imagem inteira estaria no navegador do jogador. A API pinta de preto as casas escondidas, grava outro arquivo e manda só esse. Os monstros da parte escondida também não vão. [`ImagemDoMapa.java`](src/main/java/br/com/flyrpg/mapa/ImagemDoMapa.java) · [teste](src/test/java/br/com/flyrpg/mapa/NevoaApiTest.java)
+
+**O WebSocket só avisa.** Mandar os dados pela conexão ao vivo exigiria filtrar cada mensagem para cada pessoa. Aqui o aviso diz só o que mudou, como "combate" ou "mapa", e cada tela busca pela API, que já confere quem pode ver o quê. [`MesaHandler.java`](src/main/java/br/com/flyrpg/mesa/MesaHandler.java) · [teste](src/test/java/br/com/flyrpg/mesa/MesaHandlerTest.java)
+
+**Dois cliques em "Comprar".** Dois cliques rápidos levavam dois itens e pagavam um: a segunda gravação apagava a primeira. Um teste com duas transações ao mesmo tempo provou o erro. Agora quem vai mudar o personagem segura a linha dele no banco, e o segundo clique espera. [`PersonagemRepository.java`](src/main/java/br/com/flyrpg/personagem/PersonagemRepository.java) · [teste](src/test/java/br/com/flyrpg/personagem/DuasAcoesAoMesmoTempoTest.java)
+
+**Um motor por sistema de RPG.** D&D tem Classe de Armadura; OP tem Defesa e Sanidade. Para mostrar um personagem, a campanha não precisa saber de qual sistema ele é: pergunta resumo, vida, defesa, iniciativa e condições por uma interface pequena, e cada sistema responde do seu jeito. [`SistemaDeRpg.java`](src/main/java/br/com/flyrpg/sistema/SistemaDeRpg.java) · [D&D](src/main/java/br/com/flyrpg/personagem/Dnd5eNoPortal.java) · [OP](src/main/java/br/com/flyrpg/op/OpNoPortal.java)
+
+### Testes
+
+São 1.774, todos passando em 26/12/2026:
+
+| Quantos | O que conferem |
+|---:|---|
+| 803 | As regras dos dois sistemas, sem servidor nem banco |
+| 571 | A API com um PostgreSQL de verdade: respostas, permissões e gravação |
+| 123 | Outras partes do servidor: dados, imagens, limites e conexões |
+| 251 | As telas, e o contraste das cores de dia e de noite |
+| 26 | O site inteiro num navegador, com mestre e jogador ao mesmo tempo |
+
+Os quatro primeiros grupos rodam no GitHub a cada push. Os 26 do navegador rodam no computador, com `./ponta-a-ponta.cmd`.
+
+## Como rodar
+
+Precisa de Java 21, Node.js 24 e Docker aberto. No Windows:
 
 ```bash
-cd frontend && npm install && cd ..
+git clone https://github.com/pedrorodrigues48/flyrpg.git
+cd flyrpg/frontend
+npm install
+cd ..
+./rodar.cmd
 ```
 
-Segredos (opcional para desenvolver): copie `.env.example` para `.env`. Sem `FLYRPG_TOKEN_SEGREDO`, a API sorteia a chave dos logins a cada vez que sobe.
+O navegador abre em http://localhost:5173. Linux, macOS, testes e o passo a passo de cada tela: [docs/como-testar.md](docs/como-testar.md).
 
-Depois:
+## Mais detalhes
 
-```bash
-./testar.cmd           # Windows: roda os testes da API e das telas e diz OK ou QUEBROU
-./rodar.cmd            # Windows: sobe a API e as telas e abre o navegador em http://localhost:5173
-./mvnw test            # Linux, macOS ou qualquer terminal: testes da API
-./mvnw clean spring-boot:run  # sobe a API em qualquer terminal
-cd frontend && npm run dev    # sobe as telas em outro terminal
-```
+- [Tudo o que o site faz](docs/funcionalidades.md), etapa por etapa, com mais imagens
+- [Arquitetura](docs/arquitetura.md): camadas, banco, papéis e [organização das pastas](docs/arquitetura.md#bloco-9--as-pastas-do-código)
+- [Regras do OP](docs/op-regras.md): cada uma com a fonte e o que falta conferir no livro
 
-As telas ficam em http://localhost:5173 e a documentação interativa da API em http://localhost:8080/swagger-ui.html.
-Os testes sobem um PostgreSQL de verdade no Docker (Testcontainers), igual ao de produção.
+As imagens usam contas e personagens inventados.
 
-## Organização do código
+## Licenças
 
-```
-frontend/src/
-├── api/                   chamadas à API e os tipos das respostas
-├── sessao/                login, token e rotas protegidas
-├── dados/                 a bandeja de dados (rolar, vantagem, histórico)
-├── mesa/                  a conexão da mesa ao vivo (WebSocket) e quem está na mesa
-├── paginas/               uma pasta por tela: acesso, criar, personagem, campanha (escudo, iniciativa, chat, mapa...)
-├── componentes/           moldura do site, painel do compêndio, carregando, mensagem de erro
-├── styles/                design system: tokens, temas por sistema de RPG (dnd5e, flyrpg), componentes
-├── tema/                  troca do tema pelo sistema da campanha
-└── util/                  formatos, busca sem acento, divisão de tesouro, redução de imagem
-
-src/main/java/br/com/flyrpg/
-├── comum/                 segurança (JWT), erros da API, Swagger, o evento da mesa ao vivo
-├── conta/                 cadastro, login e token
-├── dados/                 rolador de dados e histórico de rolagens
-├── personagem/            criação, ficha e subir de nível
-├── inventario/            itens, moedas, carga e armadura vestida
-├── magia/                 magias escolhidas, espaços e concentração
-├── condicao/              PV, condições e descansos
-├── diario/ retrato/       anotações e retrato do personagem
-├── campanha/              campanhas, convites, membros e o escudo do mestre
-├── sessao/ bestiario/ encontro/ combate/ wiki/ tesouro/ ferramentas/   o lado do mestre
-├── mesa/                  WebSocket da mesa ao vivo: sala, entrada com token e avisos
-├── chat/ handout/ agenda/ mapa/                                         a mesa ao vivo
-├── compendio/             listas públicas do SRD
-└── regras/dnd5e/          regras do D&D 5e, sem framework nem banco
-    └── srd/               catálogos do SRD 5.1: raças, classes, armaduras, itens, magias, monstros
-```
-
-As regras não dependem de Spring nem de banco de dados: guardam as escolhas do jogador e calculam o resto. Assim cada regra é testada sozinha, em milissegundos. As telas não calculam regra nenhuma: mostram o que a API devolve.
-
-## Licença do código
+### Código
 
 O código do FlyRPG está sob a licença MIT: veja [LICENSE](LICENSE).
 
-## Licença do conteúdo de jogo
+### Conteúdo de jogo
 
 This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Dele vem só a tabela de orçamento de XP dos encontros.
 
+Os dados do SRD 5.1 vêm do [5e-database](https://github.com/5e-bits/5e-database), com licença MIT ([cópia](scripts/srd/LICENCA-5e-database.md)).
+
 Os nomes de regras, magias e itens foram traduzidos para o português a partir do SRD 5.1. Nenhum conteúdo dos livros pagos é usado.
+
+O OP é conteúdo de comunidade, não oficial, sob uma licença gratuita: o selo e o aviso dela aparecem no portal, dentro do sistema. As descrições foram escritas para o FlyRPG, sem texto dos livros. O que a licença pede e onde está: [docs/etapa-e.md](docs/etapa-e.md).

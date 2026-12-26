@@ -1,0 +1,91 @@
+/* No OP o caminho é um quadro de pistas: cada sessão é um papel com alfinete, e um barbante liga todos. */
+:global([data-theme='op']) .quadro > div {
+  box-sizing: content-box;
+  padding-bottom: 18px;
+  background: var(--op-pasta);
+  box-shadow: inset 0 0 0 1px var(--op-pasta-borda), inset 0 0 0 7px var(--op-pasta-aba);
+}
+
+:global([data-theme='op']) .quadro > div > svg {
+  z-index: 1;
+  pointer-events: none;
+}
+
+:global([data-theme='op']) .quadro > div > svg path {
+  stroke: var(--op-barbante);
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+
+:global([data-theme='op']) .quadro > div > svg [data-adiante] {
+  stroke-dasharray: 5 6;
+}
+
+:global([data-theme='op']) .quadro li button {
+  margin-top: 10px;
+  padding: 0 10px 8px;
+  background: var(--ds-sup-campo);
+  box-shadow: var(--ds-moldura);
+  rotate: -1.4deg;
+}
+
+:global([data-theme='op']) .quadro li:nth-child(3n + 2) button {
+  rotate: 1.2deg;
+}
+
+:global([data-theme='op']) .quadro li:nth-child(3n) button {
+  rotate: -0.5deg;
+}
+
+:global([data-theme='op']) .quadro li button[data-situacao='proxima'] {
+  background: var(--op-etiqueta);
+  color: var(--op-sobre-etiqueta);
+}
+
+:global([data-theme='op']) .quadro li button[aria-pressed='true'] {
+  outline: 2px solid var(--ds-sup-texto);
+  outline-offset: 2px;
+}
+
+:global([data-theme='op']) .quadro li button:focus-visible {
+  outline: 3px solid var(--op-pasta-texto);
+  outline-offset: 4px;
+}
+
+/* A cabeça do alfinete */
+:global([data-theme='op']) .quadro li button > span:first-child,
+:global([data-theme='op']) .quadro li button[aria-pressed='true'] > span:first-child {
+  width: 14px;
+  height: 14px;
+  margin: 5px 0;
+  border: 2px solid var(--ds-sup-acento);
+  background: var(--ds-sup-acento);
+  box-shadow: var(--ds-moldura);
+}
+
+:global([data-theme='op']) .quadro li button:is([data-situacao='marcada'], [data-situacao='semData']) > span:first-child {
+  background: var(--ds-sup-campo);
+}
+
+:global([data-theme='op']) .quadro li button > svg {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+:global([data-theme='op']) .quadro li button > svg path {
+  stroke: var(--op-sobre-etiqueta);
+}
+
+:global([data-theme='op']) .quadro li button > span:not(:first-child) {
+  background: none;
+}
+
+:global([data-theme='op']) .quadro li button[data-situacao='proxima'] > span:last-child {
+  color: inherit;
+}
+
+/* Nos desenhos pequenos da trilha, o X da próxima também não é vermelho: aqui, vermelho é perigo */
+:global([data-theme='op']) .alvo path:last-child:not([data-adiante]) {
+  stroke: var(--ds-sup-acento);
+}

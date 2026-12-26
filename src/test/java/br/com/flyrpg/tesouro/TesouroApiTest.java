@@ -75,4 +75,42 @@ class TesouroApiTest extends ApiTest {
         postar(url, mestre, "{ \"entregas\": [{ \"membroId\": 9999, \"po\": 1 }] }").andExpect(status().isUnprocessableEntity());
         postar(url, mestre, "{ \"entregas\": [] }").andExpect(status().isBadRequest());
     }
+
+    private org.springframework.test.web.servlet.ResultActions recompensar(String token, String json) throws Exception {
+        return postar(url + "/recompensas", token, json.formatted(membroDoPedro));
+    }
+
+    @Test
+    void oMestreDaXpEInspiracaoAoGrupo() throws Exception {
+        trocar("/api/personagens/" + thorin + "/avanco", pedro, "{ \"avanco\": \"XP\" }").andExpect(status().isOk());
+
+        recompensar(mestre, "{ \"membros\": [%d], \"xp\": 150, \"inspiracao\": true, \"descricao\": \"Os goblins\" }")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.entregas[0].entregue").value("150 XP, inspiração"))
+                .andExpect(jsonPath("$.avisos.length()").value(0));
+
+        buscar("/api/personagens/" + thorin + "/nivel", pedro).andExpect(jsonPath("$.xp").value(150));
+        buscar("/api/personagens/" + thorin + "/estado", pedro).andExpect(jsonPath("$.inspiracao").value(true));
+        buscar(url, bia).andExpect(jsonPath("$[0].descricao").value("Os goblins"));
+
+        recompensar(mestre, "{ \"membros\": [%d], \"inspiracao\": true }")
+                .andExpect(jsonPath("$.entregas.length()").value(0))
+                .andExpect(jsonPath("$.avisos[0]").value("Thorin já tinha inspiração: ela não acumula"));
+    }
+
+    @Test
+    void quemAvancaPorMarcosFicaSemOXpEOMestreESabe() throws Exception {
+        trocar("/api/personagens/" + thorin + "/avanco", pedro, "{ \"avanco\": \"MARCOS\" }").andExpect(status().isOk());
+        recompensar(mestre, "{ \"membros\": [%d], \"xp\": 100 }").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.avisos[0]").value("Thorin avança por marcos: ficou sem o XP"));
+        buscar("/api/personagens/" + thorin + "/nivel", pedro).andExpect(jsonPath("$.xp").value(0));
+    }
+
+    @Test
+    void soOMestreRecompensaENuncaVazio() throws Exception {
+        recompensar(pedro, "{ \"membros\": [%d], \"xp\": 100 }").andExpect(status().isForbidden());
+        recompensar(mestre, "{ \"membros\": [%d] }").andExpect(status().isUnprocessableContent());
+        recompensar(mestre, "{ \"membros\": [], \"xp\": 100 }").andExpect(status().isBadRequest());
+        recompensar(mestre, "{ \"membros\": [%d], \"xp\": -5 }").andExpect(status().isBadRequest());
+    }
 }

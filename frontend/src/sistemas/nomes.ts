@@ -1,0 +1,42 @@
+// Como cada sistema se chama na tela. O nome certo vem da API (GET /inicio/sistemas): o do OP pode ser trocado lá.
+import { useSyncExternalStore } from 'react'
+import type { Sistema, SistemaNaEscolha } from '../api/tipos'
+
+const CHAVE = 'flyrpg.sistemas'
+const PADRAO: Record<Sistema, string> = { DND_5E: 'D&D 5e', OP: 'OP' }
+
+/** A linha de baixo do nome. */
+export const LINHA: Record<Sistema, string> = {
+  DND_5E: 'Fantasia, masmorras e magia',
+  OP: 'RPG de investigação paranormal',
+}
+
+function guardados(): Record<Sistema, string> {
+  try {
+    return { ...PADRAO, ...(JSON.parse(localStorage.getItem(CHAVE) ?? '{}') as Partial<Record<Sistema, string>>) }
+  } catch {
+    return PADRAO
+  }
+}
+
+let nomes = guardados()
+const ouvintes = new Set<() => void>()
+
+/** Chegou a lista da API. Fica no aparelho para a próxima vez, com ou sem internet. */
+export function guardarNomes(sistemas: SistemaNaEscolha[]) {
+  const novos = { ...PADRAO, ...Object.fromEntries(sistemas.map((s) => [s.sistema, s.nome])) }
+  if (novos.OP === nomes.OP && novos.DND_5E === nomes.DND_5E) return
+  nomes = novos
+  localStorage.setItem(CHAVE, JSON.stringify(nomes))
+  ouvintes.forEach((avisar) => avisar())
+}
+
+export function useNomeDoSistema(sistema: Sistema) {
+  return useSyncExternalStore(
+    (avisar) => {
+      ouvintes.add(avisar)
+      return () => ouvintes.delete(avisar)
+    },
+    () => nomes[sistema],
+  )
+}

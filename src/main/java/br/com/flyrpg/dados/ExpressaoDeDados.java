@@ -67,6 +67,54 @@ public record ExpressaoDeDados(List<GrupoDeDados> grupos, int bonus) {
                 .sum();
     }
 
+    /** A mesma expressão com um bônus a mais (ou a menos). */
+    public ExpressaoDeDados somando(int extra) {
+        return new ExpressaoDeDados(grupos, bonus + extra);
+    }
+
+    /** "1d8+3" vira "2d8+3": só os dados dobram, como no acerto crítico. */
+    public ExpressaoDeDados dobrandoOsDados() {
+        return new ExpressaoDeDados(grupos.stream()
+                .map(g -> new GrupoDeDados(g.sinal(), g.quantidade() * 2, g.faces())).toList(), bonus);
+    }
+
+    /** Mais alguns dados iguais aos do primeiro grupo: "1d12+3" com mais 2 vira "3d12+3". */
+    public ExpressaoDeDados comMaisDados(int quantos) {
+        List<GrupoDeDados> novos = new ArrayList<>(grupos);
+        GrupoDeDados primeiro = novos.getFirst();
+        novos.set(0, new GrupoDeDados(primeiro.sinal(), primeiro.quantidade() + quantos, primeiro.faces()));
+        return new ExpressaoDeDados(novos, bonus);
+    }
+
+    /** "1d4+1" três vezes vira "3d4+3". */
+    public ExpressaoDeDados vezes(int quantas) {
+        return new ExpressaoDeDados(grupos.stream()
+                .map(g -> new GrupoDeDados(g.sinal(), g.quantidade() * quantas, g.faces())).toList(), bonus * quantas);
+    }
+
+    /** Junta duas expressões; os dados iguais ficam no mesmo grupo: "3d6+1" mais "2d6" vira "5d6+1". */
+    public ExpressaoDeDados mais(ExpressaoDeDados outra) {
+        List<GrupoDeDados> novos = new ArrayList<>(grupos);
+        for (GrupoDeDados extra : outra.grupos) {
+            int igual = 0;
+            while (igual < novos.size() && (novos.get(igual).faces() != extra.faces()
+                    || novos.get(igual).sinal() != extra.sinal())) {
+                igual++;
+            }
+            if (igual == novos.size()) {
+                novos.add(extra);
+            } else {
+                novos.set(igual, new GrupoDeDados(extra.sinal(), novos.get(igual).quantidade() + extra.quantidade(), extra.faces()));
+            }
+        }
+        return new ExpressaoDeDados(novos, bonus + outra.bonus);
+    }
+
+    /** O resultado médio: cada dado vale (faces + 1) ÷ 2. */
+    public double media() {
+        return bonus + grupos.stream().mapToDouble(g -> g.sinal() * g.quantidade() * (g.faces() + 1) / 2.0).sum();
+    }
+
     /** Texto no formato padrão: "2d6+3". */
     @Override
     public String toString() {

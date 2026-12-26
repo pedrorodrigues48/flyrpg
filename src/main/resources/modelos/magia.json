@@ -1,0 +1,34 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte e efeitos são opcionais.",
+    "circulo: 0 é truque. escola: ABJURACAO, ADIVINHACAO, CONJURACAO, ENCANTAMENTO, EVOCACAO, ILUSAO, NECROMANCIA ou TRANSMUTACAO.",
+    "area.tamanho é em pés: 5 pés são 1,5 m.",
+    "aMais é o que soma a cada círculo acima."
+  ],
+  "conteudos": [
+    {
+      "tipo": "MAGIA",
+      "nome": "Onda de Sal",
+      "fonte": "Caderno da mesa, p. 12",
+      "dados": {
+        "circulo": 1,
+        "escola": "EVOCACAO",
+        "concentracao": false,
+        "ritual": false,
+        "classes": ["druida", "mago"],
+        "tempo": "1 ação",
+        "alcance": "Pessoal",
+        "duracao": "Instantânea",
+        "componentes": "V, S",
+        "descricao": "Uma onda sai das suas mãos. Cada criatura em um cone de 4,5 m faz uma salvaguarda de Força.",
+        "emCirculosMaiores": "O dano aumenta em 1d6 para cada círculo acima do 1º.",
+        "salvaguarda": { "atributo": "FORCA", "aoPassar": "METADE" },
+        "area": { "forma": "CONE", "tamanho": 15 },
+        "rolagens": [{ "oQue": "DANO", "dados": "2d6", "aMais": "1d6", "aCada": 1, "tipo": "CONCUSSAO" }]
+      }
+    }
+  ]
+}

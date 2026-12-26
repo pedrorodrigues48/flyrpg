@@ -10,6 +10,10 @@ export type Sessao = {
   entrar: (email: string, senha: string) => Promise<void>
   cadastrar: (nome: string, email: string, senha: string) => Promise<void>
   sair: () => void
+  /** Troca a senha e continua dentro; os outros aparelhos precisam entrar de novo. */
+  trocarSenha: (atual: string, nova: string) => Promise<void>
+  /** Depois disto não há mais conta: volta para a tela de entrar. */
+  apagarConta: (senha: string) => Promise<void>
 }
 
 export const ContextoDaSessao = createContext<Sessao | null>(null)

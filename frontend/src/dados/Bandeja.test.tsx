@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Rolagem } from '../api/tipos'
 import { apiFalsa, quando } from '../testes/apiFalsa'
@@ -22,9 +23,11 @@ const VINTE: Rolagem = {
 
 function abrir() {
   return render(
-    <ProvedorDaBandeja>
-      <Bandeja />
-    </ProvedorDaBandeja>,
+    <MemoryRouter>
+      <ProvedorDaBandeja>
+        <Bandeja />
+      </ProvedorDaBandeja>
+    </MemoryRouter>,
   )
 }
 

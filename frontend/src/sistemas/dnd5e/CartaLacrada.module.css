@@ -1,0 +1,82 @@
+.carta {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 300px);
+  padding: var(--ds-2);
+  border: 0;
+  border-radius: var(--ds-raio-caixa);
+  background: none;
+  color: var(--ds-sup-texto);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.envelope {
+  width: 100%;
+  margin-bottom: var(--ds-2);
+  overflow: visible;
+}
+
+.papel {
+  fill: var(--ds-folha-campo);
+}
+
+.aba {
+  fill: var(--ds-folha);
+}
+
+.papel,
+.aba,
+.dobra {
+  stroke: var(--ds-tinta);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.dobra {
+  fill: none;
+}
+
+.lacre {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 140ms ease-out;
+}
+
+.carta:hover .lacre {
+  transform: scale(1.1) rotate(-5deg);
+}
+
+.cera {
+  fill: var(--ds-lacre);
+  stroke: var(--ds-lacre-forte);
+  stroke-width: 2;
+}
+
+.sinete,
+.marca {
+  fill: none;
+  stroke: var(--ds-sobre-lacre);
+}
+
+.sinete {
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+.marca {
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.titulo {
+  max-width: 100%;
+  font: var(--ds-peso-titulo) 1.25rem / 1.2 var(--ds-fonte-titulo);
+  overflow-wrap: anywhere;
+}
+
+.dica {
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-pequeno);
+}

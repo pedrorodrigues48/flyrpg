@@ -3,7 +3,6 @@ package br.com.flyrpg.bestiario;
 import br.com.flyrpg.bestiario.dto.MonstroDto;
 import br.com.flyrpg.bestiario.dto.PedidoDeMonstro;
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
-import br.com.flyrpg.regras.dnd5e.srd.Monstros;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -28,7 +27,7 @@ public class BestiarioController {
 
     @GetMapping("/api/compendio/monstros")
     public List<MonstroDto> doSrd() {
-        return Monstros.todos().stream().map(MonstroDto::doSrd).toList();
+        return bestiario.doSrd();
     }
 
     @GetMapping("/api/campanhas/{campanhaId}/monstros")

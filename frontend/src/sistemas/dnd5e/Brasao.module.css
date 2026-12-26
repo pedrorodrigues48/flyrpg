@@ -1,0 +1,91 @@
+/* As cores do brasão são do tema dnd5e (styles/temas/dnd5e.css). */
+.brasao {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.brasao[data-cor='vermelho'] {
+  --campo: var(--brasao-vermelho);
+  --divisao: var(--brasao-vermelho-2);
+}
+
+.brasao[data-cor='azul'] {
+  --campo: var(--brasao-azul);
+  --divisao: var(--brasao-azul-2);
+}
+
+.brasao[data-cor='verde'] {
+  --campo: var(--brasao-verde);
+  --divisao: var(--brasao-verde-2);
+}
+
+.brasao[data-cor='ocre'] {
+  --campo: var(--brasao-ocre);
+  --divisao: var(--brasao-ocre-2);
+}
+
+.brasao[data-cor='roxo'] {
+  --campo: var(--brasao-roxo);
+  --divisao: var(--brasao-roxo-2);
+}
+
+.brasao[data-cor='preto'] {
+  --campo: var(--brasao-preto);
+  --divisao: var(--brasao-preto-2);
+}
+
+.campo {
+  fill: var(--campo);
+}
+
+.divisao {
+  fill: var(--divisao);
+}
+
+.borda {
+  fill: none;
+  stroke: var(--brasao-traco);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.simbolo {
+  --metal: var(--brasao-metal-ouro);
+  fill: var(--metal);
+}
+
+.simbolo[data-metal='prata'] {
+  --metal: var(--brasao-metal-prata);
+}
+
+.filete {
+  fill: none;
+  stroke: var(--metal);
+  stroke-width: 1.5;
+}
+
+.vazado {
+  fill: var(--campo);
+}
+
+.risco,
+.fio {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.risco {
+  stroke: var(--campo);
+}
+
+.fio {
+  stroke: var(--metal);
+}
+
+.contornado {
+  stroke: var(--campo);
+  stroke-width: 2.5;
+}

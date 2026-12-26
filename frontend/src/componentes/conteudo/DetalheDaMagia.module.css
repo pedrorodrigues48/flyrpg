@@ -1,0 +1,25 @@
+.detalhe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-3);
+  color: var(--ds-sup-texto);
+  font: 400 var(--ds-tam-texto) / 1.5 var(--ds-fonte-dados);
+}
+
+.fatos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--ds-2) var(--ds-3);
+  margin: 0;
+}
+
+.fatos dt {
+  color: var(--ds-sup-fraco);
+  font: 500 var(--ds-tam-pequeno) / 1.3 var(--ds-fonte-dados);
+}
+
+.fatos dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

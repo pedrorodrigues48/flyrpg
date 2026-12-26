@@ -1,4 +1,13 @@
 /* O Escudo do Mestre: uma tabela densa, com o PV pintado pela faixa. */
+.escudo {
+  display: grid;
+  flex: none;
+  gap: var(--ds-2);
+  max-height: 45vh;
+  padding: var(--ds-4);
+  overflow-y: auto;
+}
+
 .rolagem {
   overflow-x: auto;
 }
@@ -6,7 +15,7 @@
 .tabela {
   width: 100%;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
+  --ds-numeros: tabular-nums;
 }
 
 .tabela th,
@@ -21,7 +30,6 @@
 .tabela thead th {
   font: 600 var(--ds-tam-pequeno) / 1.2 var(--ds-fonte-dados);
   color: var(--ds-sup-fraco);
-  text-transform: uppercase;
 }
 
 .tabela th[scope='row'],
@@ -39,6 +47,12 @@
   white-space: normal;
 }
 
+.semAprovacao {
+  max-width: 36ch;
+  font-size: var(--ds-tam-pequeno);
+  white-space: normal;
+}
+
 .nome {
   font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
   color: inherit;
@@ -53,13 +67,13 @@
 }
 
 .pv[data-faixa='BAIXO'] {
-  color: var(--ds-pv-baixo);
+  color: var(--ds-sup-pv-baixo);
 }
 
 .pv[data-faixa='CRITICO'],
 .pv[data-faixa='CAIDO'],
 .pv[data-faixa='MORTO'] {
-  color: var(--ds-pv-critico);
+  color: var(--ds-sup-pv-critico);
 }
 
 .temporarios {

@@ -1,0 +1,328 @@
+Aberrant Ground|Chão Aberrante
+Acid Absorption|Absorver Ácido
+Acid Breath|Sopro Ácido
+Acid Spray|Jato Ácido
+Adhesive|Adesivo
+Aggressive|Agressivo
+Air Form|Forma de Ar
+Ambusher|Emboscador
+Amorphous|Amorfo
+Amphibious|Anfíbio
+Angelic Weapons|Armas Angelicais
+Animate Chains|Animar Correntes
+Animate Trees|Animar Árvores
+Antennae|Antenas
+Antimagic Susceptibility|Suscetível a Antimagia
+Assassinate|Assassinar
+Attack|Ataque
+Aversion of Fire|Aversão ao Fogo
+Barbed Hide|Couro Farpado
+Battleaxe|Machado de Batalha
+Beak|Bico
+Beaks|Bicos
+Beard|Barba
+Beast of Burden|Animal de Carga
+Berserk|Enfurecer
+Bite|Mordida
+Bites|Mordidas
+Blasphemous Word|Palavra Blasfema
+Blind Senses|Sentidos Cegos
+Blinding Breath|Sopro Cegante
+Blinding Dust|Poeira Cegante
+Blinding Gaze|Olhar Cegante
+Blinding Spittle|Cuspe Cegante
+Blood Drain|Sugar Sangue
+Blood Frenzy|Frenesi de Sangue
+Bound|Vinculado
+Brave|Bravo
+Breath Weapons|Sopros
+Brute|Bruto
+Cantrip|Truque
+Cast a Spell|Conjurar uma Magia
+Chain|Corrente
+Change Shape|Mudar de Forma
+Channel Negative Energy|Canalizar Energia Negativa
+Charge|Investida
+Charm|Encantar
+Children of the Night|Filhos da Noite
+Chomp|Abocanhar
+Claw|Garra
+Claw Attack|Ataque de Garra
+Claws|Garras
+Club|Clava
+Cold Breath|Sopro Gélido
+Confer Fire Resistance|Conceder Resistência a Fogo
+Constrict|Constrição
+Consume Life|Consumir Vida
+Corrode Metal|Corroer Metal
+Corrosive Form|Forma Corrosiva
+Create Specter|Criar Espectro
+Create Whirlwind|Criar Redemoinho
+Crush|Esmagar
+Cunning Action|Ação Ardilosa
+Dagger|Adaga
+Damage Transfer|Transferir Dano
+Dark Devotion|Devoção Sombria
+Darkness Aura|Aura de Escuridão
+Deadly Leap|Salto Mortal
+Death Burst|Explosão da Morte
+Death Glare|Olhar da Morte
+Death Throes|Estertores da Morte
+Detect|Detectar
+Devil's Sight|Visão do Diabo
+Disrupt Life|Romper a Vida
+Divine Awareness|Consciência Divina
+Divine Eminence|Eminência Divina
+Draining Kiss|Beijo Drenante
+Dreadful Glare|Olhar Aterrador
+Duergar Resilience|Resiliência Duergar
+Earth Glide|Deslizar pela Terra
+Echolocation|Ecolocalização
+Elemental Demise|Fim Elemental
+Engulf|Engolfar
+Enlarge|Aumentar
+Enslave|Escravizar
+Ephemeral|Efêmero
+Ethereal Jaunt|Passeio Etéreo
+Ethereal Sight|Visão Etérea
+Ethereal Stride|Passo Etéreo
+Etherealness|Forma Etérea
+Evasion|Evasão
+False Appearance|Aparência Falsa
+Faultless Tracker|Rastreador Infalível
+Fear Aura|Aura de Medo
+Fetid Cloud|Nuvem Fétida
+Fey Ancestry|Ancestralidade Feérica
+Fey Charm|Encanto Feérico
+Fire Absorption|Absorver Fogo
+Fire Aura|Aura de Fogo
+Fire Breath|Sopro de Fogo
+Fire Form|Forma de Fogo
+Fist|Punho
+Fling|Arremessar
+Flyby|Voo Rasante
+Flying Sword|Espada Voadora
+Fork|Forcado
+Freedom of Movement|Movimento Livre
+Freeze|Congelar
+Frightening Gaze|Olhar Amedrontador
+Frightful Presence|Presença Aterradora
+Frost Breath|Sopro Congelante
+Gibbering|Balbucio
+Glaive|Glaive
+Gnome Cunning|Astúcia Gnômica
+Gore|Chifrada
+Grappler|Agarrador
+Grasping Tendrils|Tentáculos Agarradores
+Greataxe|Machado Grande
+Greatclub|Clava Grande
+Greatsword|Espada Grande
+Hand Crossbow|Besta de Mão
+Harpoon|Arpão
+Haste|Acelerar
+Heal Self|Curar a Si Mesmo
+Healing Touch|Toque Curativo
+Heart Sight|Visão do Coração
+Heated Body|Corpo Aquecido
+Heated Weapons|Armas Aquecidas
+Heavy Club|Clava Pesada
+Heavy Crossbow|Besta Pesada
+Hellish Rejuvenation|Rejuvenescimento Infernal
+Hellish Weapons|Armas Infernais
+Hold Breath|Prender a Respiração
+Hooves|Cascos
+Horn|Chifre
+Horns|Chifres
+Horrific Appearance|Aparência Horrenda
+Horrifying Visage|Semblante Horripilante
+Horror Nimbus|Auréola de Horror
+Hurl Flame|Arremessar Chama
+Ice Walk|Andar no Gelo
+Ignited Illumination|Iluminação em Chamas
+Illumination|Iluminação
+Illusory Appearance|Aparência Ilusória
+Immutable Form|Forma Imutável
+Incorporeal Movement|Movimento Incorpóreo
+Ink Cloud|Nuvem de Tinta
+Innate Spellcasting|Conjuração Inata
+Inscrutable|Inescrutável
+Intoxicating Touch|Toque Inebriante
+Invisibility|Invisibilidade
+Invisible Passage|Passagem Invisível
+Iron Scent|Faro para Ferro
+Javelin|Lança de Arremesso
+Keen Hearing|Audição Aguçada
+Keen Hearing and Sight|Audição e Visão Aguçadas
+Keen Hearing and Smell|Audição e Faro Aguçados
+Keen Senses|Sentidos Aguçados
+Keen Sight|Visão Aguçada
+Keen Sight and Smell|Visão e Faro Aguçados
+Keen Smell|Faro Aguçado
+Labyrinthine Recall|Memória de Labirinto
+Leadership|Liderança
+Legendary Resistance|Resistência Lendária
+Life Drain|Drenar Vida
+Light Crossbow|Besta Leve
+Light Sensitivity|Sensibilidade à Luz
+Lightning Absorption|Absorver Relâmpago
+Lightning Breath|Sopro de Relâmpago
+Lightning Storm|Tempestade de Relâmpagos
+Lightning Strike|Golpe de Relâmpago
+Limited Amphibiousness|Anfíbio Limitado
+Limited Magic Immunity|Imunidade Limitada à Magia
+Limited Telepathy|Telepatia Limitada
+Longbow|Arco Longo
+Longsword|Espada Longa
+Luring Song|Canção Sedutora
+Mace|Maça
+Magic Resistance|Resistência à Magia
+Magic Weapons|Armas Mágicas
+Martial Advantage|Vantagem Marcial
+Maul|Malho
+Mimicry|Imitação
+Misty Escape|Fuga em Névoa
+Moan|Gemido
+Morningstar|Maça Estrela
+Move|Mover
+Mucous Cloud|Nuvem de Muco
+Multiattack|Multiataque
+Multiple Heads|Várias Cabeças
+Night Hag Items|Itens da Bruxa da Noite
+Nightmare Haunting|Assombração de Pesadelos
+Nimble Escape|Fuga Ágil
+Ooze Cube|Cubo de Limo
+Pack Tactics|Táticas de Matilha
+Paralyzing Touch|Toque Paralisante
+Parry|Aparar
+Petrifying Breath|Sopro Petrificante
+Petrifying Gaze|Olhar Petrificante
+Phantasms|Fantasmagoria
+Pike|Pique
+Pincer|Pinça
+Poison Breath|Sopro Venenoso
+Poisoned Dart|Dardo Envenenado
+Possession|Possessão
+Pounce|Bote
+Probing Telepathy|Telepatia Sondadora
+Pseudopod|Pseudópode
+Psychic Drain|Drenar Mente
+Quarterstaff|Bordão
+Rake|Rasgar
+Ram|Marrada
+Rampage|Frenesi
+Rapier|Rapieira
+Reactive|Reativo
+Reactive Heads|Cabeças Reativas
+Read Thoughts|Ler Pensamentos
+Reckless|Imprudente
+Reel|Puxar
+Reflective Carapace|Carapaça Refletora
+Regeneration|Regeneração
+Rejuvenation|Rejuvenescimento
+Relentless|Implacável
+Roar|Rugido
+Rock|Rocha
+Rock Catching|Pegar Rocha
+Rotting Fist|Punho Pútrido
+Rotting Touch|Toque Pútrido
+Running Leap|Salto com Corrida
+Rust Metal|Enferrujar Metal
+Scare|Assustar
+Scimitar|Cimitarra
+Searing Burst|Explosão Abrasadora
+Sense Magic|Sentir Magia
+Shadow Stealth|Furtividade nas Sombras
+Shapechanger|Metamorfo
+Shark Telepathy|Telepatia com Tubarões
+Shield|Escudo
+Shield Bash|Golpe de Escudo
+Shielded Mind|Mente Protegida
+Shimmering Shield|Escudo Cintilante
+Shock|Choque
+Shortbow|Arco Curto
+Shortsword|Espada Curta
+Shriek|Guincho
+Siege Monster|Monstro de Cerco
+Slam|Pancada
+Slaying Longbow|Arco Longo Matador
+Sling|Funda
+Slow|Lentidão
+Smother|Sufocar
+Snake Hair|Cabelo de Serpentes
+Sneak Attack|Ataque Furtivo
+Snow Camouflage|Camuflagem na Neve
+Speak with Beasts and Plants|Falar com Feras e Plantas
+Spear|Lança
+Spell Storing|Guardar Magia
+Spellcasting|Conjuração
+Spider Climb|Escalada de Aranha
+Spiked Bone Club|Clava de Osso com Espinhos
+Spiked Shield|Escudo com Espinhos
+Spit Poison|Cuspir Veneno
+Split|Dividir
+Spores|Esporos
+Standing Leap|Salto Parado
+Steadfast|Inabalável
+Steam Breath|Sopro de Vapor
+Stench|Fedor
+Sting|Ferrão
+Stinger|Ferrão
+Stomp|Pisão
+Stone Camouflage|Camuflagem na Pedra
+Strength Drain|Drenar Força
+Stunning Screech|Guincho Atordoante
+Sunlight Sensitivity|Sensibilidade à Luz do Sol
+Sunlight Weakness|Fraqueza à Luz do Sol
+Sure-Footed|Passo Firme
+Surprise Attack|Ataque Surpresa
+Swallow|Engolir
+Swarm|Enxame
+Sword|Espada
+Tail|Cauda
+Tail Attack|Ataque de Cauda
+Tail Spike|Espinho da Cauda
+Tail Spike Regrowth|Regenerar Espinhos
+Tail Stinger|Ferrão da Cauda
+Tail Swipe|Varrida de Cauda
+Talons|Garras
+Telepathic Bond|Vínculo Telepático
+Teleport|Teletransporte
+Tendril|Tentáculo
+Tentacle|Tentáculo
+Tentacle Attack or Fling|Ataque de Tentáculo ou Arremessar
+Tentacle Slam|Pancada de Tentáculos
+Tentacles|Tentáculos
+Touch|Toque
+Trampling Charge|Investida Atropeladora
+Transparent|Transparente
+Treasure Sense|Sentir Tesouro
+Tree Stride|Passo pelas Árvores
+Tunneler|Escavador de Túneis
+Turn Defiance|Desafio à Expulsão
+Turn Resistance|Resistência à Expulsão
+Tusk|Presa
+Tusks|Presas
+Two Heads|Duas Cabeças
+Two-Headed|Bicéfalo
+Unarmed Strike|Ataque Desarmado
+Undead Fortitude|Fortitude de Morto-Vivo
+Underwater Camouflage|Camuflagem Subaquática
+Unnerving Mask|Máscara Perturbadora
+Vampire Weaknesses|Fraquezas de Vampiro
+Variable Illumination|Iluminação Variável
+Wakeful|Vigilante
+Wall of Ice|Parede de Gelo
+War Pick|Picareta de Guerra
+Warhammer|Martelo de Guerra
+Water Breathing|Respirar na Água
+Water Form|Forma de Água
+Water Susceptibility|Suscetível à Água
+Web|Teia
+Web Sense|Sentir Teias
+Web Walker|Andar em Teias
+Whelm|Submergir
+Whip|Chicote
+Whirlwind|Redemoinho
+Whirlwind of Sand|Redemoinho de Areia
+Wing Attack|Ataque de Asas
+Withering Touch|Toque Definhante

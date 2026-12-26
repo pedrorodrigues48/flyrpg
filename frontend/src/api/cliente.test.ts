@@ -17,6 +17,11 @@ describe('erroDaResposta', () => {
     expect(erroDaResposta(401, { detail: 'E-mail ou senha errados' }).mensagens).toEqual(['E-mail ou senha errados'])
   })
 
+  it('um erro interno vira uma frase em português, sem o texto do servidor', () => {
+    const erro = erroDaResposta(500, { status: 500, error: 'Internal Server Error' })
+    expect(erro.mensagens[0]).toMatch(/^Algo deu errado no FlyRPG/)
+  })
+
   it('avisa que a API está fora do ar quando o proxy responde sem JSON', () => {
     expect(erroDaResposta(502, null).mensagens).toEqual([API_FORA_DO_AR])
   })

@@ -1,19 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { retrato as api } from '../../api/fly'
-import { IconeDaClasse } from '../../componentes/icones/Icones'
+import type { Sistema } from '../../api/tipos'
+import { Emblema } from '../../componentes/Emblema'
 import { useSalvamento } from './contextoDoSalvamento'
 import estilo from './Retrato.module.css'
 
 /** Lado do retrato guardado: a foto é cortada em quadrado e reduzida antes de subir. */
 const LADO = 384
 
-type Props = { id: number; nome: string; classe: { codigo: string; nome: string } }
+type Props = { id: number; sistema: Sistema; nome: string; classe: string; /** Com foto, o que ainda diz a classe. */ selo?: ReactNode }
 
 /**
- * O retrato do personagem. Sem retrato, mostra o ícone da classe.
+ * O retrato do personagem. Sem retrato, mostra o emblema.
  * Clicar escolhe uma imagem do computador ou do celular; ela sobe já reduzida.
  */
-export function Retrato({ id, nome, classe }: Props) {
+export function Retrato({ id, sistema, nome, classe, selo }: Props) {
   const { salvar } = useSalvamento()
   const [url, setUrl] = useState<string | null>(null)
   const seletor = useRef<HTMLInputElement>(null)
@@ -66,16 +67,11 @@ export function Retrato({ id, nome, classe }: Props) {
   return (
     <div className={estilo.retrato}>
       <button type="button" className={estilo.moldura} onClick={() => seletor.current?.click()}>
-        {url ? (
-          <img src={url} alt={`Retrato de ${nome}`} />
-        ) : (
-          <IconeDaClasse classe={classe.codigo} className={estilo.iconeGrande} />
-        )}
+        <Emblema sistema={sistema} id={id} papel={classe} nome={nome} retrato={url} />
         <span className="so-leitor">{url ? 'Trocar o retrato' : 'Pôr um retrato'}</span>
       </button>
-      <span className={estilo.selo} title={classe.nome}>
-        <IconeDaClasse classe={classe.codigo} titulo={classe.nome} />
-      </span>
+      {/* O emblema já diz a classe; a foto, não */}
+      {url && selo && <span className={estilo.selo}>{selo}</span>}
       {url && (
         <button type="button" className={estilo.tirar} onClick={() => void tirar()}>
           Tirar retrato

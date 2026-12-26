@@ -2,10 +2,12 @@ package br.com.flyrpg.sessao;
 
 import br.com.flyrpg.comum.seguranca.UsuarioLogado;
 import br.com.flyrpg.sessao.dto.PedidoDeSessao;
+import br.com.flyrpg.sessao.dto.RascunhoDto;
 import br.com.flyrpg.sessao.dto.SessaoDto;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,6 +32,17 @@ public class SessaoController {
     @GetMapping
     public List<SessaoDto> listar(UsuarioLogado eu, @PathVariable long campanhaId) {
         return sessoes.listar(campanhaId, eu.id());
+    }
+
+    /** "Na última sessão...": 204 quando nenhuma tem resumo ainda. */
+    @GetMapping("/ultima")
+    public ResponseEntity<SessaoDto> ultima(UsuarioLogado eu, @PathVariable long campanhaId) {
+        return sessoes.ultima(campanhaId, eu.id()).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    @GetMapping("/{sessaoId}/rascunho")
+    public RascunhoDto rascunho(UsuarioLogado eu, @PathVariable long campanhaId, @PathVariable long sessaoId) {
+        return sessoes.rascunho(campanhaId, sessaoId, eu.id());
     }
 
     @PostMapping

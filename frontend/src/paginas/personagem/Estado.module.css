@@ -15,7 +15,7 @@
   display: grid;
   gap: 10px;
   padding-top: 12px;
-  border-top: 1px dashed var(--linha);
+  border-top: 1px dashed var(--ds-sup-borda);
 }
 
 .marcas {
@@ -29,21 +29,21 @@
 .bolinha {
   width: 16px;
   height: 16px;
-  border: 2px solid var(--vida);
+  border: 2px solid var(--ds-sup-pv-cheio);
   border-radius: 50%;
 }
 
 .bolinha[data-cheia] {
-  background: var(--vida);
+  background: var(--ds-sup-pv-cheio);
 }
 
 .bolinha[data-falha] {
-  border-color: var(--dano);
+  border-color: var(--ds-sup-perigo);
 }
 
 .bolinha[data-cheia][data-falha] {
-  border-color: var(--dano);
-  background: var(--dano);
+  border-color: var(--ds-sup-perigo);
+  background: var(--ds-sup-perigo);
 }
 
 .condicoes {
@@ -60,14 +60,14 @@
   align-items: center;
   gap: 2px;
   padding: 0 4px 0 12px;
-  border: 1px solid var(--dano);
+  border: 1px solid var(--ds-sup-perigo);
   border-radius: 999px;
-  background: var(--dano-fundo);
+  background: var(--ds-sup-perigo-fundo);
   font-weight: 600;
 }
 
 .efeitos {
   margin: 0;
   padding-left: 18px;
-  color: var(--texto-fraco);
+  color: var(--ds-sup-fraco);
 }

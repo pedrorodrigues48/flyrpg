@@ -1,8 +1,18 @@
 import { useState } from 'react'
-import { compendio, inventario as api } from '../../api/fly'
-import type { Bolsa, Inventario as InventarioDoPersonagem, Moeda, UnidadeDePeso } from '../../api/tipos'
+import { inventario as api } from '../../api/fly'
+import type { Bolsa, Inventario as InventarioDoPersonagem, LinhaDoInventario, Moeda, UnidadeDePeso } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
+import { AcoesDoConteudo } from '../../componentes/conteudo/AcoesDoConteudo'
+import { camposDoItem } from '../../componentes/conteudo/campos'
+import { DetalheDoItem } from '../../componentes/conteudo/DetalheDoItem'
+import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
+import { ehFamilia, entradaDeItem, GRUPOS, precoDe, recargaEscrita, TIPOS_MAGICOS } from '../../componentes/conteudo/itens'
+import { ImportarEExportar } from '../../componentes/conteudo/ImportarEExportar'
+import { ListaDeConteudo } from '../../componentes/conteudo/ListaDeConteudo'
+import { EscolherBase } from '../../componentes/conteudo/EscolherBase'
+import { useConteudo } from '../../componentes/conteudo/usarConteudo'
 import { Erro } from '../../componentes/Erro'
+import { useBandeja } from '../../dados/contexto'
 import { CARGAS, CATEGORIAS, formatarNumero, metros, MOEDAS } from '../../util/formato'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import { useDoPersonagem } from './contexto'
@@ -12,18 +22,21 @@ import secoes from './Secoes.module.css'
 const BOLSA_VAZIA: Bolsa = { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 }
 
 export function Inventario() {
-  const { id, recarregarFicha } = useDoPersonagem()
+  const { id, recarregarFicha, recarregarEstado, recarregarMagias } = useDoPersonagem()
   const [unidade, setUnidade] = useState<UnidadeDePeso>('KG')
   const [regraVariante, setRegraVariante] = useState(false)
   const inventario = useCarregar(() => api.ver(id, unidade, regraVariante), `inventario-${id}-${unidade}-${regraVariante}`)
-  const itens = useCarregar(() => compendio.itens(unidade), `itens-${unidade}`)
-  const armaduras = useCarregar(compendio.armaduras, 'armaduras')
+  const campos = camposDoItem(unidade)
+  const itens = useConteudo('ITEM', campos)
+  const [busca, setBusca] = useState('')
+  const [detalhe, setDetalhe] = useState<string | null>(null)
   const acao = useAcao()
   const { salvar } = useSalvamento()
+  const bandeja = useBandeja()
 
-  const [codigo, setCodigo] = useState('')
   const [quantidade, setQuantidade] = useState(1)
-  const [proprio, setProprio] = useState({ nome: '', peso: '', quantidade: 1 })
+  /** A arma ou armadura escolhida para cada item mágico que pede uma. */
+  const [bases, setBases] = useState<Record<string, string>>({})
   const [moedas, setMoedas] = useState<Bolsa | null>(null)
   const [pagamento, setPagamento] = useState<{ quantidade: number; moeda: Moeda }>({ quantidade: 1, moeda: 'PO' })
   const [recado, setRecado] = useState<string | null>(null)
@@ -42,6 +55,25 @@ export function Inventario() {
     return ok
   }
 
+  /** Um item em uso pode mexer na CA, no PV máximo e na CD das magias. */
+  async function mudarAFicha(fazer: () => Promise<InventarioDoPersonagem>, mensagem?: string) {
+    if (await mudar(fazer, mensagem)) {
+      recarregarFicha()
+      recarregarEstado()
+      recarregarMagias()
+    }
+  }
+
+  async function beber(item: LinhaDoInventario) {
+    setRecado(null)
+    const bebida = await acao.executar(() => api.beber(id, item.codigo))
+    if (!bebida) return
+    if (bebida.rolagem) bandeja.registrar(bebida.rolagem)
+    setRecado(`Bebeu ${bebida.nome}: recuperou ${bebida.pvRecuperados} PV.`)
+    inventario.recarregar()
+    recarregarEstado()
+  }
+
   const bolsa = moedas ?? atual.bolsa
 
   /** As moedas salvam sozinhas quando o jogador sai do campo. */
@@ -53,10 +85,7 @@ export function Inventario() {
       inventario.recarregar()
     }
   }
-  const itemEscolhido = itens.dados?.find((i) => i.codigo === codigo)
-  const codigosDeArmadura = new Map((armaduras.dados ?? []).map((a) => [a.codigo, a]))
-  const armadurasNoInventario = atual.itens.filter((i) => codigosDeArmadura.get(i.codigo)?.tipo !== 'ESCUDO' && codigosDeArmadura.has(i.codigo))
-  const temEscudo = atual.itens.some((i) => codigosDeArmadura.get(i.codigo)?.tipo === 'ESCUDO')
+  const nomes = new Map((itens.lista.dados ?? []).map((i) => [i.codigo, i.nome]))
   const nomeDaUnidade = unidade === 'KG' ? 'kg' : 'lb'
 
   return (
@@ -79,7 +108,7 @@ export function Inventario() {
                 <option value="LB">libras</option>
               </select>
             </label>
-            <label style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 42 }}>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 44 }}>
               <input type="checkbox" checked={regraVariante} onChange={(e) => setRegraVariante(e.target.checked)} />
               Regra variante de carga
             </label>
@@ -94,176 +123,229 @@ export function Inventario() {
       </section>
 
       <section className={`folha ${secoes.secao}`} aria-labelledby="titulo-itens">
-        <h2 id="titulo-itens">Itens</h2>
+        <div className={secoes.titulo}>
+          <h2 id="titulo-itens">Itens</h2>
+          {(atual.sintonias.usadas > 0 || atual.itens.some((i) => i.magico?.sintonia)) && (
+            <p className="ds-rotulo">
+              Sintonia: {atual.sintonias.usadas} de {atual.sintonias.maximo}
+            </p>
+          )}
+        </div>
         {atual.itens.length === 0 ? (
           <p className="discreto">A mochila está vazia. Adicione itens abaixo.</p>
         ) : (
-          <table className={secoes.tabela}>
-            <thead>
-              <tr>
-                <th scope="col">Item</th>
-                <th scope="col">Tipo</th>
-                <th scope="col" className={secoes.numeroNaTabela}>
-                  Qtd.
-                </th>
-                <th scope="col" className={secoes.numeroNaTabela}>
-                  Peso ({nomeDaUnidade})
-                </th>
-                <th scope="col">
-                  <span className="so-leitor">Ações</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {atual.itens.map((item) => (
-                <tr key={item.codigo}>
-                  <td>
+          <ul className={secoes.itens}>
+            {atual.itens.map((item) => (
+              <li key={item.codigo}>
+                <button
+                  type="button"
+                  className={secoes.item}
+                  aria-expanded={detalhe === item.codigo}
+                  onClick={() => setDetalhe(detalhe === item.codigo ? null : item.codigo)}
+                >
+                  <span className={secoes.nomeDoItem}>
+                    {item.quantidade > 1 && `${item.quantidade}× `}
                     {item.nome}
-                    {item.vestido && <strong> (vestido)</strong>}
-                  </td>
-                  <td>{CATEGORIAS[item.categoria]}</td>
-                  <td className={secoes.numeroNaTabela}>{item.quantidade}</td>
-                  <td className={secoes.numeroNaTabela}>{formatarNumero(item.pesoTotal)}</td>
-                  <td>
-                    <div className={secoes.acoes}>
-                      <button
-                        type="button"
-                        className="botao botao-contorno botao-pequeno"
-                        disabled={acao.ocupado}
-                        aria-label={`Tirar 1 ${item.nome}`}
-                        onClick={() => void mudar(() => api.remover(id, item.codigo, 1)).then((ok) => ok && item.vestido && recarregarFicha())}
-                      >
-                        −1
-                      </button>
-                      {item.quantidade > 1 && (
-                        <button
-                          type="button"
-                          className="botao botao-contorno botao-pequeno"
-                          disabled={acao.ocupado}
-                          onClick={() => void mudar(() => api.remover(id, item.codigo, item.quantidade))}
-                        >
-                          Tirar todos
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </span>
+                  <span className="ds-rotulo">
+                    {[
+                      estadoDoItem(item),
+                      item.magico?.tipo ? TIPOS_MAGICOS[item.magico.tipo] : CATEGORIAS[item.categoria],
+                      (item.pesoTotal > 0 || !item.magico) && `${formatarNumero(item.pesoTotal)} ${nomeDaUnidade}`,
+                    ]
+                      .filter(Boolean).join(' · ')}
+                  </span>
+                </button>
+                <div className={secoes.acoes}>
+                  {item.magico?.cura && (
+                    <button
+                      type="button"
+                      className="botao botao-pequeno"
+                      aria-label={`Beber ${item.nome}`}
+                      disabled={acao.ocupado}
+                      onClick={() => void beber(item)}
+                    >
+                      Beber
+                    </button>
+                  )}
+                  {item.usavel && (
+                    <button
+                      type="button"
+                      className={`botao botao-pequeno ${item.vestido ? '' : 'botao-contorno'}`}
+                      aria-pressed={item.vestido}
+                      aria-label={`${verboDeUso(item)} ${item.nome}`}
+                      disabled={acao.ocupado}
+                      onClick={() => void mudarAFicha(() => api.usar(id, item.codigo, !item.vestido, item.sintonizado))}
+                    >
+                      {verboDeUso(item)}
+                    </button>
+                  )}
+                  {item.magico?.sintonia && (
+                    <button
+                      type="button"
+                      className={`botao botao-pequeno ${item.sintonizado ? '' : 'botao-contorno'}`}
+                      aria-pressed={item.sintonizado}
+                      aria-label={`${item.sintonizado ? 'Encerrar a sintonia com' : 'Sintonizar'} ${item.nome}`}
+                      disabled={acao.ocupado}
+                      onClick={() => void mudarAFicha(() => api.usar(id, item.codigo, item.vestido, !item.sintonizado))}
+                    >
+                      {item.sintonizado ? 'Encerrar sintonia' : 'Sintonizar'}
+                    </button>
+                  )}
+                  {item.pacote && (
+                    <button
+                      type="button"
+                      className="botao botao-contorno botao-pequeno"
+                      disabled={acao.ocupado}
+                      onClick={() => void mudar(() => api.abrirPacote(id, item.codigo), `Abriu ${item.nome}.`)}
+                    >
+                      Abrir pacote
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="botao botao-contorno botao-pequeno"
+                    disabled={acao.ocupado}
+                    aria-label={`Tirar 1 ${item.nome}`}
+                    onClick={() => void mudarAFicha(() => api.remover(id, item.codigo, 1))}
+                  >
+                    −1
+                  </button>
+                  {item.quantidade > 1 && (
+                    <button
+                      type="button"
+                      className="botao botao-contorno botao-pequeno"
+                      disabled={acao.ocupado}
+                      onClick={() => void mudarAFicha(() => api.remover(id, item.codigo, item.quantidade))}
+                    >
+                      Tirar todos
+                    </button>
+                  )}
+                </div>
+                {item.cargas && (
+                  <div className={secoes.cargas} role="group" aria-label={`Cargas de ${item.nome}`}>
+                    <button
+                      type="button"
+                      className="botao botao-contorno botao-pequeno"
+                      aria-label="Gastar 1 carga"
+                      disabled={acao.ocupado || item.cargas.restantes === 0}
+                      onClick={() => void mudar(() => api.mudarCargas(id, item.codigo, item.cargas!.restantes - 1))}
+                    >
+                      −
+                    </button>
+                    <span>
+                      <strong>{item.cargas.restantes}</strong> de {item.cargas.total} cargas
+                    </span>
+                    <button
+                      type="button"
+                      className="botao botao-contorno botao-pequeno"
+                      aria-label="Devolver 1 carga"
+                      disabled={acao.ocupado || item.cargas.restantes === item.cargas.total}
+                      onClick={() => void mudar(() => api.mudarCargas(id, item.codigo, item.cargas!.restantes + 1))}
+                    >
+                      +
+                    </button>
+                    <span className="ds-rotulo">{recargaEscrita(item.cargas.recarga)}</span>
+                  </div>
+                )}
+                {detalhe === item.codigo && (
+                  <div className={secoes.detalheDoItem}>
+                    {item.descricao || item.efeitos.length > 0 || item.magico ? (
+                      <DetalheDoItem item={{ descricao: item.descricao, magico: item.magico }} efeitos={item.efeitos} />
+                    ) : (
+                      <p className="discreto">Esse item não tem descrição.</p>
+                    )}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
-
-        <form
-          className={secoes.linhaDeFormulario}
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (itemEscolhido) void mudar(() => api.ganhar(id, codigo, quantidade), `Ganhou ${quantidade} ${itemEscolhido.nome}.`)
-          }}
-        >
-          <label className="campo" style={{ flexBasis: 260 }}>
-            <span>Item do SRD</span>
-            <select value={codigo} onChange={(e) => setCodigo(e.target.value)}>
-              <option value="">Escolha</option>
-              {itens.dados?.map((i) => (
-                <option key={i.codigo} value={i.codigo}>
-                  {i.nome}
-                  {i.preco ? ` (${i.preco.quantidade} ${i.preco.moeda})` : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={`campo ${secoes.estreito}`}>
-            <span>Quantidade</span>
-            <input type="number" min={1} value={quantidade} onChange={(e) => setQuantidade(Math.max(1, Number(e.target.value)))} />
-          </label>
-          <button className="botao botao-contorno" disabled={!itemEscolhido || acao.ocupado}>
-            Ganhar
-          </button>
-          <button
-            type="button"
-            className="botao"
-            disabled={!itemEscolhido?.preco || acao.ocupado}
-            title={itemEscolhido && !itemEscolhido.preco ? 'Este item ainda não tem preço' : undefined}
-            onClick={() => itemEscolhido && void mudar(() => api.comprar(id, codigo, quantidade), `Comprou ${quantidade} ${itemEscolhido.nome}.`)}
-          >
-            Comprar
-          </button>
-        </form>
-
-        <form
-          className={secoes.linhaDeFormulario}
-          onSubmit={(e) => {
-            e.preventDefault()
-            void mudar(
-              () => api.ganharProprio(id, proprio.nome, Number(proprio.peso || 0), unidade, proprio.quantidade),
-              `Adicionou ${proprio.nome}.`,
-            ).then((ok) => ok && setProprio({ nome: '', peso: '', quantidade: 1 }))
-          }}
-        >
-          <label className="campo" style={{ flexBasis: 220 }}>
-            <span>Item próprio</span>
-            <input value={proprio.nome} onChange={(e) => setProprio({ ...proprio, nome: e.target.value })} placeholder="Mapa do tesouro" />
-          </label>
-          <label className={`campo ${secoes.estreito}`}>
-            <span>Peso ({nomeDaUnidade})</span>
-            <input type="number" min={0} step="0.1" value={proprio.peso} onChange={(e) => setProprio({ ...proprio, peso: e.target.value })} />
-          </label>
-          <label className={`campo ${secoes.estreito}`}>
-            <span>Quantidade</span>
-            <input
-              type="number"
-              min={1}
-              value={proprio.quantidade}
-              onChange={(e) => setProprio({ ...proprio, quantidade: Math.max(1, Number(e.target.value)) })}
-            />
-          </label>
-          <button className="botao botao-contorno" disabled={!proprio.nome.trim() || acao.ocupado}>
-            Adicionar
-          </button>
-        </form>
       </section>
 
-      <div className={secoes.grade2}>
-        <section className={`folha ${secoes.secao}`} aria-labelledby="titulo-armadura">
-          <h2 id="titulo-armadura">Armadura</h2>
-          {armadurasNoInventario.length === 0 && !temEscudo ? (
-            <p className="discreto">Nenhuma armadura no inventário. Ganhe uma na lista de itens para poder vestir.</p>
-          ) : (
-            <form
-              className={secoes.secao}
-              onSubmit={(e) => {
-                e.preventDefault()
-                const dados = new FormData(e.currentTarget)
-                const armadura = (dados.get('armadura') as string) || null
-                void mudar(() => api.vestir(id, armadura, dados.get('escudo') === 'sim'), 'Equipamento trocado.').then(
-                  (ok) => ok && recarregarFicha(),
-                )
-              }}
-            >
-              <label className="campo">
-                <span>Vestindo</span>
-                <select name="armadura" defaultValue={atual.armaduraVestida ?? ''} key={atual.armaduraVestida ?? 'nenhuma'}>
-                  <option value="">Nenhuma armadura</option>
-                  {armadurasNoInventario.map((i) => (
-                    <option key={i.codigo} value={i.codigo}>
-                      {i.nome}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {temEscudo && (
-                <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <input type="checkbox" name="escudo" value="sim" defaultChecked={atual.escudo} key={String(atual.escudo)} /> Usando escudo
-                </label>
-              )}
-              <div>
-                <button className="botao botao-contorno" disabled={acao.ocupado}>
-                  Vestir
-                </button>
-              </div>
-            </form>
-          )}
-        </section>
+      <section className={`folha ${secoes.secao}`} aria-labelledby="titulo-adicionar">
+        <h2 id="titulo-adicionar">Adicionar itens</h2>
+        {itens.lista.erro && <Erro erro={itens.lista.erro} />}
+        {itens.rascunho ? (
+          <FormularioDeConteudo
+            key={`${itens.rascunho.id}-${itens.rascunho.valores.nome}`}
+            singular="item"
+            campos={campos}
+            inicial={itens.rascunho}
+            aoSalvar={(pedido) => void itens.salvar(pedido).then((salvo) => salvo && setBusca(salvo.nome))}
+            cancelar={itens.cancelar}
+            ocupado={itens.ocupado}
+            erro={itens.erro}
+          />
+        ) : (
+          itens.lista.dados && (
+            <>
+              <Erro erro={itens.erro} />
+              <ListaDeConteudo
+                singular="item"
+                entradas={itens.lista.dados.filter((i) => !ehFamilia(i.dados)).map((i) => entradaDeItem(i, unidade))}
+                busca={busca}
+                aoBuscar={setBusca}
+                exemplo="corda, tocha, espada..."
+                aberta={itens.aberta}
+                aoAbrir={itens.abrir}
+                aoCriar={itens.criar}
+                porVez={8}
+                grupos={GRUPOS}
+                detalhe={(item) => (
+                  <>
+                    <form
+                      className={secoes.linhaDeFormulario}
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        void mudar(() => api.ganhar(id, item.dados.magico?.bases?.length ? `${item.codigo}:${bases[item.codigo] ?? item.dados.magico.bases[0]}` : item.codigo, quantidade), `Ganhou ${quantidade} ${item.nome}.`)
+                      }}
+                    >
+                      <label className={`campo ${secoes.estreito}`}>
+                        <span>Quantidade</span>
+                        <input type="number" min={1} value={quantidade} onChange={(e) => setQuantidade(Math.max(1, Number(e.target.value)))} />
+                      </label>
+                      {!!item.dados.magico?.bases?.length && (
+                        <EscolherBase
+                          bases={item.dados.magico.bases}
+                          nomes={nomes}
+                          valor={bases[item.codigo] ?? item.dados.magico.bases[0]!}
+                          aoMudar={(base) => setBases({ ...bases, [item.codigo]: base })}
+                        />
+                      )}
+                      <button className="ds-botao" disabled={acao.ocupado}>
+                        Ganhar
+                      </button>
+                      {item.dados.preco && (
+                        <button
+                          type="button"
+                          className="ds-botao ds-botao--contorno"
+                          disabled={acao.ocupado}
+                          onClick={() => void mudar(() => api.comprar(id, item.codigo, quantidade), `Comprou ${quantidade} ${item.nome}.`)}
+                        >
+                          Comprar por {precoDe(item.dados.preco)}
+                        </button>
+                      )}
+                    </form>
+                    <DetalheDoItem item={item.dados} efeitos={item.efeitos} nomes={nomes} />
+                    {item.origem !== 'SRD' && item.fonte && <p className="ds-rotulo">Fonte: {item.fonte}</p>}
+                    <div className={secoes.acoesDoConteudo}>
+                      <AcoesDoConteudo
+                        item={item}
+                        duplicar={() => itens.duplicar(item)}
+                        editar={() => itens.editar(item)}
+                        apagar={() => void itens.apagar(item)}
+                        ocupado={itens.ocupado}
+                      />
+                    </div>
+                  </>
+                )}
+              />
+              <ImportarEExportar tipo="ITEM" singular="item" aoImportar={itens.lista.recarregar} />
+            </>
+          )
+        )}
+      </section>
 
         <section className={`folha ${secoes.secao}`} aria-labelledby="titulo-moedas">
           <h2 id="titulo-moedas">Moedas</h2>
@@ -317,7 +399,17 @@ export function Inventario() {
           </form>
           <p className="discreto">Paga com as moedas que tiver, da maior para a menor, e recebe o troco em ouro, prata e cobre.</p>
         </section>
-      </div>
     </div>
   )
+}
+
+/** "vestida", "em uso, sintonizado": o que vem antes do tipo, na linha do item. */
+function estadoDoItem(item: LinhaDoInventario): string {
+  const uso = item.vestido && (item.categoria === 'ARMADURA' ? 'Vestindo' : 'Em uso')
+  return [uso, item.sintonizado && (uso ? 'sintonizado' : 'Sintonizado')].filter(Boolean).join(', ')
+}
+
+function verboDeUso(item: LinhaDoInventario): string {
+  if (item.categoria === 'ARMADURA') return item.vestido ? 'Tirar do corpo' : 'Vestir'
+  return item.vestido ? 'Guardar' : 'Usar'
 }

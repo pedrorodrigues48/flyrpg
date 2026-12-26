@@ -1,7 +1,20 @@
-/* O design system do FlyRPG: fontes, tokens, temas, componentes e as variáveis das telas antigas. */
+/* O design system do FlyRPG: fontes, tokens, temas e componentes. */
 @import './fontes.css';
 @import './tokens.css';
 @import './temas/flyrpg.css';
 @import './temas/dnd5e.css';
+@import './temas/op.css';
 @import './componentes.css';
-@import './legado.css';
+
+/* No papel, só a folha: sem o fundo escuro da mesa */
+@media print {
+  /* O tema escuro pintaria também as margens da página */
+  :root[data-theme] {
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background: none;
+  }
+}

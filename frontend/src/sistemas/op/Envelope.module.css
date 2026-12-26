@@ -1,0 +1,66 @@
+.carta {
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-1);
+  width: 100%;
+  max-width: 340px;
+  padding: var(--ds-3);
+  border: 0;
+  background: none;
+  color: var(--ds-sup-texto);
+  font: 500 var(--ds-tam-texto) / 1.3 var(--ds-fonte-dados);
+  cursor: pointer;
+}
+
+.envelope {
+  width: 100%;
+  filter: drop-shadow(0 4px 6px var(--ds-veu));
+  transition: rotate 160ms ease-out;
+}
+
+.carta:hover .envelope {
+  rotate: -1.2deg;
+}
+
+.papel {
+  fill: var(--op-pasta);
+  stroke: var(--op-pasta-borda);
+  stroke-width: 2;
+}
+
+.dobra {
+  fill: none;
+  stroke: var(--op-pasta-borda);
+  stroke-width: 1.5;
+}
+
+.aba {
+  fill: var(--op-pasta-aba);
+  stroke: var(--op-pasta-borda);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.barbante {
+  fill: none;
+  stroke: var(--ds-folha-campo);
+  stroke-width: 2.4;
+}
+
+.botao {
+  fill: var(--ds-lacre);
+}
+
+.furo {
+  fill: var(--ds-sobre-lacre);
+}
+
+.titulo {
+  font: var(--ds-peso-titulo) 1.25rem / 1.2 var(--ds-fonte-titulo);
+  overflow-wrap: anywhere;
+}
+
+.dica {
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-pequeno);
+}

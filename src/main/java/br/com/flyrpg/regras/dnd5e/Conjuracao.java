@@ -35,6 +35,15 @@ public record Conjuracao(String codigoDaClasse, TipoDeConjurador tipo, Atributo 
         return 8 + bonusDeAtaque(nivel, atributos);
     }
 
+    /** A CD de quem tem esta ficha, já com os itens em uso. */
+    public int cd(Ficha ficha) {
+        return 8 + ficha.bonusDeProficiencia() + ficha.modificador(atributo) + ficha.bonusNaCdDeMagia();
+    }
+
+    public int bonusDeAtaque(Ficha ficha) {
+        return ficha.bonusDeProficiencia() + ficha.modificador(atributo) + ficha.bonusNoAtaqueDeMagia();
+    }
+
     /** Bônus de ataque com magia: proficiência + modificador do atributo. */
     public int bonusDeAtaque(int nivel, Atributos atributos) {
         return Proficiencia.bonusPorNivel(nivel) + atributos.modificador(atributo);

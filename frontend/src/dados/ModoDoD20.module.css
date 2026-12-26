@@ -1,0 +1,46 @@
+/* Normal / Vantagem / Desvantagem como três casas de uma régua */
+.modos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ds-sup-texto);
+  border-radius: var(--ds-raio);
+  overflow: hidden;
+}
+
+.modos label {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 8px 2px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ds-sup-texto);
+  cursor: pointer;
+}
+
+.modos label + label {
+  border-left: 1px solid var(--ds-sup-texto);
+}
+
+.modos input {
+  position: absolute;
+  opacity: 0;
+}
+
+.modos label:has(input:focus-visible) {
+  outline: 3px solid var(--ds-sup-texto);
+  outline-offset: -3px;
+}
+
+.modoAtivo {
+  background: var(--ds-sup-texto);
+  color: var(--ds-sup-sobre-botao) !important;
+}
+
+@media (pointer: coarse) {
+  .modos label {
+    padding: 13px 2px;
+  }
+}

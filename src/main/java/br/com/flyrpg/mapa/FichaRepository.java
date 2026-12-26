@@ -12,5 +12,5 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
 
     boolean existsByCampanhaIdAndPersonagemId(long campanhaId, long personagemId);
 
-    boolean existsByCampanhaIdAndXAndY(long campanhaId, int x, int y);
+    boolean existsByCombatenteId(long combatenteId);
 }

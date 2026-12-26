@@ -1,5 +1,7 @@
 // Nomes e formatos que as telas mostram. Só apresentação: as contas de verdade vêm da API.
-import type { Atributo, Atributos, CategoriaDeItem, EstadoDeCarga, Moeda, Pericia } from '../api/tipos'
+import type {
+  Atributo, Atributos, CategoriaDeItem, EstadoDeCarga, Modo, Moeda, Pericia, PropriedadeDeArma, TipoDeDano,
+} from '../api/tipos'
 
 export type InfoDeAtributo = { codigo: Atributo; chave: keyof Atributos; nome: string; sigla: string }
 
@@ -47,6 +49,14 @@ export function sinal(valor: number): string {
   return valor < 0 ? `−${Math.abs(valor)}` : `+${valor}`
 }
 
+/** Como o d20 foi rolado; vazio no jeito normal. */
+export function nomeDoModo(modo: Modo): string {
+  const nomes: Record<Modo, string> = {
+    NORMAL: '', VANTAGEM: 'vantagem', DESVANTAGEM: 'desvantagem', FICA_O_MAIOR: 'fica o maior', FICA_O_MENOR: 'fica o menor',
+  }
+  return nomes[modo]
+}
+
 const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
 
 export function formatarNumero(valor: number): string {
@@ -74,6 +84,58 @@ export const CATEGORIAS: Record<CategoriaDeItem, string> = {
   PROPRIO: 'Item próprio',
 }
 
+export const TIPOS_DE_DANO: Record<TipoDeDano, string> = {
+  ACIDO: 'Ácido',
+  CONCUSSAO: 'Concussão',
+  CORTANTE: 'Cortante',
+  ELETRICO: 'Elétrico',
+  ENERGIA: 'Energia',
+  FOGO: 'Fogo',
+  FRIO: 'Frio',
+  NECROTICO: 'Necrótico',
+  PERFURANTE: 'Perfurante',
+  PSIQUICO: 'Psíquico',
+  RADIANTE: 'Radiante',
+  TROVEJANTE: 'Trovejante',
+  VENENO: 'Veneno',
+}
+
+/** Os nomes das condições pelo código. Os efeitos delas vêm da API. */
+export const CONDICOES: Record<string, string> = {
+  AGARRADO: 'Agarrado',
+  AMEDRONTADO: 'Amedrontado',
+  ATORDOADO: 'Atordoado',
+  CAIDO: 'Caído',
+  CEGO: 'Cego',
+  CONTIDO: 'Contido',
+  ENFEITICADO: 'Enfeitiçado',
+  ENVENENADO: 'Envenenado',
+  INCAPACITADO: 'Incapacitado',
+  INCONSCIENTE: 'Inconsciente',
+  INVISIVEL: 'Invisível',
+  PARALISADO: 'Paralisado',
+  PETRIFICADO: 'Petrificado',
+  SURDO: 'Surdo',
+}
+
+export const PROPRIEDADES: Record<PropriedadeDeArma, string> = {
+  ACUIDADE: 'Acuidade',
+  ALCANCE: 'Alcance',
+  ARREMESSO: 'Arremesso',
+  DUAS_MAOS: 'Duas mãos',
+  ESPECIAL: 'Especial',
+  LEVE: 'Leve',
+  MUNICAO: 'Munição',
+  PESADA: 'Pesada',
+  RECARGA: 'Recarga',
+  VERSATIL: 'Versátil',
+}
+
+/** "1d8+3" com o sinal de menos tipográfico, e "1d8 cortante" quando vem o tipo. */
+export function danoEscrito(dano: string, tipo: TipoDeDano | null): string {
+  return `${dano.replace('-', '−')}${tipo ? ` ${TIPOS_DE_DANO[tipo].toLowerCase()}` : ''}`
+}
+
 export const CARGAS: Record<EstadoDeCarga, string> = {
   LIVRE: 'Carga normal',
   SOBRECARREGADO: 'Sobrecarregado',
@@ -96,4 +158,9 @@ export function horario(iso: string): string {
 /** "1 magia", "2 magias". */
 export function plural(quantidade: number, singular: string, varias: string): string {
   return `${quantidade} ${quantidade === 1 ? singular : varias}`
+}
+
+/** "guerreiro de nível 3", ou "guerreiro 3 / mago 2, nível 5". */
+export function classesENivel(p: { nomeDasClasses: string; classes: unknown[]; nivel: number }): string {
+  return `${p.nomeDasClasses.toLowerCase()}${p.classes.length > 1 ? ',' : ' de'} nível ${p.nivel}`
 }

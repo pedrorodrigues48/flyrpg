@@ -72,6 +72,32 @@ class EscudoApiTest extends ApiTest {
                 .andExpect(jsonPath("$.ficha.classeDeArmadura").value(10));
     }
 
+    @Test
+    void oMestreVeQuemUsaConteudoQueEleNaoAprovouENadaTrava() throws Exception {
+        String escudo = "/api/campanhas/" + campanha + "/escudo";
+        buscar(escudo, mestre).andExpect(jsonPath("$.grupo[0].semAprovacao.length()").value(0));
+
+        String anel = """
+                { "nome": "Anel do Cais", "dados": {}, "efeitos": [{ "tipo": "CA", "valor": 1 }] }""";
+        int id = ler(postar("/api/conteudos?tipo=ITEM", pedro, anel).andExpect(status().isCreated()), "$.id");
+        postar("/api/conteudos?tipo=ITEM", pedro, "{ \"nome\": \"Carta\", \"dados\": {} }").andExpect(status().isCreated());
+        String itens = "/api/personagens/" + thorin + "/inventario/itens";
+        postar(itens, pedro, "{ \"codigo\": \"proprio-anel-do-cais\" }").andExpect(status().is2xxSuccessful());
+        postar(itens, pedro, "{ \"codigo\": \"proprio-carta\" }").andExpect(status().is2xxSuccessful());
+
+        // A carta não muda nada no jogo, então não aparece
+        buscar(escudo, mestre).andExpect(jsonPath("$.grupo[0].semAprovacao.length()").value(1))
+                .andExpect(jsonPath("$.grupo[0].semAprovacao[0].nome").value("Anel do Cais"))
+                .andExpect(jsonPath("$.grupo[0].semAprovacao[0].tipo").value("ITEM"))
+                .andExpect(jsonPath("$.grupo[0].semAprovacao[0].pendente").value(false))
+                .andExpect(jsonPath("$.grupo[1].semAprovacao.length()").value(0));
+
+        trocar("/api/conteudos/" + id + "/campanhas/" + campanha, pedro, "{}").andExpect(status().isOk());
+        buscar(escudo, mestre).andExpect(jsonPath("$.grupo[0].semAprovacao[0].pendente").value(true));
+        trocar("/api/campanhas/" + campanha + "/conteudos/" + id, mestre, "{}").andExpect(status().isOk());
+        buscar(escudo, mestre).andExpect(jsonPath("$.grupo[0].semAprovacao.length()").value(0));
+    }
+
     private int membroDe(int posicaoEntreOsJogadores) throws Exception {
         return ler(buscar("/api/campanhas/" + campanha, mestre), "$.membros[" + (posicaoEntreOsJogadores + 1) + "].id");
     }

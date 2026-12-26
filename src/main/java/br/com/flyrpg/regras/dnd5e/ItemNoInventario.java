@@ -1,8 +1,5 @@
 package br.com.flyrpg.regras.dnd5e;
 
-import java.text.Normalizer;
-import java.util.Locale;
-
 /**
  * Uma linha do inventário: qual item e quantos.
  *
@@ -49,7 +46,7 @@ public record ItemNoInventario(String codigo, String nome, CategoriaDeItem categ
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("Item precisa de nome");
         }
-        return new ItemNoInventario("proprio-" + slug(nome), nome, CategoriaDeItem.PROPRIO,
+        return new ItemNoInventario(CodigoProprio.de(nome), nome, CategoriaDeItem.PROPRIO,
                 unidade.paraLibras(peso), quantidade);
     }
 
@@ -61,8 +58,8 @@ public record ItemNoInventario(String codigo, String nome, CategoriaDeItem categ
         return new ItemNoInventario(codigo, nome, categoria, pesoUnitarioEmLibras, novaQuantidade);
     }
 
-    private static String slug(String texto) {
-        String semAcento = Normalizer.normalize(texto.strip(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        return semAcento.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+    /** O mesmo item com outro código: o portal inteiro divide os códigos, e o do nome pode já ter dono. */
+    public ItemNoInventario comCodigo(String novoCodigo) {
+        return new ItemNoInventario(novoCodigo, nome, categoria, pesoUnitarioEmLibras, quantidade);
     }
 }

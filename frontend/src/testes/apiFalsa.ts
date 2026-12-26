@@ -24,6 +24,8 @@ export function apiFalsa(...rotas: Rota[]) {
   return chamadas
 }
 
+/** O trecho é o fim do caminho: "/campanhas/3" não responde por "/campanhas/3/mapa", que tem outro formato. */
 export function quando(metodo: string, trecho: string, resposta: Resposta): Rota {
-  return (url, init) => ((init.method ?? 'GET') === metodo && url.includes(trecho) ? resposta : undefined)
+  const bate = (url: string) => url.endsWith(trecho) || url.includes(`${trecho}?`) || url.includes(`${trecho}&`)
+  return (url, init) => ((init.method ?? 'GET') === metodo && bate(url) ? resposta : undefined)
 }
