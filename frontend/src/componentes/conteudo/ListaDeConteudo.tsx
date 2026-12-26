@@ -31,18 +31,22 @@ type Props<T> = {
   detalhe?: (valor: T) => ReactNode
   /** Recebe o que foi digitado na busca, para já ir para o nome. */
   aoCriar?: (nome: string) => void
+  /** Quando a lista mistura dois tipos: o que mais dá para criar nela. */
+  tambem?: { singular: string; aoCriar: (nome: string) => void }
   /** Se vier, cada linha ganha uma caixa de marcar: é assim que se escolhe várias de uma vez. */
   marcacao?: { marcada: (chave: string) => boolean; podeMarcar: (valor: T) => boolean; alternar: (valor: T) => void }
   /** Os grupos do filtro "Tipo": código e nome. Só aparecem os que têm alguma coisa. */
   grupos?: Record<string, string>
   nomeDosGrupos?: string
+  /** Como o filtro chama o que não é de ninguém. */
+  nomeDosProntos?: string
   porVez?: number
   campoDeBusca?: Ref<HTMLInputElement>
 }
 
 /** A lista de todo conteúdo do FlyRPG: SRD e próprio juntos, com busca, filtro e "Criar" no mesmo lugar. */
 export function ListaDeConteudo<T>({
-  singular, entradas, busca, aoBuscar, exemplo, aberta, aoAbrir, detalhe, aoCriar, marcacao, grupos, nomeDosGrupos = 'Tipo', porVez = 40, campoDeBusca,
+  singular, entradas, busca, aoBuscar, exemplo, aberta, aoAbrir, detalhe, aoCriar, tambem, marcacao, grupos, nomeDosGrupos = 'Tipo', nomeDosProntos = 'Só do SRD', porVez = 40, campoDeBusca,
 }: Props<T>) {
   const [origem, setOrigem] = useState<OrigemDoConteudo | 'TODAS'>('TODAS')
   const [grupo, setGrupo] = useState('')
@@ -103,7 +107,7 @@ export function ListaDeConteudo<T>({
               <option value="TODAS">Tudo</option>
               {filtros.map((f) => (
                 <option key={f.origem} value={f.origem}>
-                  {f.nome}
+                  {f.origem === 'SRD' ? nomeDosProntos : f.nome}
                 </option>
               ))}
             </select>
@@ -112,6 +116,11 @@ export function ListaDeConteudo<T>({
         {aoCriar && (
           <button type="button" className="ds-botao ds-botao--contorno" onClick={() => aoCriar('')}>
             Criar {singular}
+          </button>
+        )}
+        {tambem && (
+          <button type="button" className="ds-botao ds-botao--contorno" onClick={() => tambem.aoCriar('')}>
+            Criar {tambem.singular}
           </button>
         )}
       </div>
@@ -151,7 +160,13 @@ export function ListaDeConteudo<T>({
                 >
                   <span className={estilo.nome}>{e.nome}</span>
                   <span className="ds-rotulo">
-                    {e.resumo} · <span data-origem={e.origem}>{etiquetaDe(e.origem, e.fonte)}</span>
+                    {e.resumo}
+                    {etiquetaDe(e.origem, e.fonte) && (
+                      <>
+                        {' '}
+                        · <span data-origem={e.origem}>{etiquetaDe(e.origem, e.fonte)}</span>
+                      </>
+                    )}
                   </span>
                   {e.destaque && <span className={`ds-numero ${estilo.destaque}`}>{e.destaque}</span>}
                 </button>

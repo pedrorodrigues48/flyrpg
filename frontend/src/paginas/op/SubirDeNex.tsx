@@ -9,6 +9,7 @@ import { entradaDePoder, entradaDeRitual, entradaDeTrilha } from './entradas'
 import { Escolher } from './Escolher'
 import { MarcarPericias } from './MarcarPericias'
 import { ATRIBUTOS_DO_OP, ELEMENTOS } from './nomes'
+import { useAoMudarCatalogo } from './usarCatalogo'
 import estilo from './SubirDeNex.module.css'
 
 const PEDE_PARANORMAL = 'transcender'
@@ -18,6 +19,7 @@ const APRENDER_RITUAL = 'aprender-ritual'
 export function SubirDeNex({ agente, catalogo, mudar, fechar }: DoAgente & { fechar: () => void }) {
   const dialogo = useRef<HTMLDialogElement>(null)
   const opcoes = useCarregar(() => agentes.opcoesDoNex(agente.id), `nex-${agente.id}-${agente.ficha.nex}`)
+  useAoMudarCatalogo(opcoes.recarregar)
   const acao = useAcao()
   const [pedido, setPedido] = useState<PedidoDeNex>({})
   const [outraTrilha, setOutraTrilha] = useState(false)
@@ -89,7 +91,7 @@ export function SubirDeNex({ agente, catalogo, mudar, fechar }: DoAgente & { fec
 
               {passo.escolheTrilha && (
                 <Escolher
-                  titulo="Trilha" singular="trilha" itens={daClasse} entrada={entradaDeTrilha} detalhe={(t) => <DetalheDaTrilha trilha={t} />}
+                  titulo="Trilha" tipo="TRILHA" catalogo={catalogo} padroes={{ classe: agente.escolhas.classe }} itens={daClasse} entrada={entradaDeTrilha} detalhe={(t) => <DetalheDaTrilha trilha={t} />}
                   escolhidos={pedido.trilha ? [pedido.trilha] : []} mudar={([trilha]) => marcar({ trilha })}
                 />
               )}
@@ -116,7 +118,7 @@ export function SubirDeNex({ agente, catalogo, mudar, fechar }: DoAgente & { fec
               )}
               {versatil && outraTrilha && (
                 <Escolher
-                  titulo="Outra trilha" singular="trilha" itens={daClasse.filter((t) => t.codigo !== agente.escolhas.trilha)}
+                  titulo="Outra trilha" tipo="TRILHA" catalogo={catalogo} padroes={{ classe: agente.escolhas.classe }} itens={daClasse.filter((t) => t.codigo !== agente.escolhas.trilha)}
                   entrada={entradaDeTrilha} detalhe={(t) => <DetalheDaTrilha trilha={t} />}
                   escolhidos={pedido.trilha ? [pedido.trilha] : []} mudar={([trilha]) => marcar({ trilha })}
                 />
@@ -124,7 +126,7 @@ export function SubirDeNex({ agente, catalogo, mudar, fechar }: DoAgente & { fec
 
               {comPoder && (
                 <Escolher
-                  titulo="Poder" singular="poder" entrada={entradaDePoder} detalhe={(p) => <DetalheDoPoder poder={p} />}
+                  titulo="Poder" tipo="PODER" catalogo={catalogo} padroes={{ tipo: 'CLASSE', de: agente.escolhas.classe }} entrada={entradaDePoder} detalhe={(p) => <DetalheDoPoder poder={p} />}
                   itens={catalogo.poderes.filter((p) => p.tipo === 'CLASSE' && opcoes.dados!.poderes[p.codigo])} impedimento={(p) => oQueFalta(p.codigo)}
                   escolhidos={pedido.poder ? [pedido.poder] : []}
                   mudar={([poder]) => marcar({ poder, poderParanormal: undefined, escolhaDoPoder: undefined, pericias: ganhos.includes('GRAU') ? pedido.pericias : undefined })}
@@ -132,7 +134,7 @@ export function SubirDeNex({ agente, catalogo, mudar, fechar }: DoAgente & { fec
               )}
               {comParanormal && (
                 <Escolher
-                  titulo="Poder paranormal" singular="poder" entrada={entradaDePoder} detalhe={(p) => <DetalheDoPoder poder={p} />}
+                  titulo="Poder paranormal" tipo="PODER" catalogo={catalogo} padroes={{ tipo: 'PARANORMAL' }} entrada={entradaDePoder} detalhe={(p) => <DetalheDoPoder poder={p} />}
                   itens={catalogo.poderes.filter((p) => p.tipo === 'PARANORMAL')} impedimento={(p) => oQueFalta(p.codigo)}
                   grupos={ELEMENTOS} nomeDosGrupos="Elemento"
                   escolhidos={pedido.poderParanormal ? [pedido.poderParanormal] : []}
@@ -174,7 +176,7 @@ export function SubirDeNex({ agente, catalogo, mudar, fechar }: DoAgente & { fec
 
               {rituais > 0 && (
                 <Escolher
-                  titulo={rituais > 1 ? 'Rituais novos' : 'Ritual novo'} singular="ritual" limite={rituais} entrada={entradaDeRitual}
+                  titulo={rituais > 1 ? 'Rituais novos' : 'Ritual novo'} tipo="RITUAL" catalogo={catalogo} limite={rituais} entrada={entradaDeRitual}
                   detalhe={(r) => <DetalheDoRitual ritual={r} />} grupos={ELEMENTOS} nomeDosGrupos="Elemento"
                   itens={catalogo.rituais.filter((r) => r.circulo <= opcoes.dados!.circulo && !agente.escolhas.rituais.includes(r.codigo))}
                   escolhidos={pedido.rituais ?? []} mudar={(novos) => marcar({ rituais: novos })}

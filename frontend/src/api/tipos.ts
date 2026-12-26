@@ -86,7 +86,9 @@ export type Armadura = {
 }
 
 // Conteúdo: o SRD junto com o que as pessoas criam
-export type TipoDeConteudo = 'RACA' | 'CLASSE' | 'SUBCLASSE' | 'ANTECEDENTE' | 'MAGIA' | 'ITEM' | 'MONSTRO' | 'TALENTO'
+export type TipoDeConteudo = 'RACA' | 'CLASSE' | 'SUBCLASSE' | 'ANTECEDENTE' | 'MAGIA' | 'ITEM' | 'MONSTRO' | 'TALENTO' | TipoDoOp
+/** O que se cria no OP: o formato de cada um está em api/op.ts. */
+export type TipoDoOp = 'ORIGEM' | 'PODER' | 'TRILHA' | 'RITUAL' | 'ARMA' | 'EQUIPAMENTO' | 'AMEACA'
 /** Do SRD, meu, ou de outra pessoa numa campanha minha. */
 export type OrigemDoConteudo = 'SRD' | 'MEU' | 'CAMPANHA'
 export type TipoDeEfeito =

@@ -68,6 +68,32 @@ test('a Vida cai, o NEX sobe e volta, e um personagem não abre no sistema errad
   await expect(page.getByText('NEX 10%').first()).toBeVisible()
 })
 
+test('o item que falta se cria ali mesmo, muda a ficha e só a dona vê', async ({ page, request }) => {
+  const lia = await novaPessoa(request, 'Lia')
+  const id = await novoAgente(request, lia, 'combatente')
+  const limite = async () => ((await certo(chamar(request, lia, 'GET', `/op/agentes/${id}`))) as { ficha: { carga: { limite: number } } }).ficha.carga.limite
+  const antes = await limite()
+  await entrarComo(page, lia)
+  await page.goto(`/op/personagens/${id}/inventario`)
+  await page.getByRole('button', { name: 'Pôr na mochila' }).click()
+  await page.getByRole('button', { name: 'Criar item' }).click()
+  await page.getByLabel('Nome', { exact: true }).fill('Colete de Bolsos')
+  await page.getByRole('combobox', { name: 'O que é' }).selectOption('Acessório')
+  await page.getByRole('button', { name: 'Somar um efeito' }).click()
+  await page.getByRole('combobox', { name: 'Efeito' }).selectOption('Espaços para carregar')
+  await page.getByLabel('Quanto', { exact: true }).fill('4')
+  await page.getByRole('button', { name: 'Salvar item' }).click()
+
+  // A lista volta com o item aberto, já no catálogo
+  await page.getByRole('button', { name: 'Pôr Colete de Bolsos na mochila' }).click()
+  await page.getByRole('checkbox', { name: 'Colete de Bolsos em uso' }).check()
+  await expect.poll(limite).toBe(antes + 4)
+
+  const nina = await novaPessoa(request, 'Nina')
+  const { proprios } = (await certo(chamar(request, nina, 'GET', '/op/catalogo'))) as { proprios: unknown[] }
+  expect(proprios).toEqual([])
+})
+
 test('a ficha do agente abre sem internet', async ({ page, context, request }) => {
   const lia = await novaPessoa(request, 'Lia')
   const id = await novoAgente(request, lia, 'ocultista')

@@ -18,13 +18,13 @@ export function Agentes() {
   const resumo = useCarregar(() => inicio.ver('OP'), 'inicio-op')
   const importacao = useAcao()
   const navegar = useNavigate()
-  const [importado, setImportado] = useState<{ agente: Agente; avisos: string[] } | null>(null)
+  const [importado, setImportado] = useState<{ agente: Agente; conteudos: string[]; avisos: string[] } | null>(null)
 
   async function importar(texto: string) {
     setImportado(null)
     const feito = await importacao.executar(() => agentes.importar(texto))
     if (!feito) return
-    if (feito.avisos.length > 0) {
+    if (feito.avisos.length > 0 || feito.conteudos.length > 0) {
       setImportado(feito)
       lista.recarregar()
     } else navegar(`/personagens/${feito.agente.id}`)
@@ -53,13 +53,17 @@ export function Agentes() {
       {importado && (
         <div className={`ds-folha ${estilo.aviso}`} role="status">
           <p>
-            <Link to={`/personagens/${importado.agente.id}`}>{importado.agente.nome}</Link> entrou. Confira na ficha:
+            <Link to={`/personagens/${importado.agente.id}`}>{importado.agente.nome}</Link> entrou.
+            {importado.conteudos.length > 0 && ` Vieram junto e agora são seus: ${importado.conteudos.join(', ')}.`}
+            {importado.avisos.length > 0 && ' Confira na ficha:'}
           </p>
-          <ul>
-            {importado.avisos.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
+          {importado.avisos.length > 0 && (
+            <ul>
+              {importado.avisos.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
       <Erro erro={lista.erro} />

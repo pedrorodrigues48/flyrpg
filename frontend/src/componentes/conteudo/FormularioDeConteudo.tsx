@@ -108,6 +108,7 @@ function Entrada({ campo: c, valor, foco, aoMudar }: { campo: Campo; valor: stri
   if (c.tipo === 'magiasPorNivel') {
     return <EditorDeMagiasPorNivel rotulo={c.rotulo} valor={valor} nivelInicial={c.min ?? 1} aoMudar={aoMudar} />
   }
+  if (c.editor) return <c.editor rotulo={c.rotulo} valor={valor} aoMudar={aoMudar} />
   if (c.tipo === 'marcas') {
     const atuais = marcados(valor)
     return (

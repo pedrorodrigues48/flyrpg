@@ -1,6 +1,6 @@
 // O que é só do sistema OP: os tipos e um atalho para cada endpoint. O diário, o retrato e apagar são os de todo personagem (fly.ts).
 import { chamar } from './cliente'
-import type { Rolagem } from './tipos'
+import type { PedidoDeConteudo, Rolagem, TipoDoOp } from './tipos'
 
 export type AtributoDoOp = 'AGILIDADE' | 'FORCA' | 'INTELECTO' | 'PRESENCA' | 'VIGOR'
 export type AtributosDoOp = { agilidade: number; forca: number; intelecto: number; presenca: number; vigor: number }
@@ -54,6 +54,26 @@ export type CatalogoDoOp = {
   rituais: Ritual[]
   armas: ArmaDoAgente[]
   itens: ItemDoAgente[]
+  /** Só as que a pessoa criou ou recebeu como mestre: o FlyRPG não traz nenhuma pronta. */
+  ameacas: Ameaca[]
+  danos: { codigo: string; nome: string }[]
+  tamanhos: { codigo: string; nome: string }[]
+  /** De quem é cada coisa que alguém criou. O que não está aqui já vem no FlyRPG. */
+  proprios: Proprio[]
+}
+export type Proprio = { codigo: string; id: number; nome: string; origem: 'MEU' | 'CAMPANHA'; fonte: string }
+
+export type DefesaDaAmeaca = { classe: 'RESISTENTE' | 'IMUNE' | 'VULNERAVEL'; danos: string[]; valor: number }
+export type AcaoDaAmeaca = {
+  nome: string; execucao: string | null
+  ataque: { dados: number; bonus: number; margem: number; multiplicador: number; alcance: string | null } | null
+  dano: string | null; tipoDeDano: string | null; descricao: string | null
+}
+export type Ameaca = {
+  codigo: string; nome: string; vd: number; tamanho: string; tipo: 'CRIATURA' | 'PESSOA' | 'ANIMAL'; elemento: Elemento | null
+  defesa: number; pv: number; deslocamento: number; atributos: AtributosDoOp; pericias: Record<string, number>
+  defesas: DefesaDaAmeaca[]; presenca: { dt: number; dano: string; nexImune: number | null } | null
+  acoes: AcaoDaAmeaca[]; descricao: string | null
 }
 
 export type TesteDoOp = { dados: number; ficaOMenor: boolean; bonus: number }
@@ -134,6 +154,14 @@ export type RitualConjurado = {
 const AGENTES = '/op/agentes'
 const doAgente = (id: number) => `${AGENTES}/${id}`
 
+/** Apagar, liberar e exportar são os de todo conteúdo (fly.ts). */
+export const conteudoDoOp = {
+  criar: (tipo: TipoDoOp, pedido: PedidoDeConteudo) =>
+    chamar<{ id: number; codigo: string; nome: string }>('/conteudos', { metodo: 'POST', consulta: { tipo }, corpo: pedido }),
+  editar: (id: number, pedido: PedidoDeConteudo) =>
+    chamar<{ id: number; codigo: string; nome: string }>(`/conteudos/${id}`, { metodo: 'PUT', corpo: pedido }),
+}
+
 export const agentes = {
   catalogo: () => chamar<CatalogoDoOp>('/op/catalogo'),
   listar: () => chamar<AgenteNaLista[]>(AGENTES),
@@ -142,7 +170,7 @@ export const agentes = {
   previa: (pedido: PedidoDeAgente) => chamar<PreviaDoAgente>(`${AGENTES}/previa`, { metodo: 'POST', corpo: pedido }),
   prontos: () => chamar<AgentePronto[]>(`${AGENTES}/prontos`),
   criarPronto: (codigo: string, nome: string) => chamar<Agente>(`${AGENTES}/prontos/${codigo}`, { metodo: 'POST', corpo: { nome } }),
-  importar: (arquivo: string) => chamar<{ agente: Agente; avisos: string[] }>(`${AGENTES}/importacao`, { metodo: 'POST', texto: arquivo }),
+  importar: (arquivo: string) => chamar<{ agente: Agente; conteudos: string[]; avisos: string[] }>(`${AGENTES}/importacao`, { metodo: 'POST', texto: arquivo }),
 
   ver: (id: number) => chamar<Agente>(doAgente(id)),
   exportar: (id: number) => chamar<unknown>(`${doAgente(id)}/exportacao`),

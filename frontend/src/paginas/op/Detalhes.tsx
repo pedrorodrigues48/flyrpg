@@ -4,7 +4,7 @@ import estilo from './Detalhes.module.css'
 
 type Fato = [nome: string, valor: string | null | false | undefined]
 
-function Fatos({ fatos }: { fatos: Fato[] }) {
+export function Fatos({ fatos }: { fatos: Fato[] }) {
   return (
     <dl className={estilo.fatos}>
       {fatos.map(([nome, valor]) =>
@@ -22,7 +22,7 @@ function Fatos({ fatos }: { fatos: Fato[] }) {
 export function DetalheDaOrigem({ origem, catalogo }: { origem: OrigemDoAgente; catalogo: CatalogoDoOp }) {
   return (
     <>
-      <p>{origem.descricao}</p>
+      {origem.descricao && <p>{origem.descricao}</p>}
       <Fatos fatos={[['Perícias', nomesDePericias(catalogo, origem.pericias)], [origem.poder?.nome ?? '', origem.poder?.descricao]]} />
     </>
   )
@@ -31,7 +31,7 @@ export function DetalheDaOrigem({ origem, catalogo }: { origem: OrigemDoAgente; 
 export function DetalheDoPoder({ poder }: { poder: PoderDoAgente }) {
   return (
     <>
-      <p>{poder.descricao}</p>
+      {poder.descricao && <p>{poder.descricao}</p>}
       <Fatos fatos={[['Pede', poder.requisito], ['Custa', poder.custo]]} />
     </>
   )
@@ -40,7 +40,7 @@ export function DetalheDoPoder({ poder }: { poder: PoderDoAgente }) {
 export function DetalheDaTrilha({ trilha }: { trilha: TrilhaDoAgente }) {
   return (
     <>
-      <p>{trilha.descricao}</p>
+      {trilha.descricao && <p>{trilha.descricao}</p>}
       <Fatos fatos={trilha.habilidades.map((h): Fato => [`${h.nex}%: ${h.nome}${h.custo ? ` (${h.custo})` : ''}`, h.descricao])} />
     </>
   )
@@ -49,7 +49,7 @@ export function DetalheDaTrilha({ trilha }: { trilha: TrilhaDoAgente }) {
 export function DetalheDoRitual({ ritual: r }: { ritual: Ritual }) {
   return (
     <>
-      <p>{r.descricao}</p>
+      {r.descricao && <p>{r.descricao}</p>}
       <Fatos
         fatos={[
           ['Execução', r.execucao], ['Alcance', r.alcance], ['Alvo ou área', r.alvo], ['Duração', r.duracao], ['Resistência', r.resistencia],
@@ -80,7 +80,7 @@ export function DetalheDaArma({ arma, catalogo }: { arma: ArmaDoAgente; catalogo
 export function DetalheDoItem({ item }: { item: ItemDoAgente }) {
   return (
     <>
-      <p>{item.descricao}</p>
+      {item.descricao && <p>{item.descricao}</p>}
       <Fatos fatos={[['Peso', `${espacos(item.espacos)}, categoria ${categoria(item.categoria)}`]]} />
     </>
   )

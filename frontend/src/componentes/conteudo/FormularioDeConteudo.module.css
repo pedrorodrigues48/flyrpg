@@ -16,6 +16,10 @@
   grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
 }
 
+.linha[data-linha='cinco'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .mais summary {
   min-height: 38px;
   padding: var(--ds-2) 0;
