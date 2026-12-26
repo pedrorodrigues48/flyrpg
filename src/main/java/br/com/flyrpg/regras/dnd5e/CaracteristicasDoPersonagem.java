@@ -1,5 +1,6 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Caracteristica.DanoExtra;
 import br.com.flyrpg.regras.dnd5e.Caracteristica.Escolha;
 import br.com.flyrpg.regras.dnd5e.Caracteristica.FiltroDeMagia;

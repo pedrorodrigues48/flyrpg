@@ -1,4 +1,4 @@
-package br.com.flyrpg.regras.dnd5e;
+package br.com.flyrpg.regras;
 
 import java.util.Comparator;
 import java.util.List;

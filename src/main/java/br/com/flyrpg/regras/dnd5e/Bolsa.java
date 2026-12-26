@@ -1,5 +1,6 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;

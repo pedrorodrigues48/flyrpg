@@ -1,8 +1,8 @@
 package br.com.flyrpg.conteudo;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Monstro;
 import br.com.flyrpg.regras.dnd5e.NivelDeDesafio;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

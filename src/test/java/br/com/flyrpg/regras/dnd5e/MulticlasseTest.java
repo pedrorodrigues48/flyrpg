@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.flyrpg.SrdDeTeste;
 import br.com.flyrpg.dados.FonteFixa;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import br.com.flyrpg.regras.dnd5e.srd.Ferramentas;
 import br.com.flyrpg.regras.dnd5e.srd.Idiomas;

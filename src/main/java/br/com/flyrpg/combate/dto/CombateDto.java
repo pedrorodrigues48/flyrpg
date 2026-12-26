@@ -1,6 +1,6 @@
 package br.com.flyrpg.combate.dto;
 
-import br.com.flyrpg.regras.dnd5e.FaixaDePv;
+import br.com.flyrpg.regras.FaixaDePv;
 import java.util.List;
 
 /**

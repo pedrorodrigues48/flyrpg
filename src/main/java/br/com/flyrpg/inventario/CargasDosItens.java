@@ -4,11 +4,11 @@ import br.com.flyrpg.comum.NaoEncontradoException;
 import br.com.flyrpg.dados.ExpressaoDeDados;
 import br.com.flyrpg.dados.Modo;
 import br.com.flyrpg.dados.RolagemService;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Dano;
 import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.ItemMagico.Cargas;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Component;
@@ -28,7 +28,7 @@ public class CargasDosItens {
     }
 
     /** @param restantes com quantas o item fica: é a pessoa quem conta, gastando ou acertando */
-    void mudar(Personagem personagem, String codigo, int restantes) {
+    void mudar(PersonagemDnd5e personagem, String codigo, int restantes) {
         ItemGuardado item = itens.findByPersonagemIdOrderByIdAsc(personagem.getId()).stream()
                 .filter(i -> i.getCodigo().equals(codigo)).findFirst()
                 .orElseThrow(() -> new NaoEncontradoException("Esse item não está no inventário"));
@@ -44,7 +44,7 @@ public class CargasDosItens {
     }
 
     /** O amanhecer do descanso longo: cada item rola as cargas que volta a ter. */
-    public void amanhecer(Personagem personagem) {
+    public void amanhecer(PersonagemDnd5e personagem) {
         List<ItemGuardado> gastos = itens.findByPersonagemIdOrderByIdAsc(personagem.getId()).stream()
                 .filter(i -> i.getCargasGastas() > 0).toList();
         if (gastos.isEmpty()) {
@@ -62,7 +62,7 @@ public class CargasDosItens {
         }
     }
 
-    private int rolar(Personagem personagem, Item item, String recarga, int quantos) {
+    private int rolar(PersonagemDnd5e personagem, Item item, String recarga, int quantos) {
         if (Dano.fixo(recarga)) {
             return Integer.parseInt(recarga) * quantos;
         }

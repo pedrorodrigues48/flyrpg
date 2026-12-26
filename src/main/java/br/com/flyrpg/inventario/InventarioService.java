@@ -9,8 +9,9 @@ import br.com.flyrpg.inventario.dto.PedidoDeEquipamento;
 import br.com.flyrpg.inventario.dto.PedidoDeItem;
 import br.com.flyrpg.inventario.dto.PedidoDeItemProprio;
 import br.com.flyrpg.inventario.dto.PedidoDeUso;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.Carga;
 import br.com.flyrpg.regras.dnd5e.Equipamento;
@@ -21,7 +22,6 @@ import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.ItemMagico;
 import br.com.flyrpg.regras.dnd5e.ItemNoInventario;
 import br.com.flyrpg.regras.dnd5e.Preco;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.UnidadeDePeso;
 import java.util.HashMap;
 import java.util.List;
@@ -61,7 +61,7 @@ public class InventarioService {
 
     @Transactional(readOnly = true)
     public InventarioDto ver(long personagemId, long usuarioId, UnidadeDePeso unidade, boolean regraVariante) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         return mostrar(personagem, carregar(personagem), unidade, regraVariante);
     }
 
@@ -110,7 +110,7 @@ public class InventarioService {
 
     @Transactional
     public InventarioDto vestir(long personagemId, long usuarioId, PedidoDeEquipamento pedido) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         if (pedido.armadura() != null) {
             Item armadura = conteudos.item(pedido.armadura(), usuarioId).orElse(null);
             if (armadura != null && (armadura.armadura() == null || armadura.ehEscudo())) {
@@ -135,19 +135,19 @@ public class InventarioService {
 
     @Transactional
     public InventarioDto usar(long personagemId, long usuarioId, String codigo, PedidoDeUso pedido) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         return guardarUso(personagem, Equipamento.usar(pecas.pecas(personagemId), codigo, pedido.emUso(),
                 pedido.sintonizado(), classesDe(personagem), personagens.racaDe(personagem)));
     }
 
     @Transactional
     public InventarioDto mudarCargas(long personagemId, long usuarioId, String codigo, int restantes) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         cargas.mudar(personagem, codigo, restantes);
         return mostrar(personagem, carregar(personagem), UnidadeDePeso.KG, false);
     }
 
-    private InventarioDto guardarUso(Personagem personagem, List<Peca> depois) {
+    private InventarioDto guardarUso(PersonagemDnd5e personagem, List<Peca> depois) {
         Map<String, Peca> porCodigo = depois.stream().collect(Collectors.toMap(p -> p.item().codigo(), p -> p));
         for (ItemGuardado guardado : itens.findByPersonagemIdOrderByIdAsc(personagem.getId())) {
             Peca peca = porCodigo.get(guardado.getCodigo());
@@ -157,11 +157,11 @@ public class InventarioService {
         return mostrar(personagem, carregar(personagem), UnidadeDePeso.KG, false);
     }
 
-    private static Set<String> classesDe(Personagem personagem) {
+    private static Set<String> classesDe(PersonagemDnd5e personagem) {
         return personagem.getClasses().stream().map(c -> c.classe().codigo()).collect(Collectors.toSet());
     }
 
-    private void limitarPv(Personagem personagem) {
+    private void limitarPv(PersonagemDnd5e personagem) {
         personagem.limitarPv(personagem.getCondicoes().pvMaximoCom(personagens.calcularFicha(personagem).pvMaximo()));
     }
 
@@ -189,7 +189,7 @@ public class InventarioService {
      * @param quemEntrega os itens podem ser do SRD ou dos que esta pessoa vê
      */
     @Transactional
-    public String receberTesouro(long quemEntrega, Personagem personagem, Bolsa moedas, List<PedidoDeItem> pedidos) {
+    public String receberTesouro(long quemEntrega, PersonagemDnd5e personagem, Bolsa moedas, List<PedidoDeItem> pedidos) {
         Inventario inventario = carregar(personagem);
         List<String> partes = new java.util.ArrayList<>();
         if (moedas.totalDeMoedas() > 0) {
@@ -211,7 +211,7 @@ public class InventarioService {
 
     /** Tira do personagem para pôr em outro lugar (o baú, a loja). Quem chama já conferiu que a pessoa pode. */
     @Transactional
-    public Lote entregar(Personagem personagem, String codigo, int quantidade) {
+    public Lote entregar(PersonagemDnd5e personagem, String codigo, int quantidade) {
         ItemGuardado guardado = itens.findByPersonagemIdOrderByIdAsc(personagem.getId()).stream()
                 .filter(i -> i.getCodigo().equals(codigo)).findFirst().orElse(null);
         Inventario antes = carregar(personagem);
@@ -223,7 +223,7 @@ public class InventarioService {
     }
 
     @Transactional
-    public void receber(Personagem personagem, Lote lote) {
+    public void receber(PersonagemDnd5e personagem, Lote lote) {
         guardar(personagem, carregar(personagem).adicionar(lote.item()));
         itens.flush();
         itens.findByPersonagemIdOrderByIdAsc(personagem.getId()).stream()
@@ -237,18 +237,18 @@ public class InventarioService {
 
     /** O que o personagem carrega. Quem chama já conferiu que a pessoa pode ver. */
     @Transactional(readOnly = true)
-    public Inventario doPersonagem(Personagem personagem) {
+    public Inventario doPersonagem(PersonagemDnd5e personagem) {
         return carregar(personagem);
     }
 
     private InventarioDto mudar(long personagemId, long usuarioId, UnaryOperator<Inventario> operacao) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Inventario depois = operacao.apply(carregar(personagem));
         guardar(personagem, depois);
         return mostrar(personagem, depois, UnidadeDePeso.KG, false);
     }
 
-    private Inventario carregar(Personagem personagem) {
+    private Inventario carregar(PersonagemDnd5e personagem) {
         List<ItemNoInventario> daMochila = itens.findByPersonagemIdOrderByIdAsc(personagem.getId()).stream()
                 .map(ItemGuardado::paraRegras)
                 .toList();
@@ -256,7 +256,7 @@ public class InventarioService {
     }
 
     /** Deixa o banco igual ao Inventario novo: atualiza, cria ou apaga cada linha. */
-    private void guardar(Personagem personagem, Inventario novo) {
+    private void guardar(PersonagemDnd5e personagem, Inventario novo) {
         Map<String, ItemGuardado> noBanco = new HashMap<>();
         for (ItemGuardado guardado : itens.findByPersonagemIdOrderByIdAsc(personagem.getId())) {
             noBanco.put(guardado.getCodigo(), guardado);
@@ -284,13 +284,13 @@ public class InventarioService {
                 .orElseThrow(() -> new RegraVioladaException(List.of("Item não existe no catálogo: " + codigo)));
     }
 
-    private void exigirNoInventario(Personagem personagem, String codigo, String nome) {
+    private void exigirNoInventario(PersonagemDnd5e personagem, String codigo, String nome) {
         if (carregar(personagem).item(codigo).isEmpty()) {
             throw new RegraVioladaException(List.of(nome + " não está no inventário"));
         }
     }
 
-    private InventarioDto mostrar(Personagem personagem, Inventario inventario, UnidadeDePeso unidade,
+    private InventarioDto mostrar(PersonagemDnd5e personagem, Inventario inventario, UnidadeDePeso unidade,
                                   boolean regraVariante) {
         Map<String, Peca> porCodigo = pecas.pecas(personagem.getId()).stream()
                 .collect(Collectors.toMap(p -> p.item().codigo(), p -> p));

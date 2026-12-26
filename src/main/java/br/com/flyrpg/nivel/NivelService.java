@@ -10,9 +10,10 @@ import br.com.flyrpg.nivel.dto.NivelDto;
 import br.com.flyrpg.nivel.dto.PedidoDeSubidaDeNivel;
 import br.com.flyrpg.nivel.dto.SubidaDeNivelDto;
 import br.com.flyrpg.personagem.Avanco;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.personagem.dto.Referencia;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Atributo;
 import br.com.flyrpg.regras.dnd5e.Atributos;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem;
@@ -24,7 +25,6 @@ import br.com.flyrpg.regras.dnd5e.Multiclasse;
 import br.com.flyrpg.regras.dnd5e.NivelDeClasse;
 import br.com.flyrpg.regras.dnd5e.PedidoDeSubida;
 import br.com.flyrpg.regras.dnd5e.ProgressaoDeClasse;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.ResultadoDaSubida;
 import br.com.flyrpg.regras.dnd5e.Subclasse;
 import br.com.flyrpg.regras.dnd5e.SubidaDeNivel;
@@ -71,7 +71,7 @@ public class NivelService {
 
     @Transactional
     public NivelDto mudarAvanco(long personagemId, long usuarioId, Avanco avanco) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         personagem.setAvanco(avanco);
         if (avanco == Avanco.XP) {
             // Quem já está no nível 5 começa com o XP do nível 5, e não com zero
@@ -82,7 +82,7 @@ public class NivelService {
 
     @Transactional
     public NivelDto ganharXp(long personagemId, long usuarioId, int quantidade) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         if (personagem.getAvanco() != Avanco.XP) {
             throw new RegraVioladaException(List.of("Este personagem avança por marcos. Troque para XP antes"));
         }
@@ -96,7 +96,7 @@ public class NivelService {
      * @return falso se ele avança por marcos: aí o XP não serve para nada
      */
     @Transactional
-    public boolean receberXp(Personagem personagem, int quantidade) {
+    public boolean receberXp(PersonagemDnd5e personagem, int quantidade) {
         if (personagem.getAvanco() != Avanco.XP) {
             return false;
         }
@@ -107,7 +107,7 @@ public class NivelService {
     /** As regras decidem o que muda; aqui só se guarda o resultado e o retrato de antes, para poder desfazer. */
     @Transactional
     public SubidaDeNivelDto subir(long personagemId, long usuarioId, PedidoDeSubidaDeNivel pedido) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         PedidoDeSubida paraRegras = paraRegras(pedido, personagem, usuarioId);
         if (faltaXp(personagem)) {
             throw new RegraVioladaException(List.of("O nível " + (personagem.getNivel() + 1) + " pede "
@@ -133,7 +133,7 @@ public class NivelService {
     /** Volta às escolhas de antes do último nível e tira os PV que ele deu. */
     @Transactional
     public NivelDto desfazer(long personagemId, long usuarioId) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         NivelDesfazivel ultimo = desfaziveis.findById(chave(personagem))
                 .orElseThrow(() -> new RegraVioladaException(List.of(personagem.getNivel() == 1
                         ? "Já está no nível 1"
@@ -156,7 +156,7 @@ public class NivelService {
     }
 
     /** O que gastou continua gasto; o que era só do nível desfeito some. */
-    private CaracteristicasDoPersonagem comEscolhas(Personagem personagem, Map<String, List<String>> escolhas, Estado estado) {
+    private CaracteristicasDoPersonagem comEscolhas(PersonagemDnd5e personagem, Map<String, List<String>> escolhas, Estado estado) {
         CaracteristicasDoPersonagem atuais = caracteristicas.de(personagem);
         List<String> chaves = atuais.contadores(personagens.calcularFicha(personagem).valores()).stream().map(CaracteristicasDoPersonagem.Contador::chave).toList();
         Map<String, Integer> gastos = new HashMap<>(estado.gastos());
@@ -165,7 +165,7 @@ public class NivelService {
                 estado.ativas().stream().filter(chaves::contains).collect(Collectors.toSet())));
     }
 
-    private NivelDesfazivel.Retrato retratoDe(Personagem p) {
+    private NivelDesfazivel.Retrato retratoDe(PersonagemDnd5e p) {
         return new NivelDesfazivel.Retrato(
                 p.getClasses().stream().map(c -> new NivelDesfazivel.ClasseGuardada(c.classe().codigo(), c.nivel(),
                         p.getSubclasse(c.classe().codigo()))).toList(),
@@ -180,13 +180,13 @@ public class NivelService {
                 valores.get(Atributo.SABEDORIA), valores.get(Atributo.CARISMA));
     }
 
-    private PedidoDeSubida paraRegras(PedidoDeSubidaDeNivel pedido, Personagem personagem, long usuarioId) {
+    private PedidoDeSubida paraRegras(PedidoDeSubidaDeNivel pedido, PersonagemDnd5e personagem, long usuarioId) {
         Classe classe = pedido.classe() == null ? null : classe(pedido.classe());
         return new PedidoDeSubida(pedido.metodoDePv(), pedido.aumentoDasRegras(),
                 talento(pedido.talento(), personagem, usuarioId), classe, pedido.pericias());
     }
 
-    private Talento talento(String codigo, Personagem personagem, long usuarioId) {
+    private Talento talento(String codigo, PersonagemDnd5e personagem, long usuarioId) {
         if (codigo == null) {
             return null;
         }
@@ -203,21 +203,21 @@ public class NivelService {
                 .orElseThrow(() -> new RegraVioladaException(List.of("Classe não existe: " + codigo)));
     }
 
-    private static NivelDesfazivel.Chave chave(Personagem personagem) {
+    private static NivelDesfazivel.Chave chave(PersonagemDnd5e personagem) {
         return new NivelDesfazivel.Chave(personagem.getId(), personagem.getNivel());
     }
 
-    private static boolean faltaXp(Personagem p) {
+    private static boolean faltaXp(PersonagemDnd5e p) {
         return p.getAvanco() == Avanco.XP && p.getNivel() < Experiencia.NIVEL_MAXIMO
                 && p.getXp() < Experiencia.xpParaONivel(p.getNivel() + 1);
     }
 
-    private List<String> ganhos(Personagem personagem, Classe classe, int nivelNaClasse) {
+    private List<String> ganhos(PersonagemDnd5e personagem, Classe classe, int nivelNaClasse) {
         Subclasse subclasse = caracteristicas.subclasseDe(personagem, classe.codigo()).orElse(null);
         return Progressoes.da(classe).ganhosNo(nivelNaClasse, subclasse);
     }
 
-    private NivelDto mostrar(Personagem p) {
+    private NivelDto mostrar(PersonagemDnd5e p) {
         boolean noMaximo = p.getNivel() >= Experiencia.NIVEL_MAXIMO;
         return new NivelDto(p.getNivel(), p.getAvanco(), p.getXp(),
                 noMaximo ? null : Experiencia.xpParaONivel(p.getNivel() + 1), !noMaximo && !faltaXp(p),
@@ -225,14 +225,14 @@ public class NivelService {
     }
 
     /** As classes que já tem primeiro, e depois as outras. */
-    private List<NivelDto.OpcaoDeClasse> opcoes(Personagem personagem) {
+    private List<NivelDto.OpcaoDeClasse> opcoes(PersonagemDnd5e personagem) {
         DadosDaFicha dados = personagens.dadosDaFicha(personagem);
         Stream<Classe> minhas = dados.classes().stream().map(NivelDeClasse::classe);
         Stream<Classe> outras = Classes.todas().stream().filter(c -> dados.nivelEm(c.codigo()) == 0);
         return Stream.concat(minhas, outras).map(c -> opcao(personagem, dados, c)).toList();
     }
 
-    private NivelDto.OpcaoDeClasse opcao(Personagem personagem, DadosDaFicha dados, Classe classe) {
+    private NivelDto.OpcaoDeClasse opcao(PersonagemDnd5e personagem, DadosDaFicha dados, Classe classe) {
         int nivel = dados.nivelEm(classe.codigo()) + 1;
         boolean nova = nivel == 1;
         ProgressaoDeClasse progressao = Progressoes.da(classe);

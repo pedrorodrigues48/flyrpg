@@ -1,8 +1,8 @@
 package br.com.flyrpg.conteudo;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Caracteristica;
 import br.com.flyrpg.regras.dnd5e.Concede;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Subclasse;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;
 import java.util.HashSet;

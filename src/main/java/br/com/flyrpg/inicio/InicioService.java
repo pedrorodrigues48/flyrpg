@@ -10,12 +10,12 @@ import br.com.flyrpg.inicio.InicioDto.Mesa;
 import br.com.flyrpg.inicio.InicioDto.Proxima;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemRepository;
-import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.regras.Sistema;
-import br.com.flyrpg.regras.dnd5e.FaixaDePv;
 import br.com.flyrpg.retrato.RetratoService;
 import br.com.flyrpg.sessao.Sessao;
 import br.com.flyrpg.sessao.SessaoRepository;
+import br.com.flyrpg.sistema.SistemaDeRpg;
+import br.com.flyrpg.sistema.Sistemas;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
@@ -36,16 +36,16 @@ public class InicioService {
     private static final Duration DURACAO = Duration.ofHours(6);
 
     private final PersonagemRepository personagens;
-    private final PersonagemService fichas;
+    private final Sistemas sistemas;
     private final RetratoService retratos;
     private final MembroRepository membros;
     private final CampanhaRepository campanhas;
     private final SessaoRepository sessoes;
 
-    public InicioService(PersonagemRepository personagens, PersonagemService fichas, RetratoService retratos,
+    public InicioService(PersonagemRepository personagens, Sistemas sistemas, RetratoService retratos,
                          MembroRepository membros, CampanhaRepository campanhas, SessaoRepository sessoes) {
         this.personagens = personagens;
-        this.fichas = fichas;
+        this.sistemas = sistemas;
         this.retratos = retratos;
         this.membros = membros;
         this.campanhas = campanhas;
@@ -54,7 +54,7 @@ public class InicioService {
 
     @Transactional(readOnly = true)
     public InicioDto ver(long usuarioId, Sistema sistema) {
-        List<Personagem> meus = personagens.findByDonoIdOrderByNomeAsc(usuarioId);
+        List<Personagem> meus = personagens.findByDonoIdAndSistemaOrderByNomeAsc(usuarioId, sistema);
         List<Membro> emTodas = membros.findByUsuarioId(usuarioId).stream()
                 .sorted(Comparator.comparing(Membro::getId).reversed()).toList();
         Map<Long, Campanha> minhasCampanhas = campanhas
@@ -65,10 +65,10 @@ public class InicioService {
         Set<Long> comRetrato = retratos.quaisTem(meus.stream().map(Personagem::getId).toList());
 
         List<Cartao> cartoes = meus.stream().map(p -> {
-            int maximo = p.getCondicoes().pvMaximoCom(fichas.calcularFicha(p).pvMaximo());
+            SistemaDeRpg.Vida vida = sistemas.de(p).vida(p);
             List<Mesa> mesas = participo.stream().filter(m -> p.getId().equals(m.getPersonagemId()))
                     .map(m -> new Mesa(m.getCampanhaId(), minhasCampanhas.get(m.getCampanhaId()).getNome())).toList();
-            return new Cartao(p.getId(), maximo, FaixaDePv.de(p.getPontosDeVida(), maximo),
+            return new Cartao(p.getId(), vida.maximo(), vida.faixa(),
                     comRetrato.contains(p.getId()), mesas);
         }).toList();
         return new InicioDto(cartoes, continuar(participo, minhasCampanhas, meus).orElse(null));

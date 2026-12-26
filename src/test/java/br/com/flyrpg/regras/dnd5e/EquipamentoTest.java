@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.flyrpg.SrdDeTeste;
 import br.com.flyrpg.conteudo.ArquivoDoSrd.Entrada;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.CalculadoraDeAtaques.ArmaCarregada;
 import br.com.flyrpg.regras.dnd5e.Equipamento.Peca;
 import br.com.flyrpg.regras.dnd5e.srd.Classes;

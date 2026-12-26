@@ -14,13 +14,13 @@ import br.com.flyrpg.loja.dto.LojasDto;
 import br.com.flyrpg.loja.dto.PedidoDeCompra;
 import br.com.flyrpg.loja.dto.PedidoDeLoja;
 import br.com.flyrpg.loja.dto.PedidoDePrateleira;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Bolsa;
 import br.com.flyrpg.regras.dnd5e.GrupoDeItem;
 import br.com.flyrpg.regras.dnd5e.Item;
 import br.com.flyrpg.regras.dnd5e.ItemNoInventario;
 import br.com.flyrpg.regras.dnd5e.Preco;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Revenda;
 import br.com.flyrpg.tesouro.TesouroService;
 import java.util.List;
@@ -69,7 +69,7 @@ public class LojaService {
         Map<String, Achado> achados = catalogo.emUso(aVenda.stream().map(ItemDaLoja::getCodigo).toList());
         Map<Long, List<ItemDaLoja>> porLoja = aVenda.stream().collect(Collectors.groupingBy(ItemDaLoja::getLojaId));
 
-        Personagem personagem = campanhas.meuPersonagem(campanhaId, usuarioId).orElse(null);
+        PersonagemDnd5e personagem = campanhas.meuPersonagem(campanhaId, usuarioId).map(PersonagemDnd5e::de).orElse(null);
         List<ItemNoInventario> mochila = personagem == null ? List.of() : inventarios.doPersonagem(personagem).itens();
         Map<String, Achado> daMochila = catalogo.emUso(mochila.stream().map(ItemNoInventario::codigo).toList());
 
@@ -152,7 +152,7 @@ public class LojaService {
 
     @Transactional
     public LojasDto comprar(long campanhaId, long lojaId, long usuarioId, PedidoDeCompra pedido) {
-        Personagem personagem = campanhas.meuPersonagemParaMudar(campanhaId, usuarioId);
+        PersonagemDnd5e personagem = PersonagemDnd5e.de(campanhas.meuPersonagemParaMudar(campanhaId, usuarioId));
         Loja loja = aberta(campanhaId, lojaId);
         ItemDaLoja prateleira = prateleiras.findByLojaIdAndCodigo(lojaId, pedido.codigo())
                 .orElseThrow(() -> new RegraVioladaException(List.of("A loja não vende mais isso")));
@@ -173,7 +173,7 @@ public class LojaService {
     /** O item vendido sai do jogo: não entra na prateleira. */
     @Transactional
     public LojasDto vender(long campanhaId, long lojaId, long usuarioId, PedidoDeCompra pedido) {
-        Personagem personagem = campanhas.meuPersonagemParaMudar(campanhaId, usuarioId);
+        PersonagemDnd5e personagem = PersonagemDnd5e.de(campanhas.meuPersonagemParaMudar(campanhaId, usuarioId));
         Loja loja = aberta(campanhaId, lojaId);
         Achado achado = catalogo.emUso(List.of(pedido.codigo())).get(pedido.codigo());
         Bolsa unidade = achado == null ? Bolsa.VAZIA : Revenda.paga(achado.item(), loja.getCompraPor());

@@ -1,12 +1,12 @@
 package br.com.flyrpg.saber;
 
 import br.com.flyrpg.caracteristica.CaracteristicasGuardadas;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.Atributo;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.Ficha;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
 import br.com.flyrpg.regras.dnd5e.SaberesDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.srd.Ferramentas;
 import br.com.flyrpg.regras.dnd5e.srd.Idiomas;
@@ -42,7 +42,7 @@ public class SaberService {
 
     @Transactional
     public SaberesDto escolher(long personagemId, long usuarioId, PedidoDeSaberes pedido) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         List<String> erros = new ArrayList<>(SaberesDoPersonagem.erros(pedido.idiomas()));
         erros.addAll(SaberesDoPersonagem.erros(pedido.ferramentas()));
         if (!erros.isEmpty()) {
@@ -58,7 +58,7 @@ public class SaberService {
         return escritos.stream().map(String::strip).collect(Collectors.toSet());
     }
 
-    private SaberesDto mostrar(Personagem personagem) {
+    private SaberesDto mostrar(PersonagemDnd5e personagem) {
         SaberesDoPersonagem s = SaberesDoPersonagem.de(personagens.racaDe(personagem), personagens.antecedenteDe(personagem),
                 personagem.getClasses(), personagem.getIdiomas(), personagem.getFerramentas());
         Ficha ficha = personagens.calcularFicha(personagem);

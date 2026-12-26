@@ -3,6 +3,7 @@ package br.com.flyrpg.regras.dnd5e;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;

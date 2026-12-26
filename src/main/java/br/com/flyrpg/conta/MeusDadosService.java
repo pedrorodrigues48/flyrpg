@@ -31,7 +31,7 @@ public class MeusDadosService {
         // As colunas da conta vão pelo nome: "todas" incluiria o hash da senha
         partes.put("conta", "select to_jsonb(x) from (select email, nome, criado_em from usuario where id = :eu) x");
         partes.put("personagens", "select to_jsonb(x) - 'dono_id' from personagem x where dono_id = :eu order by id");
-        for (String tabela : List.of("classe_do_personagem", "pericia_do_personagem", "talento_do_personagem",
+        for (String tabela : List.of("personagem_dnd5e", "classe_do_personagem", "pericia_do_personagem", "talento_do_personagem",
                 "idioma_do_personagem", "ferramenta_do_personagem", "escolha_do_personagem", "uso_de_caracteristica",
                 "nivel_desfazivel", "item_inventario", "magia_do_personagem", "espaco_de_magia_usado", "condicao_ativa",
                 "anotacao")) {

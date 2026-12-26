@@ -11,17 +11,12 @@ import br.com.flyrpg.conta.Usuario;
 import br.com.flyrpg.conta.UsuarioRepository;
 import br.com.flyrpg.conteudo.LiberacaoRepository;
 import br.com.flyrpg.personagem.Personagem;
-import br.com.flyrpg.personagem.PersonagemService;
-import br.com.flyrpg.regras.dnd5e.Condicao;
-import br.com.flyrpg.regras.dnd5e.Condicoes;
-import br.com.flyrpg.regras.dnd5e.FaixaDePv;
-import br.com.flyrpg.regras.dnd5e.Ficha;
-import br.com.flyrpg.regras.dnd5e.PontosDeVida;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.personagem.Personagens;
+import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.retrato.Retrato;
 import br.com.flyrpg.retrato.RetratoService;
-import java.util.ArrayList;
-import java.util.Arrays;
+import br.com.flyrpg.sistema.SistemaDeRpg;
+import br.com.flyrpg.sistema.Sistemas;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -42,16 +37,19 @@ public class CampanhaService {
     private final CampanhaRepository campanhas;
     private final MembroRepository membros;
     private final UsuarioRepository usuarios;
-    private final PersonagemService personagens;
+    private final Personagens personagens;
+    private final Sistemas sistemas;
     private final RetratoService retratos;
     private final LiberacaoRepository liberacoes;
     private final ApplicationEventPublisher eventos;
 
     public CampanhaService(CampanhaRepository campanhas, MembroRepository membros, UsuarioRepository usuarios,
-                           PersonagemService personagens, RetratoService retratos, LiberacaoRepository liberacoes,
+                           Personagens personagens, Sistemas sistemas, RetratoService retratos,
+                           LiberacaoRepository liberacoes,
                            ApplicationEventPublisher eventos) {
         this.eventos = eventos;
         this.personagens = personagens;
+        this.sistemas = sistemas;
         this.retratos = retratos;
         this.liberacoes = liberacoes;
         this.campanhas = campanhas;
@@ -236,12 +234,6 @@ public class CampanhaService {
                 .orElseThrow(() -> new RegraVioladaException(List.of("Escolha primeiro o seu personagem nesta campanha")));
     }
 
-    /** Os níveis dos personagens que estão na mesa, para medir a dificuldade dos encontros. */
-    @Transactional(readOnly = true)
-    public List<Integer> niveisDoGrupo(long campanhaId) {
-        return personagensDaMesa(campanhaId).stream().map(Personagem::getNivel).toList();
-    }
-
     private Campanha comConvite(String codigo) {
         return campanhas.findByCodigoDeConvite(CodigoDeConvite.arrumar(codigo))
                 .orElseThrow(() -> new NaoEncontradoException("Convite não encontrado: peça um novo ao mestre"));
@@ -279,32 +271,19 @@ public class CampanhaService {
         if (personagem == null) {
             return null;
         }
-        Ficha ficha = personagens.calcularFicha(personagem);
-        Condicoes condicoes = personagem.getCondicoes();
-        PontosDeVida pv = personagem.getPontosDeVida();
-        int maximo = condicoes.pvMaximoCom(ficha.pvMaximo());
+        SistemaDeRpg sistema = sistemas.de(personagem);
+        SistemaDeRpg.Resumo resumo = sistema.resumo(personagem);
+        SistemaDeRpg.Vida vida = sistema.vida(personagem);
         boolean veOsNumeros = eu.ehMestre() || personagem.ehDe(eu.getUsuarioId());
-        CampanhaDto.PvNaMesa pvNaMesa = new CampanhaDto.PvNaMesa(FaixaDePv.de(pv, maximo),
-                veOsNumeros ? pv.atual() : null,
-                veOsNumeros ? maximo : null,
-                veOsNumeros ? pv.temporarios() : null);
+        CampanhaDto.PvNaMesa pvNaMesa = new CampanhaDto.PvNaMesa(vida.faixa(),
+                veOsNumeros ? vida.atual() : null,
+                veOsNumeros ? vida.maximo() : null,
+                veOsNumeros ? vida.temporarios() : null);
 
-        return new CampanhaDto.PersonagemNaMesaDto(personagem.getId(), personagem.getNome(),
-                personagens.racaDe(personagem).nome(), personagem.nomeDasClasses(), personagem.getClasse().codigo(),
-                personagem.getNivel(), ficha.classeDeArmadura(), pvNaMesa, nomesDasCondicoes(condicoes),
+        return new CampanhaDto.PersonagemNaMesaDto(personagem.getId(), personagem.getNome(), resumo.origem(), resumo.classe(),
+                resumo.codigoDaClasse(), resumo.nivel(), sistema.defesa(personagem), pvNaMesa,
+                sistema.condicoes(personagem).stream().map(SistemaDeRpg.CondicaoMarcada::nome).toList(),
                 comRetrato.contains(personagem.getId()));
-    }
-
-    /** Os nomes das condições marcadas, com a exaustão no fim. */
-    public static List<String> nomesDasCondicoes(Condicoes condicoes) {
-        List<String> nomes = new ArrayList<>(Arrays.stream(Condicao.values())
-                .filter(condicoes.marcadas()::contains)
-                .map(Condicao::nome)
-                .toList());
-        if (condicoes.exaustao() > 0) {
-            nomes.add("Exaustão " + condicoes.exaustao());
-        }
-        return nomes;
     }
 
     /**

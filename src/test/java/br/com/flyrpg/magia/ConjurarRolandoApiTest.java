@@ -44,7 +44,7 @@ class ConjurarRolandoApiTest extends ApiTest {
 
     /** Sobe a Elara direto no banco: aqui o assunto é a magia, não a subida de nível. */
     private void nivel(int nivel) {
-        banco.update("update personagem set nivel = ? where id = ?", nivel, elara);
+        banco.update("update personagem_dnd5e set nivel = ? where personagem_id = ?", nivel, elara);
     }
 
     @Test

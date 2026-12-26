@@ -183,7 +183,7 @@ class RegistroDoCombateApiTest extends ApiTest {
     @Test
     void desfazerDevolveAConcentracaoQueODanoDerrubou() throws Exception {
         postar(elara + "/estado/dano", pedro, "{ \"valor\": 0 }");
-        banco.update("update personagem set concentrando_em = 'sono' where nome = 'Elara'");
+        banco.update("update personagem_dnd5e set concentrando_em = 'sono' where personagem_id = (select id from personagem where nome = 'Elara')");
         dados.proximos(1); // falha na salvaguarda
         dano("Elara", 2).andExpect(jsonPath("$.alvos[0].concentracaoEncerrada").exists());
         desfazer();

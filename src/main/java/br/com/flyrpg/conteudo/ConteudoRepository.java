@@ -71,9 +71,9 @@ public interface ConteudoRepository extends JpaRepository<Conteudo, Long> {
     /** Tudo o que estes personagens usam, criado por alguém que não é o mestre e sem a aprovação dele. */
     @Query(nativeQuery = true, value = """
             with usado (personagem_id, tipo, codigo) as (
-                select id, 'RACA', raca from personagem
-                union select id, 'ANTECEDENTE', antecedente from personagem
-                union select id, 'SUBCLASSE', subclasse from personagem
+                select personagem_id, 'RACA', raca from personagem_dnd5e
+                union select personagem_id, 'ANTECEDENTE', antecedente from personagem_dnd5e
+                union select personagem_id, 'SUBCLASSE', subclasse from personagem_dnd5e
                 union select personagem_id, 'SUBCLASSE', subclasse from classe_do_personagem
                 union select personagem_id, 'TALENTO', talento from talento_do_personagem
                 union select personagem_id, 'MAGIA', magia from magia_do_personagem

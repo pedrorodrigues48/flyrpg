@@ -1,7 +1,7 @@
 package br.com.flyrpg.campanha.dto;
 
-import br.com.flyrpg.regras.dnd5e.FaixaDePv;
 import br.com.flyrpg.conteudo.dto.SemAprovacaoDto;
+import br.com.flyrpg.regras.FaixaDePv;
 import java.util.List;
 
 /** O Escudo do Mestre: o que ele precisa saber do grupo sem abrir fichas. */

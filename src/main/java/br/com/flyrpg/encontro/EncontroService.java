@@ -8,6 +8,7 @@ import br.com.flyrpg.encontro.dto.EncontroDto;
 import br.com.flyrpg.encontro.dto.EncontroDto.CriaturaDto;
 import br.com.flyrpg.encontro.dto.PedidoDeEncontro;
 import br.com.flyrpg.encontro.dto.PedidoDeEncontro.PedidoDeCriatura;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.regras.dnd5e.OrcamentoDeEncontro;
 import br.com.flyrpg.regras.dnd5e.OrcamentoDeEncontro.Avaliacao;
 import java.util.List;
@@ -102,7 +103,8 @@ public class EncontroService {
             return new CriaturaDto(c.getCodigoSrd(), c.getConteudoId(), m.nome(), m.nd(), m.xp(), c.getQuantidade());
         }).toList();
         int xpTotal = linhas.stream().mapToInt(l -> l.xp() * l.quantidade()).sum();
-        List<Integer> niveis = campanhas.niveisDoGrupo(campanhaId);
+        List<Integer> niveis = campanhas.personagensDaMesa(campanhaId).stream().map(PersonagemDnd5e::de)
+                .map(PersonagemDnd5e::getNivel).toList();
         Avaliacao avaliacao = niveis.isEmpty() ? null : OrcamentoDeEncontro.avaliar(niveis, xpTotal);
         return new EncontroDto(id, nome, linhas, xpTotal, avaliacao);
     }

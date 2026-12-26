@@ -20,17 +20,21 @@ import br.com.flyrpg.dados.Modo;
 import br.com.flyrpg.dados.RolagemService;
 import br.com.flyrpg.encontro.EncontroService;
 import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.personagem.Personagens;
+import br.com.flyrpg.sistema.SistemaDeRpg;
+import br.com.flyrpg.sistema.Sistemas;
+import br.com.flyrpg.regras.FaixaDePv;
+import br.com.flyrpg.regras.RegraVioladaException;
+import br.com.flyrpg.regras.Turnos;
 import br.com.flyrpg.regras.dnd5e.Condicao;
 import br.com.flyrpg.regras.dnd5e.Condicoes;
 import br.com.flyrpg.regras.dnd5e.Dano;
 import br.com.flyrpg.regras.dnd5e.DuracaoDasCondicoes;
-import br.com.flyrpg.regras.dnd5e.FaixaDePv;
 import br.com.flyrpg.regras.dnd5e.Modificadores;
 import br.com.flyrpg.regras.dnd5e.Monstro;
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
-import br.com.flyrpg.regras.dnd5e.Turnos.Participante;
-import br.com.flyrpg.regras.dnd5e.Turnos;
+import br.com.flyrpg.regras.Turnos.Participante;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -56,7 +60,9 @@ public class CombateService {
     private final CampanhaService campanhas;
     private final EncontroService encontros;
     private final BestiarioService bestiario;
+    private final Personagens todos;
     private final PersonagemService personagens;
+    private final Sistemas sistemas;
     private final FonteAleatoria fonte;
     private final ApplicationEventPublisher eventos;
     private final HistoricoDoCombate historico;
@@ -64,7 +70,8 @@ public class CombateService {
     private final RolagemService rolagens;
 
     public CombateService(CombateRepository combates, CombatenteRepository combatentes, CampanhaService campanhas,
-                          EncontroService encontros, BestiarioService bestiario, PersonagemService personagens,
+                          EncontroService encontros, BestiarioService bestiario, Personagens todos,
+                          PersonagemService personagens, Sistemas sistemas,
                           FonteAleatoria fonte, ApplicationEventPublisher eventos, HistoricoDoCombate historico,
                           EstadoService estados, RolagemService rolagens) {
         this.historico = historico;
@@ -75,7 +82,9 @@ public class CombateService {
         this.campanhas = campanhas;
         this.encontros = encontros;
         this.bestiario = bestiario;
+        this.todos = todos;
         this.personagens = personagens;
+        this.sistemas = sistemas;
         this.fonte = fonte;
         this.eventos = eventos;
     }
@@ -98,8 +107,8 @@ public class CombateService {
         historico.comecar(combate);
         adicionarMonstros(combate, monstros);
         if (pedido.incluirGrupo()) {
-            for (Personagem p : doGrupo(campanhaId)) {
-                int bonus = personagens.calcularFicha(p).iniciativa();
+            for (Personagem p : campanhas.personagensDaMesa(campanhaId)) {
+                int bonus = sistemas.de(p).iniciativa(p);
                 combatentes.save(Combatente.personagem(combate.getId(), p.getId(), p.getNome(), bonus));
             }
         }
@@ -211,9 +220,14 @@ public class CombateService {
         return magia == null ? "" : ". Perdeu a concentração em " + magia;
     }
 
-    Personagem personagem(Combatente c) {
-        return personagens.porIds(c.getPersonagemId() == null ? List.of() : List.of(c.getPersonagemId())).stream().findFirst()
+    PersonagemDnd5e personagem(Combatente c) {
+        return personagemSeHouver(c)
                 .orElseThrow(() -> new NaoEncontradoException("O personagem " + c.getNome() + " não existe mais"));
+    }
+
+    private Optional<PersonagemDnd5e> personagemSeHouver(Combatente c) {
+        return todos.porIds(c.getPersonagemId() == null ? List.of() : List.of(c.getPersonagemId())).stream().findFirst()
+                .map(PersonagemDnd5e::de);
     }
 
     @Transactional
@@ -269,15 +283,15 @@ public class CombateService {
     public CombateDto rolarMinhaIniciativa(long campanhaId, long usuarioId, Modo modo) {
         Membro eu = campanhas.membroDe(campanhaId, usuarioId);
         Combate combate = paraMudar(campanhaId);
-        Map<Long, Personagem> meus = personagens.paraMudar(noCombate(combate).stream().map(Combatente::getPersonagemId)
+        Map<Long, PersonagemDnd5e> meus = personagens.paraMudar(noCombate(combate).stream().map(Combatente::getPersonagemId)
                         .filter(Objects::nonNull).toList()).stream().filter(p -> p.ehDe(usuarioId))
-                .collect(Collectors.toMap(Personagem::getId, Function.identity()));
+                .collect(Collectors.toMap(PersonagemDnd5e::getId, Function.identity()));
         Combatente c = noCombate(combate).stream().filter(x -> x.getPersonagemId() != null && meus.containsKey(x.getPersonagemId()))
                 .findFirst().orElseThrow(() -> new NaoEncontradoException("Você não tem personagem neste combate"));
         if (c.getIniciativa() != null) {
             throw new RegraVioladaException(List.of("A iniciativa de " + c.getNome() + " já saiu: " + c.getIniciativa()));
         }
-        Personagem personagem = meus.get(c.getPersonagemId());
+        PersonagemDnd5e personagem = meus.get(c.getPersonagemId());
         // Regra: a iniciativa é um teste de Destreza, então as condições pesam nela
         Modo dasCondicoes = personagem.getCondicoes().modoDeTeste();
         Modo comTudo = Condicoes.combinar(modo == Modo.VANTAGEM || dasCondicoes == Modo.VANTAGEM,
@@ -343,8 +357,8 @@ public class CombateService {
     }
 
     private String acabarOTurno(Combatente c) {
-        Personagem personagem = c.ehMonstro() ? null
-                : personagens.porIds(c.getPersonagemId() == null ? List.of() : List.of(c.getPersonagemId())).stream().findFirst().orElse(null);
+        PersonagemDnd5e personagem = c.ehMonstro() ? null
+                : personagemSeHouver(c).orElse(null);
         if (personagem == null && !c.ehMonstro()) { // apagado no meio do combate
             return "";
         }
@@ -389,10 +403,6 @@ public class CombateService {
         return nome.replaceFirst(" \\d+$", "");
     }
 
-    private List<Personagem> doGrupo(long campanhaId) {
-        return campanhas.personagensDaMesa(campanhaId);
-    }
-
     /** Para ler. Quem muda alguma coisa no combate usa {@link #paraMudar}. */
     Combate doCampanha(long campanhaId) {
         return combates.findByCampanhaId(campanhaId).orElseThrow(CombateService::semCombate);
@@ -426,9 +436,9 @@ public class CombateService {
 
     private CombateDto mostrar(Combate combate, Membro eu) {
         List<Combatente> todos = noCombate(combate);
-        Map<Long, Personagem> personagensDaMesa = personagens.porIds(todos.stream()
+        Map<Long, PersonagemDnd5e> personagensDaMesa = this.todos.porIds(todos.stream()
                         .map(Combatente::getPersonagemId).filter(Objects::nonNull).toList()).stream()
-                .collect(Collectors.toMap(Personagem::getId, Function.identity()));
+                .map(PersonagemDnd5e::de).collect(Collectors.toMap(PersonagemDnd5e::getId, Function.identity()));
         Map<Long, Combatente> porId = todos.stream().collect(Collectors.toMap(Combatente::getId, Function.identity()));
 
         List<CombatenteDto> ordem = Turnos.ordenar(todos.stream()
@@ -439,7 +449,7 @@ public class CombateService {
         return new CombateDto(true, combate.getRodada(), combate.getTurnoAtualId(), ordem);
     }
 
-    private CombatenteDto combatenteDto(Combatente c, Personagem personagem, Membro eu) {
+    private CombatenteDto combatenteDto(Combatente c, PersonagemDnd5e personagem, Membro eu) {
         boolean mestre = eu.ehMestre();
         if (c.ehMonstro()) {
             List<String> codigos = c.getCondicoes().isBlank() ? List.of() : Arrays.asList(c.getCondicoes().split(","));
@@ -453,15 +463,15 @@ public class CombateService {
             return new CombatenteDto(c.getId(), c.getNome(), "PERSONAGEM", null, false, c.getIniciativa(), null, null,
                     FaixaDePv.CHEIO, null, List.of(), List.of(), List.of(), null, false);
         }
-        var ficha = personagens.calcularFicha(personagem);
-        var condicoes = personagem.getCondicoes();
-        int maximo = condicoes.pvMaximoCom(ficha.pvMaximo());
-        var pv = personagem.getPontosDeVida();
+        SistemaDeRpg sistema = sistemas.de(personagem);
+        SistemaDeRpg.Vida vida = sistema.vida(personagem);
+        List<SistemaDeRpg.CondicaoMarcada> condicoes = sistema.condicoes(personagem);
         boolean veOsNumeros = mestre || personagem.ehDe(eu.getUsuarioId());
-        List<String> codigos = Arrays.stream(Condicao.values()).filter(condicoes.marcadas()::contains).map(Enum::name).toList();
+        List<String> codigos = condicoes.stream().map(SistemaDeRpg.CondicaoMarcada::codigo).filter(Objects::nonNull).toList();
         return new CombatenteDto(c.getId(), personagem.getNome(), "PERSONAGEM", personagem.getId(), false, c.getIniciativa(),
-                veOsNumeros ? pv.atual() : null, veOsNumeros ? maximo : null, FaixaDePv.de(pv, maximo),
-                mestre ? ficha.classeDeArmadura() : null, CampanhaService.nomesDasCondicoes(condicoes),
+                veOsNumeros ? vida.atual() : null, veOsNumeros ? vida.maximo() : null, vida.faixa(),
+                mestre ? sistema.defesa(personagem) : null,
+                condicoes.stream().map(SistemaDeRpg.CondicaoMarcada::nome).toList(),
                 codigos, rodadas(c, codigos), estados.concentracaoDe(personagem), personagem.ehDe(eu.getUsuarioId()));
     }
 

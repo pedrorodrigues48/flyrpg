@@ -1,6 +1,6 @@
 package br.com.flyrpg.personagem.dto;
 
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.regras.Sistema;
 import br.com.flyrpg.regras.dnd5e.Antecedente;
 import br.com.flyrpg.regras.dnd5e.Pericia;
@@ -24,7 +24,7 @@ public record PersonagemDto(Long id, Sistema sistema, String nome, Referencia ra
     public record ClasseDto(String codigo, String nome, int nivel) {
     }
 
-    public static PersonagemDto de(Personagem personagem, Raca raca, Antecedente antecedente) {
+    public static PersonagemDto de(PersonagemDnd5e personagem, Raca raca, Antecedente antecedente) {
         return new PersonagemDto(personagem.getId(), personagem.getSistema(), personagem.getNome(),
                 new Referencia(raca.codigo(), raca.nome()),
                 new Referencia(personagem.getClasse().codigo(), personagem.getClasse().nome()),

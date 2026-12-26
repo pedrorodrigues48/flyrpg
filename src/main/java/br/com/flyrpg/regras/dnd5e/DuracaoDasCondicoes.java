@@ -1,5 +1,6 @@
 package br.com.flyrpg.regras.dnd5e;
 
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;

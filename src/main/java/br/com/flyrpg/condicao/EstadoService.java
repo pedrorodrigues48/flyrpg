@@ -11,7 +11,7 @@ import br.com.flyrpg.dados.RolagemService;
 import br.com.flyrpg.dados.dto.RolagemDto;
 import br.com.flyrpg.inventario.CargasDosItens;
 import br.com.flyrpg.magia.MagiaService;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.regras.dnd5e.Atributo;
 import br.com.flyrpg.regras.dnd5e.Concentracao;
@@ -65,7 +65,7 @@ public class EstadoService {
 
     /** O mesmo, quando o mestre aplica no combate. Quem chama confere que o personagem está na mesa dele. */
     @Transactional
-    public DanoDto sofrerDanoNaMesa(Personagem personagem, int dano, boolean critico) {
+    public DanoDto sofrerDanoNaMesa(PersonagemDnd5e personagem, int dano, boolean critico) {
         PontosDeVida depois = personagem.getPontosDeVida().sofrerDano(dano, pvMaximo(personagem), critico);
         personagem.guardar(depois);
         if (depois.caido() && !depois.morto()) {
@@ -98,7 +98,7 @@ public class EstadoService {
 
     @Transactional
     public EstadoDto curar(long personagemId, long usuarioId, int cura) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         PontosDeVida antes = personagem.getPontosDeVida();
         PontosDeVida depois = antes.curar(cura, pvMaximo(personagem));
         personagem.guardar(depois);
@@ -108,14 +108,14 @@ public class EstadoService {
 
     @Transactional
     public EstadoDto perderTemporarios(long personagemId, long usuarioId, int quantidade) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         personagem.guardar(personagem.getPontosDeVida().perderTemporarios(quantidade));
         return mostrar(personagem);
     }
 
     @Transactional
     public EstadoDto ganharTemporarios(long personagemId, long usuarioId, int quantidade) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         personagem.guardar(personagem.getPontosDeVida().ganharTemporarios(quantidade));
         return mostrar(personagem);
     }
@@ -123,7 +123,7 @@ public class EstadoService {
     /** O servidor rola o d20 e guarda no histórico de rolagens. */
     @Transactional
     public TesteContraMorteDto testeContraMorte(long personagemId, long usuarioId) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         PontosDeVida antes = personagem.getPontosDeVida();
         // Confere antes de rolar: quem não está caído não gasta rolagem
         antes.testeContraMorte(PontosDeVida.CD_CONTRA_MORTE);
@@ -137,7 +137,7 @@ public class EstadoService {
 
     @Transactional
     public EstadoDto estabilizar(long personagemId, long usuarioId) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         personagem.guardar(personagem.getPontosDeVida().estabilizar());
         return mostrar(personagem);
     }
@@ -159,7 +159,7 @@ public class EstadoService {
 
     @Transactional
     public DescansoCurtoDto descansoCurto(long personagemId, long usuarioId, PedidoDeDescansoCurto pedido) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Ficha ficha = personagens.calcularFicha(personagem);
         int constituicao = ficha.modificador(Atributo.CONSTITUICAO);
         Descanso.ResultadoDoCurto resultado = pedido.porTamanho() == null
@@ -172,7 +172,7 @@ public class EstadoService {
 
     @Transactional
     public EstadoDto descansoLongo(long personagemId, long usuarioId) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         Ficha ficha = personagens.calcularFicha(personagem);
         guardar(personagem, descanso.longo(estadoDasRegras(personagem), ficha.pvMaximo()));
         caracteristicas.descansar(personagem, DescansoQueDevolve.LONGO);
@@ -181,7 +181,7 @@ public class EstadoService {
     }
 
     private EstadoDto mudarCondicoes(long personagemId, long usuarioId, UnaryOperator<Condicoes> mudanca) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         mudarCondicoesNaMesa(personagem, mudanca);
         return mostrar(personagem);
     }
@@ -192,7 +192,7 @@ public class EstadoService {
      * @return o nome da magia que ele parou de manter, ou null
      */
     @Transactional
-    public String mudarCondicoesNaMesa(Personagem personagem, UnaryOperator<Condicoes> mudanca) {
+    public String mudarCondicoesNaMesa(PersonagemDnd5e personagem, UnaryOperator<Condicoes> mudanca) {
         String mantinha = personagem.getConcentrandoEm();
         Condicoes condicoes = mudanca.apply(personagem.getCondicoes());
         personagem.guardar(condicoes);
@@ -218,13 +218,13 @@ public class EstadoService {
 
     /** O nome da magia que o personagem mantém agora, ou null. */
     @Transactional(readOnly = true)
-    public String concentracaoDe(Personagem personagem) {
+    public String concentracaoDe(PersonagemDnd5e personagem) {
         var magia = magias.referencia(personagem.getConcentrandoEm());
         return magia == null ? null : magia.nome();
     }
 
     @Transactional(readOnly = true)
-    public RetratoDoEstado retratar(Personagem personagem) {
+    public RetratoDoEstado retratar(PersonagemDnd5e personagem) {
         Condicoes condicoes = personagem.getCondicoes();
         return new RetratoDoEstado(personagem.getPontosDeVida(), condicoes.marcadas(), condicoes.exaustao(),
                 personagem.getConcentrandoEm(), caracteristicas.ativas(personagem));
@@ -237,7 +237,7 @@ public class EstadoService {
      * @return false, sem mexer em nada, se ele já não está assim: o jogador mudou a ficha depois
      */
     @Transactional
-    public boolean voltarA(Personagem personagem, RetratoDoEstado deveEstar, RetratoDoEstado antes) {
+    public boolean voltarA(PersonagemDnd5e personagem, RetratoDoEstado deveEstar, RetratoDoEstado antes) {
         if (!retratar(personagem).equals(deveEstar)) {
             return false;
         }
@@ -248,13 +248,13 @@ public class EstadoService {
         return true;
     }
 
-    private void acordarSeVoltouDoZero(Personagem personagem, PontosDeVida antes, PontosDeVida depois) {
+    private void acordarSeVoltouDoZero(PersonagemDnd5e personagem, PontosDeVida antes, PontosDeVida depois) {
         if (antes.atual() == 0 && depois.atual() > 0) {
             personagem.guardar(personagem.getCondicoes().remover(Condicao.INCONSCIENTE));
         }
     }
 
-    private RolagemDto rolarSalvaguardaDeConcentracao(Personagem personagem, int dano) {
+    private RolagemDto rolarSalvaguardaDeConcentracao(PersonagemDnd5e personagem, int dano) {
         Ficha ficha = personagens.calcularFicha(personagem);
         int bonus = ficha.salvaguarda(Atributo.CONSTITUICAO);
         String expressao = bonus == 0 ? "1d20" : "1d20" + (bonus > 0 ? "+" : "") + bonus;
@@ -263,12 +263,12 @@ public class EstadoService {
         return rolagens.rolar(personagem.getDonoId(), personagem.getId(), descricao, expressao, modo);
     }
 
-    private Descanso.Estado estadoDasRegras(Personagem personagem) {
+    private Descanso.Estado estadoDasRegras(PersonagemDnd5e personagem) {
         return new Descanso.Estado(personagem.getPontosDeVida(), personagem.getDadosDeVida(),
                 personagem.getCondicoes(), magias.doPersonagem(personagem).orElse(null));
     }
 
-    private void guardar(Personagem personagem, Descanso.Estado estado) {
+    private void guardar(PersonagemDnd5e personagem, Descanso.Estado estado) {
         personagem.guardar(estado.pv());
         personagem.guardar(estado.dadosDeVida());
         personagem.guardar(estado.condicoes());
@@ -278,19 +278,19 @@ public class EstadoService {
     }
 
     /** O PV máximo de agora: o da ficha, cortado pela exaustão. */
-    private int pvMaximo(Personagem personagem) {
+    private int pvMaximo(PersonagemDnd5e personagem) {
         return personagem.getCondicoes().pvMaximoCom(personagens.calcularFicha(personagem).pvMaximo());
     }
 
     /** Regra: ou tem, ou não tem; não acumula. */
     @Transactional
     public EstadoDto mudarInspiracao(long personagemId, long usuarioId, boolean tem) {
-        Personagem personagem = personagens.doDono(personagemId, usuarioId);
+        PersonagemDnd5e personagem = personagens.doDono(personagemId, usuarioId);
         personagem.setInspiracao(tem);
         return mostrar(personagem);
     }
 
-    private EstadoDto mostrar(Personagem personagem) {
+    private EstadoDto mostrar(PersonagemDnd5e personagem) {
         Ficha ficha = personagens.calcularFicha(personagem);
         Condicoes condicoes = personagem.getCondicoes();
         PontosDeVida pv = personagem.getPontosDeVida();

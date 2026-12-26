@@ -46,7 +46,8 @@ class PersonagemNoBanco {
 
     Dados ler(long id) {
         jpa.flush();
-        Map<String, Object> p = banco.sql("select * from personagem where id = ?").param(id).query().singleRow();
+        Map<String, Object> p = banco.sql("select p.nome, d.* from personagem p join personagem_dnd5e d on d.personagem_id = p.id"
+                + " where p.id = ?").param(id).query().singleRow();
         List<ClasseDoArquivo> outras = banco.sql("select classe, nivel, subclasse, dados_de_vida_gastos from classe_do_personagem"
                         + " where personagem_id = ? order by posicao").param(id)
                 .query((l, n) -> new ClasseDoArquivo(l.getString(1), l.getInt(2), l.getString(3), l.getInt(4))).list();
@@ -100,19 +101,20 @@ class PersonagemNoBanco {
         AtributosDto a = d.atributos();
         Vida v = d.vida();
         Bolsa m = d.moedas();
-        long id = banco.sql("insert into personagem (dono_id, sistema, nome, raca, classe, antecedente, nivel, forca, destreza,"
-                        + " constituicao, inteligencia, sabedoria, carisma, pv_base, pv_atual, criado_em, pc, pp, pe, po, pl,"
+        long id = banco.sql("insert into personagem (dono_id, sistema, nome, criado_em) values (?, 'DND_5E', ?, now()) returning id")
+                .params(donoId, d.nome()).query(Long.class).single();
+        banco.sql("insert into personagem_dnd5e (personagem_id, raca, classe, antecedente, nivel, forca, destreza,"
+                        + " constituicao, inteligencia, sabedoria, carisma, pv_base, pv_atual, pc, pp, pe, po, pl,"
                         + " concentrando_em, pv_temporario, sucessos_contra_morte, falhas_contra_morte, morto,"
                         + " dados_de_vida_gastos, exaustao, subclasse, caracteristicas_na_conta, inspiracao, avanco, xp)"
-                        + " values (?, 'DND_5E', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-                        + " ?, ?, ?, ?, ?) returning id")
-                .params(java.util.Arrays.asList(donoId, d.nome(), d.raca(), primeira.classe(), d.antecedente(),
+                        + " values (" + "?, ".repeat(29) + "?)")
+                .params(java.util.Arrays.asList(id, d.raca(), primeira.classe(), d.antecedente(),
                         d.classes().stream().mapToInt(ClasseDoArquivo::nivel).sum(), a.forca(), a.destreza(),
                         a.constituicao(), a.inteligencia(), a.sabedoria(), a.carisma(), d.pvBase(), v.pv(),
                         m.pc(), m.pp(), m.pe(), m.po(), m.pl(), d.concentrandoEm(), v.temporarios(), v.sucessos(), v.falhas(),
                         v.morto(), primeira.dadosDeVidaGastos(), v.exaustao(), primeira.subclasse(),
                         d.caracteristicasNaConta(), d.inspiracao(), d.avanco().name(), d.xp()))
-                .query(Long.class).single();
+                .update();
 
         for (int i = 1; i < d.classes().size(); i++) {
             ClasseDoArquivo c = d.classes().get(i);

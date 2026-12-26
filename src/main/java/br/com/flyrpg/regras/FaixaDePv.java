@@ -1,4 +1,4 @@
-package br.com.flyrpg.regras.dnd5e;
+package br.com.flyrpg.regras;
 
 /**
  * Como o personagem parece estar, sem dizer o número: é o que os outros jogadores veem na mesa.
@@ -14,17 +14,17 @@ public enum FaixaDePv {
     CAIDO,
     MORTO;
 
-    public static FaixaDePv de(PontosDeVida pv, int maximo) {
-        if (pv.morto()) {
+    public static FaixaDePv de(int atual, int maximo, boolean morto) {
+        if (morto) {
             return MORTO;
         }
-        if (pv.atual() == 0) {
+        if (atual == 0) {
             return CAIDO;
         }
-        if (pv.atual() * 4 <= maximo) {
+        if (atual * 4 <= maximo) {
             return CRITICO;
         }
-        return pv.atual() * 2 <= maximo ? BAIXO : CHEIO;
+        return atual * 2 <= maximo ? BAIXO : CHEIO;
     }
 
     /** Para monstros, que não têm teste contra a morte: a 0 PV está morto. */

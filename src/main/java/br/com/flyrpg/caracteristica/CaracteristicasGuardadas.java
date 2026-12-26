@@ -5,7 +5,7 @@ import br.com.flyrpg.conteudo.ConteudoService;
 import br.com.flyrpg.conteudo.TipoDeConteudo;
 import br.com.flyrpg.personagem.FonteDasCaracteristicas;
 import br.com.flyrpg.personagem.OrigemDoPersonagem;
-import br.com.flyrpg.personagem.Personagem;
+import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.regras.dnd5e.Caracteristica;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Estado;
@@ -44,7 +44,7 @@ public class CaracteristicasGuardadas implements FonteDasCaracteristicas {
     }
 
     @Override
-    public CaracteristicasDoPersonagem de(Personagem personagem) {
+    public CaracteristicasDoPersonagem de(PersonagemDnd5e personagem) {
         return new CaracteristicasDoPersonagem(origens(personagem), estado(personagem.getId()),
                 personagem.isCaracteristicasNaConta());
     }
@@ -60,14 +60,14 @@ public class CaracteristicasGuardadas implements FonteDasCaracteristicas {
 
     /** A que ele usa, mesmo se quem criou apagou ou tirou da campanha. */
     @Override
-    public Optional<Subclasse> subclasseDe(Personagem personagem, String classe) {
+    public Optional<Subclasse> subclasseDe(PersonagemDnd5e personagem, String classe) {
         String codigo = personagem.getSubclasse(classe);
         return codigo == null ? Optional.empty()
                 : conteudos.emUso(TipoDeConteudo.SUBCLASSE, List.of(codigo)).stream().findFirst()
                         .map(c -> conteudos.paraRegra(c, Subclasse.class));
     }
 
-    private List<Origem> origens(Personagem personagem) {
+    private List<Origem> origens(PersonagemDnd5e personagem) {
         List<Origem> origens = new ArrayList<>();
         for (NivelDeClasse c : personagem.getClasses()) {
             origens.add(Origem.de(guias.da(c.classe().codigo()), c.nivel()));
@@ -109,7 +109,7 @@ public class CaracteristicasGuardadas implements FonteDasCaracteristicas {
     }
 
     /** Deixa o banco igual ao estado novo: só cria, muda ou apaga o que for diferente. */
-    public void guardar(Personagem personagem, CaracteristicasDoPersonagem novas) {
+    public void guardar(PersonagemDnd5e personagem, CaracteristicasDoPersonagem novas) {
         long id = personagem.getId();
         Estado estado = novas.estado();
 

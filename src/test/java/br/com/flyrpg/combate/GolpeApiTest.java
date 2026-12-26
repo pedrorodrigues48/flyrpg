@@ -236,7 +236,7 @@ class GolpeApiTest extends ApiTest {
         postar(convite, bia, "{ \"personagemId\": " + elara + " }").andExpect(status().isOk());
         apagar(combate, ana);
         postar(combate, ana, "{ \"incluirGrupo\": true }").andExpect(status().isCreated());
-        banco.update("update personagem set concentrando_em = 'detectar-magia' where id = ?", elara);
+        banco.update("update personagem_dnd5e set concentrando_em = 'detectar-magia' where personagem_id = ?", elara);
 
         dados.proximos(2); // 2 + 1 de CON: não chega na CD 10
         postar(combate + "/dano", ana, dano(idDe("Elara"), "{ \"valor\": 3 }", "")).andExpect(status().isOk())

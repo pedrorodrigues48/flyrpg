@@ -187,7 +187,7 @@ class DuasAcoesAoMesmoTempoTest extends ApiTest {
     }
 
     private void confere(long personagem, String coluna, int valor) {
-        assertThat(banco.queryForObject("select " + coluna + " from personagem where id = ?", Integer.class, personagem))
+        assertThat(banco.queryForObject("select " + coluna + " from personagem_dnd5e where personagem_id = ?", Integer.class, personagem))
                 .as(coluna).isEqualTo(valor);
     }
 

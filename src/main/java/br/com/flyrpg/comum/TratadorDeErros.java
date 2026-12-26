@@ -1,6 +1,6 @@
 package br.com.flyrpg.comum;
 
-import br.com.flyrpg.regras.dnd5e.RegraVioladaException;
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.hibernate.exception.ConstraintViolationException;
