@@ -26,6 +26,41 @@ Branch `feat/etapa-e`, saindo de `feat/visual`. Sem merge na `main` até o Pedro
 - Todo bloco termina com as telas olhadas no navegador e o `./testar.cmd` dando OK. No fim de E2, E7 e E8, também o `./ponta-a-ponta.cmd`.
 - Teste que cai porque algo mudou de lugar ganha o caminho novo e continua conferindo a mesma coisa.
 
+## O que é comum e o que é de cada sistema
+
+```mermaid
+flowchart LR
+    subgraph Portal["Portal: igual para todos"]
+        P["personagem<br/>dono, sistema, nome"]
+        C["campanha, membros, convite"]
+        O["retrato, diário, sessões, agenda,<br/>handouts, wiki, calendário, conversa,<br/>rolagens, mapa, ordem dos turnos"]
+    end
+    I{{"SistemaDeRpg<br/>resumo, vida, defesa,<br/>iniciativa, condições"}}
+    subgraph D["D&D 5e"]
+        D1["personagem_dnd5e<br/>raça, classe, nível, PV, moedas..."]
+        D2["regras/dnd5e, magias, loja, baú,<br/>descansos, orçamento de XP, tesouro"]
+    end
+    subgraph OP["OP"]
+        A1["agente<br/>origem, classe, NEX, PV, Sanidade, Esforço"]
+        A2["regras/op, rituais, carga,<br/>patente, ameaças"]
+    end
+    Portal --> I
+    I -. "o D&D responde" .-> D
+    I -. "o OP responde" .-> OP
+```
+
+| Comum | De cada sistema |
+|---|---|
+| Dono, nome, sistema e data (`personagem`) | Tudo o que está na ficha (`personagem_dnd5e`, `agente`), numa tabela só dele: nenhuma coluna de um sobra vazia no outro |
+| Campanha, convite, papéis, "só personagem do mesmo sistema" | O que aparece no cartão de cada personagem |
+| Quem pode ver os números: o mestre e o dono. Os outros veem só a faixa | O que são esses números |
+| Mapa, conversa, handouts, wiki, sessões, agenda, calendário | Tamanho das ameaças no mapa |
+| Rolar, guardar e mostrar os dados | Como um teste é rolado e o que é um crítico |
+| Conteúdo próprio: criar, pedir, aprovar, guardar a versão aprovada | Os tipos de conteúdo e os campos de cada um |
+| Ordem dos turnos, registro e desfazer do combate | Iniciativa, dano, condições |
+
+O portal só pergunta pela interface `SistemaDeRpg`. O que só um sistema tem não entra nela.
+
 ## Licença do OP
 
 O sistema é usado sob uma licença de comunidade, gratuita, para conteúdo não oficial. O que ela pede e onde está:
