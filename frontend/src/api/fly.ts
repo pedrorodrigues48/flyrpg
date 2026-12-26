@@ -79,6 +79,8 @@ export const personagens = {
       consulta: { ...origem, ...atributos, pericias: pericias.join() || undefined, atributosDaRaca: atributosDaRaca.join() || undefined },
     }),
   ficha: (id: number) => chamar<FichaCompleta>(`${doPersonagem(id)}/ficha`),
+  /** De que sistema é, para abrir no endereço certo. */
+  sistema: (id: number) => chamar<{ sistema: Sistema }>(`${doPersonagem(id)}/sistema`),
   apagar: (id: number) => chamar<void>(doPersonagem(id), { metodo: 'DELETE' }).then(() => esquecerPersonagem(id)),
   prontos: () => chamar<PersonagemPronto[]>('/compendio/personagens-prontos'),
   criarPronto: (codigo: string, nome: string) =>

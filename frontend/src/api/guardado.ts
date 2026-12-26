@@ -6,7 +6,7 @@ const GUARDADO_EM = 'x-guardado-em'
 
 /** Só a escolha do sistema e o que a ficha precisa para ser lida. Campanha, chat e segredos do mestre nunca ficam no aparelho. */
 const DA_FICHA =
-  /^\/api\/(contas\/eu|compendio\/condicoes|inicio\/sistemas|personagens|personagens\/\d+\/(ficha|estado|magias|caracteristicas|saberes|nivel|ataques|inventario|diario|retrato))(\?.*)?$/
+  /^\/api\/(contas\/eu|compendio\/condicoes|inicio\/sistemas|personagens|personagens\/\d+\/(ficha|estado|magias|caracteristicas|saberes|nivel|ataques|inventario|diario|retrato)|op\/catalogo|op\/agentes(\/\d+)?)(\?.*)?$/
 
 const temOndeGuardar = () => 'caches' in globalThis
 
@@ -40,6 +40,7 @@ export async function esquecerPersonagem(id: number) {
   if (!temOndeGuardar()) return
   const gaveta = await caches.open(NOME)
   for (const pedido of await gaveta.keys()) {
-    if (new URL(pedido.url).pathname.startsWith(`/api/personagens/${id}/`)) await gaveta.delete(pedido)
+    const caminho = new URL(pedido.url).pathname
+    if (caminho.startsWith(`/api/personagens/${id}/`) || caminho === `/api/op/agentes/${id}`) await gaveta.delete(pedido)
   }
 }

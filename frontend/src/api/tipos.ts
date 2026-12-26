@@ -11,7 +11,8 @@ export type Condicao =
   | 'AGARRADO' | 'AMEDRONTADO' | 'ATORDOADO' | 'CAIDO' | 'CEGO' | 'CONTIDO' | 'ENFEITICADO'
   | 'ENVENENADO' | 'INCAPACITADO' | 'INCONSCIENTE' | 'INVISIVEL' | 'PARALISADO' | 'PETRIFICADO' | 'SURDO'
 
-export type Modo = 'NORMAL' | 'VANTAGEM' | 'DESVANTAGEM'
+/** Os dois últimos são do OP: vários d20, e vale o maior ou o menor. */
+export type Modo = 'NORMAL' | 'VANTAGEM' | 'DESVANTAGEM' | 'FICA_O_MAIOR' | 'FICA_O_MENOR'
 export type MetodoDeAtributos = 'VALORES_PADRAO' | 'COMPRA_DE_PONTOS' | 'ROLAGEM'
 export type MetodoDePv = 'MEDIA' | 'ROLAGEM'
 export type UnidadeDePeso = 'KG' | 'LB'

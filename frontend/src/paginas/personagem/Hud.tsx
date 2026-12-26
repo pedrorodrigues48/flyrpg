@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { estado as apiDoEstado } from '../../api/fly'
 import type { Estado, FichaCompleta, Magias } from '../../api/tipos'
-import { FormaDeEscudo, IconeD20 } from '../../componentes/icones/Icones'
+import { FormaDeEscudo, IconeDaClasse, IconeD20 } from '../../componentes/icones/Icones'
 import { resistenciasEscritas } from '../../componentes/conteudo/efeitos'
 import { useBandeja } from '../../dados/contexto'
 import { classesENivel, metros, sinal } from '../../util/formato'
@@ -49,7 +49,7 @@ export function Hud({ ficha: completa, estado, magias, trocarEstado, recarregarM
     <>
       <header className={estilo.cabecalho}>
         <div className={estilo.quemE}>
-          <Retrato key={personagem.id} id={personagem.id} sistema={personagem.sistema} nome={personagem.nome} classe={personagem.classe} />
+          <Retrato key={personagem.id} id={personagem.id} sistema={personagem.sistema} nome={personagem.nome} classe={personagem.classe.codigo} selo={<IconeDaClasse classe={personagem.classe.codigo} titulo={personagem.classe.nome} />} />
           <div>
             <h1 className={estilo.nome}>{personagem.nome}</h1>
             <p className={estilo.quem}>
