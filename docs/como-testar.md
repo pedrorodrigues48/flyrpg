@@ -19,7 +19,7 @@ Na primeira vez, baixe as dependências das telas (uns 40 MB de download): `cd f
 ./ponta-a-ponta.cmd
 ```
 
-O Edge que já vem no Windows abre o FlyRPG sozinho e faz o que uma pessoa faria: cria conta e personagem, entra na mesa com dois navegadores, luta, compra na loja, abre no celular e sem internet. São 16 testes, em uns 2 minutos.
+O Edge que já vem no Windows abre o FlyRPG sozinho e faz o que uma pessoa faria: cria conta e personagem, entra na mesa com dois navegadores, luta, compra na loja, abre no celular e sem internet. São 26 testes, em uns 3 minutos.
 
 Ele usa um banco próprio, vazio, que some no fim. O seu banco não é lido nem mudado. As portas também são outras (5433, 8090 e 5183).
 
@@ -38,49 +38,85 @@ Ele usa um banco próprio, vazio, que some no fim. O seu banco não é lido nem 
 - Pra parar: **Ctrl + C** no terminal da API e na janela das telas. O PostgreSQL para junto, e os dados continuam guardados no volume do Docker.
 - Pra apagar todos os dados e começar do zero: `docker compose down -v`.
 
-## 3. Usar as telas
+## 3. Testar a Etapa E em 10 minutos
+
+O que é novo: escolher o sistema, o agente do OP e a campanha do OP.
+
+**Antes de tudo:** `git switch feat/etapa-e`, Docker aberto e `./rodar.cmd`. Nesta primeira vez o seu banco muda sozinho até a versão 37: espere o `Started FlyRpgApplication`. O backup de antes está em `D:\Projetos\backups-flyrpg` (`flyrpg-antes-da-etapa-e-2026-12-25.dump`). Prefere não mexer no seu banco ainda? Use `./ponta-a-ponta.cmd --abrir` e entre em **http://localhost:5183**: lá tudo é vazio e some no fim.
+
+**1. O que você já tinha (1 min)**
+1. Entre. Aparece **O que vamos jogar?** Abra o D&D 5e.
+2. Abra um personagem antigo. PV, CA e mochila têm de ser os mesmos.
+3. Clique em **D&D 5e**, ao lado do FlyRPG: volta para a escolha.
+
+**2. Um agente (3 min)**
+1. Abra o cartão do OP, clique em **Usar um pronto** e escolha o combatente.
+2. Clique numa perícia. Aparecem todos os d20, e só um vale.
+3. Aba **Combate**: clique na arma. Sai o ataque e o dano.
+4. Tire 5 de Vida e 5 de Sanidade nos botões do topo.
+5. Clique em **Subir para 10%**, escolha a trilha e confirme. Na ficha, **Desfazer o último** volta tudo.
+
+**3. A mesa do mestre (4 min)**, com outra conta numa janela anônima
+1. **Campanhas**, dê um nome e clique em **Criar e ser o mestre**.
+2. Aba **Ajustes**, **Copiar link**. Abra o link na janela do jogador e entre com o agente.
+3. Aba **Preparar**, **Ameaças**, **Criar ameaça**. Dê nome, PV, Defesa e uma ação. Em **Mais opções**, preencha **Susto ao ver** com 15. Salve.
+4. **Preparar**, **Encontros**: junte a ameaça e salve.
+5. Aba **Mesa**: escolha o encontro e clique em **Começar combate**. O jogador rola a iniciativa na janela dele.
+6. Nas opções da ameaça, abra **Ações** e clique em **Rolar o susto de quem vê**. Depois role a ação dela e aplique o dano. A ficha do jogador muda na hora.
+7. O jogador vê a ameaça na ordem, mas nunca a Defesa nem os PV dela.
+8. Abra o **Escudo do Mestre**: todos os números do grupo numa lista.
+
+**4. O quadro de pistas e o NEX (2 min)**
+1. Aba **Mundo**, **Nova sessão**. Crie duas, uma no passado e outra no futuro: a próxima é o papel amarelo.
+2. Aba **Preparar**, em **Handouts**, crie um e clique em **Revelar**. O jogador recebe um envelope pardo em **Mundo**.
+3. Aba **Grupo**, **Dar ao grupo**. Na ficha do jogador aparece até onde o mestre liberou.
+4. Troque o dia pela noite no sol ou na lua do topo, e aperte F12 e Ctrl + Shift + M para ver no celular.
+
+Achou um número estranho? Procure a linha em [op-regras.md](op-regras.md): 33 delas estão marcadas "a conferir".
+
+## 3a. Usar as telas do D&D
 
 Com o `./rodar.cmd` no ar, no navegador em **http://localhost:5173**:
 
-1. **Criar conta:** clique em "Criar conta", preencha nome, e-mail e senha (de 8 a 72 caracteres).
+1. **Criar conta:** clique em "Criar conta", preencha nome, e-mail e senha (de 8 a 72 caracteres). Depois escolha **D&D 5e**.
 2. **Criar o Thorin:** "Criar personagem". Anão da Colina, Guerreiro, Acólito. Em atributos, "Valores padrão": Força 15, Constituição 14, Sabedoria 13, Carisma 12, Destreza 10, Inteligência 8. Perícias: Atletismo e Percepção. Nome: Thorin.
 3. **Ficha:** confira CA 10, PV 14 e Percepção passiva 14. Clique em **Atletismo**: o resultado aparece na bandeja de dados, à direita (no celular, no pé da tela).
 4. **Vantagem:** na bandeja, marque "Vantagem" e clique em **Força**. Ela rola dois d20 e risca o menor.
 5. **PV e condições:** sofra 20 de dano. O Thorin cai (0 PV) e aparecem os testes contra a morte. Cure 5, adicione "Envenenado", faça um descanso curto.
-6. **Inventário:** em "Adicionar itens", busque "cota", abra a Cota de Malha e clique em **Ganhar**. Em "Armadura", vista a Cota de Malha: a CA no topo vira 16. Para criar um item seu, digite um nome que não existe (Concha Azul) e clique em **Criar "Concha Azul"**: ele fica na lista com a etiqueta **Meu**.
-7. **Subir de nível:** na aba Ficha, "Subir para o nível 2". No nível 4 ele pede o aumento de atributo.
+6. **Inventário:** em "Adicionar itens", busque "cota", abra a Cota de Malha e clique em **Ganhar**. Em "Armadura", vista a Cota de Malha: a CA no topo vira 16. Para criar um item seu, clique em **Criar item**.
+7. **Subir de nível:** no topo da ficha, "Subir para o nível 2". No nível 4 ele pede o aumento de atributo.
 8. **Magias:** o Guerreiro não conjura. Crie uma maga (Alto Elfo, Mago) e, na aba Magias, clique em "Mudar a lista": escolha 3 truques e as magias preparadas. Conjure Mísseis Mágicos (gasta um espaço) e Detectar Magia "Como ritual" (não gasta).
 9. **Diário:** escreva uma anotação da sessão e salve.
 
 Se uma tela disser que "A API não respondeu", a API ainda está subindo: espere o `Started FlyRpgApplication` e tente de novo.
 
-## 3b. Usar a Etapa B (o mestre), nas telas
+## 3b. Usar a campanha de D&D (o mestre), nas telas
 
-Você precisa de duas contas para ver os dois lados. Use duas janelas do navegador (uma normal e uma anônima) ou dois navegadores.
+Você precisa de duas contas para ver os dois lados: uma janela normal e uma anônima. A campanha tem cinco abas: **Mesa**, **Grupo**, **Preparar** (só o mestre), **Mundo** e **Ajustes**.
 
 1. **Conta do mestre (Ana):** crie a conta e vá em **Campanhas**. Preencha o nome (A Mina Perdida) e clique em **Criar e ser o mestre**.
-2. **Conta do jogador (Pedro):** na outra janela, crie a conta e o Thorin (passo 2 acima). Na janela da Ana, em **Convidar jogadores**, clique em **Copiar link** e abra o link na janela do Pedro. Escolha o Thorin e entre.
-3. **Escudo do Mestre:** na janela da Ana, a página da campanha mostra no topo uma tabela com PV, CA, iniciativa, percepção passiva, CD de magia e condições de cada personagem. Clique no nome do Thorin: abre a ficha dele **só para leitura**. Na janela do Pedro essa tabela não existe.
-4. **Rolagens da mesa:** na janela do Pedro, role um d20 na ficha. A rolagem aparece na hora em "Rolagens da mesa" na janela da Ana (a mesa ao vivo avisa; se ela cair, a tela busca a cada 5 s). Na janela da Ana, marque **Rolagem secreta** e role: o Pedro não vê. O dado gira por 1 segundo; 20 natural brilha dourado e 1 natural treme em vermelho.
-5. **Sessões:** na janela da Ana, "Nova sessão": título, data, resumo e **notas privadas**. Na janela do Pedro, a sessão aparece só com o resumo.
-6. **Bestiário:** botão **Bestiário** da campanha. Busque "carnical" (sem acento): acha o Carniçal. Abra o Goblin, clique em **Criar variação**, mude o nome para "Goblin Chefe", CA 17, PV 21 e salve. Monstro do zero: **Criar monstro**.
-7. **Encontros:** botão **Encontros**. Busque "goblin", adicione 3 e veja a dificuldade para o grupo mudar conforme você muda a quantidade. Dê um nome e salve.
-8. **Iniciativa:** de volta à campanha, no Escudo do Mestre: escolha o encontro, deixe marcado "Incluir os personagens da mesa" e **Começar combate**. Use **Rolar iniciativa** e **Próximo turno**. Mude o PV de um goblin com −5/−1/+1/+5 e ponha uma condição. Na janela do Pedro (atualiza na hora pela mesa ao vivo) ele vê a ordem e a faixa do monstro ("Ferido"), nunca o PV exato.
-9. **Wiki:** botão **Wiki**. Crie um NPC com segredos e deixe sem revelar: o Pedro não o vê. Clique em **Revelar**: ele aparece, sem os segredos. Na aba **Linha do tempo**, eventos aparecem na ordem da "posição".
-10. **Tesouros:** botão **Tesouros**. Marque o Thorin, 50 de ouro, busque "corda" e adicione. **Entregar**. Na ficha do Pedro, o inventário já tem as moedas e a corda.
-11. **Ferramentas:** no menu do topo, **Ferramentas**: sorteie nomes, tavernas e ganchos, e consulte as tabelas de CD, cobertura, viagem, tamanho e queda.
-12. **Compêndio:** o botão **Compêndio** no topo abre um painel à direita, em qualquer tela (inclusive na ficha). Digite "bola" na aba Magias. Na aba Itens dá para criar, duplicar, editar e apagar os seus. **Esc** fecha.
+2. **Conta do jogador (Pedro):** na outra janela, crie a conta e o Thorin (passo 2 acima). Na janela da Ana, aba **Ajustes**, clique em **Copiar link** e abra o link na janela do Pedro. Escolha o Thorin e entre.
+3. **Escudo do Mestre:** na aba **Mesa** da Ana, o botão embaixo do mapa abre PV, CA, percepção passiva, CD de magia e condições de cada personagem. Clique no nome do Thorin: abre a ficha dele **só para leitura**. Na janela do Pedro esse botão não existe.
+4. **Rolagens da mesa:** o Pedro rola um d20 e aparece na hora em **Conversa e rolagens** da Ana. Na janela da Ana, marque **Rolagem secreta** e role: o Pedro não vê.
+5. **Sessões:** aba **Mundo**, "Nova sessão": título, data, resumo e **notas privadas**. Na janela do Pedro, a sessão aparece só com o resumo.
+6. **Bestiário:** aba **Preparar**. Busque "carnical" (sem acento): acha o Carniçal. Abra o Goblin, clique em **Criar variação**, mude o nome para "Goblin Chefe", CA 17, PV 21 e salve.
+7. **Encontros:** aba **Preparar**. Busque "goblin", adicione 3 e veja a dificuldade para o grupo mudar com a quantidade. Dê um nome e salve.
+8. **Iniciativa:** na aba **Mesa**, escolha o encontro, deixe marcado que os personagens entram e clique em **Começar combate**. Use **Rolar iniciativa** e **Próximo turno**. Nas opções de um goblin, mude o PV com −5/−1/+1/+5 e ponha uma condição. O Pedro vê a ordem e a faixa do monstro ("Ferido"), nunca o PV exato.
+9. **Wiki:** aba **Mundo**. Crie um NPC com segredos e deixe sem revelar: o Pedro não o vê. Clique em **Revelar**: ele aparece, sem os segredos.
+10. **Tesouros e baú:** aba **Mundo**. Marque o Thorin, 50 de ouro, busque "corda" e adicione. **Entregar**. Na ficha do Pedro, o inventário já tem as moedas e a corda.
+11. **Ferramentas:** no menu, sorteie nomes, tavernas e ganchos, e consulte as tabelas.
+12. **Compêndio:** no menu, abre um painel à direita, em qualquer tela (inclusive na ficha). Digite "bola" na aba Magias. **Esc** fecha.
 
-## 3c. Usar a Etapa C (mesa ao vivo), nas telas
+## 3c. Usar a mesa ao vivo, nas telas
 
-Continue com as duas janelas (Ana mestra, Pedro jogador) na página da campanha, com a API e as telas rodando.
+Continue com as duas janelas (Ana mestra, Pedro jogador) na aba **Mesa**.
 
-1. **Quem está na mesa:** logo abaixo do nome da campanha aparece a luz verde e "Na mesa agora: Ana (mestre), Pedro". Feche a janela do Pedro: o nome dele some da outra em instantes. Se a luz estiver apagada, a mesa ao vivo caiu e a tela busca de tempos em tempos.
-2. **Rolagens e chat ao vivo:** o Pedro rola um dado e escreve no **Chat da mesa**: aparece na janela da Ana sem recarregar. A rolagem secreta da Ana não aparece para o Pedro.
-3. **Iniciativa ao vivo:** a Ana começa um combate (passo 8 da seção anterior). No mesmo instante o Pedro vê o rastreador. A cada turno ou mudança de PV, a ordem muda nas duas janelas.
-4. **Handouts:** em **Handouts**, a Ana cria uma carta com título, texto e uma imagem (PNG, JPEG ou WebP; a tela reduz para 1024 px). Ela fica **Escondida**: o Pedro não vê nada. Clique em **Revelar**: a carta aparece na hora para o Pedro. **Esconder** tira de novo.
-5. **Agenda da mesa:** na grade da semana, cada um marca as caixinhas dos períodos (manhã, tarde, noite) em que pode jogar. O número em cada quadrinho é quantos podem; o contorno vermelho marca os melhores horários e o texto abaixo diz quais são.
-6. **Mapa:** no **Mapa da mesa**, o Pedro clica em **Pôr Thorin**; a Ana vê a ficha aparecer. Para mover: toque na ficha e depois numa casa vazia (ou use as setas do teclado). O Pedro só move o Thorin; a Ana move tudo e pode pôr marcas (monstros, NPCs) pelo campo "Nova marca". Duas fichas não ficam na mesma casa.
+1. **Quem está na mesa:** ao lado das abas aparece a luz verde e "Na mesa agora: Ana (mestre), Pedro". Feche a janela do Pedro: o nome dele some da outra em instantes. Se a luz estiver apagada, a mesa ao vivo caiu e a tela busca de tempos em tempos.
+2. **Conversa ao vivo:** o Pedro escreve em **Conversa e rolagens**: aparece na janela da Ana sem recarregar.
+3. **Iniciativa ao vivo:** a Ana começa um combate (passo 8 da seção anterior). No mesmo instante o Pedro vê a ordem, e ela muda nas duas janelas a cada turno.
+4. **Handouts:** na aba **Preparar**, a Ana cria uma carta com título, texto e uma imagem (PNG, JPEG ou WebP; a tela reduz para 1024 px). Ela fica **Escondida**. Clique em **Revelar**: o Pedro recebe a carta lacrada na aba **Mundo** e abre com um clique. **Esconder** tira de novo.
+5. **Agenda da mesa:** na aba **Grupo**, cada um marca os períodos em que pode jogar. O número é quantos podem, e o texto abaixo diz os melhores horários.
+6. **Mapa:** na aba **Mesa**, o Pedro clica em **Pôr Thorin**; a Ana vê a ficha aparecer. Para mover: toque na ficha e depois numa casa vazia (ou use as setas do teclado). O Pedro só move o Thorin; a Ana move tudo.
 
 Para ver o WebSocket por dentro: a conexão é `ws://localhost:5173/ws/mesa?campanha=ID&token=...` (o Vite repassa para a API). Sem token válido ou sem ser da campanha, o servidor recusa.
 
@@ -90,32 +126,32 @@ Cada parte leva até 10 minutos e funciona sozinha. A ordem vai da mais importan
 
 ### Parte 1 · O que você já tinha e jogar de verdade (10 min)
 
-**Antes de tudo:** `git switch feat/etapa-d`, Docker aberto e `./rodar.cmd`. Nesta primeira vez o seu banco passa da versão 22 para a 34 sozinho: espere o `Started FlyRpgApplication`. Os backups estão em `D:\Projetos\backups-flyrpg`; se algo sair errado, o jeito de voltar está em "Decisões", no [etapa-d.md](etapa-d.md).
+**Antes de tudo:** Docker aberto e `./rodar.cmd`. O banco se atualiza sozinho: espere o `Started FlyRpgApplication`. Os backups estão em `D:\Projetos\backups-flyrpg`; se algo sair errado, o jeito de voltar está em "Decisões", no [etapa-d.md](etapa-d.md).
 
 1. **Entre de novo.** Os logins antigos deixaram de valer, uma vez só.
 2. **Abra um personagem antigo.** PV, CA, perícias e mochila têm de ser os mesmos de antes. Se aparecer um aviso do que falta escolher (subclasse, por exemplo), é esperado.
 3. **Ataque:** em **Ataques**, clique numa arma. Sai o acerto e o dano de uma vez. Se ele não tiver arma, busque uma no Inventário e clique em **Ganhar**.
-4. **Personagem novo em 10 segundos:** em Personagens, **Usar um pronto**, escolha o Mago. Na aba **Magias**, conjure Raio de Fogo: rola o ataque e o dano.
+4. **Personagem novo em 10 segundos:** em Personagens, clique em **Usar um pronto**, escolha o Mago. Na aba **Magias**, conjure Raio de Fogo: rola o ataque e o dano.
 5. **Suba o mago para o nível 2**, clique em **Voltar para a ficha** e escolha a subclasse na aba **Características**. Depois abra **XP e nível** e clique em **Desfazer o nível 2**: volta tudo.
-6. **Combate com duas contas** (uma janela normal, uma anônima). O mestre monta um encontro com 2 goblins e começa o combate. O jogador rola a própria iniciativa no topo da campanha.
+6. **Combate com duas contas** (uma janela normal, uma anônima). O mestre monta um encontro com 2 goblins e começa o combate. O jogador rola a própria iniciativa na aba **Mesa**.
 7. O mestre abre **Ações** de um goblin, rola a arma dele e aplica o dano no jogador. O PV muda na ficha do jogador sem recarregar.
 8. O mestre abre o registro do combate e clica em **Desfazer**: o PV volta.
 
 ### Parte 2 · A mesa do mestre (10 min)
 
 1. **Conteúdo próprio:** com o jogador, abra **Compêndio**, aba Itens, digite um nome que não existe e clique em **Criar "..."**. Salve. Abra o item, clique em **Liberar para a campanha** e peça.
-2. Com o mestre, o botão **Conteúdo** da campanha mostra "1 pedido". Aprove. O item aparece para os dois com a etiqueta "Da campanha".
-3. **Mapa com névoa:** em **Mapa da mesa**, abra **Preparar o mapa** e escolha uma imagem. O jogador vê tudo preto. Clique em **Revelar** e marque uma área: só ela aparece para ele.
-4. **Loja:** em **Lojas**, crie uma, ponha um item e abra para os jogadores. Compre com o jogador: o dinheiro sai e o item entra na mochila.
+2. Com o mestre, a aba **Preparar** mostra o número de pedidos. Abra **Conteúdo** e aprove. O item aparece para os dois com a etiqueta "Da campanha".
+3. **Mapa com névoa:** na aba **Mesa**, abra **Preparar o mapa** e escolha uma imagem. O jogador vê tudo preto. Clique em **Revelar** e marque uma área: só ela aparece para ele.
+4. **Loja:** na aba **Mundo**, em **Lojas**, crie uma, ponha um item e abra para os jogadores. Compre com o jogador: o dinheiro sai e o item entra na mochila.
 5. **Dois cliques rápidos em Comprar:** ou compra dois e paga dois, ou compra um só. Nunca leva dois pagando um.
-6. **Tesouros e baú:** em **Tesouros e baú**, sorteie um tesouro e entregue. Recompense o grupo com XP ou inspiração.
-7. **Calendário** e, em Ferramentas, **Criar tabela** (um resultado por linha) e rolar.
+6. **Tesouros e baú:** na aba **Mundo**, sorteie um tesouro e entregue. Recompense o grupo com XP ou inspiração.
+7. **Calendário**, também na aba **Mundo**, e, em Ferramentas, **Criar tabela** (um resultado por linha) e rolar.
 
 ### Parte 3 · Conta, papel e celular (10 min)
 
 1. **PDF:** no fim da ficha, **Ficha em PDF** e depois **Salvar em PDF ou imprimir**.
 2. **Duplicar** e **Exportar arquivo**, no mesmo lugar. Importe o arquivo na lista de personagens.
-3. **Minha conta** (clique no seu nome, no topo): mude para **Claro, pergaminho** e a letra para **Maior**. Volte se preferir.
+3. **Minha conta** (clique no seu nome, no topo): mude para **Noite** e a letra para **Maior**. Volte se preferir.
 4. **Trocar a senha** com a conta aberta em duas janelas: a outra cai ao mudar de tela.
 5. **Baixar meus dados:** abra o arquivo no VS Code. Tem de haver só o que é seu, e nunca a sua senha: a palavra aparece só no aviso do começo.
 6. **Apagar a conta:** use uma conta de teste. Se ela mestra uma campanha com outra pessoa, o FlyRPG avisa e não deixa.
