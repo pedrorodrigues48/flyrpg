@@ -1,5 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test'
-import { certo, chamar, entrarComo, novaMesa, novaPessoa, novoPersonagem } from './apoio'
+import { certo, chamar, entrarComo, novaMesa, novaMesaDoOp, novoAgente, novaPessoa, novoPersonagem } from './apoio'
 
 const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['iPhone 13']
 
@@ -52,6 +52,32 @@ test.describe('no celular', () => {
       for (const [pessoa, telas] of [
         [mesa.jogador, ['/', '/conta', '/dados', '/ferramentas', '/personagens/novo', '/personagens/prontos', ficha, `${ficha}/estado`, `${ficha}/caracteristicas`, `${ficha}/inventario`, `${ficha}/magias`, `${ficha}/diario`, campanha, ...['grupo', 'mundo', 'ajustes'].map((t) => `${campanha}/${t}`)]],
         [mesa.mestre, ['/campanhas', campanha, ...['grupo', 'preparar', 'mundo', 'ajustes', 'bestiario', 'encontros', 'conteudo', 'wiki', 'tesouros', 'calendario', 'lojas'].map((t) => `${campanha}/${t}`)]],
+      ] as const) {
+        await entrarComo(page, pessoa)
+        for (const tela of telas) {
+          await page.goto(tela)
+          await page.waitForLoadState('networkidle')
+          const sobra = await sobraDeLado(page)
+          if (sobra > 0) largas.push(`${tela}: ${sobra}px`)
+        }
+      }
+      expect(largas).toEqual([])
+    })
+  }
+
+  for (const letra of ['normal', 'maior']) {
+    test(`nenhuma tela do OP rola de lado, com a letra ${letra}`, async ({ page, request }) => {
+      const mesa = await novaMesaDoOp(request)
+      const ocultista = await novoAgente(request, mesa.jogador, 'ocultista')
+      const campanha = `/op/campanhas/${mesa.campanhaId}`
+      const { membros } = (await certo(chamar(request, mesa.mestre, 'GET', `/campanhas/${mesa.campanhaId}`))) as { membros: { id: number; papel: string }[] }
+      const membro = membros.find((m) => m.papel === 'JOGADOR')!.id
+      const ficha = `/op/personagens/${ocultista}`
+      await page.addInitScript((l) => localStorage.setItem('flyrpg.aparencia', JSON.stringify({ letra: l })), letra)
+      const largas: string[] = []
+      for (const [pessoa, telas] of [
+        [mesa.jogador, ['/op', '/op/dados', '/op/ferramentas', '/op/personagens/novo', '/op/personagens/prontos', ficha, ...['combate', 'poderes', 'rituais', 'inventario', 'diario'].map((t) => `${ficha}/${t}`), campanha, ...['grupo', 'mundo', 'ajustes'].map((t) => `${campanha}/${t}`)]],
+        [mesa.mestre, ['/op/campanhas', campanha, ...['grupo', 'preparar', 'mundo', 'ajustes', 'bestiario', 'encontros', 'conteudo', 'wiki', 'calendario', `membros/${membro}`].map((t) => `${campanha}/${t}`)]],
       ] as const) {
         await entrarComo(page, pessoa)
         for (const tela of telas) {
