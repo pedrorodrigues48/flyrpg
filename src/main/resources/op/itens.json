@@ -1,6 +1,6 @@
 [
   {"codigo": "protecao-leve", "nome": "Proteção leve", "tipo": "PROTECAO_LEVE", "categoria": 1, "espacos": 2, "descricao": "Colete discreto. +5 na Defesa.", "efeitos": [{"tipo": "DEFESA", "valor": 5}]},
-  {"codigo": "protecao-pesada", "nome": "Proteção pesada", "tipo": "PROTECAO_PESADA", "categoria": 2, "espacos": 5, "descricao": "Armadura completa. +10 na Defesa.", "efeitos": [{"tipo": "DEFESA", "valor": 10}]},
+  {"codigo": "protecao-pesada", "nome": "Proteção pesada", "tipo": "PROTECAO_PESADA", "categoria": 2, "espacos": 5, "descricao": "Armadura completa. +10 na Defesa, e resistência 2 a corte, impacto, perfuração e bala.", "efeitos": [{"tipo": "DEFESA", "valor": 10}]},
   {"codigo": "escudo", "nome": "Escudo", "tipo": "ESCUDO", "categoria": 1, "espacos": 2, "descricao": "Ocupa uma mão. +2 na Defesa.", "efeitos": [{"tipo": "DEFESA", "valor": 2}]},
   {"codigo": "balas-curtas", "nome": "Balas curtas", "tipo": "MUNICAO", "categoria": 0, "espacos": 1, "descricao": "Para pistola, revólver e submetralhadora. Um pacote dura duas cenas.", "efeitos": []},
   {"codigo": "balas-longas", "nome": "Balas longas", "tipo": "MUNICAO", "categoria": 1, "espacos": 1, "descricao": "Para fuzis e metralhadora. Um pacote dura uma cena.", "efeitos": []},

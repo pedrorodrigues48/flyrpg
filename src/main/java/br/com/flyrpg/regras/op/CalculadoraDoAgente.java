@@ -119,13 +119,14 @@ public final class CalculadoraDoAgente {
         return bonus;
     }
 
-    /** Vestir uma proteção que não sabe usar atrapalha os testes do corpo. */
+    /** Vestir uma proteção que não sabe usar atrapalha os testes do corpo. O escudo conta como pesada. */
     private int dadosDaProtecao(Atributo atributo) {
         if (atributo != Atributo.FORCA && atributo != Atributo.AGILIDADE) {
             return 0;
         }
         boolean semSaber = usa(ItemDoAgente.Tipo.PROTECAO_LEVE) && !proficiencias.contains(Proficiencia.PROTECOES_LEVES)
-                || usa(ItemDoAgente.Tipo.PROTECAO_PESADA) && !proficiencias.contains(Proficiencia.PROTECOES_PESADAS);
+                || (usa(ItemDoAgente.Tipo.PROTECAO_PESADA) || usa(ItemDoAgente.Tipo.ESCUDO))
+                && !proficiencias.contains(Proficiencia.PROTECOES_PESADAS);
         return semSaber ? AConferir.DADOS_DA_PROTECAO_SEM_TREINO : 0;
     }
 
@@ -162,8 +163,9 @@ public final class CalculadoraDoAgente {
         Pericia pericia = corpoACorpo ? Pericia.LUTA : Pericia.PONTARIA;
         Atributos a = agente.atributos();
         boolean agil = arma.agil() || arma == ArmaDoAgente.DESARMADO && agente.temPoder("artista-marcial");
-        // Arma ágil: quem tem mais Agilidade que Força ataca com ela. O dano continua na Força.
-        int atributo = !corpoACorpo ? a.agilidade() : agil ? Math.max(a.forca(), a.agilidade()) : a.forca();
+        // Arma ágil: quem tem mais Agilidade que Força usa ela no ataque e no dano
+        int doCorpo = agil ? Math.max(a.forca(), a.agilidade()) : a.forca();
+        int atributo = corpoACorpo ? doCorpo : a.agilidade();
         boolean sabe = sabeUsar(arma);
         int dados = -condicoes.dadosAMenosNoAtaque(pericia, corpoACorpo) - (sabe ? 0 : DADOS_SEM_SABER_USAR)
                 - dadosDaProtecao(pericia.atributo());
@@ -172,7 +174,7 @@ public final class CalculadoraDoAgente {
         if (corpoACorpo && tem(Efeito.Tipo.DADO_A_MAIS_CORPO_A_CORPO) && arma != ArmaDoAgente.DESARMADO) {
             daArma = daArma.comMaisDados(1);
         }
-        int bonusNoDano = arma.uso() == Uso.CORPO_A_CORPO ? a.forca() : 0;
+        int bonusNoDano = corpoACorpo ? doCorpo : arremessando ? a.forca() : 0;
         bonusNoDano += switch (arma.uso()) {
             case CORPO_A_CORPO -> soma(Efeito.Tipo.DANO_CORPO_A_CORPO);
             case DISPARO -> soma(Efeito.Tipo.DANO_COM_DISPARO)

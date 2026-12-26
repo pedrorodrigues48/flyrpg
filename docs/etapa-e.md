@@ -9,7 +9,7 @@ Branch `feat/etapa-e`, saindo de `feat/visual`. Sem merge na `main` até o Pedro
 
 - [x] **E1 · Escolha do sistema e visual neutro.** Tema neutro, tela de escolha, endereços por sistema, menu e listas separadas, botão de sol e lua. O D&D fica com o tema de mapa. O OP aparece "em construção".
 - [x] **E2 · Separar o motor.** Mapa do que é comum e do que é de cada sistema, uma interface pequena, o D&D respondendo por ela. Nada muda para quem joga D&D.
-- [ ] **E3 · Regras do OP.** Motor separado, um teste para cada regra e [op-regras.md](op-regras.md) completo.
+- [x] **E3 · Regras do OP.** Motor separado, um teste para cada regra e [op-regras.md](op-regras.md) completo.
 - [ ] **E4 · Agente.** Criar, ficha, inventário com carga, diário, retrato, subir de NEX com desfazer, três prontos, PDF, duplicar, exportar e importar.
 - [ ] **E5 · Dados.** Vários d20, fica o maior ou o menor; a tela mostra todos. O crítico segue a arma.
 - [ ] **E6 · Conteúdo próprio, junto de cada coisa.** Origens, poderes, trilhas, rituais, armas, itens e ameaças. O OP sai de "em construção".
@@ -89,3 +89,7 @@ Escolhidas pela mais simples e fácil de desfazer.
 | E1 | O nome do OP chega às telas pela API e fica guardado no aparelho | Um lugar só para trocar, e funciona sem internet |
 | E2 | A ficha de cada sistema fica numa tabela própria (`personagem_dnd5e`, V35), ligada a `personagem` | Nenhuma coluna de um sistema vazia no outro. Ensaiada numa cópia: os 43 personagens e as outras 43 tabelas ficaram idênticos |
 | E2 | Quem muda um personagem primeiro segura a linha comum e só depois lê a ficha | Com duas tabelas, ler junto poderia trazer a ficha de antes da espera |
+| E3 | O catálogo do OP (26 origens, 67 poderes, 15 trilhas, 85 rituais, 34 armas, 44 itens) vem em arquivos do projeto, não no banco | Corrigir um número é mudar uma linha, sem migração |
+| E3 | O que só uma fonte diz entrou mesmo assim, marcado "a conferir" em [op-regras.md](op-regras.md) | O jogo funciona hoje, e você sabe onde olhar no livro |
+| E3 | Afinidade, modificações de arma e rajada estão só escritas; o site ainda não calcula | As fontes não dão os detalhes |
+| E3 | A origem Patrocinador perdeu o nome de uma organização, e nomes da história ficaram de fora | A licença não deixa |
