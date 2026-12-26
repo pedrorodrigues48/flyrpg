@@ -67,6 +67,19 @@ describe('a escolha do sistema', () => {
     expect(screen.getByText(/Contém material gerado por inteligência artificial/)).toBeInTheDocument()
   })
 
+  it('os créditos das imagens abrem pelo teclado, com autor, licença e origem', async () => {
+    apiFalsa(EU, quando('GET', '/inicio/sistemas', { corpo: SISTEMAS }))
+    abrir('/')
+    const titulo = await screen.findByText('Créditos das imagens')
+    // O <details> do navegador já abre com Enter e Espaço: basta ser ele
+    expect(titulo.tagName).toBe('SUMMARY')
+    const caixa = within(titulo.closest('details')!)
+    for (const autor of ['Emilien Rotival', 'Pratap Sankar', 'Steven Valkenberg']) expect(caixa.getByText(new RegExp(autor))).toBeInTheDocument()
+    expect(caixa.getAllByRole('link', { name: 'CC BY 2.0', hidden: true })).toHaveLength(2)
+    expect(caixa.getByRole('link', { name: /GPL v2 ou posterior/, hidden: true })).toHaveAttribute('href', expect.stringContaining('gnu.org'))
+    expect(caixa.getByText(/foram cortadas/)).toBeInTheDocument()
+  })
+
   it('o nome do OP é o que a API manda', async () => {
     apiFalsa(EU, quando('GET', '/inicio/sistemas', { corpo: [SISTEMAS[0], { ...SISTEMAS[1], nome: 'Meu nome' }] }))
     abrir('/')

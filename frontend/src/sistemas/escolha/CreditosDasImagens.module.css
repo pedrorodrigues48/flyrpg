@@ -1,0 +1,25 @@
+.creditos {
+  color: var(--ds-sup-fraco);
+  font-size: var(--ds-tam-mini);
+}
+
+.creditos summary {
+  width: fit-content;
+  padding: 12px 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.creditos ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 6px;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.creditos a {
+  color: inherit;
+}
