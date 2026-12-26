@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation, useParams } from 'react-router'
+import { Navigate as Redirecionar, Outlet, useLocation, useParams } from 'react-router'
 import { campanhas } from '../../api/fly'
 import type { Campanha } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
@@ -6,7 +6,8 @@ import { Erro } from '../../componentes/Erro'
 import { useAoVivo } from '../../mesa/contextoDaMesa'
 import { NaMesaAgora } from '../../mesa/NaMesaAgora'
 import { ProvedorDaMesa } from '../../mesa/ProvedorDaMesa'
-import { temaDoSistema, useTema } from '../../tema/tema'
+import { ENDERECO, semSistema, sistemaDoEndereco } from '../../sistemas/endereco'
+import { NavLink } from '../../sistemas/navegacao'
 import { useCarregar } from '../../util/usarDados'
 import { avisosDoConteudo } from './avisosDoConteudo'
 import { CartasNovas } from './CartasNovas'
@@ -29,9 +30,13 @@ const DENTRO: Record<string, string> = {
 export function PaginaDaCampanha() {
   const id = Number(useParams().id)
   const campanha = useCarregar(() => campanhas.ver(id), `campanha-${id}`)
-  useTema(temaDoSistema(campanha.dados?.sistema))
+
+  const caminho = useLocation().pathname
 
   if (!campanha.dados) return campanha.erro ? <Erro erro={campanha.erro} /> : <Carregando />
+  // O link veio com o começo de outro sistema: a campanha só abre no dela
+  const { sistema } = campanha.dados
+  if ((sistemaDoEndereco(caminho) ?? sistema) !== sistema) return <Redirecionar to={ENDERECO[sistema] + semSistema(caminho)} replace />
   return (
     <ProvedorDaMesa campanhaId={campanha.dados.id}>
       <Abas campanha={campanha.dados} trocar={campanha.trocar} recarregar={campanha.recarregar} />
@@ -41,7 +46,7 @@ export function PaginaDaCampanha() {
 
 function Abas({ campanha, trocar, recarregar }: { campanha: Campanha; trocar: (c: Campanha) => void; recarregar: () => void }) {
   const souMestre = campanha.meuPapel === 'MESTRE'
-  const parte = useLocation().pathname.split('/')[3] ?? ''
+  const parte = semSistema(useLocation().pathname).split('/')[3] ?? ''
   const atual = DENTRO[parte] ?? parte
   // O dano do combate muda o PV dos cartões
   useAoVivo(['combate', 'reconectou'], recarregar)

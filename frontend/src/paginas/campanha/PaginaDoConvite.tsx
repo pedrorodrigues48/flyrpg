@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { campanhas } from '../../api/fly'
-import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { TelaDoMapa } from '../../componentes/mapa/TelaDoMapa'
+import { AbrindoOPortal, TelaSimples } from '../../componentes/TelaSimples'
+import { ENDERECO } from '../../sistemas/endereco'
+import { temaDoSistema, useTema } from '../../tema/tema'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from '../acesso/Acesso.module.css'
 import { EscolhaDePersonagem } from './EscolhaDePersonagem'
@@ -19,24 +21,28 @@ export function PaginaDoConvite() {
   async function entrar(evento: FormEvent) {
     evento.preventDefault()
     const campanha = await acao.executar(() => campanhas.aceitarConvite(codigo, personagem))
-    if (campanha) navegar(`/campanhas/${campanha.id}`)
+    if (campanha) navegar(`${ENDERECO[campanha.sistema]}/campanhas/${campanha.id}`)
   }
 
   const dados = convite.dados
+  useTema(temaDoSistema(dados?.sistema))
+  if (!dados && !convite.erro) return <AbrindoOPortal />
+  const Tela = dados ? TelaDoMapa : TelaSimples
+  const base = dados ? ENDERECO[dados.sistema] : ''
   return (
-    <TelaDoMapa>
+    <Tela>
       <section className={`ds-folha ${estilo.cartao}`} aria-labelledby="titulo-convite">
         <h1 id="titulo-convite" className="ds-titulo">
           {dados?.nome ?? 'Convite'}
         </h1>
-        {!dados && (convite.erro ? <Erro erro={convite.erro} /> : <Carregando />)}
+        {!dados && convite.erro && <Erro erro={convite.erro} />}
         {dados && (
           <p>
             {dados.mestre} chamou você para esta campanha.
           </p>
         )}
         {dados?.jaParticipo && (
-          <Link to={`/campanhas/${dados.campanhaId}`} className="ds-botao">
+          <Link to={`${base}/campanhas/${dados.campanhaId}`} className="ds-botao">
             Você já está nesta mesa: abrir
           </Link>
         )}
@@ -50,9 +56,9 @@ export function PaginaDoConvite() {
           </form>
         )}
         <p className={estilo.troca}>
-          <Link to="/campanhas">Ir para as minhas campanhas</Link>
+          {dados ? <Link to={`${base}/campanhas`}>Ir para as minhas campanhas</Link> : <Link to="/">Ir para o começo</Link>}
         </p>
       </section>
-    </TelaDoMapa>
+    </Tela>
   )
 }

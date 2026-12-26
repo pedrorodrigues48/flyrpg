@@ -1,5 +1,4 @@
 import { Fragment, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
 import { compendio, personagens } from '../../api/fly'
 import type {
   Atributo, Atributos, Classe, Conteudo, DadosDeAntecedente, DadosDeRaca, MetodoDeAtributos, Opcao, Pericia, RolagemDeAtributos,
@@ -11,11 +10,11 @@ import {
 } from '../../componentes/conteudo/origens'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
+import { useNavigate } from '../../sistemas/navegacao'
 import { ATRIBUTOS, infoDoAtributo, PERICIAS } from '../../util/formato'
 import { ANTECEDENTES, CLASSES, RACAS } from '../../sistemas/dnd5e/explicacoes'
 import { PONTOS_DA_COMPRA, pontosGastos, VALORES_PADRAO } from '../../util/regras'
 import { useAcao, useCarregar } from '../../util/usarDados'
-import { useTema } from '../../tema/tema'
 import { useCabeAoLado } from '../../util/usarJanela'
 import estilo from './CriarPersonagem.module.css'
 import { FichaEmFormacao } from './FichaEmFormacao'
@@ -36,7 +35,6 @@ async function carregarCompendio(): Promise<Compendio> {
 /** Criação de personagem em sete passos; a API confere tudo de novo ao criar. */
 export function CriarPersonagem() {
   // Por enquanto todo personagem novo é de D&D 5e: a criação já usa o tema dele
-  useTema('dnd5e')
   const navegar = useNavigate()
   const dados = useCarregar(carregarCompendio, 'compendio-de-criacao')
   const criacao = useAcao()

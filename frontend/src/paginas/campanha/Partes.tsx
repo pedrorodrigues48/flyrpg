@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link } from '../../sistemas/navegacao'
 import estilo from './Partes.module.css'
 
 type Parte = { caminho: string; nome: string; oQueE: string }

@@ -1,21 +1,61 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Link as LinkSimples, Outlet, useLocation } from 'react-router'
+import type { Sistema } from '../api/tipos'
 import { useSessao } from '../sessao/contexto'
+import { semSistema } from '../sistemas/endereco'
+import { Link, NavLink } from '../sistemas/navegacao'
+import { useNomeDoSistema } from '../sistemas/nomes'
+import { BotaoDeModo } from './BotaoDeModo'
 import { IconeCampanhas, IconeD20, IconeFerramentas, IconePersonagens } from './icones/Icones'
 import { CompendioLateral } from './PainelDoCompendio'
 import { SemConexao } from './SemConexao'
 import estilo from './Moldura.module.css'
 
-/** O topo com o nome do site, o menu e a conta; o conteúdo da página vem no meio. No celular o menu vai para o pé da tela. */
-export function Moldura() {
+/** O topo do que não é de um sistema: a marca, o sol e a lua, e a conta. */
+export function MolduraNeutra() {
+  return (
+    <div className={`${estilo.moldura} ${estilo.neutra}`}>
+      <header className={estilo.topo}>
+        <Marca />
+        <span className={estilo.menu} />
+        <BotaoDeModo />
+        <MenuDaConta />
+      </header>
+      <main className={estilo.conteudo}>
+        <SemConexao />
+        <Outlet />
+      </main>
+    </div>
+  )
+}
+
+function Marca() {
+  return (
+    <LinkSimples to="/" className={estilo.marca}>
+      FlyRPG
+    </LinkSimples>
+  )
+}
+
+/** O nome do sistema, do lado da marca: um toque volta para a escolha. */
+function SistemaAtual({ sistema }: { sistema: Sistema }) {
+  const nome = useNomeDoSistema(sistema)
+  return (
+    <LinkSimples to="/" className={estilo.sistema} aria-label={`${nome}: trocar de sistema`} title="Trocar de sistema">
+      {nome}
+    </LinkSimples>
+  )
+}
+
+/** Dentro de um sistema: o menu é dele. No celular o menu vai para o pé da tela. */
+export function Moldura({ sistema }: { sistema: Sistema }) {
   const classe = ({ isActive }: { isActive: boolean }) => (isActive ? estilo.ativo : undefined)
-  const naParteDosPersonagens = /^\/($|personagens)/.test(useLocation().pathname)
+  const naParteDosPersonagens = /^\/($|personagens)/.test(semSistema(useLocation().pathname))
   return (
     <div className={estilo.moldura}>
       <header className={estilo.topo}>
-        <Link to="/" className={estilo.marca}>
-          FlyRPG
-        </Link>
+        <Marca />
+        <SistemaAtual sistema={sistema} />
         <nav aria-label="Principal" className={estilo.menu}>
           <NavLink to="/" end className={naParteDosPersonagens ? estilo.ativo : undefined}>
             <IconePersonagens className={estilo.icone} />
@@ -35,6 +75,7 @@ export function Moldura() {
             Dados
           </NavLink>
         </nav>
+        <BotaoDeModo />
         <MenuDaConta />
       </header>
       <main className={estilo.conteudo}>

@@ -1,5 +1,5 @@
-import { Link } from 'react-router'
 import type { Inicio } from '../api/tipos'
+import { Link } from '../sistemas/navegacao'
 import { quandoVai } from '../util/quando'
 import { TrilhaCurta } from './campanha/TrilhaCurta'
 import estilo from './ContinuarJogando.module.css'

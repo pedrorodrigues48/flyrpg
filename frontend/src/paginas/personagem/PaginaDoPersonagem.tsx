@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useParams } from 'react-router'
+import { Outlet, useParams } from 'react-router'
 import { caracteristicas as apiDasCaracteristicas, estado as apiDoEstado, magias as apiDeMagias, personagens } from '../../api/fly'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
 import { Bandeja } from '../../dados/Bandeja'
 import { useDestinoDaRolagem } from '../../dados/contexto'
 import { useBuscaDeReserva } from '../../mesa/contextoDaMesa'
-import { temaDoSistema, useTema } from '../../tema/tema'
+import { NavLink } from '../../sistemas/navegacao'
 import { useCarregar } from '../../util/usarDados'
 import type { DoPersonagem } from './contexto'
 import { vidaNaFicha } from './faixaDoPv'
@@ -38,8 +38,6 @@ export function PaginaDoPersonagem() {
   // Cair encerra a Fúria, e quem aplica o dano pode ser o mestre: quando o estado muda, a lista vem de novo
   const caracteristicas = useCarregar(() => apiDasCaracteristicas.ver(id), `caracteristicas-${id}-${estado.dados?.pv.caido ?? false}`)
   useBuscaDeReserva(estado.recarregar, SEGUNDOS_ENTRE_BUSCAS)
-  // A ficha usa o tema do sistema do personagem (D&D 5e: pergaminho e serifa)
-  useTema(temaDoSistema(ficha.dados?.personagem.sistema))
 
   if (!ficha.dados) return ficha.erro ? <Erro erro={ficha.erro} /> : <Carregando />
 

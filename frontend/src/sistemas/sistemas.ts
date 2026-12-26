@@ -18,6 +18,9 @@ export type PropsDoEmblema = {
 export type PropsDaCarta = { titulo: string; aoAbrir: () => void }
 export type VisualDoSistema = { Emblema: ComponentType<PropsDoEmblema>; Carta: ComponentType<PropsDaCarta> }
 
+/** Aparecem na escolha, mas ainda não abrem. */
+export const EM_CONSTRUCAO: Sistema[] = ['OP']
+
 export const VISUAIS: Partial<Record<Sistema, VisualDoSistema>> = {
   DND_5E: { Emblema: Brasao, Carta: CartaLacrada },
 }

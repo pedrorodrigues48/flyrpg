@@ -1,0 +1,17 @@
+.licenca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 500 0.9375rem / 1.35 var(--ds-fonte-dados);
+  text-align: left;
+}
+
+.licenca img {
+  flex: none;
+  width: 76px;
+  height: auto;
+}
+
+.licenca p + p {
+  margin-top: 4px;
+}

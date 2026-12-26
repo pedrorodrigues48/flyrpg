@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
 import { inicio, personagens, retrato as apiDoRetrato } from '../api/fly'
 import type { Inicio, Personagem, PersonagemImportado } from '../api/tipos'
 import { BarraDePv } from '../componentes/BarraDePv'
@@ -7,6 +6,7 @@ import { BotaoDeArquivo } from '../componentes/BotaoDeArquivo'
 import { Carregando } from '../componentes/Carregando'
 import { Emblema } from '../componentes/Emblema'
 import { Erro } from '../componentes/Erro'
+import { Link, useNavigate } from '../sistemas/navegacao'
 import { classesENivel } from '../util/formato'
 import { useAcao, useCarregar } from '../util/usarDados'
 import { useImagem } from '../util/usarImagem'
@@ -15,7 +15,7 @@ import estilo from './Personagens.module.css'
 
 export function Personagens() {
   const lista = useCarregar(personagens.listar, 'personagens')
-  const resumo = useCarregar(inicio.ver, 'inicio')
+  const resumo = useCarregar(() => inicio.ver('DND_5E'), 'inicio')
   const importacao = useAcao()
   const navegar = useNavigate()
   const [importado, setImportado] = useState<PersonagemImportado | null>(null)

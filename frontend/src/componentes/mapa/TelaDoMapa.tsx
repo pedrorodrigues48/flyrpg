@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
+import { BotaoDeModo } from '../BotaoDeModo'
 import mundos from './mundos.svg?raw'
 import estilo from './TelaDoMapa.module.css'
 
 /**
  * A tela de fora do portal: o mapa ocupa a janela inteira e um pergaminho fica por cima dele.
- * Serve para entrar, criar conta, abrir um convite e esperar a sessão carregar.
+ * Serve para entrar, criar conta e abrir um convite de D&D.
  */
 export function TelaDoMapa({ children, logoEhTitulo = false }: { children: ReactNode; logoEhTitulo?: boolean }) {
   const Logo = logoEhTitulo ? 'h1' : 'p'
@@ -17,6 +18,7 @@ export function TelaDoMapa({ children, logoEhTitulo = false }: { children: React
         <Logo className={estilo.logo}>FlyRPG</Logo>
         <p className={estilo.frase}>Fichas, campanhas e mesa de RPG.</p>
       </header>
+      <BotaoDeModo className={estilo.modo} />
       <main className={estilo.lugar}>{children}</main>
     </div>
   )

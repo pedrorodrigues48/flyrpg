@@ -17,6 +17,8 @@ test('criar conta, trocar a senha e derrubar o outro aparelho', async ({ page, b
   await celular.getByLabel('Senha').fill(SENHA)
   await celular.getByRole('button', { name: 'Entrar' }).click()
   await expect(celular.getByRole('button', { name: 'Lia' })).toBeVisible()
+  await celular.getByRole('link', { name: 'Entrar em D&D 5e' }).click()
+  await expect(celular.getByRole('heading', { name: 'Seus personagens' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Lia' }).click()
   await page.getByRole('link', { name: 'Minha conta' }).click()
@@ -28,6 +30,8 @@ test('criar conta, trocar a senha e derrubar o outro aparelho', async ({ page, b
   await celular.getByRole('link', { name: 'Campanhas' }).click()
   await expect(celular.getByText(/Sua sessão expirou/)).toBeVisible()
   await outroAparelho.close()
+  await page.getByRole('link', { name: 'FlyRPG' }).click()
+  await page.getByRole('link', { name: 'Entrar em D&D 5e' }).click()
   await page.getByRole('link', { name: 'Campanhas' }).click()
   await expect(page.getByRole('heading', { name: 'Campanhas', exact: true })).toBeVisible()
 })

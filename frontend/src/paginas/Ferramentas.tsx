@@ -2,14 +2,12 @@ import { useState } from 'react'
 import { ferramentas } from '../api/fly'
 import { Carregando } from '../componentes/Carregando'
 import { Erro } from '../componentes/Erro'
-import { useTema, temaDoSistema } from '../tema/tema'
 import { useAcao, useCarregar } from '../util/usarDados'
 import { MinhasTabelas } from './MinhasTabelas'
 import estilo from './Ferramentas.module.css'
 
 /** Ferramentas rápidas do mestre: geradores para improvisar e tabelas para consultar na mesa. */
 export function Ferramentas() {
-  useTema(temaDoSistema('DND_5E'))
   const geradores = useCarregar(ferramentas.geradores, 'geradores')
   const tabelas = useCarregar(ferramentas.tabelas, 'tabelas')
   const acao = useAcao()

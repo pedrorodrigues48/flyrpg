@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { Link } from 'react-router'
 import { campanhas } from '../../api/fly'
 import type { LinhaDoEscudo } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { NOME_DO_TIPO } from '../../componentes/conteudo/tipos'
 import { Erro } from '../../componentes/Erro'
+import { Link } from '../../sistemas/navegacao'
 import { useCarregar } from '../../util/usarDados'
 import estilo from './EscudoDoMestre.module.css'
 

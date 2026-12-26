@@ -35,6 +35,24 @@ export function IconeD20(props: PropsDeIcone) {
   )
 }
 
+/** De dia, o toque leva para a noite. */
+export function IconeLua(props: PropsDeIcone) {
+  return (
+    <Svg {...props}>
+      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+    </Svg>
+  )
+}
+
+export function IconeSol(props: PropsDeIcone) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" />
+    </Svg>
+  )
+}
+
 /** Um capuz: quem se interpreta, em qualquer mundo. */
 export function IconePersonagens(props: PropsDeIcone) {
   return (

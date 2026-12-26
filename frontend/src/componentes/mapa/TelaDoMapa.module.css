@@ -56,6 +56,17 @@
   border: 1.5px solid var(--ds-mapa-traco);
 }
 
+/* O sol e a lua, no canto do mar */
+.modo {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  right: 24px;
+  border: 1.5px solid var(--ds-mapa-traco);
+  background: var(--ds-mapa-claro);
+  color: var(--ds-mapa-traco);
+}
+
 /* O logo e a frase ficam sobre a terra, que é clara de dia e de noite. */
 .cabecalho {
   position: absolute;
@@ -141,6 +152,11 @@
 
   .moldura {
     display: none;
+  }
+
+  .modo {
+    top: 12px;
+    right: 12px;
   }
 
   .cabecalho {

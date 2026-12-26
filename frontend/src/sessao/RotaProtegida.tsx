@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { AbrindoOPortal } from '../componentes/mapa/AbrindoOPortal'
+import { AbrindoOPortal } from '../componentes/TelaSimples'
 import { useSessao } from './contexto'
 
 /** Só deixa passar quem entrou; os outros vão para a tela de entrar. */

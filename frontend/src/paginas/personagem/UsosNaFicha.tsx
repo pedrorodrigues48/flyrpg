@@ -1,6 +1,6 @@
-import { Link } from 'react-router'
 import { caracteristicas as api } from '../../api/fly'
 import { Erro } from '../../componentes/Erro'
+import { Link } from '../../sistemas/navegacao'
 import { Contador } from './Contador'
 import { useDoPersonagem } from './contexto'
 import estilo from './Caracteristicas.module.css'

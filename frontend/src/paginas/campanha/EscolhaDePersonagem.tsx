@@ -1,7 +1,7 @@
-import { Link } from 'react-router'
 import { personagens } from '../../api/fly'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
+import { Link } from '../../sistemas/navegacao'
 import { classesENivel } from '../../util/formato'
 import { useCarregar } from '../../util/usarDados'
 

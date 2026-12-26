@@ -20,7 +20,7 @@ export class TelaQuebrada extends Component<{ children: ReactNode }, { quebrou: 
             Abrir de novo
           </button>
           <a className="ds-botao ds-botao--contorno" href="/">
-            Ir para os personagens
+            Ir para o começo
           </a>
         </p>
       </main>

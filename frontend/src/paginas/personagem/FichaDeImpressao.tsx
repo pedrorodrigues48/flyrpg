@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import {
   ataques as apiDosAtaques, caracteristicas as apiDasCaracteristicas, estado as apiDoEstado, inventario as apiDoInventario,
   magias as apiDeMagias, personagens, saberes as apiDosSaberes,
@@ -7,9 +7,10 @@ import {
 import type { Bonus, Magias, Pericia } from '../../api/tipos'
 import { resistenciasEscritas } from '../../componentes/conteudo/efeitos'
 import { TextoRico } from '../../componentes/TextoRico'
+import { BotaoDeModo } from '../../componentes/BotaoDeModo'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
-import { temaDoSistema, useTema } from '../../tema/tema'
+import { Link } from '../../sistemas/navegacao'
 import { ATRIBUTOS, classesENivel, danoEscrito, infoDoAtributo, metros, MOEDAS, PERICIAS, sinal } from '../../util/formato'
 import { useCarregar } from '../../util/usarDados'
 import estilo from './FichaDeImpressao.module.css'
@@ -38,7 +39,6 @@ export function FichaDeImpressao() {
   const dados = useCarregar(() => carregar(id), `impressao-${id}`)
   const [comTextos, setComTextos] = useState(false)
   const nome = dados.dados?.personagem.nome
-  useTema(temaDoSistema(dados.dados?.personagem.sistema))
 
   // O navegador usa o título da página como nome do arquivo
   useEffect(() => {
@@ -60,6 +60,7 @@ export function FichaDeImpressao() {
     <div className={estilo.tela}>
       <div className={estilo.barra}>
         <Link to={`/personagens/${id}`}>Voltar à ficha</Link>
+        <BotaoDeModo />
         <label className={estilo.opcao}>
           <input type="checkbox" checked={comTextos} onChange={(e) => setComTextos(e.target.checked)} />
           Com os textos das características e das magias

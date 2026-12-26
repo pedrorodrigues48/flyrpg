@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
 import { personagens } from '../../api/fly'
 import { Erro } from '../../componentes/Erro'
+import { Link, useNavigate } from '../../sistemas/navegacao'
 import { baixarJson } from '../../util/arquivo'
 import { useAcao } from '../../util/usarDados'
 import estilo from './Ficha.module.css'

@@ -1,6 +1,6 @@
-import { Link } from 'react-router'
 import { campanhas } from '../../api/fly'
 import { Erro } from '../../componentes/Erro'
+import { Link } from '../../sistemas/navegacao'
 import { useAcao } from '../../util/usarDados'
 import { AgendaDaMesa } from './AgendaDaMesa'
 import estilo from './Campanha.module.css'

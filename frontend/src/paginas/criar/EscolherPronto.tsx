@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
 import { personagens } from '../../api/fly'
 import type { PersonagemPronto } from '../../api/tipos'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
+import { Link, useNavigate } from '../../sistemas/navegacao'
 import { useAcao, useCarregar } from '../../util/usarDados'
 import estilo from '../Personagens.module.css'
 

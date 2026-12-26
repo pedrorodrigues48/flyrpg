@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Campanha } from '../../api/tipos'
 import { ProvedorDaBandeja } from '../../dados/ProvedorDaBandeja'
 import { apiFalsa, quando } from '../../testes/apiFalsa'
+import { useTemaDoEndereco } from '../../tema/tema'
 import { Campanhas } from './Campanhas'
 import { Grupo } from './Grupo'
 import { Mesa } from './Mesa'
@@ -22,13 +23,19 @@ const MINA: Campanha = {
   membros: [{ id: 1, nome: 'Ana', papel: 'MESTRE', souEu: true, personagem: null }],
 }
 
+function TemaDoEndereco() {
+  useTemaDoEndereco()
+  return null
+}
+
 function abrir(rota: string) {
   render(
     <ProvedorDaBandeja>
     <MemoryRouter initialEntries={[rota]}>
+      <TemaDoEndereco />
       <Routes>
-        <Route path="/campanhas" element={<Campanhas />} />
-        <Route path="/campanhas/:id" element={<PaginaDaCampanha />}>
+        <Route path="/dnd5e/campanhas" element={<Campanhas />} />
+        <Route path="/:sistema/campanhas/:id" element={<PaginaDaCampanha />}>
           <Route index element={<Mesa />} />
           <Route path="grupo" element={<Grupo />} />
           <Route path="preparar" element={<Preparar />} />
@@ -47,9 +54,25 @@ const MAPA_VAZIO = { largura: 20, altura: 15, metrosPorCasa: 1.5, fichas: [], fo
 describe('campanhas', () => {
   it('sem campanha nenhuma, a tela diz o que fazer', async () => {
     apiFalsa(quando('GET', '/campanhas', { corpo: [] }))
-    abrir('/campanhas')
+    abrir('/dnd5e/campanhas')
 
     expect(await screen.findByText(/ainda não está em nenhuma campanha/)).toBeInTheDocument()
+  })
+
+  it('a lista só tem as do sistema em que a pessoa está', async () => {
+    const mesa = { meuPapel: 'JOGADOR', mestre: 'Ana', jogadores: 2 }
+    apiFalsa(quando('GET', '/campanhas', { corpo: [{ ...mesa, id: 3, nome: 'A Mina', sistema: 'DND_5E' }, { ...mesa, id: 4, nome: 'O Porão', sistema: 'OP' }] }))
+    abrir('/dnd5e/campanhas')
+    expect(await screen.findByRole('link', { name: /A Mina/ })).toHaveAttribute('href', '/dnd5e/campanhas/3')
+    expect(screen.queryByText('O Porão')).not.toBeInTheDocument()
+  })
+
+  it('com o endereço de outro sistema, a campanha abre no dela', async () => {
+    apiFalsa(quando('GET', '/campanhas/3', { corpo: MINA }))
+    abrir('/op/campanhas/3/preparar')
+    expect(await screen.findByRole('heading', { name: 'A Mina Perdida' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Grupo' })).toHaveAttribute('href', '/dnd5e/campanhas/3/grupo')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dnd5e')
   })
 
   it('criar leva para a campanha nova, no tema do sistema', async () => {
@@ -58,7 +81,7 @@ describe('campanhas', () => {
       quando('GET', '/campanhas/3', { corpo: MINA }),
       quando('GET', '/campanhas', { corpo: [] }),
     )
-    abrir('/campanhas')
+    abrir('/dnd5e/campanhas')
 
     await userEvent.type(screen.getByLabelText('Nome da campanha'), 'A Mina Perdida')
     await userEvent.click(screen.getByRole('button', { name: 'Criar e ser o mestre' }))
@@ -85,6 +108,7 @@ describe('campanhas', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Entrar na campanha' }))
 
     expect(await screen.findByRole('heading', { name: 'Quem está na mesa' })).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dnd5e')
     expect(chamadas.find((c) => c.metodo === 'POST')?.corpo).toEqual({ personagemId: 7 })
     expect(screen.queryByRole('link', { name: 'Preparar' })).not.toBeInTheDocument()
   })
@@ -121,7 +145,7 @@ describe('campanhas', () => {
         },
       }),
     )
-    abrir('/campanhas/3/grupo')
+    abrir('/dnd5e/campanhas/3/grupo')
 
     const deThorin = await screen.findByRole('listitem', { name: 'Thorin' })
     expect(deThorin).toHaveTextContent('5 / 14')
@@ -139,9 +163,9 @@ describe('campanhas', () => {
       quando('GET', '/campanhas/3', { corpo: MINA }),
       quando('GET', '/campanhas/3/conteudos', { corpo: [pedido, pedido, { situacao: 'APROVADO', mudancas: [] }, editado] }),
     )
-    abrir('/campanhas/3/preparar')
+    abrir('/dnd5e/campanhas/3/preparar')
 
-    expect(await screen.findByRole('link', { name: 'Conteúdo (2 pedidos, 1 editado)' })).toHaveAttribute('href', '/campanhas/3/conteudo')
+    expect(await screen.findByRole('link', { name: 'Conteúdo (2 pedidos, 1 editado)' })).toHaveAttribute('href', '/dnd5e/campanhas/3/conteudo')
   })
 
   it('o mestre rola em segredo na mesa', async () => {
@@ -166,7 +190,7 @@ describe('campanhas', () => {
         },
       }),
     )
-    abrir('/campanhas/3')
+    abrir('/dnd5e/campanhas/3')
 
     await userEvent.click(await screen.findByRole('checkbox', { name: /Rolagem secreta/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Rolar na mesa' }))

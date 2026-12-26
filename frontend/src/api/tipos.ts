@@ -209,7 +209,9 @@ export type PedidoDeConteudo = { nome: string; fonte: string; dados: Record<stri
 // Personagem
 export type Referencia = { codigo: string; nome: string }
 /** O sistema de RPG: decide as regras e o tema visual da tela. */
-export type Sistema = 'DND_5E'
+export type Sistema = 'DND_5E' | 'OP'
+/** Um sistema na tela de escolha, com o que a pessoa já tem nele. */
+export type SistemaNaEscolha = { sistema: Sistema; nome: string; personagens: number; campanhas: number }
 export type Personagem = {
   id: number
   sistema: Sistema

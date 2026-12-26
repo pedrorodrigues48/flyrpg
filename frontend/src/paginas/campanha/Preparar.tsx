@@ -1,7 +1,7 @@
-import { Navigate } from 'react-router'
 import { campanhas } from '../../api/fly'
 import type { Sistema } from '../../api/tipos'
 import { useAoVivo } from '../../mesa/contextoDaMesa'
+import { Navigate } from '../../sistemas/navegacao'
 import { useCarregar } from '../../util/usarDados'
 import { avisosDoConteudo } from './avisosDoConteudo'
 import { useCampanha } from './contextoDaCampanha'

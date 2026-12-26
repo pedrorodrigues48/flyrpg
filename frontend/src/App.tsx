@@ -1,5 +1,5 @@
-import { Navigate, Outlet, Route, Routes } from 'react-router'
-import { Moldura } from './componentes/Moldura'
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import { Moldura, MolduraNeutra } from './componentes/Moldura'
 import { ProvedorDaBandeja } from './dados/ProvedorDaBandeja'
 import { Ajustes } from './paginas/campanha/Ajustes'
 import { Campanhas } from './paginas/campanha/Campanhas'
@@ -17,6 +17,7 @@ import { Tesouros } from './paginas/campanha/Tesouros'
 import { FichaEmLeitura } from './paginas/campanha/FichaEmLeitura'
 import { PaginaDoConvite } from './paginas/campanha/PaginaDoConvite'
 import { PaginaDaCampanha } from './paginas/campanha/PaginaDaCampanha'
+import { EscolhaDoSistema } from './paginas/EscolhaDoSistema'
 import { Ferramentas } from './paginas/Ferramentas'
 import { MinhaConta } from './paginas/MinhaConta'
 import { PaginaDeDados } from './paginas/PaginaDeDados'
@@ -33,15 +34,24 @@ import { Magias } from './paginas/personagem/Magias'
 import { FichaDeImpressao } from './paginas/personagem/FichaDeImpressao'
 import { PaginaDoPersonagem } from './paginas/personagem/PaginaDoPersonagem'
 import { RotaProtegida } from './sessao/RotaProtegida'
+import { ENDERECO } from './sistemas/endereco'
+import { useTemaDoEndereco } from './tema/tema'
+
+/** Os endereços de antes de o portal ter mais de um sistema: eram todos do D&D. Uma campanha de outro sistema se acerta sozinha. */
+function LinkAntigo() {
+  const { pathname, search } = useLocation()
+  return <Navigate to={ENDERECO.DND_5E + pathname + search} replace />
+}
 
 export function App() {
+  useTemaDoEndereco()
   return (
     <Routes>
       <Route path="/entrar" element={<Acesso modo="entrar" />} />
       <Route path="/cadastrar" element={<Acesso modo="cadastrar" />} />
       <Route element={<RotaProtegida />}>
         <Route path="/convite/:codigo" element={<PaginaDoConvite />} />
-        <Route path="/personagens/:id/imprimir" element={<FichaDeImpressao />} />
+        <Route path="/dnd5e/personagens/:id/imprimir" element={<FichaDeImpressao />} />
         <Route
           element={
             <ProvedorDaBandeja>
@@ -49,10 +59,13 @@ export function App() {
             </ProvedorDaBandeja>
           }
         >
-          <Route element={<Moldura />}>
+          <Route element={<MolduraNeutra />}>
+            <Route index element={<EscolhaDoSistema />} />
+            <Route path="conta" element={<MinhaConta />} />
+          </Route>
+          <Route path="dnd5e" element={<Moldura sistema="DND_5E" />}>
             <Route index element={<Personagens />} />
             <Route path="ferramentas" element={<Ferramentas />} />
-            <Route path="conta" element={<MinhaConta />} />
             <Route path="dados" element={<PaginaDeDados />} />
             <Route path="campanhas" element={<Campanhas />} />
             <Route path="campanhas/:id" element={<PaginaDaCampanha />}>
@@ -70,6 +83,7 @@ export function App() {
               <Route path="lojas" element={<Lojas />} />
               <Route path="membros/:membroId" element={<FichaEmLeitura />} />
             </Route>
+            <Route path="personagens" element={<Navigate to=".." replace />} />
             <Route path="personagens/novo" element={<CriarPersonagem />} />
             <Route path="personagens/prontos" element={<EscolherPronto />} />
             <Route path="personagens/:id" element={<PaginaDoPersonagem />}>
@@ -81,6 +95,9 @@ export function App() {
               <Route path="diario" element={<Diario />} />
             </Route>
           </Route>
+          {['personagens', 'campanhas', 'ferramentas', 'dados'].map((parte) => (
+            <Route key={parte} path={`${parte}/*`} element={<LinkAntigo />} />
+          ))}
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,9 +4,9 @@
 const NOME = 'flyrpg-ficha'
 const GUARDADO_EM = 'x-guardado-em'
 
-/** Só o que a ficha precisa para ser lida. Campanha, chat e segredos do mestre nunca ficam no aparelho. */
+/** Só a escolha do sistema e o que a ficha precisa para ser lida. Campanha, chat e segredos do mestre nunca ficam no aparelho. */
 const DA_FICHA =
-  /^\/api\/(contas\/eu|compendio\/condicoes|personagens|personagens\/\d+\/(ficha|estado|magias|caracteristicas|saberes|nivel|ataques|inventario|diario|retrato))(\?.*)?$/
+  /^\/api\/(contas\/eu|compendio\/condicoes|inicio\/sistemas|personagens|personagens\/\d+\/(ficha|estado|magias|caracteristicas|saberes|nivel|ataques|inventario|diario|retrato))(\?.*)?$/
 
 const temOndeGuardar = () => 'caches' in globalThis
 
