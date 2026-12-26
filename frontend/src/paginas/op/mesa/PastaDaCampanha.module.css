@@ -1,0 +1,126 @@
+/* A campanha do OP é uma pasta parda: as partes são as abas dela, e a tela aberta fica dentro. */
+:global([data-theme='op']) .pasta {
+  gap: 0;
+}
+
+:global([data-theme='op']) .pasta > header {
+  align-items: flex-end;
+  row-gap: var(--ds-3);
+}
+
+:global([data-theme='op']) .pasta > header h1 {
+  padding-bottom: 8px;
+}
+
+:global([data-theme='op']) .pasta > header > :last-child {
+  align-self: center;
+}
+
+:global([data-theme='op']) .pasta > header nav {
+  align-items: flex-end;
+  gap: 5px;
+  padding-inline: 2px;
+}
+
+:global([data-theme='op']) .pasta > header nav a {
+  min-height: 40px;
+  padding: 9px 18px 7px;
+  border: 1px solid var(--op-pasta-borda);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: var(--op-pasta-aba);
+  color: var(--op-pasta-texto);
+  font: 400 1.0625rem / 1.2 var(--ds-fonte-titulo);
+}
+
+:global([data-theme='op']) .pasta > header nav a:hover {
+  background: var(--op-pasta);
+}
+
+:global([data-theme='op']) .pasta > header nav a[data-aberta] {
+  min-height: 44px;
+  background: var(--op-pasta);
+}
+
+/* Escrito direto na pasta, e não numa folha */
+:global([data-theme='op']) .pasta > :last-child {
+  --ds-sup-fundo: var(--op-pasta);
+  --ds-sup-texto: var(--op-pasta-texto);
+  --ds-sup-fraco: var(--op-pasta-texto);
+  --ds-sup-borda: var(--op-pasta-borda);
+  --ds-sup-contorno: var(--op-pasta-texto);
+  --ds-sup-campo: var(--ds-folha-campo);
+  --ds-sup-realce: var(--op-pasta-aba);
+  --ds-sup-acento: var(--op-pasta-texto);
+  --ds-sup-acento-forte: var(--op-pasta-texto);
+  --ds-sup-acento-fundo: var(--op-pasta-aba);
+  --ds-sup-botao: var(--ds-acento);
+  --ds-sup-botao-forte: var(--ds-acento-forte);
+  --ds-sup-sobre-botao: var(--ds-sobre-acento);
+  --ds-sup-perigo: var(--op-pasta-perigo);
+  --ds-sup-perigo-fundo: var(--ds-folha-perigo-fundo);
+  --ds-sup-ouro: var(--op-pasta-texto);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-5);
+  min-width: 0;
+  min-height: 0;
+  padding: 20px;
+  border: 1px solid var(--op-pasta-borda);
+  background: var(--op-pasta);
+  box-shadow: var(--ds-sombra);
+  color: var(--op-pasta-texto);
+}
+
+@media (min-width: 1100px) {
+  :global([data-theme='op']) .pasta[data-tela='mesa'] {
+    gap: 0;
+  }
+
+  :global([data-theme='op']) .pasta[data-tela='mesa'] > :last-child {
+    grid-template-rows: minmax(0, 1fr);
+    padding: 14px;
+  }
+}
+
+@media (max-width: 1099px) {
+  /* As abas ficam sempre coladas na pasta, com o resto do topo em cima delas */
+  :global([data-theme='op']) .pasta > header > :last-child {
+    margin-left: 0;
+  }
+
+  :global([data-theme='op']) .pasta > header nav {
+    order: 1;
+    width: 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  :global([data-theme='op']) .pasta > :last-child {
+    gap: var(--ds-4);
+    margin-inline: -12px;
+    padding: 12px;
+  }
+
+  :global([data-theme='op']) .pasta > header h1 {
+    padding-bottom: 0;
+    /* O acento da linha escondida não pode aparecer embaixo das outras */
+    line-height: 1.3;
+  }
+
+  :global([data-theme='op']) .pasta > header nav {
+    gap: 3px;
+    padding-inline: 0;
+  }
+
+  :global([data-theme='op']) .pasta > header nav a {
+    min-height: 44px;
+    padding: 6px 7px 4px;
+    font-size: min(1rem, 4.2vw);
+  }
+
+  :global([data-theme='op']) .pasta > header nav a[data-aberta] {
+    min-height: 48px;
+  }
+}

@@ -1,6 +1,7 @@
 import { sessoes } from '../../api/fly'
 import { plural } from '../../util/formato'
 import { useCarregar } from '../../util/usarDados'
+import quadro from '../../sistemas/op/QuadroDePistas.module.css'
 import { curva, montarTrilha, type Ponto } from './ordemDaTrilha'
 import estilo from './TrilhaCurta.module.css'
 import caminho from './Trilha.module.css'
@@ -21,7 +22,7 @@ export function TrilhaCurta({ campanhaId }: { campanhaId: number }) {
   const trechos = [comeco, ...pontos, FIM]
   return (
     <svg
-      className={`${caminho.caminho} ${estilo.curta}`}
+      className={`${caminho.caminho} ${estilo.curta} ${quadro.alvo}`}
       viewBox="0 0 304 66"
       role="img"
       aria-label={`${plural(jogadas, 'sessão jogada', 'sessões jogadas')}${temProxima ? ' e a próxima marcada' : ''}`}

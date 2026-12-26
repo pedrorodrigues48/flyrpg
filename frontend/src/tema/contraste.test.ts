@@ -66,6 +66,8 @@ const REGRAS = [
 // Só do OP: a pasta, a etiqueta do NEX e as barras de Sanidade e Esforço
 const REGRAS_DO_OP = [
   ...pares(['pasta-texto'], ['pasta', 'pasta-aba'], 4.5),
+  ...pares(['pasta-perigo'], ['pasta'], 4.5),
+  ...pares(['acento', 'barbante'], ['pasta'], 3),
   ...pares(['sobre-etiqueta'], ['etiqueta'], 4.5),
   ...pares(['sanidade', 'esforco'], FOLHAS, 4.5),
 ]

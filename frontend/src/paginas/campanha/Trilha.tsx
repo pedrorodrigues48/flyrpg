@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { quandoVai } from '../../util/quando'
+import quadro from '../../sistemas/op/QuadroDePistas.module.css'
 import { curva, ondeFica, type Medidas, type Parada } from './ordemDaTrilha'
 import estilo from './Trilha.module.css'
 
 const LINHAS_DE_COMECO = 3
-const ALTURA = 112
+const ALTURA = 128
 const TOPO = 34
 /** Espaço dos lados para a volta do caminho passar por fora dos nomes. */
 const MARGEM = 14
@@ -39,7 +40,7 @@ export function Trilha({ paradas, escolhida, aoEscolher }: Props) {
   const paraOLado = Math.floor((visiveis.length - 1) / colunas) % 2 ? -1 : 1
 
   return (
-    <div className={estilo.trilha}>
+    <div className={`${estilo.trilha} ${quadro.quadro}`}>
       {corte > 0 && (
         <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" onClick={() => setInteira(true)}>
           Mostrar as {corte} mais antigas
@@ -88,7 +89,7 @@ const adiante = (p: Parada) => p.situacao === 'marcada' || p.situacao === 'semDa
 /** Antes da primeira sessão: só o rumo, sem nenhum ponto. */
 export function TrilhaVazia() {
   return (
-    <svg className={`${estilo.caminho} ${estilo.vazia}`} viewBox="0 0 304 66" aria-hidden="true">
+    <svg className={`${estilo.caminho} ${estilo.vazia} ${quadro.alvo}`} viewBox="0 0 304 66" aria-hidden="true">
       <path d={curva({ x: 4, y: 44 }, { x: 140, y: 26 }, 0)} data-adiante />
       <path d={curva({ x: 140, y: 26 }, { x: 266, y: 34 }, 0)} data-adiante />
       <path className={estilo.alvo} d="M254 21c8 7 17 15 26 26m0-28c-9 9-18 18-26 28" />

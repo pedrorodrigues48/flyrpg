@@ -123,3 +123,8 @@
     padding: 0 9px;
   }
 }
+
+/* Só o OP tem a pasta; nos outros, a tela da aba fica direto na página */
+.conteudo {
+  display: contents;
+}
