@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Outlet, useParams } from 'react-router'
 import { caracteristicas as apiDasCaracteristicas, estado as apiDoEstado, magias as apiDeMagias, personagens } from '../../api/fly'
 import { Carregando } from '../../componentes/Carregando'
-import { Erro } from '../../componentes/Erro'
+import { OuDeOutroSistema } from '../../sistemas/OuDeOutroSistema'
 import { Bandeja } from '../../dados/Bandeja'
 import { useDestinoDaRolagem } from '../../dados/contexto'
 import { useBuscaDeReserva } from '../../mesa/contextoDaMesa'
@@ -39,7 +39,7 @@ export function PaginaDoPersonagem() {
   const caracteristicas = useCarregar(() => apiDasCaracteristicas.ver(id), `caracteristicas-${id}-${estado.dados?.pv.caido ?? false}`)
   useBuscaDeReserva(estado.recarregar, SEGUNDOS_ENTRE_BUSCAS)
 
-  if (!ficha.dados) return ficha.erro ? <Erro erro={ficha.erro} /> : <Carregando />
+  if (!ficha.dados) return ficha.erro ? <OuDeOutroSistema id={id} erro={ficha.erro} /> : <Carregando />
 
   const contexto: DoPersonagem = {
     id,

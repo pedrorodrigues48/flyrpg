@@ -51,6 +51,12 @@ describe('ficha em PDF', () => {
     api()
     const imprimir = vi.fn()
     vi.stubGlobal('print', imprimir)
+    // O título vira o nome do arquivo: tem de estar certo no mesmo instante em que a ficha aparece
+    let tituloAoAparecer: string | undefined
+    const olheiro = new MutationObserver(() => {
+      if (screen.queryByRole('heading', { name: 'Bento' })) tituloAoAparecer ??= document.title
+    })
+    olheiro.observe(document.body, { childList: true, subtree: true })
     render(
       <MemoryRouter initialEntries={['/personagens/7/imprimir']}>
         <Routes>
@@ -63,7 +69,8 @@ describe('ficha em PDF', () => {
     expect(screen.getByRole('row', { name: /Espada longa \+5 1d8\+3/ })).toBeInTheDocument()
     expect(screen.getByText(/15 PO/)).toBeInTheDocument()
     expect(screen.queryByText('Magias')).not.toBeInTheDocument()
-    expect(document.title).toBe('Bento - ficha')
+    olheiro.disconnect()
+    expect(tituloAoAparecer).toBe('Bento - ficha')
 
     expect(screen.queryByText('Você recupera o ar no meio da luta.')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('checkbox', { name: /textos/ }))

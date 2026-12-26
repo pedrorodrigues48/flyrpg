@@ -11,7 +11,8 @@ export type Bandeja = {
   ultima: Rolagem | null
   ocupado: boolean
   erro: ErroDaApi | null
-  rolar: (expressao: string, descricao?: string, secreta?: boolean) => Promise<void>
+  /** @param modo só quando a tela já sabe qual é: no OP, a ficha diz se fica o maior ou o menor */
+  rolar: (expressao: string, descricao?: string, secreta?: boolean, modo?: Modo) => Promise<void>
   /** A tela aberta diz de onde são as rolagens (ficha ou campanha); null ao sair dela. */
   definirDestino: (destino: DestinoDaRolagem | null) => void
   /** Põe na bandeja uma rolagem que o servidor fez sozinho (teste contra a morte, concentração). */

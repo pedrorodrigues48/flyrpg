@@ -60,15 +60,15 @@ function abrirCom(ficha: MagiasDoPersonagem, ...rotas: Parameters<typeof apiFals
     return <Outlet context={{ id: 5, magias: { dados }, trocarMagias, verMagiasDe, recarregarCaracteristicas: () => {} }} />
   }
   render(
-    <ProvedorDaBandeja>
-      <MemoryRouter>
+    <MemoryRouter>
+      <ProvedorDaBandeja>
         <Routes>
           <Route element={<Pagina />}>
             <Route path="/" element={<Magias />} />
           </Route>
         </Routes>
-      </MemoryRouter>
-    </ProvedorDaBandeja>,
+      </ProvedorDaBandeja>
+    </MemoryRouter>,
   )
   return chamadas
 }

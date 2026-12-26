@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Estado } from '../../api/tipos'
@@ -34,11 +35,13 @@ function Tela({ inicial }: { inicial: Estado }) {
 
 function abrir(inicial = ESTADO) {
   render(
-    <ProvedorDaBandeja>
-      <ProvedorDoSalvamento>
-        <Tela inicial={inicial} />
-      </ProvedorDoSalvamento>
-    </ProvedorDaBandeja>,
+    <MemoryRouter>
+      <ProvedorDaBandeja>
+        <ProvedorDoSalvamento>
+          <Tela inicial={inicial} />
+        </ProvedorDoSalvamento>
+      </ProvedorDaBandeja>
+    </MemoryRouter>,
   )
 }
 

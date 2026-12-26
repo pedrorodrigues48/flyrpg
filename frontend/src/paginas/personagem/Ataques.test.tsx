@@ -36,15 +36,15 @@ function abrir(lista = LISTA) {
     quando('POST', '/personagens/5/inventario/itens', { corpo: {} }),
   )
   render(
-    <ProvedorDaBandeja>
-      <MemoryRouter>
+    <MemoryRouter>
+      <ProvedorDaBandeja>
         <Routes>
           <Route element={<Outlet context={{ id: 5, estado: undefined, caracteristicas: {}, recarregarMagias: () => {} }} />}>
             <Route path="/" element={<Ataques />} />
           </Route>
         </Routes>
-      </MemoryRouter>
-    </ProvedorDaBandeja>,
+      </ProvedorDaBandeja>
+    </MemoryRouter>,
   )
   return chamadas
 }

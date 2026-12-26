@@ -1,19 +1,14 @@
-import { useRef, useState } from 'react'
-import { personagens } from '../../api/fly'
 import type { Bonus, Pericia } from '../../api/tipos'
-import { Erro } from '../../componentes/Erro'
 import { IconeD20 } from '../../componentes/icones/Icones'
 import { useBandeja } from '../../dados/contexto'
-import { useNavigate } from '../../sistemas/navegacao'
 import { ATRIBUTOS, PERICIAS, infoDoAtributo, sinal } from '../../util/formato'
-import { useAcao } from '../../util/usarDados'
+import { ApagarPersonagem } from './ApagarPersonagem'
 import { ArquivoDaFicha } from './ArquivoDaFicha'
 import { Ataques } from './Ataques'
 import { useDoPersonagem } from './contexto'
 import { Saberes } from './Saberes'
 import { UsosNaFicha } from './UsosNaFicha'
 import estilo from './Ficha.module.css'
-import secoes from './Secoes.module.css'
 
 /** As perícias em ordem alfabética, como na ficha de papel, cada uma com a sigla do seu atributo. */
 const PERICIAS_EM_ORDEM = (Object.keys(PERICIAS) as Pericia[]).sort((a, b) => PERICIAS[a].nome.localeCompare(PERICIAS[b].nome, 'pt'))
@@ -117,7 +112,7 @@ export function Ficha() {
       </div>
 
       <ArquivoDaFicha id={id} nome={personagem.nome} />
-      <ApagarPersonagem id={id} nome={personagem.nome} />
+      <ApagarPersonagem id={id} nome={personagem.nome} oQueSome="a ficha, o inventário, as magias e o diário" />
     </div>
   )
 }
@@ -151,55 +146,5 @@ function Linha({ nome, sigla, bonus, aoRolar }: { nome: string; sigla?: string; 
         <IconeD20 className="ds-bonus__dado" />
       </button>
     </li>
-  )
-}
-
-function ApagarPersonagem({ id, nome }: { id: number; nome: string }) {
-  const dialogo = useRef<HTMLDialogElement>(null)
-  const navegar = useNavigate()
-  const acao = useAcao()
-  const [confirmacao, setConfirmacao] = useState('')
-
-  async function apagar() {
-    const ok = await acao.executar(async () => {
-      await personagens.apagar(id)
-      return true
-    })
-    if (ok) navegar('/', { replace: true })
-  }
-
-  return (
-    <section className={estilo.rodape} aria-labelledby="titulo-apagar">
-      <h2 id="titulo-apagar" className="so-leitor">
-        Apagar
-      </h2>
-      <p className="ds-rotulo">Apagar tira a ficha, o inventário, as magias e o diário. Não dá para desfazer.</p>
-      <button type="button" className="ds-botao ds-botao--perigo ds-botao--pequeno" onClick={() => dialogo.current?.showModal()}>
-        Apagar {nome}
-      </button>
-      <dialog ref={dialogo} aria-labelledby="titulo-confirmar-apagar">
-        <form method="dialog" className={secoes.secao} onSubmit={(e) => e.preventDefault()}>
-          <h2 id="titulo-confirmar-apagar">Apagar {nome}?</h2>
-          <label className="ds-campo">
-            <span>Escreva o nome do personagem para confirmar</span>
-            <input value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} autoComplete="off" />
-          </label>
-          <Erro erro={acao.erro} />
-          <div className={secoes.acoes}>
-            <button type="button" className="ds-botao ds-botao--contorno" onClick={() => dialogo.current?.close()}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              className="ds-botao"
-              disabled={confirmacao.trim() !== nome || acao.ocupado}
-              onClick={() => void apagar()}
-            >
-              Apagar para sempre
-            </button>
-          </div>
-        </form>
-      </dialog>
-    </section>
   )
 }

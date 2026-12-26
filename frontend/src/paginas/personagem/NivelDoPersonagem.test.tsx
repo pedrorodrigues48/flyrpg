@@ -7,7 +7,7 @@ import { ATRIBUTOS } from '../../util/formato'
 import { NivelDoPersonagem } from './NivelDoPersonagem'
 
 const PERSONAGEM = {
-  id: 5, nome: 'Thorin', nivel: 3, classe: { codigo: 'guerreiro', nome: 'Guerreiro' }, nomeDasClasses: 'Guerreiro',
+  id: 5, nome: 'Thorin', sistema: 'DND_5E', nivel: 3, classe: { codigo: 'guerreiro', nome: 'Guerreiro' }, nomeDasClasses: 'Guerreiro',
   classes: [{ codigo: 'guerreiro', nome: 'Guerreiro', nivel: 3 }],
 } as Personagem
 const VALORES = Object.fromEntries(ATRIBUTOS.map((a) => [a.codigo, { valor: 14, modificador: 2, teste: 2 }])) as Ficha['atributos']

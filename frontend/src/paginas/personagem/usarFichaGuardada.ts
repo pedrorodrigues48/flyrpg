@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { MUDOU_ALGO } from '../../api/cliente'
 import { ataques, caracteristicas, diario, estado, inventario, magias, nivel, personagens, retrato, saberes } from '../../api/fly'
 
@@ -6,7 +6,7 @@ import { ataques, caracteristicas, diario, estado, inventario, magias, nivel, pe
 const ESPERA_MS = 3000
 
 /** Busca as partes da ficha que ainda não foram abertas. Só de buscar, o cliente da API guarda cada uma. */
-async function guardarTudo(id: number) {
+async function guardarODnd5e(id: number) {
   const listaDeMagias = magias.ver(id).then((primeira) => {
     const outras = primeira.classes.filter((c) => c.codigo !== primeira.classe)
     return Promise.all(outras.map((c) => magias.ver(id, c.codigo)))
@@ -18,14 +18,15 @@ async function guardarTudo(id: number) {
 }
 
 /** Mantém no aparelho uma cópia da ficha inteira, para abrir sem internet. */
-export function useFichaGuardada(id: number) {
+export function useFichaGuardada(id: number, guardarTudo: (id: number) => Promise<unknown> = guardarODnd5e) {
+  const guardar = useEffectEvent(() => void guardarTudo(id))
   useEffect(() => {
     // Só no app publicado: no modo de desenvolvimento as telas nem abrem sem internet
     if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return
     let espera: ReturnType<typeof setTimeout>
     function agendar() {
       clearTimeout(espera)
-      espera = setTimeout(() => void guardarTudo(id), ESPERA_MS)
+      espera = setTimeout(guardar, ESPERA_MS)
     }
     agendar()
     window.addEventListener(MUDOU_ALGO, agendar)

@@ -1,6 +1,6 @@
 // Nomes e formatos que as telas mostram. Só apresentação: as contas de verdade vêm da API.
 import type {
-  Atributo, Atributos, CategoriaDeItem, EstadoDeCarga, Moeda, Pericia, PropriedadeDeArma, TipoDeDano,
+  Atributo, Atributos, CategoriaDeItem, EstadoDeCarga, Modo, Moeda, Pericia, PropriedadeDeArma, TipoDeDano,
 } from '../api/tipos'
 
 export type InfoDeAtributo = { codigo: Atributo; chave: keyof Atributos; nome: string; sigla: string }
@@ -47,6 +47,14 @@ export function periciasDo(atributo: Atributo): Pericia[] {
 /** +2, +0, −1: o sinal sempre aparece, com o sinal de menos tipográfico. */
 export function sinal(valor: number): string {
   return valor < 0 ? `−${Math.abs(valor)}` : `+${valor}`
+}
+
+/** Como o d20 foi rolado; vazio no jeito normal. */
+export function nomeDoModo(modo: Modo): string {
+  const nomes: Record<Modo, string> = {
+    NORMAL: '', VANTAGEM: 'vantagem', DESVANTAGEM: 'desvantagem', FICA_O_MAIOR: 'fica o maior', FICA_O_MENOR: 'fica o menor',
+  }
+  return nomes[modo]
 }
 
 const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })

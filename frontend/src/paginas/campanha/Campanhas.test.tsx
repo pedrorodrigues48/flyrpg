@@ -30,8 +30,8 @@ function TemaDoEndereco() {
 
 function abrir(rota: string) {
   render(
-    <ProvedorDaBandeja>
     <MemoryRouter initialEntries={[rota]}>
+    <ProvedorDaBandeja>
       <TemaDoEndereco />
       <Routes>
         <Route path="/dnd5e/campanhas" element={<Campanhas />} />
@@ -42,8 +42,8 @@ function abrir(rota: string) {
         </Route>
         <Route path="/convite/:codigo" element={<PaginaDoConvite />} />
       </Routes>
-    </MemoryRouter>
-    </ProvedorDaBandeja>,
+    </ProvedorDaBandeja>
+    </MemoryRouter>,
   )
 }
 

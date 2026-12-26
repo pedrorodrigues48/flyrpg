@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { useParams } from 'react-router'
 import {
   ataques as apiDosAtaques, caracteristicas as apiDasCaracteristicas, estado as apiDoEstado, inventario as apiDoInventario,
@@ -9,7 +9,7 @@ import { resistenciasEscritas } from '../../componentes/conteudo/efeitos'
 import { TextoRico } from '../../componentes/TextoRico'
 import { BotaoDeModo } from '../../componentes/BotaoDeModo'
 import { Carregando } from '../../componentes/Carregando'
-import { Erro } from '../../componentes/Erro'
+import { OuDeOutroSistema } from '../../sistemas/OuDeOutroSistema'
 import { Link } from '../../sistemas/navegacao'
 import { ATRIBUTOS, classesENivel, danoEscrito, infoDoAtributo, metros, MOEDAS, PERICIAS, sinal } from '../../util/formato'
 import { useCarregar } from '../../util/usarDados'
@@ -41,7 +41,7 @@ export function FichaDeImpressao() {
   const nome = dados.dados?.personagem.nome
 
   // O navegador usa o título da página como nome do arquivo
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!nome) return
     const antes = document.title
     document.title = `${nome} - ficha`
@@ -50,7 +50,7 @@ export function FichaDeImpressao() {
     }
   }, [nome])
 
-  if (!dados.dados) return dados.erro ? <Erro erro={dados.erro} /> : <Carregando />
+  if (!dados.dados) return dados.erro ? <OuDeOutroSistema id={id} erro={dados.erro} /> : <Carregando />
   const { personagem, ficha, estado, ataques, inventario, caracteristicas, saberes, magias } = dados.dados
   const todas = [...caracteristicas.classes.flatMap((c) => c.caracteristicas), ...caracteristicas.talentos, ...caracteristicas.daOrigem]
   const subclasses = caracteristicas.classes.flatMap((c) => (c.subclasse ? [c.subclasse.nome] : []))

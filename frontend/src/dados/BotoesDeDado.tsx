@@ -1,4 +1,5 @@
 import { useAparencia } from '../tema/aparencia'
+import { useSistema } from '../sistemas/endereco'
 import { useAtalhos } from '../util/usarAtalhos'
 import estilo from './BotoesDeDado.module.css'
 import { useBandeja } from './contexto'
@@ -12,14 +13,17 @@ const teclaDoDado = (indice: number) => String(indice + 1)
 export function BotoesDeDado({ secreta }: { secreta?: boolean }) {
   const bandeja = useBandeja()
   const { atalhos } = useAparencia()
+  const sistema = useSistema()
   const rolar = (faces: number) => {
     if (!bandeja.ocupado) void bandeja.rolar(`1d${faces}`, undefined, secreta)
   }
   useAtalhos({
     ...Object.fromEntries(DADOS.map((faces, i) => [teclaDoDado(i), () => rolar(faces)])),
-    n: () => bandeja.trocarModo('NORMAL'),
-    v: () => bandeja.trocarModo('VANTAGEM'),
-    d: () => bandeja.trocarModo('DESVANTAGEM'),
+    ...(sistema === 'DND_5E' && {
+      n: () => bandeja.trocarModo('NORMAL'),
+      v: () => bandeja.trocarModo('VANTAGEM'),
+      d: () => bandeja.trocarModo('DESVANTAGEM'),
+    }),
   })
   return (
     <div className={estilo.atalhos} role="group" aria-label="Rolar um dado">

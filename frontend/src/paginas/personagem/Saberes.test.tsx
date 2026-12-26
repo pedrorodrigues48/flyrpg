@@ -22,15 +22,15 @@ const DADOS: Dados = {
 function abrir(...rotas: Parameters<typeof apiFalsa>) {
   const chamadas = apiFalsa(...rotas, quando('GET', '/saberes', { corpo: DADOS }), quando('GET', '/rolagens', { corpo: [] }))
   render(
-    <ProvedorDaBandeja>
-      <MemoryRouter>
+    <MemoryRouter>
+      <ProvedorDaBandeja>
         <Routes>
           <Route element={<Outlet context={{ id: 5, ficha: { ficha: { atributos: {}, nivel: 1 } }, caracteristicas: {} }} />}>
             <Route path="/" element={<Saberes />} />
           </Route>
         </Routes>
-      </MemoryRouter>
-    </ProvedorDaBandeja>,
+      </ProvedorDaBandeja>
+    </MemoryRouter>,
   )
   return chamadas
 }

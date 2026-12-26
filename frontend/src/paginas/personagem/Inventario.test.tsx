@@ -52,17 +52,17 @@ function abrir(inventario: object = VAZIO) {
     quando('GET', '/personagens/5/inventario', { corpo: inventario }),
   )
   render(
-    <ProvedorDaBandeja>
+    <MemoryRouter>
     <ProvedorDoSalvamento>
-      <MemoryRouter>
+      <ProvedorDaBandeja>
         <Routes>
           <Route element={<Outlet context={{ id: 5, recarregarFicha: () => {}, recarregarEstado: () => {}, recarregarMagias: () => {} }} />}>
             <Route path="/" element={<Inventario />} />
           </Route>
         </Routes>
-      </MemoryRouter>
+      </ProvedorDaBandeja>
     </ProvedorDoSalvamento>
-    </ProvedorDaBandeja>,
+    </MemoryRouter>,
   )
   return chamadas
 }

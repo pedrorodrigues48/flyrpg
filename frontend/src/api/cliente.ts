@@ -96,7 +96,7 @@ async function pedir(url: string, pedido: RequestInit, token: string | null): Pr
       mostrouGuardado(guardado.em)
       return guardado.resposta
     }
-    if (url.startsWith('/api/personagens/')) throw new ErroDaApi(0, [FICHA_NAO_GUARDADA])
+    if (/^\/api\/(personagens|op\/agentes)\//.test(url)) throw new ErroDaApi(0, [FICHA_NAO_GUARDADA])
   }
   if (!resposta) throw new ErroDaApi(0, [API_FORA_DO_AR])
   return resposta
@@ -104,7 +104,7 @@ async function pedir(url: string, pedido: RequestInit, token: string | null): Pr
 
 type Consulta = Record<string, string | number | boolean | undefined>
 /** "texto" manda o corpo como está: a API lê o arquivo da pessoa e diz a linha do erro. */
-type Opcoes = { metodo?: 'GET' | 'POST' | 'PUT' | 'DELETE'; corpo?: unknown; texto?: string; consulta?: Consulta }
+type Opcoes = { metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; corpo?: unknown; texto?: string; consulta?: Consulta }
 
 export async function chamar<T>(caminho: string, { metodo = 'GET', corpo, texto: cru, consulta }: Opcoes = {}): Promise<T> {
   const token = tokenGuardado()

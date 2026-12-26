@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ataques as api, conteudos, inventario } from '../../api/fly'
 import type {
-  Ataque, AtaqueRolado, Ataques as DadosDosAtaques, Caracteristicas, FormaDeAtaque, JeitoDeAtacar, PedidoDeAtaque, PedidoDeConteudo, TipoDeEfeito,
+  Ataque, AtaqueRolado, Ataques as DadosDosAtaques, Caracteristicas, FormaDeAtaque, JeitoDeAtacar, Modo, PedidoDeAtaque, PedidoDeConteudo, TipoDeEfeito,
 } from '../../api/tipos'
 import { camposDoItem, rascunhoNovo, type Rascunho } from '../../componentes/conteudo/campos'
 import { FormularioDeConteudo } from '../../componentes/conteudo/FormularioDeConteudo'
@@ -19,7 +19,7 @@ const JEITOS: Record<JeitoDeAtacar, string> = {
   ARREMESSO: 'arremessada',
   DISPARO: 'disparo',
 }
-const MODOS = { NORMAL: null, VANTAGEM: 'Vantagem', DESVANTAGEM: 'Desvantagem' }
+const MODOS: Partial<Record<Modo, string | null>> = { NORMAL: null, VANTAGEM: 'Vantagem', DESVANTAGEM: 'Desvantagem' }
 
 /** As armas do inventário prontas para usar: um clique rola o ataque e o dano. */
 export function Ataques() {

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { MensagemDoChat } from '../../api/tipos'
 import { apiFalsa, quando } from '../../testes/apiFalsa'
@@ -11,9 +12,11 @@ const OI: MensagemDoChat = { id: 1, quem: 'Ana', souEu: false, texto: 'Bem-vindo
 const SEM_ROLAGENS = quando('GET', '/rolagens', { corpo: [] })
 const abrir = () =>
   render(
-    <ProvedorDaBandeja>
-      <DadosDaMesa campanhaId={3} souMestre={false} />
-    </ProvedorDaBandeja>,
+    <MemoryRouter>
+      <ProvedorDaBandeja>
+        <DadosDaMesa campanhaId={3} souMestre={false} />
+      </ProvedorDaBandeja>
+    </MemoryRouter>,
   )
 
 afterEach(() => vi.unstubAllGlobals())

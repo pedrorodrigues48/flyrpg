@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
-import type { Rolagem } from '../api/tipos'
+import { useRef, useState, type FormEvent } from 'react'
 import { Erro } from '../componentes/Erro'
-import { horario } from '../util/formato'
+import { useSistema } from '../sistemas/endereco'
+import { BandejaDoOp } from '../sistemas/op/BandejaDoOp'
 import { useAparencia } from '../tema/aparencia'
 import estilo from './Bandeja.module.css'
 import { BotoesDeDado } from './BotoesDeDado'
@@ -9,31 +9,24 @@ import { modoPara, useBandeja } from './contexto'
 import { ModoDoD20 } from './ModoDoD20'
 import { CorDoDado } from './CorDoDado'
 import { Resultado } from './Resultado'
+import { UltimasRolagens } from './UltimasRolagens'
+import { Boiando } from './Boiando'
+import { useBoiando } from './usarBoiando'
 
-/** Quanto tempo o resultado fica boiando no pé da tela quando a bandeja está fora de vista. */
-const SEGUNDOS_BOIANDO = 6
+/** Cada sistema rola do seu jeito: o OP junta vários d20 e fica um. */
+export function Bandeja() {
+  return useSistema() === 'OP' ? <BandejaDoOp /> : <BandejaDoDnd5e />
+}
 
 /** A bandeja de dados: rola qualquer expressão e guarda o histórico. */
-export function Bandeja() {
+function BandejaDoDnd5e() {
   const bandeja = useBandeja()
   const [expressao, setExpressao] = useState('1d20')
   const [descricao, setDescricao] = useState('')
   const resultado = useRef<HTMLOutputElement>(null)
-  const resultadoVisivel = useVisivel(resultado)
-  // A rolagem que já estava na bandeja quando a tela abriu não precisa boiar.
-  const [noComeco] = useState(bandeja.ultima?.id ?? null)
-  const [jaVista, setJaVista] = useState(noComeco)
   const { ultima } = bandeja
-
-  useEffect(() => {
-    if (!ultima) return
-    const tempo = setTimeout(() => setJaVista(ultima.id), SEGUNDOS_BOIANDO * 1000)
-    return () => clearTimeout(tempo)
-  }, [ultima])
-
+  const { boiando, noComeco } = useBoiando(ultima, resultado)
   const { atalhos } = useAparencia()
-
-  const boiando = ultima && ultima.id !== jaVista && !resultadoVisivel ? ultima : null
 
   function enviar(evento: FormEvent) {
     evento.preventDefault()
@@ -89,60 +82,7 @@ export function Bandeja() {
         </p>
       )}
 
-      {bandeja.historico.length > 0 && (
-        <div>
-          <h3 className={estilo.subtitulo}>Últimas rolagens</h3>
-          <ol className={estilo.historico}>
-            {bandeja.historico.map((r) => (
-              <li key={r.id}>
-                <span className={`numero ${estilo.totalPequeno} ${r.umNatural ? estilo.falha : ''}`}>{r.total}</span>
-                <span className={estilo.oQue}>
-                  {r.descricao ?? r.expressao}
-                  {r.modo !== 'NORMAL' && <span className="discreto"> ({r.modo === 'VANTAGEM' ? 'vantagem' : 'desvantagem'})</span>}
-                </span>
-                <time className="discreto" dateTime={r.criadoEm}>
-                  {horario(r.criadoEm)}
-                </time>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
+      <UltimasRolagens historico={bandeja.historico} />
     </section>
-  )
-}
-
-/** Diz se o elemento está na tela. Sem IntersectionObserver (nos testes), conta como visível. */
-function useVisivel(ref: RefObject<HTMLElement | null>): boolean {
-  const [visivel, setVisivel] = useState(true)
-  useEffect(() => {
-    const elemento = ref.current
-    if (!elemento || typeof IntersectionObserver === 'undefined') return
-    const observador = new IntersectionObserver(([entrada]) => setVisivel(entrada?.isIntersecting ?? true), {
-      threshold: 0.5,
-    })
-    observador.observe(elemento)
-    return () => observador.disconnect()
-  }, [ref])
-  return visivel
-}
-
-/**
- * No celular a bandeja fica no fim da página: quem rola uma perícia lá em cima
- * vê o resultado aqui, no pé da tela. O leitor de tela já ouve pelo resultado da bandeja.
- */
-function Boiando({ rolagem }: { rolagem: Rolagem }) {
-  return (
-    <div key={rolagem.id} className={`ds-folha ${estilo.boiando}`} aria-hidden="true">
-      <span className={`numero ${estilo.totalBoiando} ${rolagem.umNatural ? estilo.falha : ''}`}>{rolagem.total}</span>
-      <span>
-        <strong>{rolagem.descricao ?? rolagem.expressao}</strong>
-        <span className="discreto">
-          {' '}
-          {rolagem.vinteNatural ? '20 natural, ' : rolagem.umNatural ? '1 natural, ' : ''}
-          {rolagem.expressao}
-        </span>
-      </span>
-    </div>
   )
 }

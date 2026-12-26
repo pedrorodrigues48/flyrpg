@@ -8,8 +8,8 @@
 }
 
 .moldura {
-  width: 88px;
-  height: 104px;
+  width: var(--largura-do-retrato, 88px);
+  height: var(--altura-do-retrato, 104px);
   padding: 0;
   border: 0;
   background: none;
@@ -58,8 +58,8 @@
 
 @media (max-width: 640px) {
   .moldura {
-    width: 64px;
-    height: 77px;
+    width: var(--largura-do-retrato, 64px);
+    height: var(--altura-do-retrato, 77px);
   }
 
   .selo {

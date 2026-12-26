@@ -7,8 +7,15 @@ import { useAcao } from '../../util/usarDados'
 import estilo from './Ficha.module.css'
 import secoes from './Secoes.module.css'
 
+type Props = {
+  id: number
+  nome: string
+  exportar?: (id: number) => Promise<unknown>
+  duplicar?: (id: number, nome: string) => Promise<{ id: number }>
+}
+
 /** No fim da ficha: o PDF, a cópia e o arquivo para guardar ou levar para outra conta. */
-export function ArquivoDaFicha({ id, nome }: { id: number; nome: string }) {
+export function ArquivoDaFicha({ id, nome, exportar: pedirArquivo = personagens.exportar, duplicar: copiar = personagens.duplicar }: Props) {
   const dialogo = useRef<HTMLDialogElement>(null)
   const navegar = useNavigate()
   const acao = useAcao()
@@ -16,12 +23,12 @@ export function ArquivoDaFicha({ id, nome }: { id: number; nome: string }) {
   const [novoNome, setNovoNome] = useState('')
 
   async function exportar() {
-    const arquivo = await acao.executar(() => personagens.exportar(id))
+    const arquivo = await acao.executar(() => pedirArquivo(id))
     if (arquivo) baixarJson(nome, arquivo)
   }
 
   async function duplicar() {
-    const criado = await copia.executar(() => personagens.duplicar(id, novoNome.trim()))
+    const criado = await copia.executar(() => copiar(id, novoNome.trim()))
     if (!criado) return
     dialogo.current?.close()
     navegar(`/personagens/${criado.id}`)
