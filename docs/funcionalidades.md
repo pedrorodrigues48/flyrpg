@@ -18,7 +18,7 @@ As imagens usam contas e personagens inventados.
 | B · Mestre | ✅ Campanhas, escudo do mestre, sessões, bestiário, encontros, iniciativa, wiki, tesouros, ferramentas |
 | C · Mesa ao vivo | ✅ Sala em tempo real (WebSocket): rolagens, chat, iniciativa, handouts, agenda e mapa |
 | D · Ecossistema | ✅ SRD completo, conteúdo próprio, multiclasse, mapa com névoa, lojas, PDF, conta e app |
-| E · Outro sistema | ✅ Escolha do sistema, motor separado por sistema, agente, dados, conteúdo próprio e campanha do OP |
+| E · Outro sistema | ✅ Escolha do sistema, motor separado por sistema, agente, dados, conteúdo próprio e campanha do OP 1.3 |
 
 O site ainda não está no ar.
 
@@ -90,7 +90,7 @@ A névoa é cortada no servidor: o que está escondido nunca chega ao navegador 
 
 ## Etapa E · Outro sistema de RPG
 
-Fora de um sistema o site é neutro; dentro, tudo tem a cara dele. O OP é jogado com d20 e cinco atributos, e aqui ele é um dossiê: pasta parda, folhas datilografadas, foto presa com clipe.
+Fora de um sistema o site é neutro; dentro, tudo tem a cara dele. O OP 1.3 é jogado com d20 e cinco atributos, e aqui ele é um dossiê: pasta parda, folhas datilografadas, foto presa com clipe.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../frontend/src/sistemas/op/selo-branco.png">
@@ -115,7 +115,7 @@ Contém material gerado por inteligência artificial. Contém violência e terro
 
 <img src="img/op-celular.png" alt="A ficha da agente no celular, à noite" width="300">
 
-Cada regra do OP tem um teste e uma linha em [op-regras.md](op-regras.md), com as fontes e o que ainda falta conferir no livro.
+Cada regra do OP 1.3 tem um teste e uma linha em [op-regras.md](op-regras.md), com as fontes e o que ainda falta conferir no livro.
 
 ## Com o que é feito
 

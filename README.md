@@ -30,7 +30,7 @@ O site ainda não está no ar: por enquanto, roda no seu computador.
 ## Dois sistemas, duas caras
 
 - **D&D 5e**, fantasia: a ficha é um pergaminho sobre um mapa, com a roda dos seis atributos.
-- **OP**, investigação paranormal: a ficha é um dossiê, com folhas datilografadas e foto presa com clipe.
+- **OP 1.3**, investigação paranormal: a ficha é um dossiê, com folhas datilografadas e foto presa com clipe.
 
 <p>
   <picture>
@@ -39,7 +39,7 @@ O site ainda não está no ar: por enquanto, roda no seu computador.
   </picture>
   <picture>
     <source media="(max-width: 600px)" srcset="docs/img/op-ficha-recorte.png">
-    <img src="docs/img/op-ficha.png" width="423" alt="Ficha de OP da Teresa: Vida, Sanidade, Esforço, pentágono de atributos, perícias e dados">
+    <img src="docs/img/op-ficha.png" width="423" alt="Ficha de OP 1.3 da Teresa: Vida, Sanidade, Esforço, pentágono de atributos, perícias e dados">
   </picture>
 </p>
 
@@ -118,17 +118,17 @@ flowchart TB
 
 ### Testes
 
-São 1.774, todos passando em 26/12/2026:
+São 1.781, todos passando em 26/12/2026:
 
 | Quantos | O que conferem |
 |---:|---|
-| 803 | As regras dos dois sistemas, sem servidor nem banco |
+| 805 | As regras dos dois sistemas, sem servidor nem banco |
 | 571 | A API com um PostgreSQL de verdade: respostas, permissões e gravação |
-| 123 | Outras partes do servidor: dados, imagens, limites e conexões |
-| 251 | As telas, e o contraste das cores de dia e de noite |
-| 26 | O site inteiro num navegador, com mestre e jogador ao mesmo tempo |
+| 124 | Outras partes do servidor: dados, imagens, limites e conexões |
+| 254 | As telas, e o contraste das cores de dia e de noite |
+| 27 | O site inteiro num navegador, com mestre e jogador ao mesmo tempo |
 
-Os quatro primeiros grupos rodam no GitHub a cada push. Os 26 do navegador rodam no computador, com `./ponta-a-ponta.cmd`.
+Os quatro primeiros grupos rodam no GitHub a cada push. Os 27 do navegador rodam no computador, com `./ponta-a-ponta.cmd`.
 
 ## Como rodar
 
@@ -148,7 +148,7 @@ O navegador abre em http://localhost:5173. Linux, macOS, testes e o passo a pass
 
 - [Tudo o que o site faz](docs/funcionalidades.md), etapa por etapa, com mais imagens
 - [Arquitetura](docs/arquitetura.md): camadas, banco, papéis e [organização das pastas](docs/arquitetura.md#bloco-9--as-pastas-do-código)
-- [Regras do OP](docs/op-regras.md): cada uma com a fonte e o que falta conferir no livro
+- [Regras do OP 1.3](docs/op-regras.md): cada uma com a fonte e o que falta conferir no livro
 
 As imagens usam contas e personagens inventados.
 
@@ -172,4 +172,4 @@ Os dados do SRD 5.1 vêm do [5e-database](https://github.com/5e-bits/5e-database
 
 Os nomes de regras, magias e itens foram traduzidos para o português a partir do SRD 5.1. Nenhum conteúdo dos livros pagos é usado.
 
-O OP é conteúdo de comunidade, não oficial, sob uma licença gratuita: o selo e o aviso dela aparecem no portal, dentro do sistema. As descrições foram escritas para o FlyRPG, sem texto dos livros. O que a licença pede e onde está: [docs/etapa-e.md](docs/etapa-e.md).
+O OP 1.3 é conteúdo de comunidade, não oficial, sob uma licença gratuita: o selo e o aviso dela aparecem no portal, dentro do sistema. As descrições foram escritas para o FlyRPG, sem texto dos livros. O que a licença pede e onde está: [docs/etapa-e.md](docs/etapa-e.md).
