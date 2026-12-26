@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import br.com.flyrpg.dados.ExpressaoDeDados;
 import br.com.flyrpg.regras.op.Classe;
+import br.com.flyrpg.regras.op.ConteudoProprio;
 import br.com.flyrpg.regras.op.Efeito;
 import br.com.flyrpg.regras.op.OrigemDoAgente;
 import br.com.flyrpg.regras.op.Pericia;
@@ -90,5 +91,17 @@ class CatalogoProntoTest {
                 assertThat(e.alvo()).isNull();
             }
         });
+    }
+
+    /** Duplicar o que já vem pronto é o jeito mais fácil de criar: nenhuma cópia pode ser recusada. */
+    @Test
+    void tudoOQueVemProntoPassariaNaConferenciaDeQuemCria() {
+        assertThat(catalogo.armas()).allSatisfy(a -> assertThat(ConteudoProprio.erros(a)).isEmpty());
+        assertThat(catalogo.rituais()).allSatisfy(r -> assertThat(ConteudoProprio.erros(r)).isEmpty());
+        String soDaqui = "Um dos efeitos não existe para conteúdo próprio";
+        assertThat(catalogo.origens()).allSatisfy(o -> assertThat(ConteudoProprio.erros(o)).isSubsetOf(soDaqui));
+        assertThat(catalogo.poderes()).allSatisfy(p -> assertThat(ConteudoProprio.erros(p)).isSubsetOf(soDaqui));
+        assertThat(catalogo.trilhas()).allSatisfy(t -> assertThat(ConteudoProprio.erros(t)).isSubsetOf(soDaqui));
+        assertThat(catalogo.itens()).allSatisfy(i -> assertThat(ConteudoProprio.erros(i)).isSubsetOf(soDaqui));
     }
 }

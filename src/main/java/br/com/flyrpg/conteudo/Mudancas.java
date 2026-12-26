@@ -29,7 +29,7 @@ public final class Mudancas {
             Map.entry("caBase", "CA"), Map.entry("classeDeArmadura", "CA"), Map.entry("pv", "PV"), Map.entry("nd", "ND"),
             Map.entry("pesoEmLibras", "Peso (lb)"), Map.entry("aDistancia", "À distância"),
             Map.entry("danoVersatil", "Dano com as duas mãos"), Map.entry("forcaMinima", "FOR mínima"),
-            Map.entry("circulo", "Círculo"), Map.entry("duracao", "Duração"), Map.entry("concentracao", "Concentração"),
+            Map.entry("duracao", "Duração"), Map.entry("concentracao", "Concentração"),
             Map.entry("emCirculosMaiores", "Em círculos maiores"), Map.entry("caracteristicas", "Características"),
             Map.entry("acoes", "Ações"), Map.entry("pericias", "Perícias"), Map.entry("forca", "Força"),
             Map.entry("constituicao", "Constituição"), Map.entry("inteligencia", "Inteligência"), Map.entry("recarga", "Recarga"),
@@ -38,6 +38,11 @@ public final class Mudancas {
             Map.entry("pvExtraPorNivel", "PV a mais por nível"), Map.entry("ativavel", "Precisa ativar"),
             Map.entry("condicoesImunes", "Imune às condições"), Map.entry("percepcaoPassiva", "Percepção passiva"),
             Map.entry("CA", "CA"), Map.entry("PV", "PV"), Map.entry("natacao", "Natação"), Map.entry("escavacao", "Escavação"),
+            Map.entry("vd", "VD"), Map.entry("nex", "NEX"), Map.entry("nexImune", "NEX que não se abala"), Map.entry("dt", "DT"),
+            Map.entry("intelecto", "Intelecto"), Map.entry("presenca", "Presença"), Map.entry("circulo", "Círculo"), Map.entry("agil", "Ágil"),
+            Map.entry("discente", "PE a mais, discente"), Map.entry("verdadeiro", "PE a mais, verdadeiro"), Map.entry("de", "De quem"),
+            Map.entry("espacos", "Espaços"), Map.entry("execucao", "Execução"), Map.entry("resistencia", "Resistência"),
+            Map.entry("danoComDuasMaos", "Dano com as duas mãos"), Map.entry("margem", "Margem de ameaça"), Map.entry("bonus", "Bônus"),
             Map.entry("saberes", "Idiomas e ferramentas"), Map.entry("municao", "Munição"));
 
     /** As regras guardam em pés; a pessoa lê em metros. */
@@ -51,6 +56,7 @@ public final class Mudancas {
             Map.entry("energetico", "energético"), Map.entry("medio", "médio"), Map.entry("historia", "história"),
             Map.entry("religiao", "religião"), Map.entry("traco", "traço"), Map.entry("lendaria", "lendária"),
             Map.entry("municao", "munição"), Map.entry("versatil", "versátil"), Map.entry("maos", "mãos"),
+            Map.entry("balistico", "balístico"), Map.entry("quimico", "químico"), Map.entry("minusculo", "minúsculo"),
             Map.entry("acao", "ação"), Map.entry("critico", "crítico"), Map.entry("ate", "até"), Map.entry("mao", "mão"));
 
     private Mudancas() {

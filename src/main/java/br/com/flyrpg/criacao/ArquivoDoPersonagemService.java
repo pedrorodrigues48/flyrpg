@@ -28,6 +28,7 @@ import br.com.flyrpg.personagem.PersonagemDnd5e;
 import br.com.flyrpg.personagem.PersonagemService;
 import br.com.flyrpg.personagem.dto.PersonagemDto;
 import br.com.flyrpg.regras.RegraVioladaException;
+import br.com.flyrpg.regras.Sistema;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Estado;
 import br.com.flyrpg.regras.dnd5e.CaracteristicasDoPersonagem.Ganha;
@@ -220,7 +221,7 @@ public class ArquivoDoPersonagemService {
     }
 
     private PersonagemImportadoDto montar(Dados dados, List<JsonNode> pecas, long usuarioId, Map<String, String> recusadas) {
-        Trazido trazido = arquivos.trazer(pecas, usuarioId);
+        Trazido trazido = arquivos.trazer(Sistema.DND_5E, pecas, usuarioId);
         List<String> avisos = new ArrayList<>();
         Dados meus = comOsMeusCodigos(dados, trazido, usuarioId, avisos);
 

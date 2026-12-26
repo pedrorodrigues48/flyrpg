@@ -6,6 +6,7 @@ import br.com.flyrpg.comum.ProibidoException;
 import br.com.flyrpg.conteudo.dto.ConteudoDto;
 import br.com.flyrpg.conteudo.dto.PedidoDeConteudo;
 import br.com.flyrpg.regras.RegraVioladaException;
+import br.com.flyrpg.regras.Sistema;
 import br.com.flyrpg.regras.dnd5e.CodigoProprio;
 import br.com.flyrpg.regras.dnd5e.Efeito;
 import br.com.flyrpg.regras.dnd5e.Item;
@@ -74,7 +75,7 @@ public class ConteudoService {
     @Transactional
     public Conteudo guardar(long usuarioId, TipoDeConteudo tipo, PedidoDeConteudo pedido) {
         Map<String, Object> dados = formato(tipo).conferir(pedido.nome(), pedido.dados());
-        conferir(pedido.efeitos());
+        conferir(tipo, pedido.efeitos());
         conferirMagias(formato(tipo).magiasCitadas(dados), Set.of(), usuarioId);
         return conteudos.save(new Conteudo(usuarioId, tipo, codigoLivre(tipo, pedido.nome()), pedido.nome(),
                 pedido.fonte(), dados, pedido.efeitos()));
@@ -84,7 +85,7 @@ public class ConteudoService {
     public Conteudo reescrever(long id, long usuarioId, PedidoDeConteudo pedido) {
         Conteudo conteudo = doDono(id, usuarioId);
         Map<String, Object> dados = formato(conteudo.getTipo()).conferir(pedido.nome(), pedido.dados());
-        conferir(pedido.efeitos());
+        conferir(conteudo.getTipo(), pedido.efeitos());
         FormatoDeConteudo formato = formato(conteudo.getTipo());
         conferirMagias(formato.magiasCitadas(dados), formato.magiasCitadas(conteudo.getDados()), usuarioId);
         conteudo.reescrever(pedido.nome(), pedido.fonte(), dados, pedido.efeitos());
@@ -123,6 +124,17 @@ public class ConteudoService {
     @Transactional(readOnly = true)
     public List<Conteudo> emUso(TipoDeConteudo tipo, Collection<String> codigos) {
         return codigos.isEmpty() ? List.of() : conteudos.findByTipoAndCodigoIn(tipo, codigos);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Conteudo> emUso(Collection<TipoDeConteudo> tipos, Collection<String> codigos) {
+        return codigos.isEmpty() ? List.of() : conteudos.findByTipoInAndCodigoIn(tipos, codigos);
+    }
+
+    /** Tudo destes tipos que a pessoa pode ver, sem o que já vem no FlyRPG quando isso fica em arquivos. */
+    @Transactional(readOnly = true)
+    public List<Conteudo> visiveis(Collection<TipoDeConteudo> tipos, long usuarioId) {
+        return conteudos.visiveis(tipos, usuarioId);
     }
 
     @Transactional(readOnly = true)
@@ -222,7 +234,10 @@ public class ConteudoService {
         }
     }
 
-    private static void conferir(List<Efeito> efeitos) {
+    private static void conferir(TipoDeConteudo tipo, List<Efeito> efeitos) {
+        if (tipo.sistema() != Sistema.DND_5E && !efeitos.isEmpty()) {
+            throw new RegraVioladaException(List.of("Aqui os efeitos vão dentro de \"dados\""));
+        }
         List<String> erros = efeitos.stream().flatMap(e -> e.erros().stream()).distinct().toList();
         if (!erros.isEmpty()) {
             throw new RegraVioladaException(erros);
@@ -231,7 +246,8 @@ public class ConteudoService {
 
     /** O código sai do nome. Se já tem dono, ganha um final sorteado, que não conta nada sobre os outros. */
     private String codigoLivre(TipoDeConteudo tipo, String nome) {
-        String codigo = CodigoProprio.de(nome);
+        // No OP o tipo entra no código: uma ficha cita arma e item no mesmo lugar, e eles não podem se confundir
+        String codigo = CodigoProprio.de(tipo.sistema() == Sistema.DND_5E ? nome : tipo.name() + " " + nome);
         return conteudos.existsByTipoAndCodigo(tipo, codigo)
                 ? codigo + "-" + UUID.randomUUID().toString().substring(0, 8) : codigo;
     }

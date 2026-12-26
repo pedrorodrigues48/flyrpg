@@ -82,6 +82,8 @@ public class ApagarContaService {
                 union all select 1 from encontro_criatura x where x.conteudo_id = c.id
                 union all select 1 from combatente x where x.conteudo_id = c.id
                 union all select 1 from nivel_desfazivel x where x.antes::text like '%"' || c.codigo || '"%'
+                union all select 1 from personagem_op x where x.ficha::text like '%"' || c.codigo || '"%'
+                    or x.anteriores::text like '%"' || c.codigo || '"%'
                 union all select 1 from conteudo x where x.dados::text like '%"' || c.codigo || '"%'
             )""";
 

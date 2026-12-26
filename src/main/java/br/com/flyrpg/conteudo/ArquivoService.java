@@ -6,6 +6,7 @@ import br.com.flyrpg.conteudo.dto.ConteudoDto;
 import br.com.flyrpg.conteudo.dto.ImportacaoDto;
 import br.com.flyrpg.conteudo.dto.PedidoDeConteudo;
 import br.com.flyrpg.regras.RegraVioladaException;
+import br.com.flyrpg.regras.Sistema;
 import br.com.flyrpg.regras.dnd5e.CodigoProprio;
 import br.com.flyrpg.regras.dnd5e.Magia;
 import jakarta.validation.ConstraintViolation;
@@ -39,8 +40,12 @@ import tools.jackson.databind.node.ObjectNode;
 public class ArquivoService {
 
     static final int MAXIMO_DE_PECAS = 300;
-    private static final List<TipoDeConteudo> ORDEM_DE_CHEGADA = List.of(TipoDeConteudo.MAGIA, TipoDeConteudo.ITEM,
-            TipoDeConteudo.RACA, TipoDeConteudo.ANTECEDENTE, TipoDeConteudo.SUBCLASSE, TipoDeConteudo.TALENTO);
+    /** O que um personagem de cada sistema usa. O que é citado pelos outros vem primeiro. */
+    private static final Map<Sistema, List<TipoDeConteudo>> ORDEM_DE_CHEGADA = Map.of(
+            Sistema.DND_5E, List.of(TipoDeConteudo.MAGIA, TipoDeConteudo.ITEM,
+                    TipoDeConteudo.RACA, TipoDeConteudo.ANTECEDENTE, TipoDeConteudo.SUBCLASSE, TipoDeConteudo.TALENTO),
+            Sistema.OP, List.of(TipoDeConteudo.ORIGEM, TipoDeConteudo.PODER, TipoDeConteudo.TRILHA, TipoDeConteudo.RITUAL,
+                    TipoDeConteudo.ARMA, TipoDeConteudo.EQUIPAMENTO));
     private static final int MAXIMO_DE_LETRAS = 5_000_000;
     private static final int MAXIMO_DE_ERROS = 30;
     private static final Set<String> CAMPOS_DA_PECA = Set.of("tipo", "nome", "fonte", "dados", "efeitos");
@@ -135,7 +140,7 @@ public class ArquivoService {
      * As magias e os itens entram antes: as outras peças podem citar os códigos deles.
      */
     @Transactional
-    public Trazido trazer(List<JsonNode> pecas, long usuarioId) {
+    public Trazido trazer(Sistema sistema, List<JsonNode> pecas, long usuarioId) {
         if (pecas.size() > MAXIMO_DE_PECAS) {
             throw erro("O personagem pode trazer até " + MAXIMO_DE_PECAS + " conteúdos, e o arquivo tem " + pecas.size());
         }
@@ -143,7 +148,7 @@ public class ArquivoService {
         List<ConteudoDto> criados = new ArrayList<>();
         List<String> jaTinha = new ArrayList<>();
         Trazido trazido = new Trazido(new EnumMap<>(TipoDeConteudo.class), new ImportacaoDto(criados, jaTinha));
-        for (TipoDeConteudo tipo : ORDEM_DE_CHEGADA) {
+        for (TipoDeConteudo tipo : ORDEM_DE_CHEGADA.get(sistema)) {
             Map<String, Conteudo> meus = new HashMap<>();
             repositorio.meus(tipo, usuarioId).forEach(c -> meus.putIfAbsent(c.getNome().toLowerCase(Locale.ROOT), c));
             Map<String, String> codigos = new HashMap<>();
@@ -183,7 +188,7 @@ public class ArquivoService {
         }
         for (JsonNode peca : pecas) {
             String tipo = peca.path("tipo").asString("");
-            if (ORDEM_DE_CHEGADA.stream().noneMatch(t -> t.name().equals(tipo))) {
+            if (ORDEM_DE_CHEGADA.get(sistema).stream().noneMatch(t -> t.name().equals(tipo))) {
                 erros.add(peca.path("nome").asString("?") + ": um personagem não usa conteúdo do tipo \"" + tipo + "\"");
             }
         }

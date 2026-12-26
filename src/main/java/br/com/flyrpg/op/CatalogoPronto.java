@@ -2,7 +2,6 @@ package br.com.flyrpg.op;
 
 import br.com.flyrpg.regras.op.ArmaDoAgente;
 import br.com.flyrpg.regras.op.ItemDoAgente;
-import br.com.flyrpg.regras.op.Livro;
 import br.com.flyrpg.regras.op.OrigemDoAgente;
 import br.com.flyrpg.regras.op.Poder;
 import br.com.flyrpg.regras.op.Ritual;
@@ -20,7 +19,7 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /** O que já vem no FlyRPG, lido uma vez dos arquivos em resources/op: contas públicas, descrições nossas. */
-public final class CatalogoPronto implements Livro {
+public final class CatalogoPronto implements LivroDoPortal {
 
     private static final JsonMapper JSON = JsonMapper.builder()
             .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
@@ -51,6 +50,7 @@ public final class CatalogoPronto implements Livro {
         }
     }
 
+    @Override
     public Collection<OrigemDoAgente> origens() {
         return List.copyOf(origens.values());
     }
@@ -60,18 +60,22 @@ public final class CatalogoPronto implements Livro {
         return List.copyOf(poderes.values());
     }
 
+    @Override
     public Collection<Trilha> trilhas() {
         return List.copyOf(trilhas.values());
     }
 
+    @Override
     public Collection<Ritual> rituais() {
         return List.copyOf(rituais.values());
     }
 
+    @Override
     public Collection<ArmaDoAgente> armas() {
         return List.copyOf(armas.values());
     }
 
+    @Override
     public Collection<ItemDoAgente> itens() {
         return List.copyOf(itens.values());
     }

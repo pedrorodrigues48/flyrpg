@@ -1,0 +1,71 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte é opcional.",
+    "tamanho: MINUSCULO, PEQUENO, MEDIO, GRANDE, ENORME ou COLOSSAL. tipo: CRIATURA, PESSOA ou ANIMAL.",
+    "pericias: o bônus nas que ela treina; os dados vêm do atributo.",
+    "defesas: classe RESISTENTE, IMUNE ou VULNERAVEL, contra que danos, e quanto a resistência tira.",
+    "Tire presenca se ninguém se abala ao ver."
+  ],
+  "conteudos": [
+    {
+      "tipo": "AMEACA",
+      "nome": "Sombra do Porão",
+      "fonte": "Caderno da mesa, p. 3",
+      "dados": {
+        "vd": 20,
+        "tamanho": "MEDIO",
+        "tipo": "CRIATURA",
+        "elemento": "MORTE",
+        "defesa": 14,
+        "pv": 30,
+        "deslocamento": 9,
+        "atributos": {
+          "agilidade": 2,
+          "forca": 1,
+          "intelecto": 0,
+          "presenca": 1,
+          "vigor": 2
+        },
+        "pericias": {
+          "INICIATIVA": 5,
+          "PERCEPCAO": 5
+        },
+        "defesas": [
+          {
+            "classe": "RESISTENTE",
+            "danos": [
+              "CORTE",
+              "PERFURACAO"
+            ],
+            "valor": 5
+          }
+        ],
+        "presenca": {
+          "dt": 15,
+          "dano": "1d6",
+          "nexImune": 30
+        },
+        "acoes": [
+          {
+            "nome": "Mão Fria",
+            "execucao": "Padrão",
+            "ataque": {
+              "dados": 2,
+              "bonus": 5,
+              "margem": 20,
+              "multiplicador": 2,
+              "alcance": null
+            },
+            "dano": "1d8+2",
+            "tipoDeDano": "MORTE",
+            "descricao": "O alvo sente o frio por uma rodada."
+          }
+        ],
+        "descricao": "Some quando alguém acende a luz."
+      }
+    }
+  ]
+}
