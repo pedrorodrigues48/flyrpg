@@ -18,8 +18,12 @@ function aplicar() {
   raiz.dataset.modo = atual.modo
   raiz.dataset.letra = atual.letra
   raiz.dataset.dado = atual.dado
-  // A barra do navegador e a do app instalado acompanham o topo da página
-  const cor = getComputedStyle(raiz).getPropertyValue('--ds-mesa-funda').trim()
+  pintarBarraDoNavegador()
+}
+
+/** A barra do navegador e a do app instalado acompanham o topo da página, no tema e no modo de agora. */
+export function pintarBarraDoNavegador() {
+  const cor = getComputedStyle(document.documentElement).getPropertyValue('--ds-mesa-funda').trim()
   if (cor) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cor)
 }
 

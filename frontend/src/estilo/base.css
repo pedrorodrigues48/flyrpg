@@ -28,7 +28,7 @@ body {
   background-color: var(--ds-mesa);
 }
 
-/* As curvas de nível: o desenho é do tema e vem como máscara, então a cor também é */
+/* O desenho do fundo é do tema e vem como máscara, então a cor também é. Sem desenho, a cor é transparente. */
 body::before {
   position: fixed;
   z-index: -1;

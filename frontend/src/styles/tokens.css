@@ -4,7 +4,7 @@
 
   As telas usam as variáveis --ds-sup-* ("sup" de superfície): elas dizem a função (texto, borda,
   perigo...) e cada superfície dá o valor. Direto no fundo valem as da mesa; dentro de um painel
-  (.ds-folha, .folha ou um diálogo), as do pergaminho. Assim o mesmo componente serve nos dois.
+  (.ds-folha, .folha ou um diálogo), as da folha. Assim o mesmo componente serve nos dois.
 */
 :root {
   /* Tamanhos de letra */
@@ -75,8 +75,8 @@ dialog {
   --ds-sup-pv-critico: var(--ds-folha-pv-critico);
   --ds-sup-pv-temporario: var(--ds-folha-pv-temporario);
   --ds-sup-ouro: var(--ds-folha-ouro);
-  /* O pergaminho é claro de dia e de noite: listas e caixas do navegador também */
-  color-scheme: light;
+  /* As listas e caixas do navegador seguem a folha, que num tema pode ser clara até de noite */
+  color-scheme: var(--ds-folha-esquema);
 }
 
 @media (max-width: 720px) {

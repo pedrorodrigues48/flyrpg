@@ -1,17 +1,214 @@
 /*
-  Tema do D&D 5e. Parte do tema do FlyRPG (flyrpg.css) e só escreve o que é do sistema:
-  a folha da ficha, o lacre das cartas e as cores da heráldica dos brasões.
-  Um sistema novo copia este arquivo, troca data-theme e escreve por cima o que quiser
-  (cores, letras, formas, enfeites); as telas do portal não mudam.
+  O tema do D&D 5e: um mapa de aventura. O mar com curvas de nível é o fundo, os painéis são
+  pergaminho com borda dupla de tinta e os botões são azul-petróleo. O vermelho é só perigo e
+  detalhe de desenho (o X do mapa). A tela de entrar usa as mesmas tintas, porque o desenho dela
+  é este mapa.
+
+  O dia é o padrão; a noite (data-modo='escuro') vem no fim. O que um tema de sistema não escreve
+  vem do neutro (flyrpg.css).
+
+  "mesa" é o que fica direto no fundo; "folha" é o que fica no pergaminho.
 */
-[data-theme='dnd5e'] {
-  /* A ficha escurece de leve nas bordas, como papel guardado */
-  --ds-textura-folha: radial-gradient(ellipse 130% 100% at 50% 40%, transparent 65%, rgb(120 88 48 / 0.12));
+:root[data-theme='dnd5e'] {
+  color-scheme: light;
+
+  /* A mesa: o topo, o fundo e o que é escrito direto nele */
+  --ds-mesa-funda: #f8f1df;
+  --ds-mesa: #a9c8c2;
+  --ds-mesa-alta: #f1e7cf;
+  --ds-mesa-realce: #c3d9d2;
+  --ds-mesa-borda: #4d7a73;
+  --ds-mesa-texto: #1c3338;
+  --ds-mesa-texto-fraco: #34494b;
+  --ds-mesa-curvas: #86aea8;
+
+  /* A folha: pergaminho e tinta */
+  --ds-papel: #ffffff; /* a folha da impressora */
+  --ds-folha-esquema: light; /* o pergaminho é claro de dia e de noite */
+  --ds-folha: #f1e7cf;
+  --ds-folha-campo: #fbf5e6;
+  --ds-folha-realce: #e6d7b6;
+  --ds-tinta: #2c2118;
+  --ds-tinta-fraca: #5f4e3a;
+  --ds-fio: #c9b48a;
+  --ds-contorno: #8a7753; /* o contorno dos campos: 3 de contraste no papel */
+
+  /* O acento: azul-petróleo. O escuro vai no pergaminho; o claro, na mesa. */
+  --ds-acento: #175660;
+  --ds-acento-forte: #0e3f48;
+  --ds-acento-claro: #134a53;
+  --ds-acento-mais-claro: #0e3f48;
+  --ds-acento-fundo: #d3e2dc;
+  --ds-folha-acento-fundo: #d3e2dc;
+  --ds-sobre-acento: #fbf5e4;
+
+  /* O botão que fica direto na mesa */
+  --ds-mesa-botao: #175660;
+  --ds-mesa-botao-forte: #0e3f48;
+  --ds-mesa-sobre-botao: #fbf5e4;
+
+  /* Perigo, a vida e o 20 natural: primeiro na mesa, depois na folha */
+  --ds-perigo: #7a2415;
+  --ds-perigo-fundo: #f3d9cb;
+  --ds-pv-cheio: #1f4f2c;
+  --ds-pv-baixo: #633705;
+  --ds-pv-critico: #7a2415;
+  --ds-pv-temporario: #34494b;
+  --ds-ouro: #5c3b04;
+  --ds-folha-perigo: #94331f;
+  --ds-folha-perigo-fundo: #f3d9c5;
+  --ds-folha-pv-cheio: #2f6239;
+  --ds-folha-pv-baixo: #7f4707;
+  --ds-folha-pv-critico: #94331f;
+  --ds-folha-pv-temporario: #45606a;
+  --ds-folha-ouro: #744a05;
+
+  /* O desenho dos mapas (entrar, trilha das sessões, avisos): traço, papel e as tintas */
+  --ds-mapa-mar: #a9c8c0;
+  --ds-mapa-onda: #4d817e;
+  --ds-mapa-espuma: #1c3338;
+  --ds-mapa-terra: #f0e6cd;
+  --ds-mapa-claro: #fbf4e2;
+  --ds-mapa-sombra: #cdb98a;
+  --ds-mapa-traco: #1c3338;
+  --ds-mapa-escuro: #1c3338;
+  --ds-mapa-rio: #a9c8c0;
+  --ds-mapa-mata: #8aa876;
+  --ds-mapa-mata-escura: #55794f;
+  --ds-mapa-serpente: #4c8069;
+  --ds-mapa-serpente-escura: #39634f;
+  --ds-mapa-vermelho: #b23f2c;
+  --ds-mapa-madeira: #9c6a3c;
+  --ds-mapa-luz: #e0a43a;
+
+  /* A mesa de jogo: o chão do mapa tático e as linhas da grade */
+  --ds-chao: #14191a;
+  --ds-chao-alto: #6d6455;
+  --ds-chao-linha: #a9c8c2;
+  --ds-chao-texto: #fbf5e4;
+
+  /* Os dados: a cor é da pessoa (Minha conta ou a bandeja), e o número tem de aparecer em todas */
+  --ds-dado-mar: #184f5a;
+  --ds-dado-vinho: #7a2436;
+  --ds-dado-mata: #2f5a37;
+  --ds-dado-ambar: #8a4f0c;
+  --ds-dado-noite: #2b2d47;
+  --ds-dado-osso: #fbf5e6;
+  --ds-numero-do-dado: #fbf5e6;
+  --ds-numero-do-dado-osso: #2c2118;
+
+  /* O lacre das cartas */
   --ds-lacre: #8c2a1c;
   --ds-lacre-forte: #651a10;
+  --ds-sobre-lacre: #f7e3cf;
+
+  /* Letras: Alegreya nos títulos, Alegreya Sans no texto e nos números */
+  --ds-fonte-titulo: 'Alegreya', Georgia, serif;
+  --ds-fonte-dados: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --ds-fonte-marca: 'Alegreya', Georgia, serif;
+  --ds-peso-titulo: 700;
+
+  /* Formas e enfeites. A moldura é a segunda linha de tinta, por dentro da borda. */
+  --ds-raio: 3px;
+  --ds-raio-caixa: 5px;
+  --ds-raio-painel: 1px;
+  --ds-traco: 1.5px;
+  --ds-borda-painel: #2c2118;
+  --ds-moldura: inset 0 0 0 4px #f1e7cf, inset 0 0 0 5px #2c2118;
+  /* A moldura da ficha com pouca vida e com o personagem caído */
+  --ds-moldura-baixo: inset 0 0 0 4px var(--ds-folha), inset 0 0 0 7px var(--ds-folha-pv-baixo);
+  --ds-moldura-critico: inset 0 0 0 4px var(--ds-folha), inset 0 0 0 9px var(--ds-folha-pv-critico);
+  --ds-moldura-caido: inset 0 0 0 4px var(--ds-folha), inset 0 0 0 5px var(--ds-contorno);
+  /* O topo termina numa linha dupla, como a moldura dos painéis */
+  --ds-topo-linha: #1c3338;
+  --ds-topo-sombra: 0 3px 0 #f8f1df, 0 4px 0 #1c3338;
+  --ds-sombra: 0 8px 20px rgb(20 60 66 / 0.28);
+  --ds-sombra-faixa: 0 6px 14px rgb(20 60 66 / 0.22);
+  --ds-veu: rgb(14 40 46 / 0.6);
+  /* A folha escurece de leve nas bordas, como papel guardado */
+  --ds-textura-folha: radial-gradient(ellipse 130% 100% at 50% 40%, transparent 65%, rgb(120 88 48 / 0.12));
+  --ds-textura-mesa: url('./curvas.svg');
+  --ds-rolagem: #7f9f99;
+
+  /* Ícones */
+  --ds-icone-traco: 1.75;
 }
 
-/* As cores dos brasões aparecem também nas telas do portal (lista de personagens, mesa), então valem sempre */
+/* A noite: mar profundo, pergaminho mais escuro, e na mesa os botões viram claros para se destacar */
+:root[data-theme='dnd5e'][data-modo='escuro'] {
+  color-scheme: dark;
+
+  --ds-mesa-funda: #143038;
+  --ds-mesa: #1d4048;
+  --ds-mesa-alta: #27515a;
+  --ds-mesa-realce: #2b5660;
+  --ds-mesa-borda: #6d9aa0;
+  --ds-mesa-texto: #f5ecd6;
+  --ds-mesa-texto-fraco: #bfd3d0;
+  --ds-mesa-curvas: #33606a;
+
+  --ds-folha: #e6d9bb;
+  --ds-folha-campo: #f1e7cf;
+  --ds-folha-realce: #d8c79f;
+  --ds-tinta: #2c2118;
+  --ds-tinta-fraca: #544431;
+  --ds-fio: #bfa878;
+  --ds-contorno: #7d6a48;
+
+  --ds-acento-forte: #0e3f48;
+  --ds-acento-claro: #8fd0c6;
+  --ds-acento-mais-claro: #b4e3db;
+  --ds-acento-fundo: #1f4c55;
+  --ds-folha-acento-fundo: #c8d8cd;
+
+  --ds-mesa-botao: #8fd0c6;
+  --ds-mesa-botao-forte: #b4e3db;
+  --ds-mesa-sobre-botao: #102a31;
+
+  --ds-perigo: #f9bcaa;
+  --ds-perigo-fundo: #4a2f2c;
+  --ds-pv-cheio: #9ed892;
+  --ds-pv-baixo: #f0b95a;
+  --ds-pv-critico: #f9bcaa;
+  --ds-pv-temporario: #bfd3d0;
+  --ds-ouro: #f0c860;
+  --ds-folha-perigo: #862b18;
+  --ds-folha-perigo-fundo: #ecc9b3;
+  --ds-folha-pv-cheio: #285a33;
+  --ds-folha-pv-baixo: #703d04;
+  --ds-folha-pv-critico: #862b18;
+  --ds-folha-pv-temporario: #3c5560;
+  --ds-folha-ouro: #674103;
+
+  --ds-mapa-mar: #1f3f47;
+  --ds-mapa-onda: #6d9aa0;
+  --ds-mapa-espuma: #f1e7cf;
+  --ds-mapa-terra: #e4d7b6;
+  --ds-mapa-claro: #f1e7cf;
+  --ds-mapa-sombra: #bba876;
+  --ds-mapa-traco: #1c3338;
+  --ds-mapa-escuro: #22353b;
+  --ds-mapa-rio: #5f8f94;
+  --ds-mapa-mata: #7f9a7c;
+  --ds-mapa-mata-escura: #52735a;
+  --ds-mapa-serpente: #6fa38c;
+  --ds-mapa-serpente-escura: #4d7f69;
+
+  --ds-chao: #0c1214;
+  --ds-chao-alto: #6d6455;
+  --ds-chao-linha: #6d9aa0;
+
+  --ds-borda-painel: #e6d9bb;
+  --ds-moldura: inset 0 0 0 3px #e6d9bb, inset 0 0 0 4px #2c2118;
+  --ds-topo-linha: #f5ecd6;
+  --ds-topo-sombra: 0 3px 0 #143038, 0 4px 0 #f5ecd6;
+  --ds-sombra: 0 8px 22px rgb(0 0 0 / 0.42);
+  --ds-sombra-faixa: 0 6px 14px rgb(0 0 0 / 0.34);
+  --ds-veu: rgb(4 16 20 / 0.7);
+  --ds-rolagem: #6d9aa0;
+}
+
+/* As cores da heráldica dos brasões */
 :root {
   --brasao-traco: #2a211b;
   --brasao-metal-ouro: #e3c98b;

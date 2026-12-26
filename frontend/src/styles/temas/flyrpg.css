@@ -1,76 +1,89 @@
 /*
-  O tema do FlyRPG: um mapa de aventura. O mar com curvas de nível é o fundo, os painéis são
-  pergaminho com borda dupla de tinta e os botões são azul-petróleo. O vermelho é só perigo e
-  detalhe de desenho (o X do mapa).
+  O tema neutro do FlyRPG: o que não pertence a um sistema de RPG (a escolha do sistema, Minha conta,
+  erros e carregamento). Fundo quase branco ou azul bem escuro, linhas finas, cantos suaves e o
+  azul-petróleo como cor de ação. Quem dá cor às telas são as ilustrações dos mundos.
 
-  É o tema de todas as telas do portal e a base dos outros: o de um sistema de RPG
-  (como dnd5e.css) só escreve o que quer trocar, de cor e letra a enfeite.
+  É também a base dos outros: o tema de um sistema (dnd5e.css) escreve por cima o que for dele.
   O dia é o padrão; a noite (data-modo='escuro') vem no fim.
 
-  "mesa" é o que fica direto no fundo; "folha" é o que fica no pergaminho.
+  "mesa" é o que fica direto no fundo; "folha" é o que fica num painel.
 */
 :root {
   color-scheme: light;
 
   /* A mesa: o topo, o fundo e o que é escrito direto nele */
-  --ds-mesa-funda: #f8f1df;
-  --ds-mesa: #a9c8c2;
-  --ds-mesa-alta: #f1e7cf;
-  --ds-mesa-realce: #c3d9d2;
-  --ds-mesa-borda: #4d7a73;
-  --ds-mesa-texto: #1c3338;
-  --ds-mesa-texto-fraco: #34494b;
-  --ds-mesa-curvas: #86aea8;
+  --ds-mesa-funda: #ffffff;
+  --ds-mesa: #f6f7f5;
+  --ds-mesa-alta: #ffffff;
+  --ds-mesa-realce: #e6ecec;
+  --ds-mesa-borda: #ccd5d6;
+  --ds-mesa-texto: #16262c;
+  --ds-mesa-texto-fraco: #47585f;
+  --ds-mesa-curvas: transparent;
 
-  /* A folha: pergaminho e tinta */
+  /* A folha: o painel */
   --ds-papel: #ffffff; /* a folha da impressora */
-  --ds-folha: #f1e7cf;
-  --ds-folha-campo: #fbf5e6;
-  --ds-folha-realce: #e6d7b6;
-  --ds-tinta: #2c2118;
-  --ds-tinta-fraca: #5f4e3a;
-  --ds-fio: #c9b48a;
-  --ds-contorno: #8a7753; /* o contorno dos campos: 3 de contraste no papel */
+  --ds-folha-esquema: light;
+  --ds-folha: #ffffff;
+  --ds-folha-campo: #fbfcfb;
+  --ds-folha-realce: #e9eeee;
+  --ds-tinta: #16262c;
+  --ds-tinta-fraca: #4b5c63;
+  --ds-fio: #d9e0e0;
+  --ds-contorno: #7b8a90; /* o contorno dos campos: 3 de contraste no painel */
 
-  /* O acento: azul-petróleo. O escuro vai no pergaminho; o claro, na mesa. */
+  /* O acento: azul-petróleo */
   --ds-acento: #175660;
   --ds-acento-forte: #0e3f48;
-  --ds-acento-claro: #134a53;
+  --ds-acento-claro: #175660;
   --ds-acento-mais-claro: #0e3f48;
-  --ds-acento-fundo: #d3e2dc;
-  --ds-folha-acento-fundo: #d3e2dc;
-  --ds-sobre-acento: #fbf5e4;
+  --ds-acento-fundo: #dce9e8;
+  --ds-folha-acento-fundo: #dce9e8;
+  --ds-sobre-acento: #ffffff;
 
   /* O botão que fica direto na mesa */
   --ds-mesa-botao: #175660;
   --ds-mesa-botao-forte: #0e3f48;
-  --ds-mesa-sobre-botao: #fbf5e4;
+  --ds-mesa-sobre-botao: #ffffff;
 
   /* Perigo, a vida e o 20 natural: primeiro na mesa, depois na folha */
-  --ds-perigo: #7a2415;
-  --ds-perigo-fundo: #f3d9cb;
-  --ds-pv-cheio: #1f4f2c;
-  --ds-pv-baixo: #633705;
-  --ds-pv-critico: #7a2415;
-  --ds-pv-temporario: #34494b;
-  --ds-ouro: #5c3b04;
-  --ds-folha-perigo: #94331f;
-  --ds-folha-perigo-fundo: #f3d9c5;
-  --ds-folha-pv-cheio: #2f6239;
+  --ds-perigo: #9a2f1c;
+  --ds-perigo-fundo: #fbe7e1;
+  --ds-pv-cheio: #2a6236;
+  --ds-pv-baixo: #7f4707;
+  --ds-pv-critico: #9a2f1c;
+  --ds-pv-temporario: #45606a;
+  --ds-ouro: #744a05;
+  --ds-folha-perigo: #9a2f1c;
+  --ds-folha-perigo-fundo: #fbe7e1;
+  --ds-folha-pv-cheio: #2a6236;
   --ds-folha-pv-baixo: #7f4707;
-  --ds-folha-pv-critico: #94331f;
+  --ds-folha-pv-critico: #9a2f1c;
   --ds-folha-pv-temporario: #45606a;
   --ds-folha-ouro: #744a05;
 
-  /* O desenho dos mapas (entrar, trilha das sessões, avisos): traço, papel e as tintas */
-  --ds-mapa-mar: #a9c8c0;
-  --ds-mapa-onda: #4d817e;
-  --ds-mapa-espuma: #1c3338;
-  --ds-mapa-terra: #f0e6cd;
-  --ds-mapa-claro: #fbf4e2;
-  --ds-mapa-sombra: #cdb98a;
-  --ds-mapa-traco: #1c3338;
-  --ds-mapa-escuro: #1c3338;
+  /* Os cartões da escolha: cada mundo tem o papel e a tinta dele, iguais de dia e de noite */
+  --ds-cartao-dnd: #efe5cd;
+  --ds-cartao-dnd-texto: #1c3338;
+  --ds-cartao-dnd-botao: #175660;
+  --ds-cartao-dnd-sobre: #ffffff;
+  --ds-cartao-op: #22332c;
+  --ds-cartao-op-texto: #f3e9cf;
+  --ds-cartao-op-pe: #c8a46c;
+  --ds-cartao-op-pe-texto: #1d211d;
+  --ds-cartao-outros: #44406f;
+  --ds-cartao-outros-texto: #ffffff;
+  --ds-cartao-outros-pe: #2a2140;
+
+  /* O desenho dos mapas (trilha das sessões, avisos): traço, papel e as tintas */
+  --ds-mapa-mar: #dce9e8;
+  --ds-mapa-onda: #7b9da0;
+  --ds-mapa-espuma: #16262c;
+  --ds-mapa-terra: #ffffff;
+  --ds-mapa-claro: #ffffff;
+  --ds-mapa-sombra: #ccd5d6;
+  --ds-mapa-traco: #16262c;
+  --ds-mapa-escuro: #16262c;
   --ds-mapa-rio: #a9c8c0;
   --ds-mapa-mata: #8aa876;
   --ds-mapa-mata-escura: #55794f;
@@ -82,9 +95,9 @@
 
   /* A mesa de jogo: o chão do mapa tático e as linhas da grade */
   --ds-chao: #14191a;
-  --ds-chao-alto: #6d6455;
+  --ds-chao-alto: #5d666a;
   --ds-chao-linha: #a9c8c2;
-  --ds-chao-texto: #fbf5e4;
+  --ds-chao-texto: #ffffff;
 
   /* Os dados: a cor é da pessoa (Minha conta ou a bandeja), e o número tem de aparecer em todas */
   --ds-dado-mar: #184f5a;
@@ -101,64 +114,69 @@
   --ds-lacre-forte: #6f2213;
   --ds-sobre-lacre: #f7e3cf;
 
-  /* Letras: Alegreya nos títulos, Alegreya Sans no texto e nos números */
-  --ds-fonte-titulo: 'Alegreya', Georgia, serif;
+  /* Letras: Alegreya Sans em tudo; a marca é Alegreya Black. A máquina de escrever é do cartão do OP. */
+  --ds-fonte-titulo: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
   --ds-fonte-dados: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
   --ds-fonte-marca: 'Alegreya', Georgia, serif;
+  --ds-fonte-maquina: 'Special Elite', 'Courier New', monospace;
   --ds-peso-titulo: 700;
 
-  /* Formas e enfeites. A moldura é a segunda linha de tinta, por dentro da borda. */
-  --ds-raio: 3px;
-  --ds-raio-caixa: 5px;
-  --ds-raio-painel: 1px;
-  --ds-traco: 1.5px;
-  --ds-borda-painel: #2c2118;
-  --ds-moldura: inset 0 0 0 4px #f1e7cf, inset 0 0 0 5px #2c2118;
+  /* Formas e enfeites */
+  --ds-raio: 6px;
+  --ds-raio-caixa: 8px;
+  --ds-raio-painel: 10px;
+  --ds-traco: 1px;
+  --ds-borda-painel: #d9e0e0;
+  --ds-moldura: 0 0 0 0 transparent;
   /* A moldura da ficha com pouca vida e com o personagem caído */
-  --ds-moldura-baixo: inset 0 0 0 4px var(--ds-folha), inset 0 0 0 7px var(--ds-folha-pv-baixo);
-  --ds-moldura-critico: inset 0 0 0 4px var(--ds-folha), inset 0 0 0 9px var(--ds-folha-pv-critico);
-  --ds-moldura-caido: inset 0 0 0 4px var(--ds-folha), inset 0 0 0 5px var(--ds-contorno);
-  --ds-sombra: 0 8px 20px rgb(20 60 66 / 0.28);
-  --ds-sombra-faixa: 0 6px 14px rgb(20 60 66 / 0.22);
-  --ds-veu: rgb(14 40 46 / 0.6);
+  --ds-moldura-baixo: inset 0 0 0 3px var(--ds-folha-pv-baixo);
+  --ds-moldura-critico: inset 0 0 0 5px var(--ds-folha-pv-critico);
+  --ds-moldura-caido: inset 0 0 0 1px var(--ds-contorno);
+  --ds-topo-linha: #ccd5d6;
+  --ds-topo-sombra: none;
+  --ds-sombra: 0 10px 28px rgb(22 38 44 / 0.14);
+  --ds-sombra-faixa: 0 4px 12px rgb(22 38 44 / 0.1);
+  --ds-veu: rgb(22 38 44 / 0.5);
   --ds-textura-folha: none;
-  --ds-textura-mesa: url('./curvas.svg');
-  --ds-rolagem: #7f9f99;
+  --ds-textura-mesa: none;
+  --ds-rolagem: #a9b6b9;
 
   /* Ícones */
   --ds-icone-traco: 1.75;
 }
 
-/* A noite: mar profundo, pergaminho mais escuro, e na mesa os botões viram claros para se destacar */
+/* A noite: azul bem escuro, e os painéis escurecem junto */
 :root[data-modo='escuro'] {
   color-scheme: dark;
 
-  --ds-mesa-funda: #143038;
-  --ds-mesa: #1d4048;
-  --ds-mesa-alta: #27515a;
-  --ds-mesa-realce: #2b5660;
-  --ds-mesa-borda: #6d9aa0;
-  --ds-mesa-texto: #f5ecd6;
-  --ds-mesa-texto-fraco: #bfd3d0;
-  --ds-mesa-curvas: #33606a;
+  --ds-mesa-funda: #101920;
+  --ds-mesa: #17212b;
+  --ds-mesa-alta: #1f2b37;
+  --ds-mesa-realce: #263543;
+  --ds-mesa-borda: #344555;
+  --ds-mesa-texto: #f1f4f3;
+  --ds-mesa-texto-fraco: #b4c2c9;
 
-  --ds-folha: #e6d9bb;
-  --ds-folha-campo: #f1e7cf;
-  --ds-folha-realce: #d8c79f;
-  --ds-tinta: #2c2118;
-  --ds-tinta-fraca: #544431;
-  --ds-fio: #bfa878;
-  --ds-contorno: #7d6a48;
+  --ds-folha-esquema: dark;
+  --ds-folha: #1d2834;
+  --ds-folha-campo: #17212b;
+  --ds-folha-realce: #2a3947;
+  --ds-tinta: #f1f4f3;
+  --ds-tinta-fraca: #b4c2c9;
+  --ds-fio: #344555;
+  --ds-contorno: #768a98;
 
-  --ds-acento-forte: #0e3f48;
+  --ds-acento: #8fd0c6;
+  --ds-acento-forte: #b4e3db;
   --ds-acento-claro: #8fd0c6;
   --ds-acento-mais-claro: #b4e3db;
-  --ds-acento-fundo: #1f4c55;
-  --ds-folha-acento-fundo: #c8d8cd;
+  --ds-acento-fundo: #21414a;
+  --ds-folha-acento-fundo: #21414a;
+  --ds-sobre-acento: #10212a;
 
   --ds-mesa-botao: #8fd0c6;
   --ds-mesa-botao-forte: #b4e3db;
-  --ds-mesa-sobre-botao: #102a31;
+  --ds-mesa-sobre-botao: #10212a;
 
   --ds-perigo: #f9bcaa;
   --ds-perigo-fundo: #4a2f2c;
@@ -167,36 +185,29 @@
   --ds-pv-critico: #f9bcaa;
   --ds-pv-temporario: #bfd3d0;
   --ds-ouro: #f0c860;
-  --ds-folha-perigo: #862b18;
-  --ds-folha-perigo-fundo: #ecc9b3;
-  --ds-folha-pv-cheio: #285a33;
-  --ds-folha-pv-baixo: #703d04;
-  --ds-folha-pv-critico: #862b18;
-  --ds-folha-pv-temporario: #3c5560;
-  --ds-folha-ouro: #674103;
+  --ds-folha-perigo: #f9bcaa;
+  --ds-folha-perigo-fundo: #4a2f2c;
+  --ds-folha-pv-cheio: #9ed892;
+  --ds-folha-pv-baixo: #f0b95a;
+  --ds-folha-pv-critico: #f9bcaa;
+  --ds-folha-pv-temporario: #bfd3d0;
+  --ds-folha-ouro: #f0c860;
 
-  --ds-mapa-mar: #1f3f47;
+  --ds-mapa-mar: #21414a;
   --ds-mapa-onda: #6d9aa0;
-  --ds-mapa-espuma: #f1e7cf;
-  --ds-mapa-terra: #e4d7b6;
-  --ds-mapa-claro: #f1e7cf;
-  --ds-mapa-sombra: #bba876;
-  --ds-mapa-traco: #1c3338;
-  --ds-mapa-escuro: #22353b;
-  --ds-mapa-rio: #5f8f94;
-  --ds-mapa-mata: #7f9a7c;
-  --ds-mapa-mata-escura: #52735a;
-  --ds-mapa-serpente: #6fa38c;
-  --ds-mapa-serpente-escura: #4d7f69;
+  --ds-mapa-espuma: #f1f4f3;
+  --ds-mapa-terra: #263543;
+  --ds-mapa-claro: #2f4152;
+  --ds-mapa-sombra: #344555;
+  --ds-mapa-traco: #f1f4f3;
 
   --ds-chao: #0c1214;
-  --ds-chao-alto: #6d6455;
   --ds-chao-linha: #6d9aa0;
 
-  --ds-borda-painel: #e6d9bb;
-  --ds-moldura: inset 0 0 0 3px #e6d9bb, inset 0 0 0 4px #2c2118;
-  --ds-sombra: 0 8px 22px rgb(0 0 0 / 0.42);
-  --ds-sombra-faixa: 0 6px 14px rgb(0 0 0 / 0.34);
-  --ds-veu: rgb(4 16 20 / 0.7);
-  --ds-rolagem: #6d9aa0;
+  --ds-borda-painel: #344555;
+  --ds-topo-linha: #2b3a47;
+  --ds-sombra: 0 10px 28px rgb(0 0 0 / 0.45);
+  --ds-sombra-faixa: 0 4px 12px rgb(0 0 0 / 0.35);
+  --ds-veu: rgb(5 10 14 / 0.7);
+  --ds-rolagem: #4a5d6c;
 }

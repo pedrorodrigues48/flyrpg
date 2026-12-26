@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { IconeD20 } from '../componentes/icones/Icones'
-import { TEMA_NEUTRO, temaDoSistema, useTema } from './tema'
+import { TEMA_NEUTRO, temaDoEndereco, temaDoSistema, useTema } from './tema'
 
 /*
   Todo CSS das telas, cru, lido do disco. (Nos testes o Vitest entrega os imports
@@ -52,7 +52,7 @@ describe('temas', () => {
     for (const [arquivo, css] of Object.entries(TODO_CSS)) {
       if (arquivo.startsWith('styles/temas/') || arquivo === 'styles/fontes.css') continue
       expect(css, `cor fixa em ${arquivo}`).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i)
-      expect(css, `fonte fixa em ${arquivo}`).not.toMatch(/'(Alegreya( Sans)?|Inter|EB Garamond|Georgia|Barlow)'/)
+      expect(css, `fonte fixa em ${arquivo}`).not.toMatch(/'(Alegreya( Sans)?|Special Elite|IBM Plex Sans|Kalam|Inter|EB Garamond|Georgia|Barlow)'/)
     }
   })
 
@@ -60,11 +60,16 @@ describe('temas', () => {
     expect(temaDoSistema('DND_5E')).toBe('dnd5e')
     expect(temaDoSistema(undefined)).toBe(TEMA_NEUTRO)
   })
+
+  it('o endereço diz o tema: o mapa é só do D&D e da tela de entrar', () => {
+    expect(['/', '/conta', '/convite/ABCD2345', '/dnd5estranho'].map(temaDoEndereco)).toEqual(Array(4).fill(TEMA_NEUTRO))
+    expect(['/dnd5e', '/dnd5e/campanhas/3', '/entrar', '/cadastrar'].map(temaDoEndereco)).toEqual(Array(4).fill('dnd5e'))
+  })
 })
 
 /** Um sistema que não existe, com cor e letra próprias: prova que um novo entra só com um arquivo de tema. */
 const SISTEMA_INVENTADO = `
-[data-theme='inventado'] {
+:root[data-theme='inventado'] {
   --ds-mesa: #101010; --ds-folha: #202020; --ds-tinta: #f0f0f0; --ds-acento: #c04000; --ds-mesa-botao: #c04000;
   --ds-mesa-texto-fraco: #c0c0c0; --ds-fonte-titulo: 'Courier New', monospace; --ds-icone-traco: 3;
 }`
