@@ -14,7 +14,7 @@ Branch `feat/etapa-e`, saindo de `feat/visual`. Sem merge na `main` até o Pedro
 - [x] **E5 · Dados.** Vários d20, fica o maior ou o menor; a tela mostra todos. O crítico segue a arma.
 - [x] **E6 · Conteúdo próprio, junto de cada coisa.** Origens, poderes, trilhas, rituais, armas, itens e ameaças. O OP sai de "em construção".
 - [x] **E7 · Campanha.** Tudo o que a campanha tem, com as regras do OP. O que é só do D&D some.
-- [ ] **E8 · Visual e revisão.** O dossiê em todas as telas do OP, emblema por classe, os três visuais revisados, README e [como-testar.md](como-testar.md).
+- [x] **E8 · Visual e revisão.** O dossiê em todas as telas do OP, emblema por classe, os três visuais revisados, README e [como-testar.md](como-testar.md).
 
 ## Regras do trabalho
 
@@ -108,3 +108,15 @@ Escolhidas pela mais simples e fácil de desfazer.
 | E7 | O susto de ver a ameaça rola a Vontade do grupo e já marca quem falhou; o mestre confirma | Quem decide se a pessoa viu mesmo é o mestre |
 | E7 | A rolagem da ameaça é secreta, a menos que o mestre marque para mostrar | Igual ao D&D |
 | E7 | O Escudo do OP é uma lista, não uma tabela | São sete números por agente: a tabela escondia metade do lado |
+| E8 | No OP, a campanha é uma pasta parda com abas, igual à ficha do agente | Uma linguagem só; sai trocando um arquivo (`PastaDaCampanha.module.css`) |
+| E8 | A trilha das sessões vira um quadro de pistas: papéis com alfinete e barbante. A próxima é o papel amarelo, e não um X vermelho | No OP o vermelho fica só para o perigo |
+| E8 | O emblema de cada classe é um carimbo no canto da foto: divisa no combatente, chave no especialista, vela no ocultista | Desenhos do projeto, sem nada da marca oficial |
+| E8 | As linhas da trilha ficaram um pouco mais altas nos dois sistemas | Com a data em duas linhas, um nome encostava no de baixo |
+| E8 | Entre 721 e 960 px a letra do menu acompanha a largura da tela | O nome do sistema e o da pessoa sumiam num tablet em pé |
+
+## Em aberto
+
+- **33 números a conferir no livro**, marcados em [op-regras.md](op-regras.md).
+- Afinidade, modificações de arma e rajada estão só escritas: o site não calcula.
+- Vulnerabilidade só avisa, não muda o dano.
+- Num combate que já começou, acrescentar um monstro ou uma ameaça só dá pela API: falta o botão na tela.
