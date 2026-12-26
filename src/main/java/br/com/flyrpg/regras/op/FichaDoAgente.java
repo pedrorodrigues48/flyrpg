@@ -1,12 +1,17 @@
 package br.com.flyrpg.regras.op;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
-/** A ficha pronta, com todas as contas feitas. */
+/**
+ * A ficha pronta, com todas as contas feitas.
+ *
+ * @param atributos o teste só do atributo, sem perícia
+ */
 public record FichaDoAgente(int nex, Recursos.Maximos maximos, int limiteDePe, int defesa, Integer esquiva,
                             Integer bloqueio, double deslocamento, int resistenciaADano, int dtDosRituais,
-                            List<PericiaNaFicha> pericias, List<AtaqueDoAgente> ataques, CargaDoAgente carga,
+                            Map<Atributo, Teste> atributos, List<PericiaNaFicha> pericias, List<AtaqueDoAgente> ataques, CargaDoAgente carga,
                             Patente patente, List<Integer> itensPorCategoria, Set<Proficiencia> proficiencias,
                             boolean machucado, boolean perturbado) {
 

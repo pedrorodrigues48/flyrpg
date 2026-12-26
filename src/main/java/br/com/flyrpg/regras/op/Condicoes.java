@@ -59,19 +59,23 @@ public record Condicoes(Set<Condicao> marcadas) {
 
     /** Quantos dados perde num teste de perícia. */
     public int dadosAMenosEm(Pericia pericia) {
-        int fisico = pericia.atributo() == Atributo.INTELECTO || pericia.atributo() == Atributo.PRESENCA ? 0
-                : tem(Condicao.DEBILITADO) ? 2 : tem(Condicao.FRACO) ? 1 : 0;
-        int mental = pericia.atributo() != Atributo.INTELECTO && pericia.atributo() != Atributo.PRESENCA ? 0
-                : tem(Condicao.ESMORECIDO) ? 2 : tem(Condicao.FRUSTRADO) ? 1 : 0;
-        int cego = tem(Condicao.CEGO) && (pericia.atributo() == Atributo.AGILIDADE || pericia.atributo() == Atributo.FORCA) ? 2 : 0;
-        int medo = tem(Condicao.APAVORADO) ? 2 : tem(Condicao.ABALADO) ? 1 : 0;
+        int medo = tem(Condicao.APAVORADO) ? 2 : 0;
         int daPericia = switch (pericia) {
             case REFLEXOS -> tem(Condicao.DESPREVENIDO) ? 1 : 0;
             case PERCEPCAO -> tem(Condicao.FASCINADO) ? 2 : tem(Condicao.OFUSCADO) ? 1 : 0;
             case INICIATIVA -> tem(Condicao.SURDO) ? 2 : 0;
             default -> 0;
         };
-        return Math.max(Math.max(Math.max(fisico, mental), Math.max(cego, medo)), daPericia);
+        return Math.max(Math.max(medo, daPericia), dadosAMenosEm(pericia.atributo()));
+    }
+
+    /** Quantos dados perde num teste só do atributo. O apavorado só atrapalha as perícias. */
+    public int dadosAMenosEm(Atributo atributo) {
+        boolean mental = atributo == Atributo.INTELECTO || atributo == Atributo.PRESENCA;
+        int doCorpo = mental ? 0 : tem(Condicao.DEBILITADO) ? 2 : tem(Condicao.FRACO) ? 1 : 0;
+        int daMente = !mental ? 0 : tem(Condicao.ESMORECIDO) ? 2 : tem(Condicao.FRUSTRADO) ? 1 : 0;
+        int cego = tem(Condicao.CEGO) && (atributo == Atributo.AGILIDADE || atributo == Atributo.FORCA) ? 2 : 0;
+        return Math.max(Math.max(doCorpo, daMente), Math.max(cego, tem(Condicao.ABALADO) ? 1 : 0));
     }
 
     /** Quantos dados perde num ataque, que é um teste de Luta ou de Pontaria. */

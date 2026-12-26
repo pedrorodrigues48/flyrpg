@@ -69,11 +69,13 @@ class AgenteApiTest extends ApiTest {
     @Test
     void aPreviaMostraOQueJaDaParaCalcular() throws Exception {
         postar("/api/op/agentes/previa", pedro, "{}").andExpect(status().isOk())
-                .andExpect(jsonPath("$.pontosDeAtributo").value(4)).andExpect(jsonPath("$.ficha").isEmpty());
+                .andExpect(jsonPath("$.pontosDeAtributo").value(4))
+                .andExpect(jsonPath("$.errosDeAtributo[0]").value("Falta distribuir 4 pontos de atributo")).andExpect(jsonPath("$.ficha").isEmpty());
         postar("/api/op/agentes/previa", pedro, """
                 { "classe": "OCULTISTA", "atributos": { "agilidade": 1, "forca": 1, "intelecto": 3, "presenca": 3, "vigor": 1 } }
                 """).andExpect(jsonPath("$.ficha.maximos.pv").value(13)).andExpect(jsonPath("$.pericias.total").value(8))
-                .andExpect(jsonPath("$.rituais").value(3));
+                .andExpect(jsonPath("$.rituais").value(3)).andExpect(jsonPath("$.peritas").value(0))
+                .andExpect(jsonPath("$.ficha.atributos.INTELECTO.dados").value(3));
         buscar("/api/op/agentes", pedro).andExpect(jsonPath("$", hasSize(0)));
     }
 

@@ -8,8 +8,10 @@ import br.com.flyrpg.regras.op.FichaDoAgente.PericiaNaFicha;
 import br.com.flyrpg.regras.op.Recursos.Maximos;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -58,7 +60,7 @@ public final class CalculadoraDoAgente {
                 fortitude == Treino.DESTREINADO ? null : bonusDaPericia(Pericia.FORTITUDE),
                 deslocamento(), condicoes.resistenciaADano(),
                 DT_BASE + Nex.limiteDePe(agente.passo()) + agente.atributos().presenca() + soma(Efeito.Tipo.DT_DE_RITUAL),
-                Arrays.stream(Pericia.values()).map(this::pericia).toList(), ataques(), carga,
+                testesDeAtributo(), Arrays.stream(Pericia.values()).map(this::pericia).toList(), ataques(), carga,
                 Patente.com(agente.prestigio()), itensPorCategoria(), proficiencias,
                 recursos.machucado(max), recursos.perturbado(max));
     }
@@ -92,6 +94,14 @@ public final class CalculadoraDoAgente {
         double metros = DESLOCAMENTO + soma(Efeito.Tipo.DESLOCAMENTO)
                 - (carga.sobrecarregado() ? CargaDoAgente.DESLOCAMENTO_DA_SOBRECARGA : 0);
         return condicoes.deslocamento(Math.max(0, metros));
+    }
+
+    private Map<Atributo, Teste> testesDeAtributo() {
+        Map<Atributo, Teste> testes = new EnumMap<>(Atributo.class);
+        for (Atributo a : Atributo.values()) {
+            testes.put(a, Teste.de(agente.atributos().de(a), -condicoes.dadosAMenosEm(a) - dadosDaProtecao(a), 0));
+        }
+        return testes;
     }
 
     private PericiaNaFicha pericia(Pericia pericia) {

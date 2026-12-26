@@ -24,6 +24,7 @@ import br.com.flyrpg.regras.op.Condicoes;
 import br.com.flyrpg.regras.op.CriacaoDeAgente;
 import br.com.flyrpg.regras.op.Efeito;
 import br.com.flyrpg.regras.op.FichaDoAgente;
+import br.com.flyrpg.regras.op.HabilidadeDaClasse;
 import br.com.flyrpg.regras.op.Interludio;
 import br.com.flyrpg.regras.op.ItemDoAgente;
 import br.com.flyrpg.regras.op.Livro;
@@ -100,7 +101,7 @@ public class AgenteService {
         boolean pedePoder = origem.stream().flatMap(o -> o.efeitos().stream())
                 .anyMatch(e -> e.tipo() == Efeito.Tipo.SANIDADE_PELA_METADE);
         if (pedido.classe() == null) {
-            return new PreviaDoAgenteDto(atributos.pontosQueSobram(), null, 0, pedePoder, null, faltam);
+            return new PreviaDoAgenteDto(atributos.pontosQueSobram(), atributos.errosDaCriacao(), null, 0, 0, pedePoder, null, faltam);
         }
         CriacaoDeAgente.Pericias regras = CriacaoDeAgente.pericias(pedido.classe(),
                 origem.orElse(new OrigemDoAgente(null, null, null, null, null, null)), atributos.intelecto());
@@ -112,7 +113,8 @@ public class AgenteService {
         }
         Agente ate = new Agente(pedido.conceito(), pedido.classe(), 1, atributos, pedido.origem(), null, null, treinos,
                 pedido.peritas(), List.of(), pedido.rituais(), itens(pedido, livro), 0, null, Set.of());
-        return new PreviaDoAgenteDto(atributos.pontosQueSobram(), regras,
+        return new PreviaDoAgenteDto(atributos.pontosQueSobram(), atributos.errosDaCriacao(), regras,
+                pedido.classe() == Classe.ESPECIALISTA ? HabilidadeDaClasse.PERICIAS_DO_PERITO : 0,
                 pedido.classe() == Classe.OCULTISTA ? CriacaoDeAgente.RITUAIS_NO_COMECO : 0, pedePoder,
                 CalculadoraDoAgente.calcular(ate, livro), faltam);
     }

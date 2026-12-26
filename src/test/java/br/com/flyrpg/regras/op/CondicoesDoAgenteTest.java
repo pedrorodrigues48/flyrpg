@@ -58,6 +58,16 @@ class CondicoesDoAgenteTest {
     }
 
     @Test
+    void tiramDadosDosTestesDeAtributo() {
+        assertThat(so(Condicao.FRACO).dadosAMenosEm(Atributo.VIGOR)).isEqualTo(1);
+        assertThat(so(Condicao.FRACO).dadosAMenosEm(Atributo.INTELECTO)).isZero();
+        assertThat(so(Condicao.ESMORECIDO).dadosAMenosEm(Atributo.PRESENCA)).isEqualTo(2);
+        assertThat(so(Condicao.ABALADO).dadosAMenosEm(Atributo.FORCA)).isEqualTo(1);
+        // Este só atrapalha as perícias
+        assertThat(so(Condicao.APAVORADO).dadosAMenosEm(Atributo.FORCA)).isZero();
+    }
+
+    @Test
     void mudamODeslocamento() {
         assertThat(so(Condicao.LENTO).deslocamento(9)).isEqualTo(4.5);
         assertThat(so(Condicao.LENTO).deslocamento(6)).isEqualTo(3);
