@@ -85,6 +85,11 @@ public record Agente(String conceito, Classe classe, int passo, Atributos atribu
                 rituais, itens, novo, recursos, condicoes, nexLiberado);
     }
 
+    /** Até que NEX dá para subir com o que o mestre deu; null se não há nada para escolher. */
+    public Integer nexLiberadoAte() {
+        return nexLiberado > 0 ? Nex.porcento(passo + nexLiberado) : null;
+    }
+
     public Agente comNexLiberado(int novo) {
         return new Agente(conceito, classe, passo, atributos, origem, trilha, trilhaVersatil, treinos, peritas, poderes,
                 rituais, itens, prestigio, recursos, condicoes, Math.max(0, Math.min(Nex.ULTIMO_PASSO - passo, novo)));

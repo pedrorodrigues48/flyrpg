@@ -76,7 +76,7 @@ public class MesaDoOpService {
         Recursos r = a.recursos();
         Recursos.Maximos max = ficha.maximos();
         return new LinhaDoEscudo(membro.getId(), jogador, p.getId(), p.getNome(), a.classe().nome(), a.classe().name(),
-                ficha.nex(), a.nexLiberado(), r.pv(), max.pv(), r.pvTemporarios(),
+                ficha.nex(), a.nexLiberado(), a.nexLiberadoAte(), r.pv(), max.pv(), r.pvTemporarios(),
                 FaixaDePv.de(r.pv(), max.pv(), r.morte().perdido()), r.sanidade(), max.sanidade(), r.pe(), max.pe(),
                 ficha.limiteDePe(), ficha.defesa(), ficha.esquiva(), ficha.bloqueio(), ficha.pericia(Pericia.INICIATIVA).teste(),
                 ficha.pericia(Pericia.PERCEPCAO).teste(), ficha.pericia(Pericia.VONTADE).teste(), ficha.deslocamento(),

@@ -271,14 +271,14 @@ class CampanhaDoOpApiTest extends ApiTest {
     void oNexDoMestreEsperaAEscolhaDoJogador() throws Exception {
         String todos = membros().toString();
         postar(doOp("/recompensas"), mestre, "{ \"membros\": " + todos + ", \"passos\": 1, \"prestigio\": 20 }").andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].nex").value(5)).andExpect(jsonPath("$[0].nexLiberado").value(1)).andExpect(jsonPath("$[1].prestigio").value(20));
-        buscar(rui, pedro).andExpect(jsonPath("$.escolhas.nexLiberado").value(1));
+                .andExpect(jsonPath("$[0].nex").value(5)).andExpect(jsonPath("$[0].nexLiberado").value(1)).andExpect(jsonPath("$[0].nexLiberadoAte").value(10)).andExpect(jsonPath("$[1].prestigio").value(20));
+        buscar(rui, pedro).andExpect(jsonPath("$.escolhas.nexLiberado").value(1)).andExpect(jsonPath("$.nexLiberadoAte").value(10));
 
         String trilha = ler(buscar("/api/op/catalogo", pedro), "$.trilhas[?(@.classe == 'COMBATENTE')].codigo").toString();
         String primeira = trilha.replaceAll("^\\[\"([^\"]+)\".*", "$1");
         postar(rui + "/nex", pedro, "{ \"trilha\": \"" + primeira + "\" }").andExpect(status().isOk())
-                .andExpect(jsonPath("$.ficha.nex").value(10)).andExpect(jsonPath("$.escolhas.nexLiberado").value(0));
-        apagar(rui + "/nex", pedro).andExpect(jsonPath("$.ficha.nex").value(5)).andExpect(jsonPath("$.escolhas.nexLiberado").value(1));
+                .andExpect(jsonPath("$.ficha.nex").value(10)).andExpect(jsonPath("$.nexLiberadoAte").doesNotExist()).andExpect(jsonPath("$.escolhas.nexLiberado").value(0));
+        apagar(rui + "/nex", pedro).andExpect(jsonPath("$.ficha.nex").value(5)).andExpect(jsonPath("$.escolhas.nexLiberado").value(1)).andExpect(jsonPath("$.nexLiberadoAte").value(10));
 
         postar(doOp("/recompensas"), pedro, "{ \"membros\": " + todos + ", \"passos\": 1 }").andExpect(status().isForbidden());
         postar(doOp("/recompensas"), mestre, "{ \"membros\": " + todos + " }").andExpect(status().isUnprocessableContent());

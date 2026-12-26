@@ -24,12 +24,13 @@ public final class MesaDoOp {
     /**
      * Um agente do grupo no Escudo do Mestre.
      *
+     * @param nexLiberadoAte até que NEX o mestre já deu; null se não há nada para escolher
      * @param esquiva     null sem treino em Reflexos
      * @param bloqueio    null sem treino em Fortitude
      * @param semAprovacao o que ele usa, criado por alguém, que o mestre não aprovou
      */
     public record LinhaDoEscudo(long membroId, String jogador, long personagemId, String nome, String classe,
-                                String codigoDaClasse, int nex, int nexLiberado, int pv, int pvMaximo, int pvTemporarios,
+                                String codigoDaClasse, int nex, int nexLiberado, Integer nexLiberadoAte, int pv, int pvMaximo, int pvTemporarios,
                                 FaixaDePv faixa, int sanidade, int sanidadeMaxima, int pe, int peMaximo, int limiteDePe,
                                 int defesa, Integer esquiva, Integer bloqueio, Teste iniciativa, Teste percepcao,
                                 Teste vontade, double deslocamento, int prestigio, String patente, List<String> condicoes,
