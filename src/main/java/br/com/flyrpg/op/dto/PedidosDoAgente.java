@@ -71,6 +71,17 @@ public final class PedidosDoAgente {
             int pontos) {
     }
 
+    /** @param dadosAMais uma ajuda ou penalidade do momento */
+    public record RolagemDeAtributo(
+            @Min(value = -10, message = "São dados demais")
+            @Max(value = 10, message = "São dados demais")
+            int dadosAMais,
+
+            @Min(value = -50, message = "O bônus vai de -50 a 50")
+            @Max(value = 50, message = "O bônus vai de -50 a 50")
+            int bonus) {
+    }
+
     /**
      * @param dadosAMais uma ajuda ou penalidade do momento
      * @param pe         o que gasta com o Perito; 0 para não usar

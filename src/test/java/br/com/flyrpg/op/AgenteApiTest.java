@@ -214,6 +214,18 @@ class AgenteApiTest extends ApiTest {
     }
 
     @Test
+    void oAtributoSozinhoRolaComAAjudaDoMomento() throws Exception {
+        String agente = rui();
+        dados.proximos(4, 17, 9, 12);
+        postar(agente + "/atributos/FORCA/rolagens", pedro, "{ \"dadosAMais\": 1 }").andExpect(status().isOk())
+                .andExpect(jsonPath("$.rolagem.descricao").value("Força"))
+                .andExpect(jsonPath("$.rolagem.expressao").value("4d20")).andExpect(jsonPath("$.rolagem.total").value(17));
+        dados.proximos(4, 17);
+        postar(agente + "/atributos/FORCA/rolagens", pedro, "{ \"dadosAMais\": -3 }")
+                .andExpect(jsonPath("$.rolagem.expressao").value("2d20")).andExpect(jsonPath("$.rolagem.total").value(4));
+    }
+
+    @Test
     void oPeritoGastaPeESomaUmDado() throws Exception {
         String agente = pronto("especialista");
         dados.proximos(4, 17, 9, 6);

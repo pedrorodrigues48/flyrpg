@@ -103,6 +103,7 @@ class QuemPodeOQueTest extends ApiTest {
             DONO GET /api/op/agentes/{agenteId}/nex
             DONO POST /api/op/agentes/{agenteId}/nex | { "trilha": "graduado" }
             DONO DELETE /api/op/agentes/{agenteId}/nex
+            DONO POST /api/op/agentes/{agenteId}/atributos/{atributo}/rolagens | {}
             DONO POST /api/op/agentes/{agenteId}/pericias/{pericia}/rolagens | {}
             DONO POST /api/op/agentes/{agenteId}/ataques | {}
             DONO POST /api/op/agentes/{agenteId}/rituais/{ritual}/conjuracoes | {}
@@ -465,6 +466,7 @@ class QuemPodeOQueTest extends ApiTest {
             daqui.put("condicao", "CAIDO");
             daqui.put("posicao", "0");
             daqui.put("pericia", "INICIATIVA");
+            daqui.put("atributo", "FORCA");
             daqui.put("ritual", "eletrocussao");
             daqui.put("codigo", rota.caminho().contains("convites") ? ids.get("convite")
                     : rota.caminho().contains("agentes/prontos") ? "ocultista"

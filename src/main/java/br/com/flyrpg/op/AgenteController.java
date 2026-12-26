@@ -16,11 +16,13 @@ import br.com.flyrpg.op.dto.PedidosDoAgente.MudancaNoItem;
 import br.com.flyrpg.op.dto.PedidosDoAgente.MudancaNosRecursos;
 import br.com.flyrpg.op.dto.PedidosDoAgente.Prestigio;
 import br.com.flyrpg.op.dto.PedidosDoAgente.RolagemDeAtaque;
+import br.com.flyrpg.op.dto.PedidosDoAgente.RolagemDeAtributo;
 import br.com.flyrpg.op.dto.PedidosDoAgente.RolagemDePericia;
 import br.com.flyrpg.op.dto.PreviaDoAgenteDto;
 import br.com.flyrpg.op.dto.ResultadosDoAgente.AtaqueDoAgenteRolado;
 import br.com.flyrpg.op.dto.ResultadosDoAgente.PericiaRolada;
 import br.com.flyrpg.op.dto.ResultadosDoAgente.RitualConjurado;
+import br.com.flyrpg.regras.op.Atributo;
 import br.com.flyrpg.regras.op.Condicao;
 import br.com.flyrpg.regras.op.Pericia;
 import br.com.flyrpg.regras.op.SubidaDeNex;
@@ -164,6 +166,12 @@ public class AgenteController {
     @DeleteMapping("/{agenteId}/nex")
     public AgenteDto desfazerNex(UsuarioLogado eu, @PathVariable long agenteId) {
         return agentes.desfazerNex(agenteId, eu.id());
+    }
+
+    @PostMapping("/{agenteId}/atributos/{atributo}/rolagens")
+    public PericiaRolada rolarAtributo(UsuarioLogado eu, @PathVariable long agenteId, @PathVariable Atributo atributo,
+                                       @Valid @RequestBody RolagemDeAtributo pedido) {
+        return rolagens.atributo(agenteId, eu.id(), atributo, pedido);
     }
 
     @PostMapping("/{agenteId}/pericias/{pericia}/rolagens")

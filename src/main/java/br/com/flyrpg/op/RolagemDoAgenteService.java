@@ -6,12 +6,14 @@ import br.com.flyrpg.dados.Modo;
 import br.com.flyrpg.dados.RolagemService;
 import br.com.flyrpg.dados.dto.RolagemDto;
 import br.com.flyrpg.op.dto.PedidosDoAgente.RolagemDeAtaque;
+import br.com.flyrpg.op.dto.PedidosDoAgente.RolagemDeAtributo;
 import br.com.flyrpg.op.dto.PedidosDoAgente.RolagemDePericia;
 import br.com.flyrpg.op.dto.ResultadosDoAgente.AtaqueDoAgenteRolado;
 import br.com.flyrpg.op.dto.ResultadosDoAgente.PericiaRolada;
 import br.com.flyrpg.op.dto.ResultadosDoAgente.RitualConjurado;
 import br.com.flyrpg.regras.RegraVioladaException;
 import br.com.flyrpg.regras.op.Agente;
+import br.com.flyrpg.regras.op.Atributo;
 import br.com.flyrpg.regras.op.Classe;
 import br.com.flyrpg.regras.op.Condicoes;
 import br.com.flyrpg.regras.op.CustoDoRitual;
@@ -40,6 +42,15 @@ public class RolagemDoAgenteService {
         this.agentes = agentes;
         this.rolagens = rolagens;
         this.estante = estante;
+    }
+
+    /** O teste só do atributo, sem perícia. */
+    @Transactional
+    public PericiaRolada atributo(long id, long usuarioId, Atributo atributo, RolagemDeAtributo pedido) {
+        PersonagemOp personagem = agentes.doDono(id, usuarioId);
+        Teste teste = agentes.calcular(personagem).atributos().get(atributo).com(pedido.dadosAMais(), pedido.bonus());
+        return new PericiaRolada(rolagens.rolar(usuarioId, id, atributo.nome(), teste.expressao(), modo(teste)),
+                agentes.mostrar(personagem));
     }
 
     @Transactional
