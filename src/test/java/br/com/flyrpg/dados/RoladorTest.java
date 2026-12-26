@@ -53,6 +53,38 @@ class RoladorTest {
     }
 
     @Test
+    void ficaOMaiorDeVariosD20() {
+        Rolagem rolagem = roladorQueTira(7, 18, 11).rolar("3d20+5", Modo.FICA_O_MAIOR);
+
+        assertEquals(23, rolagem.total());
+        assertEquals(List.of(true, false, true), rolagem.dados().stream().map(DadoRolado::descartado).toList());
+        assertFalse(rolagem.vinteNatural());
+    }
+
+    @Test
+    void ficaOMenorDeVariosD20() {
+        assertEquals(4, roladorQueTira(9, 4).rolar("2d20", Modo.FICA_O_MENOR).total());
+    }
+
+    @Test
+    void osOutrosDadosEntramInteiros() {
+        // O Perito soma 1d8 ao teste: só os d20 concorrem entre si
+        assertEquals(19 + 8 + 5, roladorQueTira(19, 3, 8).rolar("2d20+1d8+5", Modo.FICA_O_MAIOR).total());
+    }
+
+    @Test
+    void empateEntreOsMaioresDeixaUmSo() {
+        Rolagem rolagem = roladorQueTira(20, 20, 2).rolar("3d20", Modo.FICA_O_MAIOR);
+        assertEquals(20, rolagem.total());
+        assertTrue(rolagem.vinteNatural());
+    }
+
+    @Test
+    void ficarComUmPedePeloMenosUmD20() {
+        assertThrows(IllegalArgumentException.class, () -> roladorQueTira(1).rolar("2d6", Modo.FICA_O_MAIOR));
+    }
+
+    @Test
     void empateNaVantagemDescartaSoUmDado() {
         Rolagem rolagem = roladorQueTira(9, 9).rolar("1d20", Modo.VANTAGEM);
 

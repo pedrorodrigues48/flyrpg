@@ -1,0 +1,35 @@
+package br.com.flyrpg.op.dto;
+
+import br.com.flyrpg.regras.op.ArmaDoAgente;
+import br.com.flyrpg.regras.op.ItemDoAgente;
+import br.com.flyrpg.regras.op.OrigemDoAgente;
+import br.com.flyrpg.regras.op.Poder;
+import br.com.flyrpg.regras.op.Ritual;
+import br.com.flyrpg.regras.op.Trilha;
+import java.util.Collection;
+import java.util.List;
+
+/** Tudo o que as telas do OP escolhem e consultam, numa resposta só: cabe guardado para usar sem internet. */
+public record CatalogoDoOpDto(List<ClasseDoOpDto> classes, List<PericiaDoOpDto> pericias, List<CondicaoDoOpDto> condicoes,
+                              List<PatenteDoOpDto> patentes, List<TipoDeEfeitoDoOpDto> efeitos,
+                              Collection<OrigemDoAgente> origens, Collection<Poder> poderes, Collection<Trilha> trilhas,
+                              Collection<Ritual> rituais, Collection<ArmaDoAgente> armas, Collection<ItemDoAgente> itens) {
+
+    public record ClasseDoOpDto(String codigo, String nome, String descricao, int pv, int pvPorNex, int pe, int sanidade,
+                                int sanidadePorNex, List<String> sabeUsar, String habilidade, String oQueAHabilidadeFaz) {
+    }
+
+    public record PericiaDoOpDto(String codigo, String nome, String atributo, String siglaDoAtributo, boolean soTreinada,
+                                 boolean sofreComCarga) {
+    }
+
+    public record CondicaoDoOpDto(String codigo, String nome, String descricao) {
+    }
+
+    public record PatenteDoOpDto(String nome, int prestigio, String credito, List<Integer> porCategoria) {
+    }
+
+    /** Um tipo de efeito que quem cria conteúdo pode usar. */
+    public record TipoDeEfeitoDoOpDto(String codigo, String nome) {
+    }
+}
