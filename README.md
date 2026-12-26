@@ -1,10 +1,12 @@
 # FlyRPG
 
-Portal para jogadores e mestres de RPG de mesa, do preparo da sessão até a mesa ao vivo. Começa com D&D 5e (SRD 5.1) e foi pensado para aceitar outros sistemas depois.
+Portal para jogadores e mestres de RPG de mesa, do preparo da sessão até a mesa ao vivo. Joga D&D 5e (SRD 5.1) e o OP, um RPG de investigação paranormal, cada um com as próprias regras e a própria cara.
 
-> As quatro etapas estão construídas, com API e telas: A (jogador), B (mestre), C (mesa ao vivo) e D (ecossistema). Falta hospedar e aceitar outros sistemas além do D&D 5e.
+> As cinco etapas estão construídas, com API e telas: A (jogador), B (mestre), C (mesa ao vivo), D (ecossistema) e E (outro sistema de RPG). Falta hospedar.
 
 ![A tela de entrar, com o mapa do FlyRPG](docs/img/entrar.png)
+
+![Depois de entrar, a pessoa escolhe o que vai jogar](docs/img/sistemas.png)
 
 ![A ficha do Borin: PV, CA, iniciativa, roda de atributos, perícias e a bandeja de dados](docs/img/ficha.png)
 
@@ -74,6 +76,26 @@ A névoa é cortada no servidor: o que está escondido nunca chega ao navegador 
 
 <img src="docs/img/celular.png" alt="A ficha no celular" width="300">
 
+### Etapa E · Outro sistema de RPG
+
+Fora de um sistema o site é neutro; dentro, tudo tem a cara dele. O OP é jogado com d20 e cinco atributos, e aqui ele é um dossiê: pasta parda, folhas datilografadas, foto presa com clipe.
+
+![A ficha da Teresa: Vida, Sanidade, Esforço, o pentágono de atributos e as perícias](docs/img/op-ficha.png)
+
+- **Agente**: criação passo a passo, três prontos, ficha que calcula sozinha, inventário com carga e patente, rituais, subir de NEX e desfazer, PDF, duplicar, exportar e importar
+- **Dados**: rola vários d20 e fica o maior ou o menor; a tela mostra todos
+- **Conteúdo próprio**: origens, poderes, trilhas, rituais, armas, itens e ameaças, privados ou liberados para a campanha
+- **Campanha**: iniciativa, dano com resistência, susto de ver a ameaça, turnos morrendo e enlouquecendo, escudo do mestre e NEX para o grupo
+- **Quadro de pistas**: as sessões viram papéis com alfinete, ligados por um barbante, e os handouts chegam em envelopes pardos
+
+![A mesa do mestre à noite: iniciativa, mapa com névoa, dados e conversa](docs/img/op-mesa.png)
+
+![O quadro de pistas do jogador, com a próxima sessão no papel amarelo](docs/img/op-pistas.png)
+
+<img src="docs/img/op-celular.png" alt="A ficha da agente no celular, à noite" width="300">
+
+Cada regra do OP tem um teste e uma linha em [docs/op-regras.md](docs/op-regras.md), com as fontes e o que ainda falta conferir no livro.
+
 Como rodar e testar (navegador, Postman ou `curl`): [docs/como-testar.md](docs/como-testar.md).
 
 ## Etapas
@@ -84,7 +106,8 @@ Como rodar e testar (navegador, Postman ou `curl`): [docs/como-testar.md](docs/c
 | B · Mestre | ✅ Campanhas, escudo do mestre, sessões, bestiário, encontros, iniciativa, wiki, tesouros, ferramentas |
 | C · Mesa ao vivo | ✅ Sala em tempo real (WebSocket): rolagens, chat, iniciativa, handouts, agenda e mapa |
 | D · Ecossistema | ✅ SRD completo, conteúdo próprio, multiclasse, mapa com névoa, lojas, PDF, conta e app |
-| Depois | Hospedagem e outros sistemas de RPG |
+| E · Outro sistema | ✅ Escolha do sistema, motor separado por sistema, agente, dados, conteúdo próprio e campanha do OP |
+| Depois | Hospedagem |
 
 A arquitetura está em [docs/arquitetura.md](docs/arquitetura.md).
 
@@ -129,9 +152,10 @@ frontend/src/
 ├── sessao/                login, token e rotas protegidas
 ├── dados/                 a bandeja de dados (rolar, vantagem, histórico)
 ├── mesa/                  a conexão da mesa ao vivo (WebSocket) e quem está na mesa
-├── paginas/               uma pasta por tela: acesso, criar, personagem, campanha (escudo, iniciativa, chat, mapa...)
+├── sistemas/              o que cada sistema mostra do seu jeito: emblema, carta, dados, endereços
+├── paginas/               uma pasta por tela: acesso, criar, personagem, campanha (escudo, iniciativa, chat, mapa...) e op
 ├── componentes/           moldura do site, painel do compêndio, carregando, mensagem de erro
-├── styles/                design system: tokens, temas por sistema de RPG (dnd5e, flyrpg), componentes
+├── styles/                design system: tokens, temas por sistema de RPG (dnd5e, op, flyrpg), componentes
 ├── tema/                  troca do tema pelo sistema da campanha
 └── util/                  formatos, busca sem acento, divisão de tesouro, redução de imagem
 
@@ -151,8 +175,11 @@ src/main/java/br/com/flyrpg/
 ├── tabela/ calendario/ loja/     tabelas aleatórias, calendário do mundo e lojas
 ├── conteudo/ caracteristica/ saber/     SRD e conteúdo próprio, características, idiomas e ferramentas
 ├── compendio/             listas públicas do SRD
-└── regras/dnd5e/          regras do D&D 5e, sem framework nem banco
-    └── srd/               catálogos do SRD 5.1: raças, classes, armaduras, itens, magias, monstros
+├── sistema/               o que o portal pergunta a cada sistema de RPG, e nada além disso
+├── op/                    agente, rolagens, ameaças e combate do OP
+└── regras/                regras do jogo, sem framework nem banco
+    ├── dnd5e/srd/         catálogos do SRD 5.1: raças, classes, armaduras, itens, magias, monstros
+    └── op/                regras do OP; os catálogos ficam em resources/op
 ```
 
 As regras não dependem de Spring nem de banco de dados: guardam as escolhas do jogador e calculam o resto. Assim cada regra é testada sozinha, em milissegundos. As telas não calculam regra nenhuma: mostram o que a API devolve.
@@ -170,3 +197,5 @@ This work includes material from the System Reference Document 5.2 ("SRD 5.2") b
 Os dados do SRD 5.1 vêm do [5e-database](https://github.com/5e-bits/5e-database), com licença MIT ([cópia](scripts/srd/LICENCA-5e-database.md)).
 
 Os nomes de regras, magias e itens foram traduzidos para o português a partir do SRD 5.1. Nenhum conteúdo dos livros pagos é usado.
+
+O OP é conteúdo de comunidade, não oficial, sob uma licença gratuita: o selo e o aviso dela aparecem no portal, dentro do sistema. As descrições foram escritas para o FlyRPG, sem texto dos livros. O que a licença pede e onde está: [docs/etapa-e.md](docs/etapa-e.md).
