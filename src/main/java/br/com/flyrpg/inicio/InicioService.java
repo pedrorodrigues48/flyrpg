@@ -11,6 +11,7 @@ import br.com.flyrpg.inicio.InicioDto.Proxima;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.PersonagemRepository;
 import br.com.flyrpg.personagem.PersonagemService;
+import br.com.flyrpg.regras.Sistema;
 import br.com.flyrpg.regras.dnd5e.FaixaDePv;
 import br.com.flyrpg.retrato.RetratoService;
 import br.com.flyrpg.sessao.Sessao;
@@ -27,7 +28,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Tudo parte de quem pediu: só os personagens dele e as campanhas de que ele participa. */
+/** Tudo parte de quem pediu: só os personagens dele e as campanhas de que ele participa, num sistema de cada vez. */
 @Service
 public class InicioService {
 
@@ -52,13 +53,15 @@ public class InicioService {
     }
 
     @Transactional(readOnly = true)
-    public InicioDto ver(long usuarioId) {
+    public InicioDto ver(long usuarioId, Sistema sistema) {
         List<Personagem> meus = personagens.findByDonoIdOrderByNomeAsc(usuarioId);
-        List<Membro> participo = membros.findByUsuarioId(usuarioId).stream()
+        List<Membro> emTodas = membros.findByUsuarioId(usuarioId).stream()
                 .sorted(Comparator.comparing(Membro::getId).reversed()).toList();
         Map<Long, Campanha> minhasCampanhas = campanhas
-                .findAllById(participo.stream().map(Membro::getCampanhaId).toList()).stream()
+                .findAllById(emTodas.stream().map(Membro::getCampanhaId).toList()).stream()
+                .filter(c -> c.getSistema() == sistema)
                 .collect(Collectors.toMap(Campanha::getId, Function.identity()));
+        List<Membro> participo = emTodas.stream().filter(m -> minhasCampanhas.containsKey(m.getCampanhaId())).toList();
         Set<Long> comRetrato = retratos.quaisTem(meus.stream().map(Personagem::getId).toList());
 
         List<Cartao> cartoes = meus.stream().map(p -> {

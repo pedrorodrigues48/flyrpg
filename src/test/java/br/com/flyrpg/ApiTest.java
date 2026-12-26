@@ -24,7 +24,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * dados viciados. Todos os testes de API estendem esta classe, então o Spring
  * sobe uma vez só e o mesmo banco serve pra todos (limpo antes de cada teste).
  */
-@SpringBootTest
+// O nome que cada um põe no próprio .env não entra nos testes
+@SpringBootTest(properties = "flyrpg.sistemas.nome-do-op=OP")
 @AutoConfigureMockMvc
 @Import({BancoDeTeste.class, DadosViciados.Configuracao.class, SenhasRapidas.class, GuardaDoPersonagem.class})
 public abstract class ApiTest {

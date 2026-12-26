@@ -82,4 +82,25 @@ class InicioApiTest extends ApiTest {
         buscar("/api/inicio", novoJogador("Caio")).andExpect(jsonPath("$.personagens.length()").value(0))
                 .andExpect(jsonPath("$.continuar").doesNotExist());
     }
+
+    @Test
+    void aEscolhaDizOQueCadaUmTemEmCadaSistema() throws Exception {
+        campanha("A Mina Perdida");
+        buscar("/api/inicio/sistemas", pedro)
+                .andExpect(jsonPath("$[0].sistema").value("DND_5E")).andExpect(jsonPath("$[0].nome").value("D&D 5e"))
+                .andExpect(jsonPath("$[0].personagens").value(1)).andExpect(jsonPath("$[0].campanhas").value(1))
+                .andExpect(jsonPath("$[1].sistema").value("OP")).andExpect(jsonPath("$[1].nome").value("OP"))
+                .andExpect(jsonPath("$[1].personagens").value(0)).andExpect(jsonPath("$[1].campanhas").value(0));
+        // A mestra tem a campanha, mas o personagem é do outro
+        buscar("/api/inicio/sistemas", ana).andExpect(jsonPath("$[0].personagens").value(0))
+                .andExpect(jsonPath("$[0].campanhas").value(1));
+        buscar("/api/inicio/sistemas", novoJogador("Lia")).andExpect(jsonPath("$[0].campanhas").value(0));
+    }
+
+    @Test
+    void aCampanhaDeUmSistemaNaoApareceNoOutro() throws Exception {
+        campanha("A Mina Perdida");
+        buscar("/api/inicio?sistema=OP", pedro).andExpect(status().isOk())
+                .andExpect(jsonPath("$.continuar").doesNotExist());
+    }
 }

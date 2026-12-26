@@ -37,3 +37,6 @@ flyrpg:
     # Vazia, a API sorteia uma a cada vez que sobe: nenhuma chave conhecida fica no código.
     segredo: ${FLYRPG_TOKEN_SEGREDO:}
     validade: 8h
+  sistemas:
+    # O nome do OP nas telas fica só aqui. Para trocar no seu PC: FLYRPG_NOME_DO_OP no .env.
+    nome-do-op: ${FLYRPG_NOME_DO_OP:OP}

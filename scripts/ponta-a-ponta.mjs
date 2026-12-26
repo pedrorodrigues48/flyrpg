@@ -79,7 +79,9 @@ async function subir() {
 
   const api = deixarAberto('api', 'java', ['-jar', jar, `--server.port=${PORTAS.api}`,
     `--spring.datasource.url=jdbc:postgresql://127.0.0.1:${PORTAS.banco}/flyrpg`,
-    '--spring.datasource.username=flyrpg', '--spring.datasource.password=flyrpg'], TRABALHO)
+    '--spring.datasource.username=flyrpg', '--spring.datasource.password=flyrpg'], TRABALHO,
+  // O nome que cada um põe no próprio .env não entra nos testes nem nos prints
+  { FLYRPG_NOME_DO_OP: 'OP' })
   const telas = deixarAberto('telas', 'node', [join(TELAS, 'node_modules', 'vite', 'bin', 'vite.js'), 'preview',
     '--port', String(PORTAS.telas), '--strictPort'], TELAS, { FLYRPG_API: `http://localhost:${PORTAS.api}` })
   await esperar('A API', api, responde(`http://localhost:${PORTAS.api}/api/compendio/condicoes`))
