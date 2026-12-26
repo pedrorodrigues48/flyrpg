@@ -25,7 +25,7 @@ Nenhum texto de livro entrou no projeto. As descrições de origens, poderes, tr
 | GR | Código aberto de um grimório de rituais, no GitHub |
 | NE | Código aberto do New-Era, de Chacal0902, no GitHub |
 
-São 97 regras, 28 delas a conferir.
+São 102 regras, 33 delas a conferir.
 
 ## Atributos e testes
 
@@ -116,6 +116,16 @@ São 97 regras, 28 delas a conferir.
 | Quantas cenas dura cada munição. | balas curtas 2, outras 1, flechas a missão | só FV | **a conferir** | [ ] conferi no livro |
 | Ataque Especial do combatente. | 2, 3, 4 ou 5 PE por +5, +10, +15 ou +20 | CQ, DO | confirmado | [ ] conferi no livro |
 | Perito do especialista. | 2, 3, 4 ou 5 PE por +1d6, +1d8, +1d10 ou +1d12 | CQ, DO | confirmado | [ ] conferi no livro |
+
+## Ameaças no combate
+
+| Regra | Número | Fonte | Situação | No livro |
+|---|---|---|---|---|
+| O dano mental num agente sai da Sanidade, não dos PV. | tudo | decisão nossa | **a conferir** | [ ] conferi no livro |
+| Quem vê a ameaça testa Vontade; quem passa não perde nada. | a DT dela | decisão nossa | **a conferir** | [ ] conferi no livro |
+| Dano pela metade e resistência juntos: primeiro a metade, depois a resistência. | arredonda para baixo | decisão nossa | **a conferir** | [ ] conferi no livro |
+| Morrendo e enlouquecendo contam um turno no começo da vez da pessoa. | 1 por turno | decisão nossa | **a conferir** | [ ] conferi no livro |
+| Casas que cada tamanho ocupa no mapa. Só muda o desenho. | 1, 1, 1, 2, 3 e 6, do minúsculo ao colossal | decisão nossa | **a conferir** | [ ] conferi no livro |
 
 ## Carga e patente
 

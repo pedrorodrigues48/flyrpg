@@ -13,7 +13,7 @@ Branch `feat/etapa-e`, saindo de `feat/visual`. Sem merge na `main` até o Pedro
 - [x] **E4 · Agente.** Criar, ficha, inventário com carga, diário, retrato, subir de NEX com desfazer, três prontos, PDF, duplicar, exportar e importar.
 - [x] **E5 · Dados.** Vários d20, fica o maior ou o menor; a tela mostra todos. O crítico segue a arma.
 - [x] **E6 · Conteúdo próprio, junto de cada coisa.** Origens, poderes, trilhas, rituais, armas, itens e ameaças. O OP sai de "em construção".
-- [ ] **E7 · Campanha.** Tudo o que a campanha tem, com as regras do OP. O que é só do D&D some.
+- [x] **E7 · Campanha.** Tudo o que a campanha tem, com as regras do OP. O que é só do D&D some.
 - [ ] **E8 · Visual e revisão.** O dossiê em todas as telas do OP, emblema por classe, os três visuais revisados, README e [como-testar.md](como-testar.md).
 
 ## Regras do trabalho
@@ -101,3 +101,10 @@ Escolhidas pela mais simples e fácil de desfazer.
 | E6 | A cópia de algo pronto deixa para trás o efeito que é regra de uma habilidade só | Esses efeitos não têm como ser editados num formulário |
 | E6 | Conteúdo do OP só é liberado para campanha do OP, e o do D&D para as de D&D | Um não tem o que fazer no outro |
 | E5 | "Dados a mais na próxima" vale para uma rolagem e volta a zero | É como ajuda e penalidade do momento funcionam na mesa |
+| E7 | O NEX que o mestre dá fica "liberado", e a pessoa escolhe na ficha. Subir sem liberação continua possível | O mestre não escolhe poder pelos outros, e quem joga sozinho não fica preso |
+| E7 | Turnos morrendo e enlouquecendo contam sozinhos quando a vez da pessoa começa, e saem no registro | Ninguém precisa lembrar; o mestre desfaz se quiser |
+| E7 | Campanha do OP não tem Lojas nem Tesouros | O equipamento vem da patente, e cada um pega na própria ficha |
+| E7 | O encontro do OP não mede dificuldade | O sistema não tem uma conta pública confirmada por duas fontes |
+| E7 | O susto de ver a ameaça rola a Vontade do grupo e já marca quem falhou; o mestre confirma | Quem decide se a pessoa viu mesmo é o mestre |
+| E7 | A rolagem da ameaça é secreta, a menos que o mestre marque para mostrar | Igual ao D&D |
+| E7 | O Escudo do OP é uma lista, não uma tabela | São sete números por agente: a tabela escondia metade do lado |
