@@ -34,7 +34,7 @@ public enum Condicao {
     PARALISADO("Paralisado", "Imóvel e indefeso: só age com a mente."),
     PASMO("Pasmo", "Não age."),
     PETRIFICADO("Petrificado", "Virou pedra: inconsciente, com resistência a dano 10."),
-    SANGRANDO("Sangrando", "No começo do turno, Vigor (DT 20) ou perde 1d6 PV."),
+    SANGRANDO("Sangrando", "No começo do turno, Vigor (DT 20) ou perde 1d6 PV. Alguém estanca com uma ação completa e Medicina (DT 20)."),
     SURDO("Surdo", "Não ouve, e perde dois dados em Iniciativa."),
     SURPREENDIDO("Surpreendido", "Desprevenido e sem agir."),
     VULNERAVEL("Vulnerável", "Defesa um pouco menor.");

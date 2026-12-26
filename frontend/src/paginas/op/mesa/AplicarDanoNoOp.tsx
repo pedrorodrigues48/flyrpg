@@ -7,6 +7,9 @@ import { useAcao } from '../../../util/usarDados'
 import estilo from '../../campanha/AplicarDano.module.css'
 import { useCatalogoDoOp } from '../usarCatalogo'
 
+/** Não é um tipo de dano, por isso não vem no catálogo: a API não desconta resistência nenhuma dela. */
+const PERDA = { codigo: 'PERDA_DE_VIDA', nome: 'Perda de vida' }
+
 type Parte = { valor: string; tipo: string }
 type Props = {
   campanhaId: number
@@ -81,11 +84,13 @@ export function AplicarDanoNoOp({ campanhaId, combatentes, rolado, children, dep
                 <select value={p.tipo} onChange={(e) => mudarParte(i, { tipo: e.target.value })}>
                   <option value="">Sem tipo</option>
                   {catalogo?.danos.map((d) => <option key={d.codigo} value={d.codigo}>{d.nome}</option>)}
+                  <option value={PERDA.codigo}>{PERDA.nome}</option>
                 </select>
               </label>
             </div>
           ))}
           {partes.some((p) => p.tipo === 'MENTAL') && <p className="ds-rotulo">Nos agentes, o dano mental sai da Sanidade.</p>}
+          {partes.some((p) => p.tipo === PERDA.codigo) && <p className="ds-rotulo">Perda de vida não é dano: nenhuma resistência reduz.</p>}
           {partes.length < 6 && (
             <div>
               <button type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" onClick={() => setPartes([...partes, { valor: '', tipo: '' }])}>
@@ -131,7 +136,7 @@ export function AplicarDanoNoOp({ campanhaId, combatentes, rolado, children, dep
 }
 
 function Conta({ alvos, catalogo }: { alvos: DanoNoAlvoDoOp[]; catalogo?: CatalogoDoOp }) {
-  const nomeDo = (tipo: string | null) => (tipo ? ` ${(catalogo?.danos.find((d) => d.codigo === tipo)?.nome ?? tipo).toLowerCase()}` : '')
+  const nomeDo = (tipo: string | null) => (tipo ? ` ${([...(catalogo?.danos ?? []), PERDA].find((d) => d.codigo === tipo)?.nome ?? tipo).toLowerCase()}` : '')
   return (
     <div role="status">
       <ul className={estilo.conta} aria-label="Dano aplicado">

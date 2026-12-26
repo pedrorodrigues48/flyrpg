@@ -60,7 +60,8 @@ public class CatalogoDoOpService {
                 livro.origens(), livro.poderes(), livro.trilhas(), livro.rituais(), livro.armas(), livro.itens(),
                 proprios.stream().filter(c -> c.getTipo() == TipoDeConteudo.AMEACA)
                         .map(c -> conteudos.paraRegra(c, Ameaca.class)).toList(),
-                Arrays.stream(DanoDoOp.values()).map(d -> new OpcaoDoOpDto(d.name(), d.nome())).toList(),
+                Arrays.stream(DanoDoOp.values()).filter(d -> d != DanoDoOp.PERDA_DE_VIDA)
+                        .map(d -> new OpcaoDoOpDto(d.name(), d.nome())).toList(),
                 Arrays.stream(Ameaca.Tamanho.values()).map(t -> new OpcaoDoOpDto(t.name(), t.nome())).toList(),
                 proprios.stream().map(c -> new ProprioDto(c.getCodigo(), c.getId(), c.getNome(),
                         c.ehDe(usuarioId) ? ConteudoDto.DeOnde.MEU : ConteudoDto.DeOnde.CAMPANHA, c.getFonte())).toList());

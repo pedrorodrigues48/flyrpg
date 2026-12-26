@@ -34,6 +34,14 @@ class DanoNoOpTest {
                 .containsExactly(new DanoNoOp.Sofrido(DanoDoOp.CORTE, 6, 1));
     }
 
+    /** Regra da 1.3: perda de vida é diferente de dano. */
+    @Test
+    void aPerdaDeVidaPassaPorTodaResistencia() {
+        List<Parcela> perda = List.of(new Parcela(12, DanoDoOp.PERDA_DE_VIDA));
+        assertThat(total(DanoNoOp.noAgente(perda, false, PEDRA.resistenciaADano()))).isEqualTo(12);
+        assertThat(total(DanoNoOp.naAmeaca(perda, false, resisteACorte(5), PEDRA))).isEqualTo(12);
+    }
+
     @Test
     void petrificadoResisteATudoMenosAoMental() {
         List<Parcela> golpe = List.of(new Parcela(12, null), new Parcela(12, DanoDoOp.MENTAL));

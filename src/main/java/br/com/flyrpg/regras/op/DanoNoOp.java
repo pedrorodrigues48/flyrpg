@@ -45,6 +45,10 @@ public final class DanoNoOp {
         List<Sofrido> lista = new ArrayList<>();
         porTipo.forEach((tipo, soma) -> {
             int valor = metade ? soma / 2 : soma;
+            if (tipo == DanoDoOp.PERDA_DE_VIDA) {
+                lista.add(new Sofrido(tipo, valor, valor));
+                return;
+            }
             int depois = passa.applyAsInt(valor, tipo);
             lista.add(new Sofrido(tipo, valor, tipo == DanoDoOp.MENTAL ? depois
                     : Math.max(0, Math.min(depois, valor - resistencia))));
