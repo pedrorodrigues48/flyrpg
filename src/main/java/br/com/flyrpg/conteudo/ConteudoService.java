@@ -252,7 +252,7 @@ public class ConteudoService {
                 ? codigo + "-" + UUID.randomUUID().toString().substring(0, 8) : codigo;
     }
 
-    ConteudoDto mostrar(Conteudo c, long usuarioId) {
+    public ConteudoDto mostrar(Conteudo c, long usuarioId) {
         FormatoDeConteudo formato = formatos.get(c.getTipo());
         ConteudoDto.DeOnde deOnde = c.getOrigem() == Origem.SRD ? ConteudoDto.DeOnde.SRD
                 : c.ehDe(usuarioId) ? ConteudoDto.DeOnde.MEU : ConteudoDto.DeOnde.CAMPANHA;

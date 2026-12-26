@@ -168,7 +168,7 @@ public final class SubidaDeNex {
         Agente novo = new Agente(antes.conceito(), antes.classe(), passo, atributos, antes.origem(), trilha, trilhaVersatil,
                 treinos, antes.peritas(), poderes, rituais, antes.itens(), antes.prestigio(), antes.recursos(),
                 antes.condicoes());
-        return novo.comRecursos(antes.recursos().comNovosMaximos(
+        return novo.comNexLiberado(antes.nexLiberado() - 1).comRecursos(antes.recursos().comNovosMaximos(
                 CalculadoraDoAgente.calcular(antes, livro).maximos(), CalculadoraDoAgente.calcular(novo, livro).maximos()));
     }
 

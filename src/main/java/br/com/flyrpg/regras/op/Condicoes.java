@@ -20,13 +20,14 @@ public record Condicoes(Set<Condicao> marcadas) {
     /** Receber de novo uma que piora troca pela pior. */
     public Condicoes aplicar(Condicao nova) {
         EnumSet<Condicao> todas = copia();
-        if (todas.contains(nova) && nova.piora() != null) {
-            todas.remove(nova);
-            todas.add(nova.piora());
-        } else {
-            todas.add(nova);
-        }
+        todas.remove(nova);
+        todas.add(viraAoReceber(nova));
         return new Condicoes(todas);
+    }
+
+    /** A que fica marcada depois de receber esta. */
+    public Condicao viraAoReceber(Condicao nova) {
+        return marcadas.contains(nova) && nova.piora() != null ? nova.piora() : nova;
     }
 
     public Condicoes remover(Condicao qual) {
