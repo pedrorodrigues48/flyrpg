@@ -2,7 +2,7 @@
 
 Este arquivo é a **fonte da verdade** da troca de visual. Para continuar numa conversa nova, diga: **"segue o docs/visual.md"**.
 
-Branch: `feat/visual` (sai da `feat/etapa-d`). Sem merge até o Pedro ver. Push no fim de cada bloco.
+Pronta, vista pelo Pedro e na `main` desde 26/12/2026. Foi feita na branch `feat/visual`.
 Os modelos aprovados ficam fora do repositório, em `D:\Projetos\flyrpg-visual`.
 
 ## A direção

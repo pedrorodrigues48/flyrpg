@@ -3,7 +3,7 @@
 Este arquivo é a **fonte da verdade do progresso**. Para continuar numa conversa nova, diga: **"segue o docs/etapa-d.md"**.
 Antes de mexer em qualquer coisa, leia também `docs/arquitetura.md` e a seção [Decisões](#decisões) daqui.
 
-Branch: `feat/etapa-d` (sai da `main`). **Sem merge na `main` até o Pedro testar.** Push da branch liberado ao fim de cada bloco.
+Pronta, testada pelo Pedro e na `main` desde 26/12/2026. Foi feita na branch `feat/etapa-d`.
 
 ## Blocos
 
@@ -109,7 +109,7 @@ O que uma conversa nova precisa saber.
 
 ### Ajustes do Pedro (24/12/2026)
 - **Teste pendente:** os blocos 1 e 2 ainda não foram testados pelo Pedro. O roteiro da próxima parada (fim do bloco 5) inclui o que ficou pendente deles. **Não apagar o backup do banco.**
-- **Push:** a `feat/etapa-d` vai para o GitHub ao fim de cada bloco, para ter cópia e ver o GitHub Actions rodar. Se ele falhar, corrigir. Continua sem merge na `main`.
+- **Push:** a `feat/etapa-d` vai para o GitHub ao fim de cada bloco, para ter cópia e ver o GitHub Actions rodar. Se ele falhar, corrigir.
 - **Blocos 4, 5 e 6: o catálogo do SRD não vai dentro das classes Java** (são mais de 1.000 entradas). Dados e traduções ficam em arquivos JSON em `src/main/resources`, gerados pelo script, e o `CarregadorDoSrd` lê de lá. Os códigos que já existem são mantidos, para não quebrar personagens antigos.
 
 ### Ajustes do Pedro para os blocos 7 e 8 (24/12/2026)

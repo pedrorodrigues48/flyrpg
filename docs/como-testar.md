@@ -38,11 +38,26 @@ Ele usa um banco próprio, vazio, que some no fim. O seu banco não é lido nem 
 - Pra parar: **Ctrl + C** no terminal da API e na janela das telas. O PostgreSQL para junto, e os dados continuam guardados no volume do Docker.
 - Pra apagar todos os dados e começar do zero: `docker compose down -v`.
 
+### No Linux ou no macOS
+
+Os arquivos `.cmd` são do Windows. Nos outros, com o Docker aberto e as dependências das telas já baixadas:
+
+```bash
+./mvnw clean spring-boot:run     # a API; o banco sobe junto
+cd frontend && npm run dev       # as telas, em outro terminal
+./mvnw clean test                # os testes da API
+cd frontend && npm run conferir  # os testes das telas
+```
+
+### Segredos (opcional)
+
+Para desenvolver não precisa. Se quiser, copie `.env.example` para `.env`. Sem `FLYRPG_TOKEN_SEGREDO`, a API sorteia a chave dos logins a cada vez que sobe, e todo mundo entra de novo.
+
 ## 3. Testar a Etapa E em 10 minutos
 
 O que é novo: escolher o sistema, o agente do OP e a campanha do OP.
 
-**Antes de tudo:** `git switch feat/etapa-e`, Docker aberto e `./rodar.cmd`. Nesta primeira vez o seu banco muda sozinho até a versão 37: espere o `Started FlyRpgApplication`. O backup de antes está em `D:\Projetos\backups-flyrpg` (`flyrpg-antes-da-etapa-e-2026-12-25.dump`). Prefere não mexer no seu banco ainda? Use `./ponta-a-ponta.cmd --abrir` e entre em **http://localhost:5183**: lá tudo é vazio e some no fim.
+**Antes de tudo:** Docker aberto e `./rodar.cmd`. Se o seu banco é de antes da Etapa E, ele muda sozinho até a versão 37: espere o `Started FlyRpgApplication`. O backup de antes está em `D:\Projetos\backups-flyrpg` (`flyrpg-antes-da-etapa-e-2026-12-25.dump`). Prefere não mexer no seu banco ainda? Use `./ponta-a-ponta.cmd --abrir` e entre em **http://localhost:5183**: lá tudo é vazio e some no fim.
 
 **1. O que você já tinha (1 min)**
 1. Entre. Aparece **O que vamos jogar?** Abra o D&D 5e.

@@ -3,7 +3,7 @@
 O FlyRPG passa a ter mais de um sistema de RPG. Fora de um sistema o site é neutro; dentro, tudo tem a cara dele.
 O segundo sistema é o **OP** (RPG de investigação paranormal, 1ª edição: d20 e cinco atributos).
 
-Branch `feat/etapa-e`, saindo de `feat/visual`. Sem merge na `main` até o Pedro testar.
+Pronta, testada pelo Pedro e na `main` desde 26/12/2026. Foi feita na branch `feat/etapa-e`.
 
 ## Blocos
 
