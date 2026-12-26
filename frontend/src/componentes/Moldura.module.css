@@ -188,16 +188,33 @@
 
 @media (max-width: 960px) {
   .topo {
-    gap: 8px 12px;
+    gap: 8px 10px;
     padding-inline: 16px;
+  }
+
+  .marca {
+    font-size: min(2.125rem, 3.6vw);
+  }
+
+  .sistema {
+    padding-left: 10px;
+    margin-left: 0;
+    font-size: min(1.125rem, 2.1vw);
   }
 
   .menu {
     flex-shrink: 0;
+    gap: 0;
   }
 
+  /* Com a letra maior, o menu não pode espremer o nome do sistema nem o da pessoa */
   .menu :is(a, button) {
-    padding-inline: 8px;
+    padding-inline: 6px;
+    font-size: min(1.125rem, 2.1vw);
+  }
+
+  .nome {
+    font-size: min(1.125rem, 2.1vw);
   }
 }
 
@@ -218,6 +235,7 @@
     min-width: 0;
     margin-left: 0;
     padding: 10px 0 10px 12px;
+    font-size: 1.125rem;
     margin-right: auto;
   }
 
@@ -265,6 +283,10 @@
     display: block;
     width: 24px;
     height: 24px;
+  }
+
+  .nome {
+    font-size: 1.125rem;
   }
 
   .conteudo {

@@ -122,7 +122,16 @@
   color: var(--ds-sup-perigo);
 }
 
+/* Sem nada para listar, só o recado: o campo de escrever cabe na tela */
+.linhas:empty {
+  min-height: 0;
+}
+
+/* Numa janela baixa a coluna rola, e o campo de escrever continua à vista */
 .escrever {
+  position: sticky;
+  bottom: 0;
+  background: var(--ds-sup-fundo);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--ds-2);
