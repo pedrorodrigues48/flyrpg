@@ -2,18 +2,29 @@ package br.com.flyrpg.op;
 
 import br.com.flyrpg.conteudo.ArquivoService;
 import br.com.flyrpg.conteudo.ConversorDeDados;
+import br.com.flyrpg.conteudo.dto.ConteudoDto;
 import br.com.flyrpg.op.dto.AgenteDto;
 import br.com.flyrpg.op.dto.AgenteImportadoDto;
 import br.com.flyrpg.op.dto.ArquivoDoAgente;
 import br.com.flyrpg.op.dto.ArquivoDoAgente.Dados;
 import br.com.flyrpg.op.dto.ArquivoDoAgente.PaginaDoDiario;
+import br.com.flyrpg.op.dto.ArquivoDoAgente.Peca;
 import br.com.flyrpg.op.dto.PedidoDeAgente;
 import br.com.flyrpg.regras.RegraVioladaException;
+import br.com.flyrpg.regras.Sistema;
+import br.com.flyrpg.regras.op.Agente;
 import br.com.flyrpg.regras.op.ConferenciaDoAgente;
 import br.com.flyrpg.retrato.Imagem;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,13 +78,18 @@ public class ArquivoDoAgenteService {
     @Transactional(readOnly = true)
     public ArquivoDoAgente exportar(long id, long usuarioId) {
         PersonagemOp personagem = agentes.doDono(id, usuarioId);
-        return new ArquivoDoAgente(new Dados(personagem.getNome(), personagem.getFicha(), diario(id), retrato(id)));
+        // Só o que a ficha de agora cita: os passos de NEX para desfazer não vão no arquivo
+        Set<String> cita = Estante.citados(personagem.getFicha()).collect(Collectors.toCollection(HashSet::new));
+        return new ArquivoDoAgente(new Dados(personagem.getNome(), personagem.getFicha(), diario(id), retrato(id)),
+                estante.proprios(personagem).stream().filter(c -> cita.contains(c.getCodigo())).map(c -> new Peca(c.getTipo(),
+                        c.getCodigo(), c.getNome(), c.getFonte(), ArquivoService.semVazios(c.getDados()))).toList());
     }
 
     /** Ou entra o agente inteiro, ou nada. */
     @Transactional
     public AgenteImportadoDto importar(String texto, long usuarioId) {
-        Dados dados = ler(arquivos.ler(texto));
+        JsonNode raiz = arquivos.ler(texto);
+        Dados dados = ler(raiz);
         if (dados.nome() == null || dados.nome().isBlank()) {
             throw erro("O arquivo não traz o nome do agente");
         }
@@ -86,10 +102,29 @@ public class ArquivoDoAgenteService {
                 || p.texto() != null && p.texto().length() > TEXTO_NO_MAXIMO)) {
             throw erro("Uma das páginas do diário não tem título ou é grande demais");
         }
-        ConferenciaDoAgente.Conferido conferido = ConferenciaDoAgente.conferir(dados.ficha(), estante.para(usuarioId));
+        List<JsonNode> pecas = new ArrayList<>();
+        raiz.path("conteudos").forEach(pecas::add);
+        ArquivoService.Trazido trazido = arquivos.trazer(Sistema.OP, pecas, usuarioId);
+        ConferenciaDoAgente.Conferido conferido = ConferenciaDoAgente.conferir(
+                comOsMeusCodigos(dados.ficha(), trazido), estante.para(usuarioId));
         AgenteDto agente = agentes.guardar(usuarioId, dados.nome().strip(), conferido.agente(), List.of());
         guardarDiarioERetrato(agente.id(), dados.diario(), dados.retrato());
-        return new AgenteImportadoDto(agente, conferido.avisos());
+        return new AgenteImportadoDto(agente, trazido.importacao().criados().stream().map(ConteudoDto::nome).toList(), conferido.avisos());
+    }
+
+    /** O mesmo conteúdo tem outro código nesta conta. */
+    private static Agente comOsMeusCodigos(Agente a, ArquivoService.Trazido trazido) {
+        // No OP o tipo faz parte do código, então nenhum se confunde com o de outro tipo
+        Map<String, String> novos = new HashMap<>();
+        trazido.codigos().values().forEach(novos::putAll);
+        UnaryOperator<String> meu = codigo -> codigo == null ? null : novos.getOrDefault(codigo, codigo);
+        return new Agente(a.conceito(), a.classe(), a.passo(), a.atributos(), meu.apply(a.origem()), meu.apply(a.trilha()),
+                meu.apply(a.trilhaVersatil()), a.treinos(), a.peritas(),
+                a.poderes().stream().map(p -> new Agente.PoderEscolhido(meu.apply(p.codigo()), p.passo(), meu.apply(p.escolha()))).toList(),
+                a.rituais().stream().map(meu).toList(),
+                a.itens().stream().map(i -> new Agente.ItemNaMochila(i.id(), meu.apply(i.codigo()), i.nome(), i.quantidade(), i.espacos(),
+                        i.categoria(), i.emUso(), i.pericia(), i.nota())).toList(),
+                a.prestigio(), a.recursos(), a.condicoes());
     }
 
     private Dados ler(JsonNode raiz) {

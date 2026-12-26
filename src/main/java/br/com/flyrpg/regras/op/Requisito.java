@@ -52,8 +52,11 @@ public final class Requisito {
             return Arrays.stream(Atributo.values()).filter(a -> a.nome().equalsIgnoreCase(atributo.group(1))).findFirst()
                     .map(a -> agente.atributos().de(a) >= Integer.parseInt(atributo.group(2)));
         }
-        return Optional.of(codigo(parte.replace(" no mesmo elemento", ""))).filter(c -> livro.poder(c).isPresent())
-                .map(agente::temPoder);
+        // Pelo nome, e não pelo código: o poder pode ser um que alguém criou
+        String nome = codigo(parte.replace(" no mesmo elemento", ""));
+        List<Poder> comEsseNome = livro.poderes().stream().filter(p -> codigo(p.nome()).equals(nome)).toList();
+        return comEsseNome.isEmpty() ? Optional.empty()
+                : Optional.of(comEsseNome.stream().anyMatch(p -> agente.temPoder(p.codigo())));
     }
 
     private static Optional<Boolean> treinado(String quais, Agente agente) {

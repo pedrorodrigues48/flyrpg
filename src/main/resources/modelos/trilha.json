@@ -1,0 +1,44 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte é opcional.",
+    "classe: COMBATENTE, ESPECIALISTA ou OCULTISTA.",
+    "As habilidades entram nos NEX 10, 40, 65 e 99.",
+    "Cada efeito tem tipo e valor: PV, PE, SANIDADE, DEFESA, DESLOCAMENTO (em metros), CARGA, PERICIA e outros. O alvo só entra em PERICIA e PROFICIENCIA. Com cada POR_NEX, o valor conta a cada passo de NEX."
+  ],
+  "conteudos": [
+    {
+      "tipo": "TRILHA",
+      "nome": "Vigia Noturno",
+      "fonte": "Caderno da mesa, p. 3",
+      "dados": {
+        "classe": "ESPECIALISTA",
+        "descricao": "Ninguém passa sem você notar.",
+        "habilidades": [
+          {
+            "nex": 10,
+            "nome": "Primeiro Turno",
+            "custo": null,
+            "descricao": "Você nunca é pego dormindo.",
+            "efeitos": [
+              {
+                "tipo": "PERICIA",
+                "valor": 2,
+                "alvo": "INICIATIVA"
+              }
+            ]
+          },
+          {
+            "nex": 40,
+            "nome": "Ronda",
+            "custo": "2 PE",
+            "descricao": "Pague para refazer um teste de Percepção.",
+            "efeitos": []
+          }
+        ]
+      }
+    }
+  ]
+}

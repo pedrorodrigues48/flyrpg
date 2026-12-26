@@ -73,7 +73,7 @@ public class Conteudo {
     /** Um conteúdo criado por alguém. Os do SRD entram pelo CarregadorDoSrd. */
     Conteudo(long donoId, TipoDeConteudo tipo, String codigo, String nome, String fonte, Map<String, Object> dados,
              List<Efeito> efeitos) {
-        this.sistema = Sistema.DND_5E;
+        this.sistema = tipo.sistema();
         this.origem = Origem.USUARIO;
         this.donoId = donoId;
         this.tipo = tipo;
@@ -100,6 +100,7 @@ public class Conteudo {
 
     public Long getId() { return id; }
     public Long getDonoId() { return donoId; }
+    public Sistema getSistema() { return sistema; }
     public TipoDeConteudo getTipo() { return tipo; }
     public String getCodigo() { return codigo; }
     public String getNome() { return nome; }

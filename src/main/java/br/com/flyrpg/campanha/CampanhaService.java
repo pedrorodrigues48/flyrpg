@@ -13,6 +13,7 @@ import br.com.flyrpg.conteudo.LiberacaoRepository;
 import br.com.flyrpg.personagem.Personagem;
 import br.com.flyrpg.personagem.Personagens;
 import br.com.flyrpg.regras.RegraVioladaException;
+import br.com.flyrpg.regras.Sistema;
 import br.com.flyrpg.retrato.Retrato;
 import br.com.flyrpg.retrato.RetratoService;
 import br.com.flyrpg.sistema.SistemaDeRpg;
@@ -60,7 +61,7 @@ public class CampanhaService {
     /** Quem cria a campanha é o mestre dela. */
     @Transactional
     public CampanhaDto criar(long usuarioId, PedidoDeCampanha pedido) {
-        Campanha campanha = campanhas.save(new Campanha(pedido.nome(), pedido.descricao()));
+        Campanha campanha = campanhas.save(new Campanha(pedido.sistema(), pedido.nome(), pedido.descricao()));
         membros.save(new Membro(campanha.getId(), usuarioId, Papel.MESTRE, null));
         return mostrar(campanha, membroDe(campanha.getId(), usuarioId));
     }
@@ -190,6 +191,12 @@ public class CampanhaService {
             throw new ProibidoException("Só o mestre da campanha pode fazer isso");
         }
         return eu;
+    }
+
+    @Transactional(readOnly = true)
+    public Sistema sistemaDa(long campanhaId) {
+        return campanhas.findById(campanhaId).map(Campanha::getSistema)
+                .orElseThrow(() -> new NaoEncontradoException("Campanha não encontrada"));
     }
 
     /** Para onde vai a rolagem feita pela ficha: a campanha mais recente em que o personagem está. */

@@ -10,6 +10,7 @@ import br.com.flyrpg.conta.UsuarioRepository;
 import br.com.flyrpg.conteudo.dto.CampanhaDoConteudoDto;
 import br.com.flyrpg.conteudo.dto.ConteudoDaCampanhaDto;
 import br.com.flyrpg.conteudo.dto.SemAprovacaoDto;
+import br.com.flyrpg.regras.RegraVioladaException;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -46,10 +47,10 @@ public class LiberacaoService {
     /** As campanhas do dono, com a situação do conteúdo em cada uma. */
     @Transactional(readOnly = true)
     public List<CampanhaDoConteudoDto> campanhasDe(long conteudoId, long usuarioId) {
-        conteudo.doDono(conteudoId, usuarioId);
+        Conteudo meu = conteudo.doDono(conteudoId, usuarioId);
         Map<Long, Situacao> situacoes = liberacoes.findByConteudoId(conteudoId).stream()
                 .collect(Collectors.toMap(Liberacao::getCampanhaId, Liberacao::getSituacao));
-        return campanhas.minhas(usuarioId).stream().map(c -> mostrar(c, situacoes.get(c.id()))).toList();
+        return campanhas.minhas(usuarioId).stream().filter(c -> c.sistema() == meu.getSistema()).map(c -> mostrar(c, situacoes.get(c.id()))).toList();
     }
 
     /** O dono pede; se ele é o mestre, já fica aprovado. Pedir de novo não muda nada. */
@@ -57,6 +58,9 @@ public class LiberacaoService {
     public List<CampanhaDoConteudoDto> pedir(long conteudoId, long campanhaId, long usuarioId) {
         Conteudo meu = conteudo.doDono(conteudoId, usuarioId);
         boolean mestre = campanhas.membroDe(campanhaId, usuarioId).ehMestre();
+        if (campanhas.sistemaDa(campanhaId) != meu.getSistema()) {
+            throw new RegraVioladaException(List.of("Essa campanha é de outro sistema"));
+        }
         Liberacao liberacao = liberacoes.findByConteudoIdAndCampanhaId(conteudoId, campanhaId)
                 .orElseGet(() -> liberacoes.save(new Liberacao(conteudoId, campanhaId)));
         if (mestre) {

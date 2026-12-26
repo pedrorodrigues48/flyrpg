@@ -1,0 +1,34 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte é opcional.",
+    "tipo: CLASSE ou PARANORMAL. Em de vão as classes que podem escolher, ou o elemento.",
+    "requisito: escreva como na lista, ex.: NEX 30%, treinado em Luta, Força 2.",
+    "Cada efeito tem tipo e valor: PV, PE, SANIDADE, DEFESA, DESLOCAMENTO (em metros), CARGA, PERICIA e outros. O alvo só entra em PERICIA e PROFICIENCIA. Com cada POR_NEX, o valor conta a cada passo de NEX."
+  ],
+  "conteudos": [
+    {
+      "tipo": "PODER",
+      "nome": "Casca Grossa",
+      "fonte": "Caderno da mesa, p. 3",
+      "dados": {
+        "tipo": "CLASSE",
+        "de": [
+          "COMBATENTE"
+        ],
+        "requisito": "Vigor 2",
+        "custo": null,
+        "descricao": "Seu corpo aprendeu a apanhar.",
+        "efeitos": [
+          {
+            "tipo": "PV",
+            "valor": 1,
+            "cada": "POR_NEX"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 
 /**
  * Toda leitura feita a pedido de alguém passa por uma consulta "visível": do SRD, da própria pessoa,
- * ou aprovado numa campanha dela. Monstro de campanha é segredo do mestre: jogador nunca recebe.
+ * ou aprovado numa campanha dela. Monstro e ameaça de campanha são segredo do mestre: jogador nunca recebe.
  */
 public interface ConteudoRepository extends JpaRepository<Conteudo, Long> {
 
@@ -17,12 +17,16 @@ public interface ConteudoRepository extends JpaRepository<Conteudo, Long> {
                select 1 from Liberacao l join Membro m on m.campanhaId = l.campanhaId
                 where l.conteudoId = c.id and m.usuarioId = :usuario
                   and l.situacao = br.com.flyrpg.conteudo.Situacao.APROVADO
-                  and (c.tipo <> br.com.flyrpg.conteudo.TipoDeConteudo.MONSTRO
+                  and (c.tipo not in (br.com.flyrpg.conteudo.TipoDeConteudo.MONSTRO, br.com.flyrpg.conteudo.TipoDeConteudo.AMEACA)
                        or m.papel = br.com.flyrpg.campanha.Papel.MESTRE)))
             """;
 
     @Query("select c from Conteudo c where c.tipo = :tipo and" + VISIVEL + "order by c.nome, c.id")
     List<Conteudo> visiveis(TipoDeConteudo tipo, long usuario);
+
+    /** Vários tipos de uma vez, para montar o livro de uma pessoa. */
+    @Query("select c from Conteudo c where c.tipo in :tipos and" + VISIVEL + "order by c.nome, c.id")
+    List<Conteudo> visiveis(Collection<TipoDeConteudo> tipos, long usuario);
 
     @Query("select c from Conteudo c where c.id = :id and" + VISIVEL)
     Optional<Conteudo> visivel(long id, long usuario);
@@ -38,6 +42,8 @@ public interface ConteudoRepository extends JpaRepository<Conteudo, Long> {
 
     /** Para o que alguém já usa: vale mesmo apagado ou fora da campanha. Só com códigos que vieram do banco. */
     List<Conteudo> findByTipoAndCodigoIn(TipoDeConteudo tipo, Collection<String> codigos);
+
+    List<Conteudo> findByTipoInAndCodigoIn(Collection<TipoDeConteudo> tipos, Collection<String> codigos);
 
     /** O SRD é público: serve até para quem não entrou. */
     @Query("select c from Conteudo c where c.tipo = :tipo and c.origem = br.com.flyrpg.conteudo.Origem.SRD order by c.nome, c.id")
@@ -79,6 +85,13 @@ public interface ConteudoRepository extends JpaRepository<Conteudo, Long> {
                 union select personagem_id, 'MAGIA', magia from magia_do_personagem
                 union select personagem_id, 'MAGIA', opcao from escolha_do_personagem
                 union select personagem_id, 'ITEM', parte from item_inventario, unnest(string_to_array(codigo, ':')) as parte
+                union select personagem_id, 'ORIGEM', ficha->>'origem' from personagem_op
+                union select personagem_id, 'TRILHA', ficha->>'trilha' from personagem_op
+                union select personagem_id, 'TRILHA', ficha->>'trilhaVersatil' from personagem_op
+                union select personagem_id, 'PODER', p->>'codigo' from personagem_op, jsonb_array_elements(ficha->'poderes') as p
+                union select personagem_id, 'RITUAL', r from personagem_op, jsonb_array_elements_text(ficha->'rituais') as r
+                union select personagem_id, t.tipo, i->>'codigo'
+                  from personagem_op, jsonb_array_elements(ficha->'itens') as i, (values ('ARMA'), ('EQUIPAMENTO')) as t (tipo)
             )
             select u.personagem_id as "personagemId", c.id as "conteudoId", l.id is not null as "pendente"
               from usado u join conteudo c on c.tipo = u.tipo and c.codigo = u.codigo

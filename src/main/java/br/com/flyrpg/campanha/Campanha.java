@@ -28,7 +28,7 @@ public class Campanha {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false)
-    private Sistema sistema = Sistema.DND_5E;
+    private Sistema sistema;
 
     @Column(name = "codigo_convite", nullable = false, unique = true)
     private String codigoDeConvite;
@@ -39,7 +39,8 @@ public class Campanha {
     protected Campanha() {
     }
 
-    public Campanha(String nome, String descricao) {
+    public Campanha(Sistema sistema, String nome, String descricao) {
+        this.sistema = sistema;
         this.nome = nome;
         this.descricao = descricao;
         this.codigoDeConvite = CodigoDeConvite.novo();

@@ -280,13 +280,14 @@ public class AgenteService {
     @Transactional
     public AgenteDto subir(long id, long usuarioId, SubidaDeNex.Pedido pedido) {
         PersonagemOp personagem = doDono(id, usuarioId);
-        personagem.subir(SubidaDeNex.subir(personagem.getFicha(), pedido, estante.para(usuarioId)));
+        personagem.subir(SubidaDeNex.subir(personagem.getFicha(), pedido, estante.para(usuarioId, personagem)));
         return mostrar(personagem);
     }
 
     @Transactional(readOnly = true)
     public SubidaDeNex.Opcoes opcoesDoNex(long id, long usuarioId) {
-        return SubidaDeNex.opcoes(doDono(id, usuarioId).getFicha(), estante.para(usuarioId));
+        PersonagemOp personagem = doDono(id, usuarioId);
+        return SubidaDeNex.opcoes(personagem.getFicha(), estante.para(usuarioId, personagem));
     }
 
     /** Volta as escolhas do último passo. Os itens, o prestígio e as condições ficam como estão agora. */

@@ -79,7 +79,7 @@ class ArquivoApiTest extends ApiTest {
 
     /** O SRD usa todos os campos que existem: se uma cópia dele importa, nenhum campo certo é recusado. */
     @ParameterizedTest
-    @EnumSource(value = TipoDeConteudo.class, names = "CLASSE", mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = TipoDeConteudo.class, names = {"RACA", "SUBCLASSE", "ANTECEDENTE", "MAGIA", "ITEM", "MONSTRO", "TALENTO"})
     void umaCopiaDoSrdImporta(TipoDeConteudo tipo) throws Exception {
         List<Map<String, Object>> srd = JsonPath.read(texto(buscar("/api/conteudos?tipo=" + tipo, pedro)), "$[*]");
         var pecas = srd.stream().limit(ArquivoService.MAXIMO_DE_PECAS)

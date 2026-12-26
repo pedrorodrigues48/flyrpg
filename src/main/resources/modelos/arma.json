@@ -1,0 +1,35 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte é opcional.",
+    "dano: só dados, ex.: 1d8.",
+    "empunhadura: LEVE, UMA_MAO ou DUAS_MAOS. uso: CORPO_A_CORPO, DISPARO ou FOGO.",
+    "proficiencia: ARMAS_SIMPLES, ARMAS_TATICAS ou ARMAS_PESADAS.",
+    "margem: a partir de que número no d20 é crítico."
+  ],
+  "conteudos": [
+    {
+      "tipo": "ARMA",
+      "nome": "Gancho de Açougue",
+      "fonte": "Caderno da mesa, p. 3",
+      "dados": {
+        "categoria": 0,
+        "dano": "1d6",
+        "danoComDuasMaos": null,
+        "margem": 19,
+        "multiplicador": 2,
+        "alcance": null,
+        "tipoDeDano": "Perfuração",
+        "espacos": 1,
+        "empunhadura": "UMA_MAO",
+        "proficiencia": "ARMAS_SIMPLES",
+        "uso": "CORPO_A_CORPO",
+        "agil": false,
+        "arremesso": false,
+        "municao": null
+      }
+    }
+  ]
+}

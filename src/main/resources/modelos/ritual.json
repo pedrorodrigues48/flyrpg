@@ -1,0 +1,33 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte é opcional.",
+    "elemento: CONHECIMENTO, ENERGIA, MORTE, SANGUE ou MEDO. circulo: de 1 a 4.",
+    "discente e verdadeiro: quantos PE a mais cada forma custa. Tire se o ritual não tem."
+  ],
+  "conteudos": [
+    {
+      "tipo": "RITUAL",
+      "nome": "Vela que não Apaga",
+      "fonte": "Caderno da mesa, p. 3",
+      "dados": {
+        "elemento": "ENERGIA",
+        "circulo": 1,
+        "execucao": "Padrão",
+        "alcance": "Toque",
+        "alvo": "1 vela",
+        "duracao": "Cena",
+        "resistencia": null,
+        "dano": {
+          "dados": "1d6",
+          "tipo": "Fogo"
+        },
+        "discente": 2,
+        "verdadeiro": null,
+        "descricao": "A chama fica acesa no vento e na chuva, e queima quem tentar apagar."
+      }
+    }
+  ]
+}

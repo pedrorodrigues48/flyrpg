@@ -1,0 +1,34 @@
+{
+  "formato": "flyrpg-conteudo",
+  "versao": 1,
+  "ajuda": [
+    "Troque os exemplos pelos seus. Para pôr mais um, copie o bloco entre chaves e separe com vírgula.",
+    "fonte é opcional.",
+    "Cada efeito tem tipo e valor: PV, PE, SANIDADE, DEFESA, DESLOCAMENTO (em metros), CARGA, PERICIA e outros. O alvo só entra em PERICIA e PROFICIENCIA. Com cada POR_NEX, o valor conta a cada passo de NEX."
+  ],
+  "conteudos": [
+    {
+      "tipo": "ORIGEM",
+      "nome": "Faroleiro",
+      "fonte": "Caderno da mesa, p. 3",
+      "dados": {
+        "descricao": "Passou anos sozinho, contando navios que não estavam lá.",
+        "pericias": [
+          "PERCEPCAO",
+          "SOBREVIVENCIA"
+        ],
+        "poder": {
+          "nome": "Olho na Névoa",
+          "descricao": "Você enxerga longe mesmo com neblina ou pouca luz."
+        },
+        "efeitos": [
+          {
+            "tipo": "PERICIA",
+            "valor": 2,
+            "alvo": "PERCEPCAO"
+          }
+        ]
+      }
+    }
+  ]
+}
