@@ -72,6 +72,16 @@ class RecursosTest {
     }
 
     @Test
+    void acalmarComeca20ESobe5ACadaVezNaMesmaCena() {
+        Recursos louco = cheio.perderSanidade(12);
+        assertThat(louco.loucura().dtDoSocorro()).isEqualTo(20);
+        Recursos deNovo = louco.acalmar().perderSanidade(1);
+        assertThat(deNovo.loucura().ativa()).isTrue();
+        assertThat(deNovo.loucura().dtDoSocorro()).isEqualTo(25);
+        assertThat(deNovo.acabarACena().loucura().dtDoSocorro()).isEqualTo(20);
+    }
+
+    @Test
     void naoGastaMaisPeDoQueTem() {
         assertThat(cheio.gastarPe(5).pe()).isZero();
         assertThatThrownBy(() -> cheio.gastarPe(6)).hasMessage("Faltam PE: custa 6 e restam 5");

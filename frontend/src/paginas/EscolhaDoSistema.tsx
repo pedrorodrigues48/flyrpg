@@ -4,9 +4,10 @@ import { inicio } from '../api/fly'
 import type { Sistema, SistemaNaEscolha } from '../api/tipos'
 import { Erro } from '../componentes/Erro'
 import { ENDERECO } from '../sistemas/endereco'
-import cenaDnd from '../sistemas/escolha/dnd5e.svg'
-import cenaOp from '../sistemas/escolha/op.svg'
-import cenaOutros from '../sistemas/escolha/outros.svg'
+import { CreditosDasImagens } from '../sistemas/escolha/CreditosDasImagens'
+import cenaOp from '../sistemas/escolha/op-poste-na-neblina.webp'
+import cenaOutros from '../sistemas/escolha/outros-via-lactea.webp'
+import cenaDnd from '../sistemas/escolha/wesnoth/dnd-torre-no-vale.webp'
 import { guardarNomes, LINHA, useNomeDoSistema } from '../sistemas/nomes'
 import { SeloDaLicenca } from '../sistemas/op/SeloDaLicenca'
 import { EM_CONSTRUCAO } from '../sistemas/sistemas'
@@ -32,7 +33,7 @@ export function EscolhaDoSistema() {
           <SeloDaLicenca fundo="escuro" />
         </Cartao>
         <li className={`${estilo.cartao} ${estilo.outros}`}>
-          <Cena desenho={cenaOutros} />
+          <Cena imagem={cenaOutros} />
           <div className={estilo.texto}>
             <h2>Outros sistemas</h2>
             <p>Ainda não chegaram</p>
@@ -40,12 +41,13 @@ export function EscolhaDoSistema() {
           <p className={estilo.pe}>Em construção</p>
         </li>
       </ul>
+      <CreditosDasImagens />
     </div>
   )
 }
 
-function Cena({ desenho }: { desenho: string }) {
-  return <span className={estilo.cena} style={{ backgroundImage: `url("${desenho}")` }} aria-hidden="true" />
+function Cena({ imagem }: { imagem: string }) {
+  return <span className={estilo.cena} style={{ backgroundImage: `url("${imagem}")` }} aria-hidden="true" />
 }
 
 type PropsDoCartao = { sistema: Sistema; cena: string; classe?: string; tem?: SistemaNaEscolha; children?: ReactNode }
@@ -55,7 +57,7 @@ function Cartao({ sistema, cena, classe, tem, children }: PropsDoCartao) {
   const aberto = !EM_CONSTRUCAO.includes(sistema)
   return (
     <li className={`${estilo.cartao} ${classe}`}>
-      <Cena desenho={cena} />
+      <Cena imagem={cena} />
       <div className={estilo.texto}>
         <h2>{nome}</h2>
         <p>{LINHA[sistema]}</p>

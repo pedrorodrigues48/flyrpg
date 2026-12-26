@@ -4,6 +4,7 @@ import { agentes } from '../../api/op'
 import { BotaoDeModo } from '../../componentes/BotaoDeModo'
 import { Carregando } from '../../componentes/Carregando'
 import { Link } from '../../sistemas/navegacao'
+import { useNomeDoSistema, useNomesEmDia } from '../../sistemas/nomes'
 import { SeloDaLicenca } from '../../sistemas/op/SeloDaLicenca'
 import { useCarregar } from '../../util/usarDados'
 import estilo from '../personagem/FichaDeImpressao.module.css'
@@ -16,6 +17,8 @@ export function AgenteParaImprimir() {
   const id = Number(useParams().id)
   const { dados, erro } = useCarregar(() => Promise.all([agentes.ver(id), agentes.catalogo()]), `impressao-op-${id}`)
   const nome = dados?.[0].nome
+  useNomesEmDia()
+  const nomeDoSistema = useNomeDoSistema('OP')
 
   // O navegador usa o título da página como nome do arquivo
   useLayoutEffect(() => {
@@ -46,7 +49,7 @@ export function AgenteParaImprimir() {
         <header className={estilo.cabecalho}>
           <h1>{agente.nome}</h1>
           <p>
-            {[agente.nomeDaClasse, agente.trilha, agente.origem, `NEX ${ficha.nex}%`].filter(Boolean).join(', ')}
+            {[nomeDoSistema, agente.nomeDaClasse, agente.trilha, agente.origem, `NEX ${ficha.nex}%`].filter(Boolean).join(', ')}
             {escolhas.conceito && `. ${escolhas.conceito}`}
           </p>
         </header>

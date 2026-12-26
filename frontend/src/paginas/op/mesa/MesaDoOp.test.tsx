@@ -89,6 +89,23 @@ describe('o combate do OP', () => {
     })
   })
 
+  it('o mestre pode aplicar perda de vida, que nenhuma resistência reduz', async () => {
+    const chamadas = mesa(
+      quando('POST', '/op/campanhas/3/combate/dano', {
+        corpo: { combate: COMBATE, alvos: [{ combatenteId: 2, nome: 'Teresa', danos: [{ tipo: 'PERDA_DE_VIDA', valor: 6, sofrido: 6, naSanidade: false }], pv: 6, sanidade: 0, aviso: null }] },
+      }),
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Aplicar dano' }))
+    const painel = within(await screen.findByRole('form', { name: 'Aplicar dano' }))
+    await userEvent.type(painel.getByLabelText('Dano'), '6')
+    await userEvent.selectOptions(painel.getByLabelText('Tipo'), 'Perda de vida')
+    expect(painel.getByText(/nenhuma resistência reduz/)).toBeInTheDocument()
+    await userEvent.click(painel.getByRole('checkbox', { name: /Teresa/ }))
+    await userEvent.click(painel.getByRole('button', { name: 'Aplicar o dano' }))
+    expect(await screen.findByRole('list', { name: 'Dano aplicado' })).toHaveTextContent('6 perda de vida')
+    expect(chamadas.find((c) => c.url.endsWith('/combate/dano'))?.corpo).toMatchObject({ danos: [{ valor: 6, tipo: 'PERDA_DE_VIDA' }] })
+  })
+
   it('o susto já marca só quem não passou, com dano mental', async () => {
     const susto: PresencaRolada = {
       combatenteId: 3, nome: 'Vulto do Porão', dt: 20, dano: rolagem(9),

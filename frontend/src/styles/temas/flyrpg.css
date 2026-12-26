@@ -62,18 +62,19 @@
   --ds-folha-pv-temporario: #45606a;
   --ds-folha-ouro: #744a05;
 
-  /* Os cartões da escolha: cada mundo tem o papel e a tinta dele, iguais de dia e de noite */
-  --ds-cartao-dnd: #efe5cd;
-  --ds-cartao-dnd-texto: #1c3338;
+  /* Os cartões da escolha: cada mundo tem o fundo da imagem dele, igual de dia e de noite */
+  --ds-cartao-dnd: #2f6fc0;
+  --ds-cartao-dnd-texto: #ffffff;
+  --ds-cartao-dnd-pe: #efe5cc;
+  --ds-cartao-dnd-pe-texto: #16283a;
   --ds-cartao-dnd-botao: #175660;
   --ds-cartao-dnd-sobre: #ffffff;
-  --ds-cartao-op: #22332c;
-  --ds-cartao-op-texto: #f3e9cf;
+  --ds-cartao-op: #10150f;
+  --ds-cartao-op-texto: #f3ead6;
   --ds-cartao-op-pe: #c8a46c;
   --ds-cartao-op-pe-texto: #1d211d;
-  --ds-cartao-outros: #44406f;
-  --ds-cartao-outros-texto: #ffffff;
-  --ds-cartao-outros-pe: #2a2140;
+  --ds-cartao-outros: #141a33;
+  --ds-cartao-outros-texto: #f3ead6;
 
   /* O desenho dos mapas (trilha das sessões, avisos): traço, papel e as tintas */
   --ds-mapa-mar: #dce9e8;

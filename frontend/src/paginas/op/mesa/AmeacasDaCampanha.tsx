@@ -4,6 +4,7 @@ import { mesaDoOp } from '../../../api/mesaDoOp'
 import { Carregando } from '../../../componentes/Carregando'
 import { ImportarEExportar } from '../../../componentes/conteudo/ImportarEExportar'
 import { Erro } from '../../../componentes/Erro'
+import { useNomeDoSistema } from '../../../sistemas/nomes'
 import { useCarregar } from '../../../util/usarDados'
 import colunas from '../../campanha/Bestiario.module.css'
 import folha from '../../campanha/Campanha.module.css'
@@ -16,6 +17,7 @@ import { catalogoMudou, useAoMudarCatalogo, useCatalogoDoOp } from '../usarCatal
 /** As ameaças que o mestre pode pôr nesta campanha: as que criou e as que a mesa aprovou. */
 export function AmeacasDaCampanha() {
   const campanhaId = Number(useParams().id)
+  const nomeDoSistema = useNomeDoSistema('OP')
   const catalogo = useCatalogoDoOp()
   const daMesa = useCarregar(() => mesaDoOp.ameacas(campanhaId), `ameacas-${campanhaId}`)
   useAoMudarCatalogo(daMesa.recarregar)
@@ -34,7 +36,7 @@ export function AmeacasDaCampanha() {
       </div>
       <div className={colunas.colunas}>
         <section className={`ds-folha ${folha.folha}`} aria-label="Lista de ameaças">
-          {ameacas.length === 0 && <p>O FlyRPG não traz ameaças prontas do OP. Crie as da sua história: os jogadores não veem nada daqui.</p>}
+          {ameacas.length === 0 && <p>O FlyRPG não traz ameaças prontas do {nomeDoSistema}. Crie as da sua história: os jogadores não veem nada daqui.</p>}
           <ListaDoOp
             tipos={['AMEACA']} catalogo={catalogo.dados} itens={ameacas} entrada={entradaDeAmeaca} aoLado={aoLado}
             detalhe={(a) => (

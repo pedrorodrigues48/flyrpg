@@ -27,3 +27,7 @@ O que apareceu no caminho e ficou para depois. Nada daqui é compromisso.
 ## Conta (bloco 16)
 
 - **Passar a campanha para outro mestre.** Hoje, para apagar a conta, quem mestra para outras pessoas precisa apagar a campanha antes.
+
+## Outros sistemas
+
+- **A 2ª edição do OP**, quando sair, entraria como outro sistema, ao lado deste. As fichas da 1.3 continuariam iguais.

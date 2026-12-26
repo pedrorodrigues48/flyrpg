@@ -55,7 +55,7 @@ Para desenvolver não precisa. Se quiser, copie `.env.example` para `.env`. Sem 
 
 ## 3. Testar a Etapa E em 10 minutos
 
-O que é novo: escolher o sistema, o agente do OP e a campanha do OP.
+O que é novo: escolher o sistema, o agente e a campanha do OP 1.3.
 
 **Antes de tudo:** Docker aberto e `./rodar.cmd`. Se o seu banco é de antes da Etapa E, ele muda sozinho até a versão 37: espere o `Started FlyRpgApplication`. O backup de antes está em `D:\Projetos\backups-flyrpg` (`flyrpg-antes-da-etapa-e-2026-12-25.dump`). Prefere não mexer no seu banco ainda? Use `./ponta-a-ponta.cmd --abrir` e entre em **http://localhost:5183**: lá tudo é vazio e some no fim.
 
@@ -65,7 +65,7 @@ O que é novo: escolher o sistema, o agente do OP e a campanha do OP.
 3. Clique em **D&D 5e**, ao lado do FlyRPG: volta para a escolha.
 
 **2. Um agente (3 min)**
-1. Abra o cartão do OP, clique em **Usar um pronto** e escolha o combatente.
+1. Abra o cartão **OP 1.3**, clique em **Usar um pronto** e escolha o combatente.
 2. Clique numa perícia. Aparecem todos os d20, e só um vale.
 3. Aba **Combate**: clique na arma. Sai o ataque e o dano.
 4. Tire 5 de Vida e 5 de Sanidade nos botões do topo.

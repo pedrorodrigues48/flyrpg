@@ -5,7 +5,7 @@ import { CompendioDoOp } from '../paginas/op/conteudo/CompendioDoOp'
 import { useSessao } from '../sessao/contexto'
 import { semSistema } from '../sistemas/endereco'
 import { Link, NavLink } from '../sistemas/navegacao'
-import { useNomeDoSistema } from '../sistemas/nomes'
+import { useNomeDoSistema, useNomesEmDia } from '../sistemas/nomes'
 import { SeloDaLicenca } from '../sistemas/op/SeloDaLicenca'
 import { useAparencia } from '../tema/aparencia'
 import { BotaoDeModo } from './BotaoDeModo'
@@ -55,6 +55,7 @@ const CREDITOS_DO_SRD =
 
 /** Dentro de um sistema: o menu é dele. No celular o menu vai para o pé da tela. */
 export function Moldura({ sistema }: { sistema: Sistema }) {
+  useNomesEmDia()
   const modo = useAparencia().modo
   const classe = ({ isActive }: { isActive: boolean }) => (isActive ? estilo.ativo : undefined)
   const naParteDosPersonagens = /^\/($|personagens)/.test(semSistema(useLocation().pathname))

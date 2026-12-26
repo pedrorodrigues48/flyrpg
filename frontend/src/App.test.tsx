@@ -5,11 +5,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { guardarToken } from './api/cliente'
 import { App } from './App'
 import { ProvedorDeSessao } from './sessao/ProvedorDeSessao'
+import { guardarNomes } from './sistemas/nomes'
 import { apiFalsa, quando } from './testes/apiFalsa'
 
 const SISTEMAS = [
   { sistema: 'DND_5E', nome: 'D&D 5e', personagens: 3, campanhas: 1 },
-  { sistema: 'OP', nome: 'OP', personagens: 0, campanhas: 0 },
+  { sistema: 'OP', nome: 'OP 1.3', personagens: 0, campanhas: 0 },
 ]
 const EU = quando('GET', '/contas/eu', { corpo: { id: 1, nome: 'Caio', email: 'caio@exemplo.dev' } })
 
@@ -67,6 +68,19 @@ describe('a escolha do sistema', () => {
     expect(screen.getByText(/Contém material gerado por inteligência artificial/)).toBeInTheDocument()
   })
 
+  it('os créditos das imagens abrem pelo teclado, com autor, licença e origem', async () => {
+    apiFalsa(EU, quando('GET', '/inicio/sistemas', { corpo: SISTEMAS }))
+    abrir('/')
+    const titulo = await screen.findByText('Créditos das imagens')
+    // O <details> do navegador já abre com Enter e Espaço: basta ser ele
+    expect(titulo.tagName).toBe('SUMMARY')
+    const caixa = within(titulo.closest('details')!)
+    for (const autor of ['Emilien Rotival', 'Pratap Sankar', 'Steven Valkenberg']) expect(caixa.getByText(new RegExp(autor))).toBeInTheDocument()
+    expect(caixa.getAllByRole('link', { name: 'CC BY 2.0', hidden: true })).toHaveLength(2)
+    expect(caixa.getByRole('link', { name: /GPL v2 ou posterior/, hidden: true })).toHaveAttribute('href', expect.stringContaining('gnu.org'))
+    expect(caixa.getByText(/foram cortadas/)).toBeInTheDocument()
+  })
+
   it('o nome do OP é o que a API manda', async () => {
     apiFalsa(EU, quando('GET', '/inicio/sistemas', { corpo: [SISTEMAS[0], { ...SISTEMAS[1], nome: 'Meu nome' }] }))
     abrir('/')
@@ -75,6 +89,14 @@ describe('a escolha do sistema', () => {
 })
 
 describe('os endereços', () => {
+  it('quem entra direto no OP troca o nome antigo guardado pelo novo', async () => {
+    guardarNomes([{ ...SISTEMAS[1]!, sistema: 'OP', nome: 'OP' }])
+    apiFalsa(EU, quando('GET', '/inicio/sistemas', { corpo: SISTEMAS }))
+    abrir('/op')
+    expect(await screen.findByRole('link', { name: 'OP 1.3: trocar de sistema' })).toBeInTheDocument()
+    expect(localStorage.getItem('flyrpg.sistemas')).toContain('OP 1.3')
+  })
+
   it.each([
     ['/personagens/7', '/dnd5e/personagens/7'],
     ['/personagens/7/diario', '/dnd5e/personagens/7/diario'],

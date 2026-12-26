@@ -55,10 +55,11 @@ const REGRAS = [
   ...pares(['numero-do-dado-osso'], ['dado-osso'], 4.5),
   // Os cartões da escolha do sistema
   ...pares(['cartao-dnd-texto'], ['cartao-dnd'], 4.5),
+  ...pares(['cartao-dnd-pe-texto'], ['cartao-dnd-pe'], 4.5),
   ...pares(['cartao-dnd-sobre'], ['cartao-dnd-botao'], 4.5),
   ...pares(['cartao-op-texto'], ['cartao-op', 'cartao-op-pe-texto'], 4.5),
   ...pares(['cartao-op-pe-texto'], ['cartao-op-pe'], 4.5),
-  ...pares(['cartao-outros-texto'], ['cartao-outros', 'cartao-outros-pe'], 4.5),
+  ...pares(['cartao-outros-texto'], ['cartao-outros'], 4.5),
   // O mapa de entrar: o logo e a frase ficam na terra
   ...pares(['mapa-traco', 'tinta'], ['mapa-terra', 'mapa-claro'], 4.5),
 ]

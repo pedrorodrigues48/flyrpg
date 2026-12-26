@@ -7,7 +7,7 @@
   font-size: min(2.375rem, 9vw);
 }
 
-/* Cada mundo com o espaço que o desenho dele pede */
+/* Cada mundo com o espaço que a imagem dele pede */
 .cartoes {
   display: grid;
   grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr) minmax(0, 0.76fr);
@@ -21,8 +21,9 @@
 .cartao {
   --papel: var(--ds-cartao-dnd);
   --letra: var(--ds-cartao-dnd-texto);
-  --pe: var(--ds-cartao-dnd);
-  --letra-do-pe: var(--ds-cartao-dnd-texto);
+  --pe: var(--ds-cartao-dnd-pe);
+  --letra-do-pe: var(--ds-cartao-dnd-pe-texto);
+  --foco: 72% 100%;
   position: relative;
   display: grid;
   grid-template-rows: auto minmax(260px, 1fr) auto;
@@ -37,13 +38,15 @@
   --letra: var(--ds-cartao-op-texto);
   --pe: var(--ds-cartao-op-pe);
   --letra-do-pe: var(--ds-cartao-op-pe-texto);
+  --foco: 12% 100%;
 }
 
 .outros {
   --papel: var(--ds-cartao-outros);
   --letra: var(--ds-cartao-outros-texto);
-  --pe: var(--ds-cartao-outros-pe);
+  --pe: var(--ds-cartao-outros);
   --letra-do-pe: var(--ds-cartao-outros-texto);
+  --foco: center 100%;
 }
 
 .texto {
@@ -71,10 +74,10 @@
   margin-bottom: 16px;
 }
 
-/* O desenho encosta no pé e some no papel do cartão antes de chegar ao texto */
+/* A imagem encosta no pé e some no fundo do cartão antes de chegar ao texto */
 .cena {
   grid-row: 2;
-  background: center bottom / cover no-repeat;
+  background: var(--foco) / cover no-repeat;
   mask-image: linear-gradient(transparent, black 16%);
 }
 
@@ -139,7 +142,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  /* Sozinho na linha, ele fica baixo, com o desenho à direita */
+  /* Sozinho na linha, ele fica baixo, com a imagem à direita */
   .outros {
     grid-column: 1 / -1;
     grid-template-rows: minmax(200px, auto) auto;
@@ -161,7 +164,7 @@
   }
 }
 
-/* No celular os cartões são baixos: o desenho fica à direita e some no papel antes de chegar ao texto */
+/* No celular os cartões são baixos: a imagem fica à direita e some no fundo antes de chegar ao texto */
 @media (max-width: 720px) {
   .pagina {
     gap: 16px;
@@ -191,25 +194,26 @@
     font-size: 2rem;
   }
 
+  /* As letras param onde a imagem ainda está quase apagada: o contraste não cai */
+  .texto h2,
   .texto > p:first-of-type {
-    max-width: 60%;
+    max-width: 56%;
   }
 
   .cena {
     grid-area: 1 / 1;
     width: 58%;
     justify-self: end;
-    mask-image: linear-gradient(90deg, transparent 12%, black 60%);
+    mask-image: linear-gradient(90deg, transparent 17%, black 60%);
   }
 
   .texto {
     grid-area: 1 / 1;
   }
 
-  /* No OP o texto da licença ocupa a largura toda: a rua fica só em cima, e ele tem o papel liso por trás */
+  /* No OP o texto da licença ocupa a largura toda: a rua fica só em cima, e ele tem o fundo liso por trás */
   .op .cena {
     height: 170px;
-    background-position: center 62%;
     mask-image: linear-gradient(90deg, transparent 12%, black 60%), linear-gradient(black 60%, transparent);
     mask-composite: intersect;
   }

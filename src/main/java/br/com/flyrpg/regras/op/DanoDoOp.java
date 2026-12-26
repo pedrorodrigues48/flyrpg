@@ -15,7 +15,9 @@ public enum DanoDoOp {
     ENERGIA("Energia"),
     MORTE("Morte"),
     SANGUE("Sangue"),
-    MEDO("Medo");
+    MEDO("Medo"),
+    /** Não é dano: nada resiste a ela. Só o mestre escolhe, ao aplicar num alvo. */
+    PERDA_DE_VIDA("Perda de vida");
 
     private final String nome;
 
