@@ -7,7 +7,7 @@ Cada regra que o motor do OP usa, com o número e de onde ele veio. A caixa é p
 - **Confirmado**: pelo menos duas fontes públicas dizem o mesmo número.
 - **A conferir**: só uma fonte diz, ou elas discordam. São os que mais precisam do livro.
 
-Nenhum texto de livro entrou no projeto. As descrições de origens, poderes, trilhas, rituais e itens foram escritas do zero.
+As descrições de origens, poderes, trilhas e itens comuns são textos do livro básico, sob a [Open Game License 1.0a](licencas/OGL-1.0a.txt), copiados por [`scripts/op/textos.mjs`](../scripts/op/textos.mjs). Rituais, poderes e itens paranormais ficam sem descrição: a tela mostra "Descrição no livro".
 
 ## Onde mudar um número
 

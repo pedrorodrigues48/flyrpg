@@ -1,0 +1,46 @@
+.caixa {
+  min-width: 0;
+}
+
+.texto,
+.recolhido {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.recolhido {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.noLivro {
+  margin: 0;
+  color: var(--ds-sup-fraco);
+  font-style: italic;
+}
+
+.botao {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ds-sup-acento);
+  font: 600 var(--ds-tam-pequeno) / 1.4 var(--ds-fonte-dados);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.botao:focus-visible {
+  outline: 2px solid var(--ds-sup-acento);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .botao {
+    min-height: 44px;
+  }
+}

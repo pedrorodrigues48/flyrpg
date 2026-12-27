@@ -20,7 +20,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public class AgentesProntosService {
 
-    record Pronto(String codigo, String resumo, PedidoDeAgente agente) {
+    record Pronto(String codigo, PedidoDeAgente agente) {
     }
 
     private final Map<String, Pronto> prontos = new LinkedHashMap<>();
@@ -38,8 +38,8 @@ public class AgentesProntosService {
 
     public List<AgenteProntoDto> listar() {
         return prontos.values().stream().map(p -> new AgenteProntoDto(p.codigo(), p.agente().nome(), p.agente().classe(),
-                p.agente().classe().nome(), CatalogoPronto.UNICO.origem(p.agente().origem()).map(OrigemDoAgente::nome).orElseThrow(),
-                p.resumo())).toList();
+                p.agente().classe().nome(), CatalogoPronto.UNICO.origem(p.agente().origem()).map(OrigemDoAgente::nome).orElseThrow()))
+                .toList();
     }
 
     /** @param nome o que a pessoa quer dar a ele; vazio para ficar com o do modelo */

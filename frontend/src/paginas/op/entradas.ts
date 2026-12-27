@@ -8,7 +8,7 @@ function linha<T extends { codigo: string; nome: string }>(valor: T, resumo: str
 }
 
 export const entradaDeOrigem = (catalogo: CatalogoDoOp) => (o: OrigemDoAgente) => linha(o, nomesDePericias(catalogo, o.pericias) || 'sem perícias')
-export const entradaDeTrilha = (t: TrilhaDoAgente) => linha(t, t.descricao ?? '')
+export const entradaDeTrilha = (t: TrilhaDoAgente) => linha(t, t.habilidades[0] ? `Começa com ${t.habilidades[0].nome}` : '')
 export const entradaDePoder = (p: PoderDoAgente) =>
   linha(p, p.requisito ? `Pede ${p.requisito}` : 'Sem requisito', { destaque: p.custo ?? undefined, grupo: p.de[0] })
 export const entradaDeRitual = (r: Ritual) =>

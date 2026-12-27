@@ -116,8 +116,7 @@
   font: 700 1.0625rem / 1.3 var(--ds-fonte-dados);
 }
 
-.oQue p > span {
-  display: block;
+.peso {
   color: var(--ds-sup-fraco);
   font-size: var(--ds-tam-pequeno);
 }

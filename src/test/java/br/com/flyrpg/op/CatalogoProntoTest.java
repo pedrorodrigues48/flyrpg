@@ -6,15 +6,22 @@ import br.com.flyrpg.dados.ExpressaoDeDados;
 import br.com.flyrpg.regras.op.Classe;
 import br.com.flyrpg.regras.op.ConteudoProprio;
 import br.com.flyrpg.regras.op.Efeito;
+import br.com.flyrpg.regras.op.ItemDoAgente;
 import br.com.flyrpg.regras.op.OrigemDoAgente;
 import br.com.flyrpg.regras.op.Pericia;
+import br.com.flyrpg.regras.op.Poder;
 import br.com.flyrpg.regras.op.Proficiencia;
 import br.com.flyrpg.regras.op.Requisito;
 import br.com.flyrpg.regras.op.Trilha;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /** Confere os arquivos de resources/op: nada pela metade, nada que o motor não entenda. */
 class CatalogoProntoTest {
@@ -25,8 +32,7 @@ class CatalogoProntoTest {
     void todaOrigemDaDuasPericiasMenosAmnesico() {
         assertThat(catalogo.origens()).hasSize(26).allSatisfy(o -> {
             assertThat(o.pericias()).hasSize(o.codigo().equals("amnesico") ? 0 : OrigemDoAgente.PERICIAS);
-            assertThat(o.descricao()).isNotBlank();
-            assertThat(o.poder().descricao()).isNotBlank();
+            assertThat(o.poder().nome()).isNotBlank();
         });
     }
 
@@ -40,11 +46,10 @@ class CatalogoProntoTest {
     }
 
     @Test
-    void todoRitualTemCirculoCustoEDescricao() {
+    void todoRitualTemCirculoEElemento() {
         assertThat(catalogo.rituais()).hasSize(85).allSatisfy(r -> {
             assertThat(r.circulo()).isBetween(1, 4);
             assertThat(r.elemento()).isNotNull();
-            assertThat(r.descricao()).isNotBlank();
             if (r.dano() != null) {
                 assertThat(ExpressaoDeDados.ler(r.dano().dados())).isNotNull();
             }
@@ -91,6 +96,47 @@ class CatalogoProntoTest {
                 assertThat(e.alvo()).isNull();
             }
         });
+    }
+
+    /** Não são Conteúdo Open Game: a descrição se lê no livro. */
+    @Test
+    void rituaisEPoderesParanormaisVemSemDescricao() {
+        assertThat(catalogo.rituais()).isNotEmpty().allSatisfy(r -> assertThat(r.descricao()).as(r.nome()).isEmpty());
+        assertThat(catalogo.poderes()).filteredOn(p -> p.tipo() == Poder.Tipo.PARANORMAL).isNotEmpty()
+                .allSatisfy(p -> assertThat(p.descricao()).as(p.nome()).isEmpty());
+        assertThat(catalogo.itens()).filteredOn(i -> i.tipo() == ItemDoAgente.Tipo.PARANORMAL).isNotEmpty()
+                .allSatisfy(i -> assertThat(i.descricao()).as(i.nome()).isEmpty());
+    }
+
+    /** O resto traz o texto do livro, sem nada do cenário nem de Sanidade. */
+    @Test
+    void osTextosDoLivroEstaoLimpos() {
+        List<String> textos = Stream.of(catalogo.origens().stream().flatMap(o -> Stream.of(o.descricao(), o.poder().descricao())),
+                catalogo.poderes().stream().map(Poder::descricao), catalogo.itens().stream().map(ItemDoAgente::descricao),
+                catalogo.trilhas().stream().flatMap(t -> Stream.concat(Stream.of(t.descricao()),
+                        t.habilidades().stream().map(Trilha.HabilidadeDeTrilha::descricao))))
+                .flatMap(s -> s).filter(t -> !t.isEmpty()).toList();
+        assertThat(textos).hasSizeGreaterThan(140).allSatisfy(t -> assertThat(t)
+                .doesNotContainPattern("[\\x00-\\x08\\x0e-\\x1f]|<|&\\w+;|@\\w+\\[|\\bOrdem\\b|Ordo Realitas|Outro Lado|Membrana|Sanidade|dano mental"));
+    }
+
+    /** Trocar um texto não pode mudar uma conta: tudo o que não é descrição está guardado em src/test/resources/op. */
+    @Test
+    void osNumerosDoCatalogoSaoOsGuardados() throws IOException {
+        JsonMapper json = JsonMapper.builder().build();
+        JsonNode guardados = json.readTree(getClass().getResourceAsStream("/op/catalogo-sem-textos.json"));
+        for (String arquivo : List.of("origens", "poderes", "trilhas", "rituais", "armas", "itens", "prontos")) {
+            ArrayNode agora = (ArrayNode) json.readTree(getClass().getResourceAsStream("/op/" + arquivo + ".json"));
+            agora.findParents("descricao").forEach(n -> ((ObjectNode) n).remove("descricao"));
+            if (arquivo.equals("prontos")) {
+                agora.forEach(p -> ((ObjectNode) p.get("agente")).remove("nome"));
+            }
+            JsonNode esperados = guardados.get(arquivo);
+            assertThat(agora.size()).as(arquivo).isEqualTo(esperados.size());
+            for (int i = 0; i < agora.size(); i++) {
+                assertThat(agora.get(i)).as(arquivo).isEqualTo(esperados.get(i));
+            }
+        }
     }
 
     /** Duplicar o que já vem pronto é o jeito mais fácil de criar: nenhuma cópia pode ser recusada. */

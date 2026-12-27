@@ -111,7 +111,7 @@ class CampanhaDoOpApiTest extends ApiTest {
     @Test
     void oSurdoPerdeDadosNaIniciativa() throws Exception {
         comecar();
-        condicao("Rui Nogueira", "SURDO", "{}");
+        condicao("Combatente", "SURDO", "{}");
         dados.proximos(12, 5); // sem dado nenhum: rola 2 e fica o menor
         postar(mesa("/combate/minha-iniciativa"), pedro, "{}").andExpect(jsonPath("$.combatentes[?(@.meu == true)].iniciativa").value(10));
     }
@@ -127,11 +127,11 @@ class CampanhaDoOpApiTest extends ApiTest {
 
         int pv = ler(buscar(rui, pedro), "$.escolhas.recursos.pv");
         int sanidade = ler(buscar(rui, pedro), "$.escolhas.recursos.sanidade");
-        dano("Rui Nogueira", 5, "IMPACTO").andExpect(jsonPath("$.alvos[0].pv").value(5));
-        dano("Rui Nogueira", 4, "MENTAL").andExpect(jsonPath("$.alvos[0].sanidade").value(4)).andExpect(jsonPath("$.alvos[0].pv").value(0));
+        dano("Combatente", 5, "IMPACTO").andExpect(jsonPath("$.alvos[0].pv").value(5));
+        dano("Combatente", 4, "MENTAL").andExpect(jsonPath("$.alvos[0].sanidade").value(4)).andExpect(jsonPath("$.alvos[0].pv").value(0));
         buscar(rui, pedro).andExpect(jsonPath("$.escolhas.recursos.pv").value(pv - 5))
                 .andExpect(jsonPath("$.escolhas.recursos.sanidade").value(sanidade - 4));
-        dano("Rui Nogueira", 99, "MENTAL").andExpect(jsonPath("$.alvos[0].aviso").value("Enlouquecendo"));
+        dano("Combatente", 99, "MENTAL").andExpect(jsonPath("$.alvos[0].aviso").value("Enlouquecendo"));
     }
 
     @Test
@@ -145,9 +145,9 @@ class CampanhaDoOpApiTest extends ApiTest {
                 .andExpect(content().string(not(containsString("PV"))));
         buscar(mesa("/combate/registro"), mestre).andExpect(jsonPath("$[0].texto").value("Vulto sofreu 7 (PV 23)"));
         // Nem o PV e a Sanidade dos outros jogadores
-        dano("Rui Nogueira", 3, "MENTAL");
-        buscar(mesa("/combate"), bia).andExpect(jsonPath("$.combatentes[?(@.nome == 'Rui Nogueira')].pvAtual", contains(nullValue())));
-        buscar(mesa("/combate/registro"), bia).andExpect(jsonPath("$[0].texto").value("Rui Nogueira perdeu Sanidade"));
+        dano("Combatente", 3, "MENTAL");
+        buscar(mesa("/combate"), bia).andExpect(jsonPath("$.combatentes[?(@.nome == 'Combatente')].pvAtual", contains(nullValue())));
+        buscar(mesa("/combate/registro"), bia).andExpect(jsonPath("$[0].texto").value("Combatente perdeu Sanidade"));
     }
 
     // ---------- Turnos, morrendo e desfazer ----------
@@ -155,17 +155,17 @@ class CampanhaDoOpApiTest extends ApiTest {
     @Test
     void osTurnosMorrendoContamSozinhos() throws Exception {
         comecar();
-        iniciativa("Rui Nogueira", 20);
+        iniciativa("Combatente", 20);
         iniciativa("Vulto", 10);
-        dano("Rui Nogueira", 99, "IMPACTO").andExpect(jsonPath("$.alvos[0].aviso").value("Morrendo"));
+        dano("Combatente", 99, "IMPACTO").andExpect(jsonPath("$.alvos[0].aviso").value("Morrendo"));
         buscar(mesa("/combate"), bia).andExpect(jsonPath("$.combatentes[0].condicoes", contains("Morrendo")));
 
         proximo();
-        buscar(mesa("/combate/registro"), bia).andExpect(jsonPath("$[0].texto").value("Vez de Rui Nogueira. Morrendo: turno 1 de 3"));
+        buscar(mesa("/combate/registro"), bia).andExpect(jsonPath("$[0].texto").value("Vez de Combatente. Morrendo: turno 1 de 3"));
         for (int i = 0; i < 4; i++) {
             proximo();
         }
-        buscar(mesa("/combate/registro"), bia).andExpect(jsonPath("$[0].texto").value("Rodada 3. Vez de Rui Nogueira. Morreu"));
+        buscar(mesa("/combate/registro"), bia).andExpect(jsonPath("$[0].texto").value("Rodada 3. Vez de Combatente. Morreu"));
         buscar(rui, pedro).andExpect(jsonPath("$.escolhas.recursos.morte.perdido").value(true));
 
         postar(mesa("/combate/desfazer"), mestre, "").andExpect(status().isOk()).andExpect(jsonPath("$.avisos", hasSize(0)));
@@ -177,11 +177,11 @@ class CampanhaDoOpApiTest extends ApiTest {
     void desfazerVoltaAFichaMasNaoPassaPorCimaDoJogador() throws Exception {
         comecar();
         int pv = ler(buscar(rui, pedro), "$.escolhas.recursos.pv");
-        dano("Rui Nogueira", 5, "IMPACTO");
+        dano("Combatente", 5, "IMPACTO");
         postar(mesa("/combate/desfazer"), mestre, "").andExpect(jsonPath("$.avisos", hasSize(0)));
         buscar(rui, pedro).andExpect(jsonPath("$.escolhas.recursos.pv").value(pv));
 
-        dano("Rui Nogueira", 5, "IMPACTO");
+        dano("Combatente", 5, "IMPACTO");
         postar(rui + "/recursos", pedro, "{ \"acao\": \"CURA\", \"valor\": 1 }").andExpect(status().isOk());
         postar(mesa("/combate/desfazer"), mestre, "").andExpect(jsonPath("$.avisos", hasSize(1)));
         buscar(rui, pedro).andExpect(jsonPath("$.escolhas.recursos.pv").value(pv - 4));
@@ -190,12 +190,12 @@ class CampanhaDoOpApiTest extends ApiTest {
     @Test
     void aCondicaoRepetidaPioraEOPrazoVaiJunto() throws Exception {
         comecar();
-        iniciativa("Rui Nogueira", 20);
-        condicao("Rui Nogueira", "ABALADO", "{}");
-        condicao("Rui Nogueira", "ABALADO", "{ \"rodadas\": 1 }")
+        iniciativa("Combatente", 20);
+        condicao("Combatente", "ABALADO", "{}");
+        condicao("Combatente", "ABALADO", "{ \"rodadas\": 1 }")
                 .andExpect(jsonPath("$.combatentes[0].condicoes", contains("Apavorado")))
                 .andExpect(jsonPath("$.combatentes[0].rodadasDasCondicoes", contains(1)));
-        buscar(mesa("/combate/registro"), bia).andExpect(jsonPath("$[0].texto").value("Rui Nogueira: Apavorado, por 1 rodada"));
+        buscar(mesa("/combate/registro"), bia).andExpect(jsonPath("$[0].texto").value("Combatente: Apavorado, por 1 rodada"));
         proximo();
         proximo().andExpect(jsonPath("$.combatentes[0].condicoes", hasSize(0)));
         buscar(rui, pedro).andExpect(jsonPath("$.condicoes", hasSize(0)));
@@ -246,7 +246,7 @@ class CampanhaDoOpApiTest extends ApiTest {
         postar(rui + "/recursos", pedro, "{ \"acao\": \"PERDER_SANIDADE\", \"valor\": 2 }").andExpect(status().isOk());
         var ficha = buscar(rui, pedro);
         buscar(doOp("/escudo"), mestre).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)))
-                .andExpect(jsonPath("$[0].nome").value("Rui Nogueira")).andExpect(jsonPath("$[0].jogador").value("Pedro"))
+                .andExpect(jsonPath("$[0].nome").value("Combatente")).andExpect(jsonPath("$[0].jogador").value("Pedro"))
                 .andExpect(jsonPath("$[0].pv").value(CampanhaDoOpApiTest.<Integer>ler(ficha, "$.ficha.maximos.pv")))
                 .andExpect(jsonPath("$[0].sanidade").value(CampanhaDoOpApiTest.<Integer>ler(ficha, "$.ficha.maximos.sanidade") - 2))
                 .andExpect(jsonPath("$[0].peMaximo").value(CampanhaDoOpApiTest.<Integer>ler(ficha, "$.ficha.maximos.pe")))
@@ -258,7 +258,7 @@ class CampanhaDoOpApiTest extends ApiTest {
     @Test
     void oMestreAbreAFichaEmLeituraEOColegaNao() throws Exception {
         int membro = this.<Integer>membros().getFirst();
-        buscar(doOp("/membros/" + membro + "/agente"), mestre).andExpect(status().isOk()).andExpect(jsonPath("$.nome").value("Rui Nogueira"));
+        buscar(doOp("/membros/" + membro + "/agente"), mestre).andExpect(status().isOk()).andExpect(jsonPath("$.nome").value("Combatente"));
         buscar(doOp("/membros/" + membro + "/agente"), bia).andExpect(status().isForbidden());
         buscar(doOp("/membros/99999/agente"), mestre).andExpect(status().isNotFound());
     }

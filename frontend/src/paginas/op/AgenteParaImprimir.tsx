@@ -9,7 +9,7 @@ import { SeloDaLicenca } from '../../sistemas/op/SeloDaLicenca'
 import { useCarregar } from '../../util/usarDados'
 import estilo from '../personagem/FichaDeImpressao.module.css'
 import proprio from './AgenteParaImprimir.module.css'
-import { ATRIBUTOS_DO_OP, armaEscrita, ELEMENTOS, emMetros, espacos, testeEscrito, TREINOS } from './nomes'
+import { ATRIBUTOS_DO_OP, armaEscrita, ehDoLivro, ELEMENTOS, emMetros, espacos, NO_LIVRO, testeEscrito, TREINOS } from './nomes'
 import { OuDeOutroSistema } from '../../sistemas/OuDeOutroSistema'
 
 /** A ficha em folhas A4. Quem faz o PDF é o próprio navegador, na janela de imprimir. */
@@ -114,7 +114,7 @@ export function AgenteParaImprimir() {
                     {h.nome}
                     {h.custo && ` (${h.custo})`}.
                   </strong>{' '}
-                  {h.descricao}
+                  {h.descricao || (h.doLivro && `${NO_LIVRO}.`)}
                 </p>
               ))}
             </Parte>
@@ -141,7 +141,7 @@ export function AgenteParaImprimir() {
                     <td>{r.circulo}º</td>
                     <td>{custos.PADRAO} PE</td>
                     <td>{r.resistencia ? dt : '-'}</td>
-                    <td>{r.descricao}</td>
+                    <td>{r.descricao || (ehDoLivro(r.codigo) && NO_LIVRO)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -18,7 +18,7 @@ import java.util.function.Function;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-/** O que já vem no FlyRPG, lido uma vez dos arquivos em resources/op: contas públicas, descrições nossas. */
+/** O que já vem no FlyRPG, lido uma vez dos arquivos em resources/op: contas públicas e textos do livro básico (scripts/op). */
 public final class CatalogoPronto implements LivroDoPortal {
 
     private static final JsonMapper JSON = JsonMapper.builder()
