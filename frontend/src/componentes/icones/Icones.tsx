@@ -1,6 +1,15 @@
-// Ícones desenhados para o FlyRPG: traço em grade de 24, na cor do texto (currentColor).
-// A espessura do traço vem do tema (--ds-icone-traco, na classe .ds-icone).
+// Os do menu e dos botões são do Lucide (https://lucide.dev, licença ISC); o d20 é do game-icons; os de cada classe
+// do D&D são do FlyRPG, em grade de 24. Todos na cor do texto (currentColor), com a espessura do traço do tema
+// (--ds-icone-traco, na classe .ds-icone).
+import type { LucideIcon } from 'lucide-react'
+import BookOpen from 'lucide-react/icons/book-open'
+import Compass from 'lucide-react/icons/compass'
+import MapaDobrado from 'lucide-react/icons/map'
+import Moon from 'lucide-react/icons/moon'
+import Sun from 'lucide-react/icons/sun'
+import UserRound from 'lucide-react/icons/user-round'
 import type { ReactNode } from 'react'
+import { D20 } from './d20'
 
 type PropsDeIcone = { className?: string; titulo?: string }
 
@@ -24,73 +33,54 @@ function Svg({ className, titulo, children }: PropsDeIcone & { children: ReactNo
   )
 }
 
-/** O d20: hexágono com o triângulo da face de cima. */
-export function IconeD20(props: PropsDeIcone) {
+/** O d20 do game-icons: é cheio, não de traço. */
+export function IconeD20({ className, titulo }: PropsDeIcone) {
   return (
-    <Svg {...props}>
-      <path d="M12 2.5 20.5 7.25v9.5L12 21.5l-8.5-4.75v-9.5Z" />
-      <path d="M12 7.5 16.5 15h-9Z" />
-      <path d="M12 2.5v5M3.5 16.75 7.5 15M20.5 16.75 16.5 15M3.5 7.25 12 7.5l8.5-.25" />
-    </Svg>
+    <svg
+      className={className ? `ds-icone ${className}` : 'ds-icone'}
+      viewBox="0 0 512 512"
+      width="1em"
+      height="1em"
+      fill="currentColor"
+      role={titulo ? 'img' : undefined}
+      aria-hidden={titulo ? undefined : true}
+      aria-label={titulo}
+    >
+      <path d={D20} />
+    </svg>
   )
+}
+
+type SoAClasse = { className?: string }
+
+/** Um ícone do Lucide no tamanho da letra, com a espessura do tema. */
+function DoLucide({ desenho: Desenho, className }: SoAClasse & { desenho: LucideIcon }) {
+  return <Desenho className={className ? `ds-icone ${className}` : 'ds-icone'} size="1em" aria-hidden="true" />
 }
 
 /** De dia, o toque leva para a noite. */
-export function IconeLua(props: PropsDeIcone) {
-  return (
-    <Svg {...props}>
-      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
-    </Svg>
-  )
+export function IconeLua({ className }: SoAClasse) {
+  return <DoLucide desenho={Moon} className={className} />
 }
 
-export function IconeSol(props: PropsDeIcone) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" />
-    </Svg>
-  )
+export function IconeSol({ className }: SoAClasse) {
+  return <DoLucide desenho={Sun} className={className} />
 }
 
-/** Um capuz: quem se interpreta, em qualquer mundo. */
-export function IconePersonagens(props: PropsDeIcone) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="8" r="4.5" />
-      <path d="M3.5 20.5c.6-4.6 3.8-7 8.5-7s7.9 2.4 8.5 7Z" />
-    </Svg>
-  )
+export function IconePersonagens({ className }: SoAClasse) {
+  return <DoLucide desenho={UserRound} className={className} />
 }
 
-/** Um mapa dobrado com a trilha até o X. */
-export function IconeCampanhas(props: PropsDeIcone) {
-  return (
-    <Svg {...props}>
-      <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z" />
-      <path d="M6 14.5c1.5-2 3-2.5 4.5-1.5" strokeDasharray="1.5 2.5" />
-      <path d="m14 9.5 3 3M17 9.5l-3 3" />
-    </Svg>
-  )
+export function IconeCampanhas({ className }: SoAClasse) {
+  return <DoLucide desenho={MapaDobrado} className={className} />
 }
 
-export function IconeCompendio(props: PropsDeIcone) {
-  return (
-    <Svg {...props}>
-      <path d="M12 6.5C9.5 4.5 6.5 4 3 4.5v14c3.5-.5 6.5 0 9 2 2.5-2 5.5-2.5 9-2v-14c-3.5-.5-6.5 0-9 2Z" />
-      <path d="M12 6.5v14" />
-    </Svg>
-  )
+export function IconeCompendio({ className }: SoAClasse) {
+  return <DoLucide desenho={BookOpen} className={className} />
 }
 
-/** Um compasso de navegação. */
-export function IconeFerramentas(props: PropsDeIcone) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="5" r="2" />
-      <path d="M11 7 6 20.5M13 7l5 13.5M8 15.5c2.5 1.5 5.5 1.5 8 0" />
-    </Svg>
-  )
+export function IconeFerramentas({ className }: SoAClasse) {
+  return <DoLucide desenho={Compass} className={className} />
 }
 
 /** O escudo da Classe de Armadura (sem desenho dentro: o número vai por cima). */
