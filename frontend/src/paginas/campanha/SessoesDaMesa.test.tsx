@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Sessao } from '../../api/tipos'
 import { apiFalsa, quando } from '../../testes/apiFalsa'
@@ -19,7 +20,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('sessões da mesa', () => {
   it('o mestre vê as notas privadas e os botões de editar', async () => {
     apiFalsa(quando('GET', '/campanhas/3/sessoes', { corpo: [SESSAO] }))
-    render(<SessoesDaMesa campanhaId={3} souMestre />)
+    render(<SessoesDaMesa campanhaId={3} souMestre />, { wrapper: MemoryRouter })
 
     expect(await screen.findByText('O ferreiro é o vilão.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nova sessão' })).toBeInTheDocument()
@@ -28,7 +29,7 @@ describe('sessões da mesa', () => {
 
   it('o jogador só lê o resumo, sem botões', async () => {
     apiFalsa(quando('GET', '/campanhas/3/sessoes', { corpo: [{ ...SESSAO, notasDoMestre: null }] }))
-    render(<SessoesDaMesa campanhaId={3} souMestre={false} />)
+    render(<SessoesDaMesa campanhaId={3} souMestre={false} />, { wrapper: MemoryRouter })
 
     expect(await screen.findByText('Chegaram em Pedravila.')).toBeInTheDocument()
     expect(screen.queryByText('Notas privadas')).not.toBeInTheDocument()
@@ -39,7 +40,7 @@ describe('sessões da mesa', () => {
     const jogadas = [1, 2].map((id) => ({ ...SESSAO, id, titulo: `Sessão ${id}`, resumo: `Resumo ${id}.`, agendadaPara: `2020-01-0${id}T22:00:00Z` }))
     const marcada = { ...SESSAO, id: 3, titulo: 'A mina', resumo: '', agendadaPara: '2999-01-01T22:00:00Z' }
     apiFalsa(quando('GET', '/campanhas/3/sessoes', { corpo: [marcada, ...jogadas] }))
-    render(<SessoesDaMesa campanhaId={3} souMestre={false} />)
+    render(<SessoesDaMesa campanhaId={3} souMestre={false} />, { wrapper: MemoryRouter })
 
     expect(await screen.findByText('Resumo 2.')).toBeInTheDocument()
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
@@ -57,7 +58,7 @@ describe('sessões da mesa', () => {
       quando('GET', '/campanhas/3/sessoes', { corpo: [] }),
       quando('POST', '/campanhas/3/sessoes', { status: 201, corpo: SESSAO }),
     )
-    render(<SessoesDaMesa campanhaId={3} souMestre />)
+    render(<SessoesDaMesa campanhaId={3} souMestre />, { wrapper: MemoryRouter })
 
     await userEvent.click(await screen.findByRole('button', { name: 'Nova sessão' }))
     await userEvent.type(screen.getByLabelText('Título'), 'Sessão 1')

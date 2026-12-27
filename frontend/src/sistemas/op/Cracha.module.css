@@ -8,18 +8,8 @@
   fill: var(--op-foto);
 }
 
-.reguas {
-  stroke: var(--op-foto-escura);
-  stroke-width: 0.6;
-  opacity: 0.45;
-}
-
-.corpo {
+.figura {
   fill: var(--op-foto-escura);
-}
-
-.cabelo {
-  fill: var(--op-foto-mais-escura);
 }
 
 .carimbo circle {
@@ -29,9 +19,5 @@
 }
 
 .carimbo path {
-  fill: none;
-  stroke: var(--ds-tinta);
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: var(--ds-tinta);
 }

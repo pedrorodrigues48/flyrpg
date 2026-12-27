@@ -22,37 +22,21 @@
   rotate: -1.2deg;
 }
 
+/* O contorno grosso também preenche o vão entre as abas */
 .papel {
   fill: var(--op-pasta);
-  stroke: var(--op-pasta-borda);
-  stroke-width: 2;
-}
-
-.dobra {
-  fill: none;
-  stroke: var(--op-pasta-borda);
-  stroke-width: 1.5;
-}
-
-.aba {
-  fill: var(--op-pasta-aba);
-  stroke: var(--op-pasta-borda);
-  stroke-width: 2;
+  stroke: var(--op-pasta-vinco);
+  stroke-width: 20;
   stroke-linejoin: round;
+  paint-order: stroke;
 }
 
-.barbante {
-  fill: none;
-  stroke: var(--ds-folha-campo);
-  stroke-width: 2.4;
+.fundoDoLacre {
+  fill: var(--op-pasta);
 }
 
-.botao {
+.lacre {
   fill: var(--ds-lacre);
-}
-
-.furo {
-  fill: var(--ds-sobre-lacre);
 }
 
 .titulo {

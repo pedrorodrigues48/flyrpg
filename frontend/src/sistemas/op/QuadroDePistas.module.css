@@ -52,40 +52,50 @@
   outline-offset: 4px;
 }
 
-/* A cabeça do alfinete */
-:global([data-theme='op']) .quadro li button > span:first-child,
-:global([data-theme='op']) .quadro li button[aria-pressed='true'] > span:first-child {
-  width: 14px;
-  height: 14px;
-  margin: 5px 0;
-  border: 2px solid var(--ds-sup-acento);
-  background: var(--ds-sup-acento);
-  box-shadow: var(--ds-moldura);
+/* O alfinete: cheio na sessão jogada, vazado na que ainda vem */
+:global([data-theme='op']) .alfinete {
+  color: var(--ds-sup-acento);
 }
 
-:global([data-theme='op']) .quadro li button:is([data-situacao='marcada'], [data-situacao='semData']) > span:first-child {
-  background: var(--ds-sup-campo);
+:global([data-theme='op']) .alfinete :is(path, line),
+:global([data-theme='op']) .xis :is(path, line) {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: none;
 }
 
-:global([data-theme='op']) .quadro li button > svg {
+:global([data-theme='op']) .alfinete path:last-child {
+  fill: currentColor;
+}
+
+:global([data-theme='op']) .quadro li button > .alfinete,
+:global([data-theme='op']) .quadro li button > .xis {
   width: 24px;
   height: 24px;
-  margin: 0;
+  margin: 2px 0 0;
 }
 
-:global([data-theme='op']) .quadro li button > svg path {
-  stroke: var(--op-sobre-etiqueta);
+:global([data-theme='op']) .quadro li button:is([data-situacao='marcada'], [data-situacao='semData']) > .alfinete path:last-child {
+  fill: var(--ds-sup-campo);
 }
 
-:global([data-theme='op']) .quadro li button > span:not(:first-child) {
+/* O X da próxima não é vermelho: aqui, vermelho é perigo */
+:global([data-theme='op']) .xis {
+  color: var(--ds-sup-acento);
+}
+
+:global([data-theme='op']) .quadro .xis {
+  color: var(--op-sobre-etiqueta);
+}
+
+:global([data-theme='op']) .xis :is(path, line) {
+  stroke-width: 3.5;
+}
+
+:global([data-theme='op']) .quadro li button > span {
   background: none;
 }
 
 :global([data-theme='op']) .quadro li button[data-situacao='proxima'] > span:last-child {
   color: inherit;
-}
-
-/* Nos desenhos pequenos da trilha, o X da próxima também não é vermelho: aqui, vermelho é perigo */
-:global([data-theme='op']) .alvo path:last-child:not([data-adiante]) {
-  stroke: var(--ds-sup-acento);
 }

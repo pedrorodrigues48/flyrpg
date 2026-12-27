@@ -1,4 +1,7 @@
+import Pin from 'lucide-react/icons/pin'
+import X from 'lucide-react/icons/x'
 import { useEffect, useRef, useState } from 'react'
+import { useSistema } from '../../sistemas/endereco'
 import { quandoVai } from '../../util/quando'
 import quadro from '../../sistemas/op/QuadroDePistas.module.css'
 import { curva, ondeFica, type Medidas, type Parada } from './ordemDaTrilha'
@@ -68,7 +71,7 @@ export function Trilha({ paradas, escolhida, aoEscolher }: Props) {
                 aria-pressed={p.sessao.id === escolhida}
                 onClick={() => aoEscolher(p.sessao.id)}
               >
-                {p.situacao === 'proxima' ? <Xis /> : <span className={estilo.ponto} />}
+                <Marca proxima={p.situacao === 'proxima'} />
                 <span className={estilo.nome}>
                   {p.situacao === 'proxima' && <span className="so-leitor">Próxima: </span>}
                   {p.sessao.titulo}
@@ -88,13 +91,25 @@ const adiante = (p: Parada) => p.situacao === 'marcada' || p.situacao === 'semDa
 
 /** Antes da primeira sessão: só o rumo, sem nenhum ponto. */
 export function TrilhaVazia() {
+  const noQuadro = useSistema() === 'OP'
   return (
-    <svg className={`${estilo.caminho} ${estilo.vazia} ${quadro.alvo}`} viewBox="0 0 304 66" aria-hidden="true">
+    <svg className={`${estilo.caminho} ${estilo.vazia}`} viewBox="0 0 304 66" aria-hidden="true">
       <path d={curva({ x: 4, y: 44 }, { x: 140, y: 26 }, 0)} data-adiante />
       <path d={curva({ x: 140, y: 26 }, { x: 266, y: 34 }, 0)} data-adiante />
-      <path className={estilo.alvo} d="M254 21c8 7 17 15 26 26m0-28c-9 9-18 18-26 28" />
+      {noQuadro ? (
+        <X className={quadro.xis} x={249} y={16} width={36} height={36} />
+      ) : (
+        <path className={estilo.alvo} d="M254 21c8 7 17 15 26 26m0-28c-9 9-18 18-26 28" />
+      )}
     </svg>
   )
+}
+
+/** No quadro de pistas, um alfinete; no mapa do D&D, um ponto. A próxima é sempre um X. */
+function Marca({ proxima }: { proxima: boolean }) {
+  const noQuadro = useSistema() === 'OP'
+  if (noQuadro) return proxima ? <X className={quadro.xis} aria-hidden="true" /> : <Pin className={quadro.alfinete} aria-hidden="true" />
+  return proxima ? <Xis /> : <span className={estilo.ponto} />
 }
 
 function Xis() {
