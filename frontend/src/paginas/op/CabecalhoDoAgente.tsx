@@ -1,3 +1,4 @@
+import Paperclip from 'lucide-react/icons/paperclip'
 import { agentes, type AcaoNosRecursos, type Beira } from '../../api/op'
 import { MarcaDaClasse } from '../../sistemas/op/Cracha'
 import { NumeroEditavel } from '../personagem/NumeroEditavel'
@@ -17,7 +18,7 @@ export function CabecalhoDoAgente(props: DoAgente) {
   return (
     <header className={`ds-folha ${estilo.folha}`} data-caido={morte.ativa || morte.perdido || undefined}>
       <div className={estilo.foto}>
-        <Clipe />
+        <Paperclip className={estilo.clipe} aria-hidden="true" />
         <Retrato key={id} id={id} sistema="OP" nome={agente.nome} classe={escolhas.classe} selo={<MarcaDaClasse classe={escolhas.classe} />} />
       </div>
 
@@ -58,14 +59,6 @@ export function CabecalhoDoAgente(props: DoAgente) {
       {pv === 0 && !morte.ativa && !morte.perdido && <p className={estilo.beira}>Inconsciente, mas estável.</p>}
       <AvisoDeSalvamento className={estilo.salvo} />
     </header>
-  )
-}
-
-function Clipe() {
-  return (
-    <svg className={estilo.clipe} viewBox="0 0 20 46" fill="none" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-      <path d="M5 16V33A5 5 0 0 0 15 33V9A5.5 5.5 0 0 0 4 9V12" />
-    </svg>
   )
 }
 

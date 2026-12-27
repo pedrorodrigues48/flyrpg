@@ -1,3 +1,5 @@
+import { useSistema } from '../sistemas/endereco'
+import { DadoDoOp } from '../sistemas/op/DadoDoOp'
 import estilo from './Dado.module.css'
 
 /** O contorno de cada dado e as arestas que aparecem de frente, numa caixa de 40 por 40. */
@@ -15,8 +17,10 @@ const ALTURA_DO_NUMERO: Record<number, number> = { 4: 29, 20: 25.5 }
 
 type Props = { faces: number; valor?: string | number; rachado?: boolean; className?: string }
 
-/** Um dado visto de cima, na forma dele e na cor que a pessoa escolheu. Dado fora do comum (d3, d7) usa a forma do d6. */
+/** Um dado visto de cima, na forma dele e na cor que a pessoa escolheu. O OP tem o desenho dele. Dado fora do comum (d3, d7) usa a forma do d6. */
 export function Dado({ faces, valor, rachado, className }: Props) {
+  const sistema = useSistema()
+  if (sistema === 'OP') return <DadoDoOp faces={faces} valor={valor} className={className} />
   const forma = FORMAS[faces] ?? FORMAS[6]!
   const texto = valor === undefined ? '' : String(valor)
   return (

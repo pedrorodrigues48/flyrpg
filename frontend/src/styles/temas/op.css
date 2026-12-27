@@ -99,8 +99,11 @@
   --ds-chao-texto: #fffdf5;
 
   --ds-dado-mar: #234c3d;
+  /* Aqui o dado é só o contorno: o osso claro sumiria na folha */
+  --ds-dado-osso: #776a4a;
+  --ds-numero-do-dado-osso: #fffdf5;
 
-  /* O lacre do envelope: cera marrom, sem vermelho */
+  /* O aviso das abas da campanha: marrom, sem vermelho */
   --ds-lacre: #5b4520;
   --ds-lacre-forte: #402f13;
   --ds-sobre-lacre: #fbf1d8;

@@ -77,7 +77,7 @@ describe('a escolha do sistema', () => {
     expect(titulo.tagName).toBe('SUMMARY')
     const caixa = within(titulo.closest('details')!)
     for (const autor of ['Emilien Rotival', 'Pratap Sankar', 'Steven Valkenberg']) expect(caixa.getByText(new RegExp(autor))).toBeInTheDocument()
-    expect(caixa.getAllByRole('link', { name: 'CC BY 2.0', hidden: true })).toHaveLength(2)
+    expect(caixa.getAllByRole('link', { name: 'CC BY 2.0', hidden: true })).toHaveLength(3)
     expect(caixa.getByRole('link', { name: /GPL v2 ou posterior/, hidden: true })).toHaveAttribute('href', expect.stringContaining('gnu.org'))
     expect(caixa.getByText(/foram cortadas/)).toBeInTheDocument()
   })

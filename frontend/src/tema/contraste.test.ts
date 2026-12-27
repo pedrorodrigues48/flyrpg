@@ -64,13 +64,15 @@ const REGRAS = [
   ...pares(['mapa-traco', 'tinta'], ['mapa-terra', 'mapa-claro'], 4.5),
 ]
 
-// Só do OP: a pasta, a etiqueta do NEX e as barras de Sanidade e Esforço
+// Só do OP: a pasta, a etiqueta do NEX, as barras de Sanidade e Esforço e os dados
 const REGRAS_DO_OP = [
   ...pares(['pasta-texto'], ['pasta', 'pasta-aba'], 4.5),
   ...pares(['pasta-perigo'], ['pasta'], 4.5),
   ...pares(['acento', 'barbante'], ['pasta'], 3),
   ...pares(['sobre-etiqueta'], ['etiqueta'], 4.5),
   ...pares(['sanidade', 'esforco'], FOLHAS, 4.5),
+  // O dado é só o contorno, direto na folha
+  ...pares(['dado-mar', 'dado-vinho', 'dado-mata', 'dado-ambar', 'dado-noite', 'dado-osso'], FOLHAS, 3),
 ]
 
 describe.each(['flyrpg', 'dnd5e', 'op'])('contraste do tema %s', (tema) => {

@@ -1,0 +1,14 @@
+.dado {
+  display: block;
+  overflow: visible;
+  color: var(--ds-dado);
+  stroke-width: var(--ds-icone-traco);
+}
+
+.numero {
+  fill: var(--ds-sup-texto);
+  stroke: none;
+  font-family: var(--ds-fonte-dados);
+  font-weight: 700;
+  text-anchor: middle;
+}

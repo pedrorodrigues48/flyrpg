@@ -3,8 +3,8 @@
   justify-items: center;
   gap: var(--ds-1);
   width: 100%;
-  max-width: 340px;
-  padding: var(--ds-3);
+  max-width: 400px;
+  padding: var(--ds-3) 0;
   border: 0;
   background: none;
   color: var(--ds-sup-texto);
@@ -14,29 +14,14 @@
 
 .envelope {
   width: 100%;
+  height: auto;
+  margin-bottom: var(--ds-3);
   filter: drop-shadow(0 4px 6px var(--ds-veu));
   transition: rotate 160ms ease-out;
 }
 
 .carta:hover .envelope {
   rotate: -1.2deg;
-}
-
-/* O contorno grosso também preenche o vão entre as abas */
-.papel {
-  fill: var(--op-pasta);
-  stroke: var(--op-pasta-vinco);
-  stroke-width: 20;
-  stroke-linejoin: round;
-  paint-order: stroke;
-}
-
-.fundoDoLacre {
-  fill: var(--op-pasta);
-}
-
-.lacre {
-  fill: var(--ds-lacre);
 }
 
 .titulo {
