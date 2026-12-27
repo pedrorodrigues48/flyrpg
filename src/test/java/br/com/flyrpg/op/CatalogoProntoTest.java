@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import br.com.flyrpg.dados.ExpressaoDeDados;
 import br.com.flyrpg.regras.op.Classe;
+import br.com.flyrpg.regras.op.Condicao;
 import br.com.flyrpg.regras.op.ConteudoProprio;
 import br.com.flyrpg.regras.op.Efeito;
+import br.com.flyrpg.regras.op.HabilidadeDaClasse;
 import br.com.flyrpg.regras.op.ItemDoAgente;
 import br.com.flyrpg.regras.op.OrigemDoAgente;
 import br.com.flyrpg.regras.op.Pericia;
@@ -112,12 +114,35 @@ class CatalogoProntoTest {
     @Test
     void osTextosDoLivroEstaoLimpos() {
         List<String> textos = Stream.of(catalogo.origens().stream().flatMap(o -> Stream.of(o.descricao(), o.poder().descricao())),
+                Arrays.stream(Condicao.values()).map(catalogo::descricao),
+                Arrays.stream(Classe.values()).flatMap(c -> Stream.of(catalogo.descricao(c), catalogo.descricaoDaHabilidade(c, 1))),
                 catalogo.poderes().stream().map(Poder::descricao), catalogo.itens().stream().map(ItemDoAgente::descricao),
                 catalogo.trilhas().stream().flatMap(t -> Stream.concat(Stream.of(t.descricao()),
                         t.habilidades().stream().map(Trilha.HabilidadeDeTrilha::descricao))))
                 .flatMap(s -> s).filter(t -> !t.isEmpty()).toList();
-        assertThat(textos).hasSizeGreaterThan(140).allSatisfy(t -> assertThat(t)
+        assertThat(textos).hasSizeGreaterThan(180).allSatisfy(t -> assertThat(t)
                 .doesNotContainPattern("[\\x00-\\x08\\x0e-\\x1f]|<|&\\w+;|@\\w+\\[|\\bOrdem\\b|Ordo Realitas|Outro Lado|Membrana|Sanidade|dano mental"));
+    }
+
+    /** O nome é como o script acha o texto na fonte: tem de ser o mesmo do motor. */
+    @Test
+    void todaCondicaoEClasseTemASuaLinha() {
+        JsonMapper json = JsonMapper.builder().build();
+        JsonNode condicoes = json.readTree(getClass().getResourceAsStream("/op/condicoes.json"));
+        assertThat(condicoes.valueStream().map(c -> c.get("codigo").asString() + " " + c.get("nome").asString()))
+                .containsExactlyElementsOf(Arrays.stream(Condicao.values()).map(c -> c + " " + c.nome()).toList());
+        JsonNode classes = json.readTree(getClass().getResourceAsStream("/op/classes.json"));
+        assertThat(classes.valueStream().map(c -> c.get("codigo").asString() + " " + c.get("nome").asString() + " "
+                + c.get("habilidade").get("nome").asString()))
+                .containsExactlyElementsOf(Arrays.stream(Classe.values())
+                        .map(c -> c + " " + c.nome() + " " + HabilidadeDaClasse.nome(c)).toList());
+    }
+
+    @Test
+    void oOcultistaMostraSoOCirculoMaximo() {
+        assertThat(catalogo.descricao(Classe.OCULTISTA)).isEmpty();
+        assertThat(catalogo.descricaoDaHabilidade(Classe.OCULTISTA, 1)).isEqualTo("Círculo máximo: 1º");
+        assertThat(catalogo.descricaoDaHabilidade(Classe.OCULTISTA, 20)).isEqualTo("Círculo máximo: 4º");
     }
 
     /** Trocar um texto não pode mudar uma conta: tudo o que não é descrição está guardado em src/test/resources/op. */

@@ -39,15 +39,4 @@ public final class HabilidadeDaClasse {
             case OCULTISTA -> "Escolhido pelo Outro Lado";
         };
     }
-
-    public static String descricao(Classe classe, int passo) {
-        List<Uso> usos = usos(classe, passo);
-        return switch (classe) {
-            case COMBATENTE -> "Ao atacar, gaste de 2 a " + usos.getLast().pe() + " PE e some até +"
-                    + usos.getLast().bonus() + ", dividido como quiser entre o ataque e o dano, de 5 em 5.";
-            case ESPECIALISTA -> "Escolha duas perícias, menos Luta e Pontaria. Ao usar uma delas, gaste de 2 a "
-                    + usos.getLast().pe() + " PE e some até " + usos.getLast().dado() + ".";
-            case OCULTISTA -> "Você aprende e conjura rituais até o " + Nex.circuloMaximo(passo) + "º círculo.";
-        };
-    }
 }

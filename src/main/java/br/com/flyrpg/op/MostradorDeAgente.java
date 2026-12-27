@@ -44,7 +44,8 @@ final class MostradorDeAgente {
                         .map(r -> new RitualNaFichaDto(r, CustoDoRitual.formas(r, agente),
                                 ficha.dtDosRituais() + CustoDoRitual.dtAMais(r, agente))).toList(),
                 agente.itens().stream().map(i -> item(i, livro)).toList(),
-                agente.condicoes().stream().sorted().map(c -> new CondicaoNaFichaDto(c.name(), c.nome(), c.descricao())).toList(),
+                agente.condicoes().stream().sorted().map(c -> new CondicaoNaFichaDto(c.name(), c.nome(),
+                        CatalogoPronto.UNICO.descricao(c))).toList(),
                 agente.passo() >= Nex.ULTIMO_PASSO ? null : SubidaDeNex.proximo(agente),
                 !personagem.getAnteriores().isEmpty(), agente.recursos().morte().dtDoSocorro(),
                 agente.recursos().loucura().dtDoSocorro(), agente.nexLiberadoAte());
@@ -60,7 +61,7 @@ final class MostradorDeAgente {
     private static List<HabilidadeDto> habilidades(Agente agente, Livro livro) {
         List<HabilidadeDto> lista = new ArrayList<>();
         lista.add(new HabilidadeDto(agente.classe().nome(), HabilidadeDaClasse.nome(agente.classe()), null,
-                HabilidadeDaClasse.descricao(agente.classe(), agente.passo()), true));
+                CatalogoPronto.UNICO.descricaoDaHabilidade(agente.classe(), agente.passo()), true));
         livro.origem(agente.origem()).filter(o -> o.poder() != null)
                 .ifPresent(o -> lista.add(new HabilidadeDto("Origem", o.poder().nome(), null, o.poder().descricao(), doLivro(o.codigo()))));
         trilha(agente.trilha(), livro).ifPresent(t -> t.ate(agente.passo())

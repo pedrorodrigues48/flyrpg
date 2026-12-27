@@ -27,7 +27,7 @@ export function Rituais() {
     return (
       <section className={`ds-folha ${dossie.folha}`}>
         <h2 className={dossie.titulo}>Rituais</h2>
-        <p>Nenhum ritual ainda. O ocultista aprende um novo a cada passo de NEX.</p>
+        <p>Nenhum ritual ainda.</p>
       </section>
     )
   }

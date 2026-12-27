@@ -329,7 +329,9 @@ class CampanhaDoOpApiTest extends ApiTest {
     @Test
     void asFerramentasTemTabelasEGeradoresProprios() throws Exception {
         buscar("/api/op/ferramentas/tabelas", mestre).andExpect(jsonPath("$[1].linhas", hasSize(20)))
-                .andExpect(jsonPath("$[1].linhas[19][0]").value("99%"));
+                .andExpect(jsonPath("$[1].linhas[19][0]").value("99%"))
+                .andExpect(jsonPath("$[0].linhas[?(@[0]=='Vulnerável')][1]", contains("O personagem sofre –2 na Defesa.")))
+                .andExpect(jsonPath("$[0].linhas[?(@[0]=='Surpreendido')][1]", contains("Descrição no livro")));
         for (GeradoresDoOp.Tipo tipo : GeradoresDoOp.Tipo.values()) {
             buscar("/api/op/ferramentas/geradores/" + tipo + "?quantidade=10", mestre).andExpect(jsonPath("$", hasSize(10)));
         }

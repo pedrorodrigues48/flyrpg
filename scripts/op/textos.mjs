@@ -73,6 +73,18 @@ const trilhas = ler(`paths/${LIVRO}`)
 // "protections" não separa por livro: as três proteções são do capítulo de equipamento do livro básico
 const itens = ler(`general/${LIVRO}`, 'protections')
 
+/** Cada página traz a condição e, em citações, as outras que ela cita e definições de dicionário: fica só a condição. */
+const condicoes = new Map(JSON.parse(readFileSync(join(pasta, 'packs/_source/bookrules/condi-es.json'), 'utf8')).pages.map(({ name, text }) => {
+  const inteiro = limpar(text.content.replace(/<blockquote>.*?<\/blockquote>/gs, ''))
+  if (!inteiro.startsWith(`${name}. `)) throw new Error(`A condição ${name} não começa pelo nome`)
+  return [chave(name), inteiro.slice(name.length + 2)]
+}))
+/** O último parágrafo da classe é uma lista de personagens da história. */
+const classes = new Map(['combatente', 'especialista', 'ocultista'].map((classe) => {
+  const { name, system } = JSON.parse(readFileSync(join(pasta, `packs/_source/classes/${classe}.json`), 'utf8'))
+  return [chave(name), limpar(system.description).split('\n').filter((p) => !/^\S+ Famosos: /.test(p)).join('\n')]
+}))
+
 // ---------- O que fica vazio ----------
 
 /** O catálogo no singular ou com nome curto, a fonte de outro jeito. */
@@ -95,6 +107,7 @@ const VAZIOS = {
     'Medo Tangível', 'Saber Ampliado', 'Grimório Ritualístico', 'Rituais Eficientes', 'Conhecendo o Medo', 'Mente Sã', 'Presença Poderosa',
     'Presença do Medo', 'Lâmina Maldita', 'Conjuração Marcial', 'Lâmina do Medo'].map((n) => [`habilidade ${n}`, PARANORMAL])),
   'habilidade Inabalável': SANIDADE,
+  'habilidade da classe Escolhido pelo Outro Lado': PARANORMAL,
   'item Combustível': 'a fonte repete nele o texto dos cartuchos',
 }
 
@@ -103,7 +116,7 @@ const DO_CENARIO = /\b(Ordem|Ordo Realitas|Outro Lado|Membrana)\b/
 /** Se um texto novo falar disto, alguém precisa ler e decidir. */
 const PARA_LER = /Sanidade|dano mental|ritua(l|is)|conjura|poder(es)? paranorma|Medo\b/
 /** Já lidos: citam de passagem, sem explicar a regra. */
-const LIDOS = ['origem Magnata', 'origem Vítima', 'poder Identificação Paranormal', 'item Algemas']
+const LIDOS = ['origem Magnata', 'origem Vítima', 'poder Identificação Paranormal', 'item Algemas', 'condição Alquebrado', 'condição Surdo']
 
 const copiados = {}
 const vazios = []
@@ -163,6 +176,13 @@ preencher('trilhas', (t) => {
 })
 preencher('itens', (i) => {
   i.descricao = i.tipo === 'PARANORMAL' ? '' : texto('item', i.nome, itens)
+})
+preencher('condicoes', (c) => {
+  c.descricao = texto('condição', c.nome, condicoes)
+})
+preencher('classes', (c) => {
+  c.descricao = texto('classe', c.nome, classes)
+  c.habilidade.descricao = texto('habilidade da classe', c.habilidade.nome, poderes)
 })
 preencher('rituais', (r) => {
   r.descricao = ''

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { agentes, type AtributosDoOp, type ClasseDoOp, type PedidoDeAgente } from '../../api/op'
 import { Carregando } from '../../componentes/Carregando'
 import { Erro } from '../../componentes/Erro'
@@ -15,17 +15,12 @@ import { Escolher } from './Escolher'
 import { FichaEmBranco } from './FichaEmBranco'
 import { MarcarPericias } from './MarcarPericias'
 import { ATRIBUTOS_DO_OP, ELEMENTOS, nomeDaPericia, nomesDePericias } from './nomes'
+import { TextoDaRegra } from './TextoDaRegra'
 import { useCatalogoDoOp } from './usarCatalogo'
 
 const NOME_MAXIMO = 60
 const CONCEITO_MAXIMO = 200
 const COMECO: AtributosDoOp = { agilidade: 1, forca: 1, intelecto: 1, presenca: 1, vigor: 1 }
-/** O que cada atributo faz, para quem nunca jogou. */
-const PARA_QUE: Record<keyof AtributosDoOp, string> = {
-  agilidade: 'Defesa, pontaria, reflexos e furtividade', forca: 'golpes, dano corpo a corpo e quanto carrega',
-  intelecto: 'investigar, conhecimentos e mais perícias', presenca: 'pontos de Esforço, vontade, percepção e conversa',
-  vigor: 'pontos de Vida e resistir ao corpo',
-}
 
 type Passo = 'Conceito' | 'Atributos' | 'Origem' | 'Classe' | 'Perícias' | 'Rituais' | 'Equipamento' | 'Nome'
 
@@ -124,7 +119,7 @@ export function CriarAgente() {
             <label className="ds-campo">
               <span>Quem é esta pessoa, em uma frase? Pode deixar para depois.</span>
               <textarea
-                rows={3} maxLength={CONCEITO_MAXIMO} value={escolhas.conceito ?? ''} placeholder="Fotógrafa de casamentos que revelou um rosto a mais"
+                rows={3} maxLength={CONCEITO_MAXIMO} value={escolhas.conceito ?? ''}
                 onChange={(e) => mudar({ conceito: e.target.value })}
               />
             </label>
@@ -140,7 +135,7 @@ export function CriarAgente() {
                 {ATRIBUTOS_DO_OP.map((a) => (
                   <li key={a.codigo}>
                     <Passos rotulo={a.nome} valor={atributos[a.chave]} minimo={0} maximo={3} mudar={(v) => mudar({ atributos: { ...atributos, [a.chave]: v } })} />
-                    <p>{PARA_QUE[a.chave]}</p>
+                    <p>{cat.pericias.filter((p) => p.atributo === a.nome).map((p) => p.nome).join(', ')}</p>
                   </li>
                 ))}
               </ul>
@@ -168,21 +163,26 @@ export function CriarAgente() {
             <fieldset className={estilo.classes}>
               <legend className="so-leitor">Classe</legend>
               {cat.classes.map((c) => (
-                <label key={c.codigo} data-escolhida={c.codigo === escolhas.classe || undefined}>
-                  <input
-                    type="radio" name="classe" checked={c.codigo === escolhas.classe}
-                    onChange={() => mudar({ classe: c.codigo as ClasseDoOp, rituais: undefined, ...semPericias })}
-                  />
-                  <MarcaDaClasse classe={c.codigo} />
-                  <span className={estilo.nomeDaClasse}>{c.nome}</span>
-                  <span>{c.descricao}</span>
-                  <span>
-                    Começa com {c.pv} de Vida mais o Vigor, {c.pe} de Esforço mais a Presença e {c.sanidade} de Sanidade.
-                  </span>
-                  <span>
-                    <strong>{c.habilidade}.</strong> {c.oQueAHabilidadeFaz}
-                  </span>
-                </label>
+                <Fragment key={c.codigo}>
+                  <label data-escolhida={c.codigo === escolhas.classe || undefined}>
+                    <input
+                      type="radio" name="classe" checked={c.codigo === escolhas.classe}
+                      onChange={() => mudar({ classe: c.codigo as ClasseDoOp, rituais: undefined, ...semPericias })}
+                    />
+                    <MarcaDaClasse classe={c.codigo} />
+                    <span className={estilo.nomeDaClasse}>{c.nome}</span>
+                    <span>
+                      Começa com {c.pv} de Vida mais o Vigor, {c.pe} de Esforço mais a Presença e {c.sanidade} de Sanidade.
+                    </span>
+                  </label>
+                  {c.codigo === escolhas.classe && (
+                    <div className={estilo.textoDaClasse}>
+                      <TextoDaRegra texto={c.descricao} doLivro recolher />
+                      <strong>{c.habilidade}</strong>
+                      <TextoDaRegra texto={c.oQueAHabilidadeFaz} doLivro recolher />
+                    </div>
+                  )}
+                </Fragment>
               ))}
             </fieldset>
           )}
