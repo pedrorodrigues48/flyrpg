@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { ENDERECO } from '../endereco'
 import seloBranco from './selo-branco.png'
 import seloPreto from './selo-preto.png'
 import estilo from './SeloDaLicenca.module.css'
@@ -15,6 +17,9 @@ export function SeloDaLicenca({ fundo }: { fundo: 'escuro' | 'claro' }) {
       <div>
         <p>Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal.</p>
         <p>Contém material gerado por inteligência artificial. Contém violência e terror.</p>
+        <p>
+          <Link to={`${ENDERECO.OP}/licencas`}>Licenças e créditos</Link>
+        </p>
       </div>
     </div>
   )

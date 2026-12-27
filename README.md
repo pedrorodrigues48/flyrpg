@@ -118,14 +118,14 @@ flowchart TB
 
 ### Testes
 
-São 1.781, todos passando em 26/12/2026:
+São 1.790, todos passando em 27/12/2026:
 
 | Quantos | O que conferem |
 |---:|---|
 | 805 | As regras dos dois sistemas, sem servidor nem banco |
 | 571 | A API com um PostgreSQL de verdade: respostas, permissões e gravação |
-| 124 | Outras partes do servidor: dados, imagens, limites e conexões |
-| 254 | As telas, e o contraste das cores de dia e de noite |
+| 127 | Outras partes do servidor: dados, imagens, limites e conexões |
+| 260 | As telas, e o contraste das cores de dia e de noite |
 | 27 | O site inteiro num navegador, com mestre e jogador ao mesmo tempo |
 
 Os quatro primeiros grupos rodam no GitHub a cada push. Os 27 do navegador rodam no computador, com `./ponta-a-ponta.cmd`.
@@ -160,7 +160,7 @@ O código do FlyRPG está sob a licença MIT: veja [LICENSE](LICENSE).
 
 ### Imagens
 
-A licença MIT **não vale** para as três imagens da tela de escolha do sistema: a pintura do cartão do D&D está sob a GNU GPL v2 ou posterior, e as duas fotos, sob a CC BY 2.0. Autores, origens e licenças: [docs/creditos-das-imagens.md](docs/creditos-das-imagens.md).
+A licença MIT **não vale** para as três imagens da tela de escolha do sistema: a pintura do cartão do D&D está sob a GNU GPL v2 ou posterior, e as duas fotos, sob a CC BY 2.0. Também não vale para os desenhos do [game-icons.net](https://game-icons.net), de Lorc e Delapouite, sob a [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) e com as cores alteradas, nem para os ícones do [Lucide](https://lucide.dev), sob a ISC. Autores, origens e licenças: [docs/creditos-das-imagens.md](docs/creditos-das-imagens.md).
 
 ### Conteúdo de jogo
 
@@ -172,4 +172,4 @@ Os dados do SRD 5.1 vêm do [5e-database](https://github.com/5e-bits/5e-database
 
 Os nomes de regras, magias e itens foram traduzidos para o português a partir do SRD 5.1. Nenhum conteúdo dos livros pagos é usado.
 
-O OP 1.3 é conteúdo de comunidade, não oficial, sob uma licença gratuita: o selo e o aviso dela aparecem no portal, dentro do sistema. As descrições foram escritas para o FlyRPG, sem texto dos livros. O que a licença pede e onde está: [docs/etapa-e.md](docs/etapa-e.md).
+O OP 1.3 é conteúdo de comunidade, não oficial, sob uma licença gratuita: o selo e o aviso dela aparecem no portal, dentro do sistema. As descrições de origens, poderes, trilhas e itens comuns são textos do livro básico, Conteúdo Open Game sob a [Open Game License 1.0a](docs/licencas/OGL-1.0a.txt): a licença MIT não vale para elas. Rituais, poderes e itens paranormais aparecem sem descrição, com "Descrição no livro". O que a licença pede e onde está: [docs/etapa-e.md](docs/etapa-e.md).

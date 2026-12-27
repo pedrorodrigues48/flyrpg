@@ -16,6 +16,13 @@
   margin-top: 4px;
 }
 
+.licenca a {
+  display: inline-block;
+  padding: 4px 0;
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
 /* No rodapé do sistema: um bloco só, no meio */
 footer .licenca {
   max-width: 640px;

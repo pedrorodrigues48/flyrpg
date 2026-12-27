@@ -66,6 +66,7 @@ describe('a escolha do sistema', () => {
     expect(await screen.findByRole('img', { name: /Selo da licença/ })).toBeInTheDocument()
     expect(screen.getByText(/conteúdo não oficial, publicado sob a Licença da Comunidade/)).toBeInTheDocument()
     expect(screen.getByText(/Contém material gerado por inteligência artificial/)).toBeInTheDocument()
+    expect(screen.getByText(/Contém violência e terror/)).toBeInTheDocument()
   })
 
   it('os créditos das imagens abrem pelo teclado, com autor, licença e origem', async () => {
@@ -79,6 +80,19 @@ describe('a escolha do sistema', () => {
     expect(caixa.getAllByRole('link', { name: 'CC BY 2.0', hidden: true })).toHaveLength(2)
     expect(caixa.getByRole('link', { name: /GPL v2 ou posterior/, hidden: true })).toHaveAttribute('href', expect.stringContaining('gnu.org'))
     expect(caixa.getByText(/foram cortadas/)).toBeInTheDocument()
+  })
+
+  it('o link perto do selo abre as licenças, com a OGL inteira, pelo teclado', async () => {
+    apiFalsa(EU, quando('GET', '/inicio/sistemas', { corpo: SISTEMAS }))
+    abrir('/')
+    const link = await screen.findByRole('link', { name: 'Licenças e créditos' })
+    link.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByTestId('onde')).toHaveTextContent('/op/licencas')
+    expect(await screen.findByRole('heading', { name: 'Licenças e créditos' })).toBeInTheDocument()
+    expect(screen.getByText(/FlyRPG, Copyright 2026, Pedro Rodrigues/)).toHaveTextContent(/OPEN GAME LICENSE.*15\. COPYRIGHT NOTICE.*é Conteúdo Open Game/i)
+    expect(screen.getByRole('link', { name: 'CC BY 3.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/3.0/')
+    expect(screen.getByRole('link', { name: 'ISC' })).toBeInTheDocument()
   })
 
   it('o nome do OP é o que a API manda', async () => {
