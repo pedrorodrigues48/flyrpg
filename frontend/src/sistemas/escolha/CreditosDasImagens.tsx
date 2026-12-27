@@ -1,3 +1,4 @@
+import { CreditosDosDesenhos, Fora } from '../CreditosDosDesenhos'
 import estilo from './CreditosDasImagens.module.css'
 
 const CC_BY = { nome: 'CC BY 2.0', endereco: 'https://creativecommons.org/licenses/by/2.0/' }
@@ -32,14 +33,7 @@ export function CreditosDasImagens() {
         ))}
       </ul>
       <p>As imagens foram cortadas para caber nos cartões e convertidas para WebP.</p>
+      <CreditosDosDesenhos />
     </details>
-  )
-}
-
-function Fora({ nome, endereco }: { nome: string; endereco: string }) {
-  return (
-    <a href={endereco} target="_blank" rel="noreferrer">
-      {nome}
-    </a>
   )
 }

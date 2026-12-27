@@ -28,6 +28,8 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    // A tela de licenças mostra o texto que está em docs/licencas
+    fs: { allow: ['.', '../docs/licencas'] },
     // As telas chamam /api/... e o Vite repassa para a API Spring.
     // Assim navegador e API parecem o mesmo site e não precisa de CORS.
     // xfwd: conta para a API o endereço de quem chamou (o limite de tentativas de login usa).

@@ -1,7 +1,10 @@
 package br.com.flyrpg.op;
 
 import br.com.flyrpg.regras.op.ArmaDoAgente;
+import br.com.flyrpg.regras.op.Classe;
+import br.com.flyrpg.regras.op.Condicao;
 import br.com.flyrpg.regras.op.ItemDoAgente;
+import br.com.flyrpg.regras.op.Nex;
 import br.com.flyrpg.regras.op.OrigemDoAgente;
 import br.com.flyrpg.regras.op.Poder;
 import br.com.flyrpg.regras.op.Ritual;
@@ -18,7 +21,7 @@ import java.util.function.Function;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-/** O que já vem no FlyRPG, lido uma vez dos arquivos em resources/op: contas públicas, descrições nossas. */
+/** O que já vem no FlyRPG, lido uma vez dos arquivos em resources/op: contas públicas e textos do livro básico (scripts/op). */
 public final class CatalogoPronto implements LivroDoPortal {
 
     private static final JsonMapper JSON = JsonMapper.builder()
@@ -33,12 +36,25 @@ public final class CatalogoPronto implements LivroDoPortal {
     private final Map<String, ArmaDoAgente> armas = ler("armas", ArmaDoAgente[].class, ArmaDoAgente::codigo);
     private final Map<String, ItemDoAgente> itens = ler("itens", ItemDoAgente[].class, ItemDoAgente::codigo);
 
+    private final Map<Condicao, TextoDaCondicao> condicoes = ler("condicoes", TextoDaCondicao[].class, TextoDaCondicao::codigo);
+    private final Map<Classe, TextoDaClasse> classes = ler("classes", TextoDaClasse[].class, TextoDaClasse::codigo);
+
+    /** Só os textos: o que a condição muda está em Condicao. O nome é como o script acha o texto na fonte. */
+    private record TextoDaCondicao(Condicao codigo, String nome, String descricao) {
+    }
+
+    private record TextoDaClasse(Classe codigo, String nome, String descricao, TextoDaHabilidade habilidade) {
+    }
+
+    private record TextoDaHabilidade(String nome, String descricao) {
+    }
+
     private CatalogoPronto() {
     }
 
-    private static <T> Map<String, T> ler(String arquivo, Class<T[]> tipo, Function<T, String> codigo) {
+    private static <K, T> Map<K, T> ler(String arquivo, Class<T[]> tipo, Function<T, K> codigo) {
         try (InputStream entrada = CatalogoPronto.class.getResourceAsStream("/op/" + arquivo + ".json")) {
-            Map<String, T> mapa = new LinkedHashMap<>();
+            Map<K, T> mapa = new LinkedHashMap<>();
             for (T um : JSON.readValue(entrada, tipo)) {
                 if (mapa.put(codigo.apply(um), um) != null) {
                     throw new IllegalStateException("Código repetido em " + arquivo + ": " + codigo.apply(um));
@@ -48,6 +64,21 @@ public final class CatalogoPronto implements LivroDoPortal {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** O texto do livro; vazio quando a descrição só está lá. */
+    public String descricao(Condicao condicao) {
+        return condicoes.get(condicao).descricao();
+    }
+
+    public String descricao(Classe classe) {
+        return classes.get(classe).descricao();
+    }
+
+    /** O ocultista só mostra o número deste passo: a regra de rituais se lê no livro. */
+    public String descricaoDaHabilidade(Classe classe, int passo) {
+        return classe == Classe.OCULTISTA ? "Círculo máximo: " + Nex.circuloMaximo(passo) + "º"
+                : classes.get(classe).habilidade().descricao();
     }
 
     @Override

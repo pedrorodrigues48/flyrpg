@@ -6,8 +6,6 @@ import { useSessao } from '../sessao/contexto'
 import { semSistema } from '../sistemas/endereco'
 import { Link, NavLink } from '../sistemas/navegacao'
 import { useNomeDoSistema, useNomesEmDia } from '../sistemas/nomes'
-import { SeloDaLicenca } from '../sistemas/op/SeloDaLicenca'
-import { useAparencia } from '../tema/aparencia'
 import { BotaoDeModo } from './BotaoDeModo'
 import { IconeCampanhas, IconeD20, IconeFerramentas, IconePersonagens } from './icones/Icones'
 import { CompendioLateral } from './PainelDoCompendio'
@@ -53,10 +51,18 @@ function SistemaAtual({ sistema }: { sistema: Sistema }) {
 const CREDITOS_DO_SRD =
   'Regras, magias, itens e monstros do SRD 5.1 da Wizards of the Coast, sob a licença CC-BY 4.0. Orçamento de XP dos encontros: SRD 5.2, também CC-BY 4.0.'
 
+/** O selo fica na capa (o cartão da escolha) e no PDF; aqui, só o caminho para as licenças. */
+function CreditosDoOp() {
+  return (
+    <>
+      Conteúdo não oficial. <Link to="/licencas">Licenças e créditos</Link>
+    </>
+  )
+}
+
 /** Dentro de um sistema: o menu é dele. No celular o menu vai para o pé da tela. */
 export function Moldura({ sistema }: { sistema: Sistema }) {
   useNomesEmDia()
-  const modo = useAparencia().modo
   const classe = ({ isActive }: { isActive: boolean }) => (isActive ? estilo.ativo : undefined)
   const naParteDosPersonagens = /^\/($|personagens)/.test(semSistema(useLocation().pathname))
   return (
@@ -90,7 +96,7 @@ export function Moldura({ sistema }: { sistema: Sistema }) {
         <SemConexao />
         <Outlet />
       </main>
-      <footer className={estilo.rodape}>{sistema === 'OP' ? <SeloDaLicenca fundo={modo} /> : CREDITOS_DO_SRD}</footer>
+      <footer className={estilo.rodape}>{sistema === 'OP' ? <CreditosDoOp /> : CREDITOS_DO_SRD}</footer>
     </div>
   )
 }

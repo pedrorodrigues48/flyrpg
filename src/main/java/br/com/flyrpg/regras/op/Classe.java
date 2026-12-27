@@ -7,15 +7,12 @@ import java.util.Set;
 public enum Classe {
     COMBATENTE("Combatente", 20, 4, 2, 12, 3, 1, 2,
             List.of(Set.of(Pericia.LUTA, Pericia.PONTARIA), Set.of(Pericia.FORTITUDE, Pericia.REFLEXOS)),
-            Set.of(Proficiencia.ARMAS_SIMPLES, Proficiencia.ARMAS_TATICAS, Proficiencia.PROTECOES_LEVES),
-            "Vai para a frente. Mais vida, mais armas e o Ataque Especial."),
+            Set.of(Proficiencia.ARMAS_SIMPLES, Proficiencia.ARMAS_TATICAS, Proficiencia.PROTECOES_LEVES)),
     ESPECIALISTA("Especialista", 16, 3, 3, 16, 4, 7, 5, List.of(),
-            Set.of(Proficiencia.ARMAS_SIMPLES, Proficiencia.PROTECOES_LEVES),
-            "Resolve com técnica. Muitas perícias e dados a mais nas que domina."),
+            Set.of(Proficiencia.ARMAS_SIMPLES, Proficiencia.PROTECOES_LEVES)),
     OCULTISTA("Ocultista", 12, 2, 4, 20, 5, 3, 3,
             List.of(Set.of(Pericia.OCULTISMO), Set.of(Pericia.VONTADE)),
-            Set.of(Proficiencia.ARMAS_SIMPLES),
-            "Usa o paranormal contra ele mesmo. Rituais, esforço e a mente mais firme.");
+            Set.of(Proficiencia.ARMAS_SIMPLES));
 
     private final String nome;
     private final int pv;
@@ -27,10 +24,9 @@ public enum Classe {
     private final int grausPorAumento;
     private final List<Set<Pericia>> periciasDaClasse;
     private final Set<Proficiencia> proficiencias;
-    private final String descricao;
 
     Classe(String nome, int pv, int pvPorNex, int pe, int sanidade, int sanidadePorNex, int periciasLivres,
-           int grausPorAumento, List<Set<Pericia>> periciasDaClasse, Set<Proficiencia> proficiencias, String descricao) {
+           int grausPorAumento, List<Set<Pericia>> periciasDaClasse, Set<Proficiencia> proficiencias) {
         this.nome = nome;
         this.pv = pv;
         this.pvPorNex = pvPorNex;
@@ -41,7 +37,6 @@ public enum Classe {
         this.grausPorAumento = grausPorAumento;
         this.periciasDaClasse = periciasDaClasse;
         this.proficiencias = proficiencias;
-        this.descricao = descricao;
     }
 
     public String nome() {
@@ -83,9 +78,5 @@ public enum Classe {
 
     public Set<Proficiencia> proficiencias() {
         return proficiencias;
-    }
-
-    public String descricao() {
-        return descricao;
     }
 }

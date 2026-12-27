@@ -151,7 +151,7 @@
 }
 
 .classes svg {
-  grid-row: 1 / span 4;
+  grid-row: 1 / span 2;
   width: 44px;
   height: 44px;
   color: var(--ds-sup-acento);
@@ -159,6 +159,16 @@
 
 .classes label > span {
   grid-column: 2;
+}
+
+.textoDaClasse {
+  padding: var(--ds-3) var(--ds-3) var(--ds-4);
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.textoDaClasse > strong {
+  display: block;
+  margin-top: var(--ds-2);
 }
 
 .nomeDaClasse {

@@ -12,10 +12,10 @@ public final class Nex {
     public enum Ganho {
         TRILHA("Habilidade de trilha"),
         PODER("Poder"),
-        ATRIBUTO("Mais 1 num atributo"),
-        GRAU("Perícias sobem de grau"),
-        VERSATILIDADE("Versatilidade: um poder, ou o começo de outra trilha"),
-        CLASSE("A habilidade da classe melhora");
+        ATRIBUTO("Aumento de atributo"),
+        GRAU("Grau de treinamento"),
+        VERSATILIDADE("Versatilidade"),
+        CLASSE("Habilidade da classe");
 
         private final String nome;
 

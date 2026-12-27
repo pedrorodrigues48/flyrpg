@@ -89,7 +89,7 @@ class AgenteApiTest extends ApiTest {
                     .andExpect(jsonPath("$.ficha.ataques[?(@.sabeUsar == false)]", hasSize(0)));
             assertThat(AgenteApiTest.<Integer>ler(agente, "$.escolhas.recursos.pv")).isEqualTo(ler(agente, "$.ficha.maximos.pv"));
         }
-        buscar("/api/op/agentes", pedro).andExpect(jsonPath("$[*].nome", contains("Clara Medeiros", "Davi Moura", "Rui Nogueira")));
+        buscar("/api/op/agentes", pedro).andExpect(jsonPath("$[*].nome", contains("Combatente", "Especialista", "Ocultista")));
     }
 
     // ---------- Um sistema não entra no outro ----------

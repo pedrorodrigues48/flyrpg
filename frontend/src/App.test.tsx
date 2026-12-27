@@ -65,7 +65,7 @@ describe('a escolha do sistema', () => {
     abrir('/')
     expect(await screen.findByRole('img', { name: /Selo da licença/ })).toBeInTheDocument()
     expect(screen.getByText(/conteúdo não oficial, publicado sob a Licença da Comunidade/)).toBeInTheDocument()
-    expect(screen.getByText(/Contém material gerado por inteligência artificial/)).toBeInTheDocument()
+    expect(screen.getByText(/Contém violência e terror/)).toBeInTheDocument()
   })
 
   it('os créditos das imagens abrem pelo teclado, com autor, licença e origem', async () => {
@@ -76,9 +76,33 @@ describe('a escolha do sistema', () => {
     expect(titulo.tagName).toBe('SUMMARY')
     const caixa = within(titulo.closest('details')!)
     for (const autor of ['Emilien Rotival', 'Pratap Sankar', 'Steven Valkenberg']) expect(caixa.getByText(new RegExp(autor))).toBeInTheDocument()
-    expect(caixa.getAllByRole('link', { name: 'CC BY 2.0', hidden: true })).toHaveLength(2)
+    expect(caixa.getAllByRole('link', { name: 'CC BY 2.0', hidden: true })).toHaveLength(3)
     expect(caixa.getByRole('link', { name: /GPL v2 ou posterior/, hidden: true })).toHaveAttribute('href', expect.stringContaining('gnu.org'))
     expect(caixa.getByText(/foram cortadas/)).toBeInTheDocument()
+  })
+
+  it('o link perto do selo abre as licenças, com a OGL inteira, pelo teclado', async () => {
+    apiFalsa(EU, quando('GET', '/inicio/sistemas', { corpo: SISTEMAS }))
+    abrir('/')
+    const link = await screen.findByRole('link', { name: 'Licenças e créditos' })
+    link.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByTestId('onde')).toHaveTextContent('/op/licencas')
+    expect(await screen.findByRole('heading', { name: 'Licenças e créditos' })).toBeInTheDocument()
+    expect(screen.getByText(/FlyRPG, Copyright 2026, Pedro Rodrigues/)).toHaveTextContent(/OPEN GAME LICENSE.*15\. COPYRIGHT NOTICE.*é Conteúdo Open Game/i)
+    expect(screen.getByText(/publicado sob a Licença da Comunidade de Ordem Paranormal/)).toBeInTheDocument()
+    expect(screen.getByText('Contém violência e terror.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'CC BY 3.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/3.0/')
+    expect(screen.getByRole('link', { name: 'ISC' })).toBeInTheDocument()
+  })
+
+  it('dentro do OP não tem selo: só uma linha com o caminho para as licenças', async () => {
+    apiFalsa(EU, quando('GET', '/inicio/sistemas', { corpo: SISTEMAS }))
+    abrir('/op/licencas')
+    const pe = within(await screen.findByRole('contentinfo'))
+    expect(pe.getByText(/^Conteúdo não oficial\./)).toBeInTheDocument()
+    expect(pe.getByRole('link', { name: 'Licenças e créditos' })).toHaveAttribute('href', '/op/licencas')
+    expect(screen.queryByRole('img', { name: /Selo da licença/ })).not.toBeInTheDocument()
   })
 
   it('o nome do OP é o que a API manda', async () => {

@@ -6,6 +6,7 @@ import estilo from './Combate.module.css'
 import dossie from './Dossie.module.css'
 import { LinhaDeAtaque } from './LinhaDeAtaque'
 import { emMetros } from './nomes'
+import { TextoDaRegra } from './TextoDaRegra'
 import { useRolagens } from './usarRolagens'
 
 export function Combate() {
@@ -137,9 +138,10 @@ function CondicoesDoAgente({ contexto: { agente, catalogo, mudar } }: Props) {
         <ul className={estilo.condicoes}>
           {agente.condicoes.map((c) => (
             <li key={c.codigo}>
-              <p>
-                <strong>{c.nome}.</strong> {c.descricao}
-              </p>
+              <div>
+                <strong>{c.nome}</strong>
+                <TextoDaRegra texto={c.descricao} doLivro recolher />
+              </div>
               <button
                 type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" aria-label={`Tirar ${c.nome}`}
                 onClick={() => void mudar(() => agentes.removerCondicao(agente.id, c.codigo))}
@@ -173,7 +175,7 @@ function CondicoesDoAgente({ contexto: { agente, catalogo, mudar } }: Props) {
           Aplicar
         </button>
       </form>
-      {nova && <p className="ds-rotulo">{catalogo.condicoes.find((c) => c.codigo === nova)?.descricao}</p>}
+      {nova && <TextoDaRegra texto={catalogo.condicoes.find((c) => c.codigo === nova)?.descricao} doLivro />}
     </section>
   )
 }

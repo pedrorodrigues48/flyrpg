@@ -30,11 +30,12 @@
 .clipe {
   position: absolute;
   z-index: 1;
-  top: -20px;
-  left: 52px;
-  width: 20px;
-  height: 46px;
-  stroke: var(--op-clipe);
+  top: -18px;
+  left: 42px;
+  width: 40px;
+  height: 40px;
+  color: var(--op-clipe);
+  rotate: -45deg;
   pointer-events: none;
 }
 
@@ -259,7 +260,7 @@
   }
 
   .clipe {
-    left: 36px;
+    left: 26px;
   }
 
   .folha {

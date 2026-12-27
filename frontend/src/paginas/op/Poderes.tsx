@@ -1,6 +1,7 @@
 import { useDoAgente } from './contexto'
 import dossie from './Dossie.module.css'
 import estilo from './Poderes.module.css'
+import { TextoDaRegra } from './TextoDaRegra'
 
 /** Tudo o que o agente sabe fazer, junto por onde aprendeu. */
 export function Poderes() {
@@ -17,7 +18,7 @@ export function Poderes() {
               <li key={`${h.nome}-${i}`}>
                 <h3>{h.nome}</h3>
                 {h.custo && <span className={estilo.custo}>{h.custo}</span>}
-                <p>{h.descricao}</p>
+                <TextoDaRegra texto={h.descricao} doLivro={h.doLivro} recolher />
               </li>
             ))}
           </ul>

@@ -20,7 +20,6 @@
   font-weight: 700;
 }
 
-.lista p {
+.lista h3 ~ :is(p, div) {
   grid-column: 1 / -1;
-  overflow-wrap: anywhere;
 }

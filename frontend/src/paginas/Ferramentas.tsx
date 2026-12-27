@@ -10,7 +10,7 @@ import estilo from './Ferramentas.module.css'
 
 const DE_CADA_SISTEMA: Record<Sistema, { api: typeof ferramentas; exemplo: string }> = {
   DND_5E: { api: ferramentas, exemplo: 'nomes, tavernas ou ganchos de aventura' },
-  OP: { api: ferramentasDoOp, exemplo: 'testemunhas, pistas ou casos para investigar' },
+  OP: { api: ferramentasDoOp, exemplo: 'nomes de pessoas' },
 }
 
 /** Ferramentas rápidas do mestre: geradores para improvisar e tabelas para consultar na mesa. */
@@ -70,7 +70,7 @@ export function Ferramentas({ sistema = 'DND_5E' }: { sistema?: Sistema }) {
         {tabelas.dados.map((t) => (
           <div key={t.codigo} className={estilo.tabela}>
             <h3>{t.titulo}</h3>
-            <p className="ds-rotulo">{t.nota}</p>
+            {t.nota && <p className="ds-rotulo">{t.nota}</p>}
             <div className={estilo.rolagem}>
               <table>
                 <thead>

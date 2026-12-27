@@ -45,13 +45,15 @@ public class CatalogoDoOpService {
         List<Conteudo> proprios = conteudos.visiveis(TODOS, usuarioId);
         LivroDoPortal livro = new LivroComProprios(proprios, null, conteudos);
         return new CatalogoDoOpDto(
-                Arrays.stream(Classe.values()).map(c -> new ClasseDoOpDto(c.name(), c.nome(), c.descricao(), c.pvNoPasso(1),
+                Arrays.stream(Classe.values()).map(c -> new ClasseDoOpDto(c.name(), c.nome(),
+                        CatalogoPronto.UNICO.descricao(c), c.pvNoPasso(1),
                         c.pvNoPasso(2) - c.pvNoPasso(1), c.peNoPasso(1), c.sanidadeInicial(), c.sanidadePorNex(),
                         c.proficiencias().stream().sorted().map(Proficiencia::nome).toList(), HabilidadeDaClasse.nome(c),
-                        HabilidadeDaClasse.descricao(c, 1))).toList(),
+                        CatalogoPronto.UNICO.descricaoDaHabilidade(c, 1))).toList(),
                 Arrays.stream(Pericia.values()).map(p -> new PericiaDoOpDto(p.name(), p.nome(), p.atributo().nome(),
                         p.atributo().sigla(), p.soTreinada(), p.sofreComCarga())).toList(),
-                Arrays.stream(Condicao.values()).map(c -> new CondicaoDoOpDto(c.name(), c.nome(), c.descricao())).toList(),
+                Arrays.stream(Condicao.values()).map(c -> new CondicaoDoOpDto(c.name(), c.nome(),
+                        CatalogoPronto.UNICO.descricao(c))).toList(),
                 Arrays.stream(Patente.values()).map(p -> new PatenteDoOpDto(p.name(), p.nome(), p.prestigio(), p.credito(),
                         p.porCategoria())).toList(),
                 Arrays.stream(Proficiencia.values()).map(p -> new OpcaoDoOpDto(p.name(), p.nome())).toList(),

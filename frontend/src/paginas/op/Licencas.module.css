@@ -1,0 +1,38 @@
+.pagina {
+  display: grid;
+  gap: 24px;
+  max-width: 820px;
+  min-width: 0;
+}
+
+.folha {
+  display: grid;
+  gap: var(--ds-3);
+  min-width: 0;
+  padding: var(--ds-4);
+}
+
+.folha h2 {
+  font: var(--ds-peso-titulo) var(--ds-tam-titulo) / 1.2 var(--ds-fonte-titulo);
+}
+
+.folha p {
+  margin: 0;
+}
+
+.folha ul {
+  display: grid;
+  gap: var(--ds-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folha a {
+  color: var(--ds-sup-acento);
+}
+
+.ogl {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

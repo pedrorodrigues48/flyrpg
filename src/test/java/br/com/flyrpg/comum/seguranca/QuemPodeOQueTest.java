@@ -502,7 +502,7 @@ class QuemPodeOQueTest extends ApiTest {
                     }
                 });
             }
-            daqui.put("tipo", rota.caminho().startsWith("/api/op") ? "PISTA" : "TAVERNA");
+            daqui.put("tipo", rota.caminho().startsWith("/api/op") ? "NOME" : "TAVERNA");
             daqui.put("condicao", "CAIDO");
             daqui.put("posicao", "0");
             daqui.put("pericia", "INICIATIVA");

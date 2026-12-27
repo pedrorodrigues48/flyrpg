@@ -99,7 +99,7 @@ Fora de um sistema o site é neutro; dentro, tudo tem a cara dele. O OP 1.3 é j
 
 Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal.
 
-Contém material gerado por inteligência artificial. Contém violência e terror.
+Contém violência e terror.
 
 ![A ficha da Teresa: Vida, Sanidade, Esforço, o pentágono de atributos e as perícias](img/op-ficha.png)
 

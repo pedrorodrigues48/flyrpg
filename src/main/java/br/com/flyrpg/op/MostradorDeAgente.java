@@ -6,6 +6,7 @@ import br.com.flyrpg.op.dto.AgenteDto.HabilidadeDto;
 import br.com.flyrpg.op.dto.AgenteDto.ItemNaFichaDto;
 import br.com.flyrpg.op.dto.AgenteDto.RitualNaFichaDto;
 import br.com.flyrpg.op.dto.AgenteNaListaDto;
+import br.com.flyrpg.regras.dnd5e.CodigoProprio;
 import br.com.flyrpg.regras.op.Agente;
 import br.com.flyrpg.regras.op.ArmaDoAgente;
 import br.com.flyrpg.regras.op.CalculadoraDoAgente;
@@ -43,7 +44,8 @@ final class MostradorDeAgente {
                         .map(r -> new RitualNaFichaDto(r, CustoDoRitual.formas(r, agente),
                                 ficha.dtDosRituais() + CustoDoRitual.dtAMais(r, agente))).toList(),
                 agente.itens().stream().map(i -> item(i, livro)).toList(),
-                agente.condicoes().stream().sorted().map(c -> new CondicaoNaFichaDto(c.name(), c.nome(), c.descricao())).toList(),
+                agente.condicoes().stream().sorted().map(c -> new CondicaoNaFichaDto(c.name(), c.nome(),
+                        CatalogoPronto.UNICO.descricao(c))).toList(),
                 agente.passo() >= Nex.ULTIMO_PASSO ? null : SubidaDeNex.proximo(agente),
                 !personagem.getAnteriores().isEmpty(), agente.recursos().morte().dtDoSocorro(),
                 agente.recursos().loucura().dtDoSocorro(), agente.nexLiberadoAte());
@@ -59,21 +61,26 @@ final class MostradorDeAgente {
     private static List<HabilidadeDto> habilidades(Agente agente, Livro livro) {
         List<HabilidadeDto> lista = new ArrayList<>();
         lista.add(new HabilidadeDto(agente.classe().nome(), HabilidadeDaClasse.nome(agente.classe()), null,
-                HabilidadeDaClasse.descricao(agente.classe(), agente.passo())));
+                CatalogoPronto.UNICO.descricaoDaHabilidade(agente.classe(), agente.passo()), true));
         livro.origem(agente.origem()).filter(o -> o.poder() != null)
-                .ifPresent(o -> lista.add(new HabilidadeDto("Origem", o.poder().nome(), null, o.poder().descricao())));
+                .ifPresent(o -> lista.add(new HabilidadeDto("Origem", o.poder().nome(), null, o.poder().descricao(), doLivro(o.codigo()))));
         trilha(agente.trilha(), livro).ifPresent(t -> t.ate(agente.passo())
-                .forEach(h -> lista.add(new HabilidadeDto("Trilha", h.nome(), h.custo(), h.descricao()))));
+                .forEach(h -> lista.add(new HabilidadeDto("Trilha", h.nome(), h.custo(), h.descricao(), doLivro(t.codigo())))));
         trilha(agente.trilhaVersatil(), livro).ifPresent(t -> t.ate(Nex.passo(10))
-                .forEach(h -> lista.add(new HabilidadeDto("Versatilidade", h.nome(), h.custo(), h.descricao()))));
+                .forEach(h -> lista.add(new HabilidadeDto("Versatilidade", h.nome(), h.custo(), h.descricao(), doLivro(t.codigo())))));
         for (Agente.PoderEscolhido escolhido : agente.poderes()) {
             // O Transcender já aparece pelo poder paranormal que trouxe
             livro.poder(escolhido.codigo()).filter(p -> !p.codigo().equals(Poder.TRANSCENDER)).ifPresent(p ->
                     lista.add(new HabilidadeDto(p.tipo() == Poder.Tipo.PARANORMAL ? "Poder paranormal" : "Poder",
                             escolhido.escolha() == null ? p.nome() : p.nome() + " (" + nomeDaEscolha(escolhido.escolha(), livro) + ")",
-                            p.custo(), p.descricao())));
+                            p.custo(), p.descricao(), doLivro(p.codigo()))));
         }
         return lista;
+    }
+
+    /** O que não foi criado por alguém: se está sem descrição, ela se lê no livro. */
+    private static boolean doLivro(String codigo) {
+        return !codigo.startsWith(CodigoProprio.PREFIXO);
     }
 
     /** A escolha guarda o elemento ou o código do ritual. */

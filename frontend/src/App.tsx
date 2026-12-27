@@ -31,6 +31,7 @@ import { Combate } from './paginas/op/Combate'
 import { CriarAgente } from './paginas/op/CriarAgente'
 import { DiarioDoAgente } from './paginas/op/DiarioDoAgente'
 import { FolhaDoAgente } from './paginas/op/FolhaDoAgente'
+import { Licencas } from './paginas/op/Licencas'
 import { Mochila } from './paginas/op/Mochila'
 import { PaginaDoAgente } from './paginas/op/PaginaDoAgente'
 import { Poderes } from './paginas/op/Poderes'
@@ -113,6 +114,7 @@ export function App() {
           <Route path="op" element={<Moldura sistema="OP" />}>
             <Route index element={<Agentes />} />
             <Route path="ferramentas" element={<Ferramentas key="op" sistema="OP" />} />
+            <Route path="licencas" element={<Licencas />} />
             <Route path="dados" element={<PaginaDeDados />} />
             <Route path="campanhas" element={<Campanhas />} />
             <Route path="campanhas/:id" element={<PaginaDaCampanha />}>
