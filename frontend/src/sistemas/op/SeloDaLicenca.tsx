@@ -5,8 +5,8 @@ import seloPreto from './selo-preto.png'
 import estilo from './SeloDaLicenca.module.css'
 
 /**
- * O que a licença da comunidade pede em toda capa: o selo oficial inteiro, sem mudança e com pelo menos
- * 10% da largura, a frase de conteúdo não oficial, o aviso de IA e o de conteúdo sensível.
+ * O que a licença da comunidade pede na capa ou equivalente (o cartão da escolha e a ficha em PDF): o selo oficial
+ * inteiro, sem mudança e com pelo menos 10% da largura, a frase de conteúdo não oficial e o aviso de conteúdo sensível.
  *
  * @param fundo a cor de trás: o selo branco vai no escuro, o preto no claro
  */
@@ -15,12 +15,21 @@ export function SeloDaLicenca({ fundo }: { fundo: 'escuro' | 'claro' }) {
     <div className={estilo.licenca}>
       <img src={fundo === 'escuro' ? seloBranco : seloPreto} width="1942" height="1917" alt="Selo da licença: não oficial, não canônico" />
       <div>
-        <p>Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal.</p>
-        <p>Contém material gerado por inteligência artificial. Contém violência e terror.</p>
+        <FrasesDaLicenca />
         <p>
           <Link to={`${ENDERECO.OP}/licencas`}>Licenças e créditos</Link>
         </p>
       </div>
     </div>
+  )
+}
+
+/** As frases que a licença pede, também sem o selo. */
+export function FrasesDaLicenca() {
+  return (
+    <>
+      <p>Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal.</p>
+      <p>Contém violência e terror.</p>
+    </>
   )
 }

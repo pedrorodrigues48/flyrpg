@@ -186,6 +186,13 @@
   text-align: center;
 }
 
+.rodape a {
+  display: inline-block;
+  padding: 6px 2px;
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
 @media (max-width: 960px) {
   .topo {
     gap: 8px 10px;

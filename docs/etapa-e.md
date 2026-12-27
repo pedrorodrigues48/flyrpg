@@ -67,10 +67,9 @@ O sistema é usado sob uma licença de comunidade, gratuita, para conteúdo não
 
 | O que ela pede | Onde está |
 |---|---|
-| Selo oficial, sem alterar, inteiro, com pelo menos 10% da largura da capa | No cartão da escolha e no rodapé do sistema (`SeloDaLicenca.tsx`) |
-| Dizer que é não oficial | A frase ao lado do selo |
-| Avisar que há material gerado por IA | Junto do selo |
-| Avisar de conteúdo sensível | "Contém violência e terror", junto do selo |
+| Selo oficial, sem alterar, inteiro, com pelo menos 10% da largura da capa | Na capa e no equivalente a ela: o cartão da escolha e a ficha em PDF (`SeloDaLicenca.tsx`) |
+| Dizer que é não oficial | A frase ao lado do selo e em "Licenças e créditos"; dentro do sistema, uma linha no rodapé leva até lá |
+| Avisar de conteúdo sensível | "Contém violência e terror", junto do selo e em "Licenças e créditos" |
 | Só o texto que é Conteúdo Open Game | Descrições do livro básico sob a [OGL 1.0a](licencas/OGL-1.0a.txt), com a licença inteira em "Licenças e créditos" (`Licencas.tsx`); o resto mostra "Descrição no livro" |
 | Nada de nomes próprios da história, logos ou identidade visual oficial | No portal o sistema se chama "OP 1.3"; os desenhos e a foto do cartão têm [autor e licença](creditos-das-imagens.md) |
 

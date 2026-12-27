@@ -65,7 +65,6 @@ describe('a escolha do sistema', () => {
     abrir('/')
     expect(await screen.findByRole('img', { name: /Selo da licença/ })).toBeInTheDocument()
     expect(screen.getByText(/conteúdo não oficial, publicado sob a Licença da Comunidade/)).toBeInTheDocument()
-    expect(screen.getByText(/Contém material gerado por inteligência artificial/)).toBeInTheDocument()
     expect(screen.getByText(/Contém violência e terror/)).toBeInTheDocument()
   })
 
@@ -91,8 +90,19 @@ describe('a escolha do sistema', () => {
     expect(screen.getByTestId('onde')).toHaveTextContent('/op/licencas')
     expect(await screen.findByRole('heading', { name: 'Licenças e créditos' })).toBeInTheDocument()
     expect(screen.getByText(/FlyRPG, Copyright 2026, Pedro Rodrigues/)).toHaveTextContent(/OPEN GAME LICENSE.*15\. COPYRIGHT NOTICE.*é Conteúdo Open Game/i)
+    expect(screen.getByText(/publicado sob a Licença da Comunidade de Ordem Paranormal/)).toBeInTheDocument()
+    expect(screen.getByText('Contém violência e terror.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'CC BY 3.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/3.0/')
     expect(screen.getByRole('link', { name: 'ISC' })).toBeInTheDocument()
+  })
+
+  it('dentro do OP não tem selo: só uma linha com o caminho para as licenças', async () => {
+    apiFalsa(EU, quando('GET', '/inicio/sistemas', { corpo: SISTEMAS }))
+    abrir('/op/licencas')
+    const pe = within(await screen.findByRole('contentinfo'))
+    expect(pe.getByText(/^Conteúdo não oficial\./)).toBeInTheDocument()
+    expect(pe.getByRole('link', { name: 'Licenças e créditos' })).toHaveAttribute('href', '/op/licencas')
+    expect(screen.queryByRole('img', { name: /Selo da licença/ })).not.toBeInTheDocument()
   })
 
   it('o nome do OP é o que a API manda', async () => {

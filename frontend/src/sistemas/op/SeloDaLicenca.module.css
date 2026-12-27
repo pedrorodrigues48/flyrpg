@@ -23,8 +23,13 @@
   text-underline-offset: 0.2em;
 }
 
-/* No rodapé do sistema: um bloco só, no meio */
+/* No pé da ficha em PDF: um bloco só, no meio */
 footer .licenca {
   max-width: 640px;
   margin: 0 auto;
+}
+
+/* 10% da largura de uma folha A4 são 80 px */
+footer .licenca img {
+  width: 84px;
 }
