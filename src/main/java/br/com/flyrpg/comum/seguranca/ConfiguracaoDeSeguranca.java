@@ -35,12 +35,21 @@ public class ConfiguracaoDeSeguranca {
     /** Quem assina o token (o login) e quem confere (o filtro) precisam concordar nisso. */
     public static final String EMISSOR = "flyrpg";
 
+    /**
+     * O navegador só carrega o que é do próprio site: um texto malicioso numa ficha não consegue rodar código
+     * nem mandar dados para fora. "blob:" são o retrato e o mapa, que as telas buscam com o token.
+     */
+    static final String POLITICA_DE_CONTEUDO = "default-src 'self'; img-src 'self' blob:; object-src 'none'; "
+            + "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
     @Bean
     SecurityFilterChain filtroDeSeguranca(HttpSecurity http) throws Exception {
         http
                 // Sem cookie de sessão: o token vai no cabeçalho, então não há CSRF a evitar
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // Em https, o Spring também manda o HSTS: o navegador não volta para o http
+                .headers(cabecalhos -> cabecalhos.contentSecurityPolicy(csp -> csp.policyDirectives(POLITICA_DE_CONTEUDO)))
                 .authorizeHttpRequests(pedidos -> pedidos
                         .requestMatchers(HttpMethod.POST, "/api/contas", "/api/contas/login").permitAll()
                         // O conteúdo do SRD é público
