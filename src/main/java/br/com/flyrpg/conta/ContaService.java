@@ -1,6 +1,7 @@
 package br.com.flyrpg.conta;
 
 import br.com.flyrpg.comum.NaoEncontradoException;
+import br.com.flyrpg.comum.ProibidoException;
 import br.com.flyrpg.conta.dto.ContaDto;
 import br.com.flyrpg.conta.dto.PedidoDeCadastro;
 import br.com.flyrpg.conta.dto.PedidoDeLogin;
@@ -8,6 +9,7 @@ import br.com.flyrpg.conta.dto.TokenDeAcesso;
 import br.com.flyrpg.conta.dto.TrocaDeSenha;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,18 +24,25 @@ public class ContaService {
     private final EmissorDeToken emissor;
     private final LimiteDeTentativas tentativas;
     private final ApplicationEventPublisher eventos;
+    private final Cadastro cadastro;
 
     public ContaService(UsuarioRepository usuarios, PasswordEncoder senhas, EmissorDeToken emissor,
-                        LimiteDeTentativas tentativas, ApplicationEventPublisher eventos) {
+                        LimiteDeTentativas tentativas, ApplicationEventPublisher eventos,
+                        @Value("${flyrpg.cadastro}") Cadastro cadastro) {
         this.usuarios = usuarios;
         this.senhas = senhas;
         this.emissor = emissor;
         this.tentativas = tentativas;
         this.eventos = eventos;
+        this.cadastro = cadastro;
     }
 
     @Transactional
     public ContaDto cadastrar(PedidoDeCadastro pedido) {
+        // Antes de olhar o e-mail: com o cadastro fechado, a resposta não conta quem já tem conta
+        if (cadastro != Cadastro.ABERTO) {
+            throw new ProibidoException("O cadastro está fechado.");
+        }
         String email = normalizar(pedido.email());
         if (usuarios.existsByEmail(email)) {
             throw new EmailJaCadastradoException(email);
