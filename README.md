@@ -118,13 +118,13 @@ flowchart TB
 
 ### Testes
 
-São 1.829, todos passando em 28/12/2026:
+São 1.844, todos passando em 28/12/2026:
 
 | Quantos | O que conferem |
 |---:|---|
 | 805 | As regras dos dois sistemas, sem servidor nem banco |
-| 587 | A API com um PostgreSQL de verdade: respostas, permissões e gravação |
-| 136 | Outras partes do servidor: dados, imagens, limites e conexões |
+| 598 | A API com um PostgreSQL de verdade: respostas, permissões e gravação |
+| 140 | Outras partes do servidor: dados, imagens, limites e conexões |
 | 274 | As telas, e o contraste das cores de dia e de noite |
 | 27 | O site inteiro num navegador, com mestre e jogador ao mesmo tempo |
 
