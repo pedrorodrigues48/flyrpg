@@ -1,0 +1,19 @@
+# Só na publicação: o Dockerfile liga este perfil. No PC nada daqui vale.
+spring:
+  datasource:
+    hikari:
+      # O Neon dorme depois de 5 minutos parado e derruba as conexões. Nenhuma fica aberta à toa,
+      # e a API espera ele acordar
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 60000
+      keepalive-time: 0
+      connection-timeout: 30000
+      initialization-fail-timeout: 30000
+
+server:
+  compression:
+    # Aqui a API também entrega as telas
+    mime-types: application/json,text/html,text/css,text/javascript,image/svg+xml,application/manifest+json
+  mime-mappings:
+    webmanifest: application/manifest+json

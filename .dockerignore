@@ -1,0 +1,11 @@
+.env
+.env.*
+.git
+.github
+.claude
+CLAUDE.md
+**/node_modules
+target
+frontend/dist
+**/*.tsbuildinfo
+docs/estudo-com-claude-chat.md

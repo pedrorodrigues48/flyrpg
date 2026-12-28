@@ -48,6 +48,18 @@ describe('Acesso', () => {
     expect(screen.getByLabelText(/^Senha/)).toHaveAttribute('aria-invalid', 'true')
   })
 
+  it('diz que o cadastro está fechado', async () => {
+    apiFalsa(quando('POST', '/api/contas', { status: 403, corpo: { title: 'Sem permissão', detail: 'O cadastro está fechado.' } }))
+    abrir('cadastrar')
+
+    await userEvent.type(screen.getByLabelText('Nome'), 'Pedro')
+    await userEvent.type(screen.getByLabelText('E-mail'), 'pedro@flyrpg.dev')
+    await userEvent.type(screen.getByLabelText(/^Senha/), 'dado-de-vinte')
+    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('O cadastro está fechado.')
+  })
+
   it('mostra e esconde a senha sem enviar o formulário, e avisa o leitor de tela', async () => {
     const chamadas = apiFalsa()
     abrir('entrar')

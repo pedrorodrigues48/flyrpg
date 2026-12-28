@@ -20,6 +20,8 @@ spring:
       hibernate.default_batch_fetch_size: 50
 
 server:
+  # A hospedagem escolhe a porta
+  port: ${PORT:8080}
   # Atrás de um proxy (o Vite no PC, um dia o da hospedagem), o endereço de quem chama vem num cabeçalho.
   # Só vale se quem mandou foi um proxy de confiança: o resto poderia inventar o endereço.
   forward-headers-strategy: native
@@ -37,6 +39,8 @@ flyrpg:
     # Vazia, a API sorteia uma a cada vez que sobe: nenhuma chave conhecida fica no código.
     segredo: ${FLYRPG_TOKEN_SEGREDO:}
     validade: 8h
+  # "aberto" ou "fechado": fechado, ninguém cria conta nova, e quem já tem entra normalmente
+  cadastro: ${FLYRPG_CADASTRO:aberto}
   sistemas:
     # O nome do OP nas telas, sem a versão: ela é somada em NomesDosSistemas. Para trocar no seu PC: FLYRPG_NOME_DO_OP no .env.
     nome-do-op: ${FLYRPG_NOME_DO_OP:OP}
