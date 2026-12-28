@@ -10,7 +10,7 @@ import estilo from './Ferramentas.module.css'
 
 const DE_CADA_SISTEMA: Record<Sistema, { api: typeof ferramentas; exemplo: string }> = {
   DND_5E: { api: ferramentas, exemplo: 'nomes, tavernas ou ganchos de aventura' },
-  OP: { api: ferramentasDoOp, exemplo: 'nomes de pessoas' },
+  OP: { api: ferramentasDoOp, exemplo: 'testemunhas, pistas ou casos para investigar' },
 }
 
 /** Ferramentas rápidas do mestre: geradores para improvisar e tabelas para consultar na mesa. */
