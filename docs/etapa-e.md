@@ -69,8 +69,9 @@ O sistema é usado sob uma licença de comunidade, gratuita, para conteúdo não
 |---|---|
 | Selo oficial, sem alterar, inteiro, com pelo menos 10% da largura da capa | Na capa e no equivalente a ela: o cartão da escolha e a ficha em PDF (`SeloDaLicenca.tsx`) |
 | Dizer que é não oficial | A frase ao lado do selo e em "Licenças e créditos"; dentro do sistema, uma linha no rodapé leva até lá |
+| Avisar que há material gerado por IA | Junto do selo e em "Licenças e créditos" |
 | Avisar de conteúdo sensível | "Contém violência e terror", junto do selo e em "Licenças e créditos" |
-| Só o texto que é Conteúdo Open Game | Descrições do livro básico sob a [OGL 1.0a](licencas/OGL-1.0a.txt), com a licença inteira em "Licenças e créditos" (`Licencas.tsx`); o resto mostra "Descrição no livro" |
+| Só o texto que é Conteúdo Open Game | Descrições do livro básico sob a [OGL 1.0a](licencas/OGL-1.0a.txt), com a licença inteira em "Licenças e créditos" (`Licencas.tsx`); os demais são resumos do FlyRPG, fora da OGL, com a lista na mesma página |
 | Nada de nomes próprios da história, logos ou identidade visual oficial | No portal o sistema se chama "OP 1.3"; os desenhos e a foto do cartão têm [autor e licença](creditos-das-imagens.md) |
 
 O nome que aparece na tela fica num lugar só (`flyrpg.sistemas.nome-do-op`, em `application.yml`) e pode ser trocado por `FLYRPG_NOME_DO_OP` no `.env`, que não vai para o git. A versão das regras fica ao lado do nome, em `NomesDosSistemas.java`, e é somada no fim: sem a variável, aparece "OP 1.3"; com outro nome, aparece ele e "1.3".

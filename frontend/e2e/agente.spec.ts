@@ -101,7 +101,7 @@ test('a ficha do agente abre sem internet', async ({ page, context, request }) =
   await entrarComo(page, lia)
   await page.evaluate(() => navigator.serviceWorker.ready)
   await page.goto(`/op/personagens/${id}`)
-  await expect(page.getByRole('heading', { name: 'Ocultista', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Davi Moura' })).toBeVisible()
   await expect.poll(() => page.evaluate(async () => (await (await caches.open('flyrpg-ficha')).keys()).map((p) => new URL(p.url).pathname)), { timeout: 15_000 })
     .toEqual(expect.arrayContaining([`/api/personagens/${id}/diario`, '/api/op/catalogo']))
 

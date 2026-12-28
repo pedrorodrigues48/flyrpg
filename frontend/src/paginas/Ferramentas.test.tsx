@@ -25,6 +25,26 @@ describe('ferramentas do mestre', () => {
     expect(chamadas.some((c) => c.url.includes('/geradores/TAVERNA'))).toBe(true)
   })
 
+  it.each([[true, 'recolhidas'], [false, 'em tabela']])('com celular = %s, as condições vêm %s', async (celular) => {
+    vi.stubGlobal('matchMedia', (consulta: string) => ({
+      matches: celular && consulta === '(max-width: 600px)', addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }))
+    apiFalsa(
+      quando('GET', '/op/ferramentas/geradores', { corpo: [] }),
+      quando('GET', '/op/ferramentas/tabelas', {
+        corpo: [{ codigo: 'condicoes', titulo: 'Condições', nota: '', colunas: ['Condição', 'O que faz'], linhas: [['Cego', 'Não enxerga.']] }],
+      }),
+      quando('GET', '/api/tabelas', { corpo: [] }),
+    )
+    render(<Ferramentas sistema="OP" />)
+    const nome = await screen.findByText('Cego')
+    expect(nome.tagName).toBe(celular ? 'SUMMARY' : 'TH')
+    if (!celular) return
+    expect(screen.getByText('Não enxerga.')).not.toBeVisible()
+    await userEvent.click(nome)
+    expect(screen.getByText('Não enxerga.')).toBeVisible()
+  })
+
   it('cria uma tabela própria e sorteia nela', async () => {
     const clima = { id: 4, nome: 'Clima', texto: '1-5: Sol\n6: Chuva', faces: 6 }
     const chamadas = apiFalsa(

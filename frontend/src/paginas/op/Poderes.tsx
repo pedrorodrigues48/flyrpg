@@ -18,7 +18,7 @@ export function Poderes() {
               <li key={`${h.nome}-${i}`}>
                 <h3>{h.nome}</h3>
                 {h.custo && <span className={estilo.custo}>{h.custo}</span>}
-                <TextoDaRegra texto={h.descricao} doLivro={h.doLivro} recolher />
+                <TextoDaRegra texto={h.descricao} doSistema={h.doSistema} recolher />
               </li>
             ))}
           </ul>

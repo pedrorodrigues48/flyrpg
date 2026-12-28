@@ -1,5 +1,6 @@
 // Preenche as descrições de src/main/resources/op com o texto de regras do livro básico, que é Conteúdo
-// Open Game (OGL 1.0a, em docs/licencas). Só copia: o que não está na fonte, ou não é Conteúdo Open Game, fica vazio.
+// Open Game (OGL 1.0a, em docs/licencas). Só copia: onde a fonte não serve (não tem o texto, ou ele não é Conteúdo Open
+// Game), fica o que o arquivo já tem, que é um resumo escrito no FlyRPG.
 //
 //   git clone https://github.com/SouOWendel/ordemparanormal_fvtt.git <pasta>
 //   git -C <pasta> checkout 9a3bb87d65656f8fffe7a033281af850f3a6e595
@@ -85,7 +86,7 @@ const classes = new Map(['combatente', 'especialista', 'ocultista'].map((classe)
   return [chave(name), limpar(system.description).split('\n').filter((p) => !/^\S+ Famosos: /.test(p)).join('\n')]
 }))
 
-// ---------- O que fica vazio ----------
+// ---------- O que não vem da fonte ----------
 
 /** O catálogo no singular ou com nome curto, a fonte de outro jeito. */
 const OUTRA_GRAFIA = {
@@ -95,7 +96,7 @@ const OUTRA_GRAFIA = {
 
 const SANIDADE = 'regra de Sanidade ou dano mental'
 const PARANORMAL = 'regra de ritual, item ou poder paranormal'
-const VAZIOS = {
+const FORA_DA_FONTE = {
   'origem Cultista Arrependido': 'história do cenário',
   ...Object.fromEntries(['Acalentar', 'Cicatrizes Psicológicas', 'Eu Já Sabia'].map((n) => [`poder de origem ${n}`, SANIDADE])),
   'poder de origem Traços do Outro Lado': PARANORMAL,
@@ -107,7 +108,7 @@ const VAZIOS = {
     'Medo Tangível', 'Saber Ampliado', 'Grimório Ritualístico', 'Rituais Eficientes', 'Conhecendo o Medo', 'Mente Sã', 'Presença Poderosa',
     'Presença do Medo', 'Lâmina Maldita', 'Conjuração Marcial', 'Lâmina do Medo'].map((n) => [`habilidade ${n}`, PARANORMAL])),
   'habilidade Inabalável': SANIDADE,
-  'habilidade da classe Escolhido pelo Outro Lado': PARANORMAL,
+  'habilidade da classe Escolhido pelo Outro Lado': 'o resumo muda com o NEX e é montado em CatalogoPronto.java',
   'item Combustível': 'a fonte repete nele o texto dos cartuchos',
 }
 
@@ -118,15 +119,21 @@ const PARA_LER = /Sanidade|dano mental|ritua(l|is)|conjura|poder(es)? paranorma|
 /** Já lidos: citam de passagem, sem explicar a regra. */
 const LIDOS = ['origem Magnata', 'origem Vítima', 'poder Identificação Paranormal', 'item Algemas', 'condição Alquebrado', 'condição Surdo']
 
+/** Rituais, poderes e itens paranormais não são Conteúdo Open Game: nem se procura na fonte. */
+const NENHUMA = null
+
 const copiados = {}
+const mantidos = []
 const vazios = []
-function texto(tipo, nome, fonte) {
+/** @param atual o que está no arquivo: fica quando a fonte não serve */
+function texto(tipo, nome, fonte, atual) {
   const quem = `${tipo} ${nome}`
-  const achado = fonte.get(chave(OUTRA_GRAFIA[nome] ?? nome))
-  const motivo = VAZIOS[quem] ?? (!achado ? 'não está na fonte' : DO_CENARIO.test(achado) ? 'cita um nome do cenário' : null)
+  const achado = fonte?.get(chave(OUTRA_GRAFIA[nome] ?? nome))
+  const motivo = !fonte ? PARANORMAL : FORA_DA_FONTE[quem] ?? (!achado ? 'não está na fonte' : DO_CENARIO.test(achado) ? 'cita um nome do cenário' : null)
   if (motivo) {
-    vazios.push(`${quem}: ${motivo}`)
-    return ''
+    const lista = atual ? mantidos : vazios
+    lista.push(`${quem}: ${motivo}`)
+    return atual
   }
   if (PARA_LER.test(achado) && !LIDOS.includes(quem)) throw new Error(`Leia antes de incluir ${quem}: ${achado}`)
   copiados[tipo] = (copiados[tipo] ?? 0) + 1
@@ -163,33 +170,34 @@ function preencher(nome, mudar) {
 }
 
 preencher('origens', (o) => {
-  o.descricao = texto('origem', o.nome, historia)
-  o.poder.descricao = texto('poder de origem', o.poder.nome, poderesDeOrigem)
+  o.descricao = texto('origem', o.nome, historia, o.descricao)
+  o.poder.descricao = texto('poder de origem', o.poder.nome, poderesDeOrigem, o.poder.descricao)
 })
 preencher('poderes', (p) => {
-  p.descricao = p.tipo === 'PARANORMAL' ? '' : texto('poder', p.nome, poderes)
+  p.descricao = texto(p.tipo === 'PARANORMAL' ? 'poder paranormal' : 'poder', p.nome, p.tipo === 'PARANORMAL' ? NENHUMA : poderes, p.descricao)
 })
 preencher('trilhas', (t) => {
-  t.descricao = texto('trilha', t.nome, sobreATrilha)
+  t.descricao = texto('trilha', t.nome, sobreATrilha, t.descricao)
   const daTrilha = habilidadesDa(t.nome)
-  for (const h of t.habilidades) h.descricao = texto('habilidade', h.nome, daTrilha)
+  for (const h of t.habilidades) h.descricao = texto('habilidade', h.nome, daTrilha, h.descricao)
 })
 preencher('itens', (i) => {
-  i.descricao = i.tipo === 'PARANORMAL' ? '' : texto('item', i.nome, itens)
+  i.descricao = texto(i.tipo === 'PARANORMAL' ? 'item paranormal' : 'item', i.nome, i.tipo === 'PARANORMAL' ? NENHUMA : itens, i.descricao)
 })
 preencher('condicoes', (c) => {
-  c.descricao = texto('condição', c.nome, condicoes)
+  c.descricao = texto('condição', c.nome, condicoes, c.descricao)
 })
 preencher('classes', (c) => {
-  c.descricao = texto('classe', c.nome, classes)
-  c.habilidade.descricao = texto('habilidade da classe', c.habilidade.nome, poderes)
+  c.descricao = texto('classe', c.nome, classes, c.descricao)
+  c.habilidade.descricao = texto('habilidade da classe', c.habilidade.nome, poderes, c.habilidade.descricao)
 })
 preencher('rituais', (r) => {
-  r.descricao = ''
+  r.descricao = texto('ritual', r.nome, NENHUMA, r.descricao)
 })
 
 console.log('Copiados:', copiados, 'total', Object.values(copiados).reduce((a, b) => a + b, 0))
-console.log(`Vazios, além de todos os rituais, poderes paranormais e itens paranormais (${vazios.length}):\n  ${vazios.join('\n  ')}`)
+console.log(`Resumos do FlyRPG, mantidos (${mantidos.length}):\n  ${mantidos.join('\n  ')}`)
+console.log(`Vazios no arquivo (${vazios.length}):\n  ${vazios.join('\n  ')}`)
 if (opcao === '--conferir' && diferentes) {
   console.error(`${diferentes} arquivo(s) diferentes da fonte`)
   process.exitCode = 1

@@ -46,7 +46,7 @@ public class CatalogoDoOpService {
         LivroDoPortal livro = new LivroComProprios(proprios, null, conteudos);
         return new CatalogoDoOpDto(
                 Arrays.stream(Classe.values()).map(c -> new ClasseDoOpDto(c.name(), c.nome(),
-                        CatalogoPronto.UNICO.descricao(c), c.pvNoPasso(1),
+                        CatalogoPronto.UNICO.resumo(c), CatalogoPronto.UNICO.descricao(c), c.pvNoPasso(1),
                         c.pvNoPasso(2) - c.pvNoPasso(1), c.peNoPasso(1), c.sanidadeInicial(), c.sanidadePorNex(),
                         c.proficiencias().stream().sorted().map(Proficiencia::nome).toList(), HabilidadeDaClasse.nome(c),
                         CatalogoPronto.UNICO.descricaoDaHabilidade(c, 1))).toList(),

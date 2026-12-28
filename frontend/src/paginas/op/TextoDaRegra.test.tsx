@@ -34,7 +34,7 @@ describe('a descrição que falta', () => {
 
 describe('o texto comprido numa lista', () => {
   it('começa recolhido e abre com um toque', async () => {
-    render(<TextoDaRegra texto={'Uma regra. '.repeat(30)} doLivro recolher />)
+    render(<TextoDaRegra texto={'Uma regra. '.repeat(30)} doSistema recolher />)
     const botao = screen.getByRole('button', { name: 'Ler tudo' })
     expect(botao).toHaveAttribute('aria-expanded', 'false')
     await userEvent.click(botao)
@@ -42,7 +42,7 @@ describe('o texto comprido numa lista', () => {
   })
 
   it('o curto aparece inteiro', () => {
-    render(<TextoDaRegra texto="Você recebe +2 em Defesa." doLivro recolher />)
+    render(<TextoDaRegra texto="Você recebe +2 em Defesa." doSistema recolher />)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })

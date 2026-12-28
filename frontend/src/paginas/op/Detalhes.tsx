@@ -1,6 +1,6 @@
 import type { ArmaDoAgente, CatalogoDoOp, ItemDoAgente, OrigemDoAgente, PoderDoAgente, Ritual, TrilhaDoAgente } from '../../api/op'
 import type { ReactNode } from 'react'
-import { armaEscrita, categoria, ehDoLivro, espacos, FORMAS, nomesDePericias } from './nomes'
+import { armaEscrita, categoria, ehDoSistema, espacos, FORMAS, nomesDePericias } from './nomes'
 import { TextoDaRegra } from './TextoDaRegra'
 import estilo from './Detalhes.module.css'
 
@@ -24,9 +24,9 @@ export function Fatos({ fatos }: { fatos: Fato[] }) {
 export function DetalheDaOrigem({ origem, catalogo }: { origem: OrigemDoAgente; catalogo: CatalogoDoOp }) {
   return (
     <>
-      <TextoDaRegra texto={origem.descricao} doLivro={ehDoLivro(origem.codigo)} />
+      <TextoDaRegra texto={origem.descricao} doSistema={ehDoSistema(origem.codigo)} />
       <Fatos fatos={[['Perícias', nomesDePericias(catalogo, origem.pericias)], [
-        origem.poder?.nome ?? '', origem.poder && <TextoDaRegra texto={origem.poder.descricao} doLivro={ehDoLivro(origem.codigo)} />,
+        origem.poder?.nome ?? '', origem.poder && <TextoDaRegra texto={origem.poder.descricao} doSistema={ehDoSistema(origem.codigo)} />,
       ]]} />
     </>
   )
@@ -35,7 +35,7 @@ export function DetalheDaOrigem({ origem, catalogo }: { origem: OrigemDoAgente; 
 export function DetalheDoPoder({ poder }: { poder: PoderDoAgente }) {
   return (
     <>
-      <TextoDaRegra texto={poder.descricao} doLivro={ehDoLivro(poder.codigo)} />
+      <TextoDaRegra texto={poder.descricao} doSistema={ehDoSistema(poder.codigo)} />
       <Fatos fatos={[['Pede', poder.requisito], ['Custa', poder.custo]]} />
     </>
   )
@@ -44,9 +44,9 @@ export function DetalheDoPoder({ poder }: { poder: PoderDoAgente }) {
 export function DetalheDaTrilha({ trilha }: { trilha: TrilhaDoAgente }) {
   return (
     <>
-      <TextoDaRegra texto={trilha.descricao} doLivro={ehDoLivro(trilha.codigo)} />
+      <TextoDaRegra texto={trilha.descricao} doSistema={ehDoSistema(trilha.codigo)} />
       <Fatos fatos={trilha.habilidades.map((h): Fato => [
-        `${h.nex}%: ${h.nome}${h.custo ? ` (${h.custo})` : ''}`, <TextoDaRegra key={h.nex} texto={h.descricao} doLivro={ehDoLivro(trilha.codigo)} />,
+        `${h.nex}%: ${h.nome}${h.custo ? ` (${h.custo})` : ''}`, <TextoDaRegra key={h.nex} texto={h.descricao} doSistema={ehDoSistema(trilha.codigo)} />,
       ])} />
     </>
   )
@@ -55,7 +55,7 @@ export function DetalheDaTrilha({ trilha }: { trilha: TrilhaDoAgente }) {
 export function DetalheDoRitual({ ritual: r }: { ritual: Ritual }) {
   return (
     <>
-      <TextoDaRegra texto={r.descricao} doLivro={ehDoLivro(r.codigo)} />
+      <TextoDaRegra texto={r.descricao} doSistema={ehDoSistema(r.codigo)} />
       <Fatos
         fatos={[
           ['Execução', r.execucao], ['Alcance', r.alcance], ['Alvo ou área', r.alvo], ['Duração', r.duracao], ['Resistência', r.resistencia],
@@ -86,7 +86,7 @@ export function DetalheDaArma({ arma, catalogo }: { arma: ArmaDoAgente; catalogo
 export function DetalheDoItem({ item }: { item: ItemDoAgente }) {
   return (
     <>
-      <TextoDaRegra texto={item.descricao} doLivro={ehDoLivro(item.codigo)} />
+      <TextoDaRegra texto={item.descricao} doSistema={ehDoSistema(item.codigo)} />
       <Fatos fatos={[['Peso', `${espacos(item.espacos)}, categoria ${categoria(item.categoria)}`]]} />
     </>
   )

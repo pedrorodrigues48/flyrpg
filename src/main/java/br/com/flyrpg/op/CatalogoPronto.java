@@ -21,7 +21,10 @@ import java.util.function.Function;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-/** O que já vem no FlyRPG, lido uma vez dos arquivos em resources/op: contas públicas e textos do livro básico (scripts/op). */
+/**
+ * O que já vem no FlyRPG, lido uma vez dos arquivos em resources/op: contas públicas, textos do livro básico
+ * (scripts/op) e, no que não é Conteúdo Open Game, resumos escritos aqui.
+ */
 public final class CatalogoPronto implements LivroDoPortal {
 
     private static final JsonMapper JSON = JsonMapper.builder()
@@ -43,7 +46,7 @@ public final class CatalogoPronto implements LivroDoPortal {
     private record TextoDaCondicao(Condicao codigo, String nome, String descricao) {
     }
 
-    private record TextoDaClasse(Classe codigo, String nome, String descricao, TextoDaHabilidade habilidade) {
+    private record TextoDaClasse(Classe codigo, String nome, String resumo, String descricao, TextoDaHabilidade habilidade) {
     }
 
     private record TextoDaHabilidade(String nome, String descricao) {
@@ -66,7 +69,6 @@ public final class CatalogoPronto implements LivroDoPortal {
         }
     }
 
-    /** O texto do livro; vazio quando a descrição só está lá. */
     public String descricao(Condicao condicao) {
         return condicoes.get(condicao).descricao();
     }
@@ -75,9 +77,14 @@ public final class CatalogoPronto implements LivroDoPortal {
         return classes.get(classe).descricao();
     }
 
-    /** O ocultista só mostra o número deste passo: a regra de rituais se lê no livro. */
+    /** A frase curta que vem antes do texto do livro; nula quando a descrição já é curta. */
+    public String resumo(Classe classe) {
+        return classes.get(classe).resumo();
+    }
+
+    /** O do ocultista é nosso e traz o círculo deste passo. */
     public String descricaoDaHabilidade(Classe classe, int passo) {
-        return classe == Classe.OCULTISTA ? "Círculo máximo: " + Nex.circuloMaximo(passo) + "º"
+        return classe == Classe.OCULTISTA ? "Você aprende e conjura rituais até o " + Nex.circuloMaximo(passo) + "º círculo."
                 : classes.get(classe).habilidade().descricao();
     }
 

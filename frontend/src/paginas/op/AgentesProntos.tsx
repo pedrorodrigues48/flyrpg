@@ -45,6 +45,7 @@ function Pronto({ pronto: p, indice }: { pronto: AgentePronto; indice: number })
           <h2>{p.nome}</h2>
           <p>{p.origem}</p>
         </div>
+        <p className={estilo.inteira}>{p.resumo}</p>
         <form
           className={`${estilo.inteira} ${estilo.comecar}`}
           onSubmit={(e) => {
@@ -56,7 +57,7 @@ function Pronto({ pronto: p, indice }: { pronto: AgentePronto; indice: number })
             <span>Nome</span>
             <input value={nome} maxLength={60} required autoComplete="off" onChange={(e) => setNome(e.target.value)} />
           </label>
-          <button type="submit" className="ds-botao" disabled={criacao.ocupado} aria-label={`Jogar com ${p.nome}`}>
+          <button type="submit" className="ds-botao" disabled={criacao.ocupado} aria-label={`Jogar com ${p.nome}, ${p.nomeDaClasse.toLowerCase()}`}>
             Jogar com este
           </button>
           <Erro erro={criacao.erro} />

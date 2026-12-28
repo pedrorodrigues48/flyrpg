@@ -140,7 +140,7 @@ function CondicoesDoAgente({ contexto: { agente, catalogo, mudar } }: Props) {
             <li key={c.codigo}>
               <div>
                 <strong>{c.nome}</strong>
-                <TextoDaRegra texto={c.descricao} doLivro recolher />
+                <TextoDaRegra texto={c.descricao} doSistema recolher />
               </div>
               <button
                 type="button" className="ds-botao ds-botao--contorno ds-botao--pequeno" aria-label={`Tirar ${c.nome}`}
@@ -175,7 +175,7 @@ function CondicoesDoAgente({ contexto: { agente, catalogo, mudar } }: Props) {
           Aplicar
         </button>
       </form>
-      {nova && <TextoDaRegra texto={catalogo.condicoes.find((c) => c.codigo === nova)?.descricao} doLivro />}
+      {nova && <TextoDaRegra texto={catalogo.condicoes.find((c) => c.codigo === nova)?.descricao} doSistema />}
     </section>
   )
 }

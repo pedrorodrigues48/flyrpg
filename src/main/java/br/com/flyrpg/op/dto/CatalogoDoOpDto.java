@@ -22,8 +22,10 @@ public record CatalogoDoOpDto(List<ClasseDoOpDto> classes, List<PericiaDoOpDto> 
     public record ProprioDto(String codigo, Long id, String nome, ConteudoDto.DeOnde origem, String fonte) {
     }
 
-    public record ClasseDoOpDto(String codigo, String nome, String descricao, int pv, int pvPorNex, int pe, int sanidade,
-                                int sanidadePorNex, List<String> sabeUsar, String habilidade, String oQueAHabilidadeFaz) {
+    /** @param resumo a frase curta que aparece antes de abrir a descrição; nula quando a descrição já é curta */
+    public record ClasseDoOpDto(String codigo, String nome, String resumo, String descricao, int pv, int pvPorNex, int pe,
+                                int sanidade, int sanidadePorNex, List<String> sabeUsar, String habilidade,
+                                String oQueAHabilidadeFaz) {
     }
 
     public record PericiaDoOpDto(String codigo, String nome, String atributo, String siglaDoAtributo, boolean soTreinada,

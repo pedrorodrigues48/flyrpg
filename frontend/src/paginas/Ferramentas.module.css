@@ -53,6 +53,23 @@
   color: var(--ds-sup-fraco);
 }
 
+.recolhidas details {
+  border-bottom: 1px solid var(--ds-sup-borda);
+}
+
+.recolhidas summary {
+  min-height: 44px;
+  padding: 10px var(--ds-1);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.recolhidas p {
+  margin: 0;
+  padding: 0 var(--ds-1) var(--ds-3);
+  overflow-wrap: anywhere;
+}
+
 .minhas {
   margin: 0;
   padding: 0;

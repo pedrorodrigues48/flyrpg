@@ -6,7 +6,7 @@ import { useDoAgente, type DoAgente } from './contexto'
 import { ListaDeEquipamento } from './conteudo/ListaDeEquipamento'
 import dossie from './Dossie.module.css'
 import estilo from './Mochila.module.css'
-import { armaEscrita, categoria, ehDoLivro, espacos } from './nomes'
+import { armaEscrita, categoria, ehDoSistema, espacos } from './nomes'
 import { TextoDaRegra } from './TextoDaRegra'
 
 export function Mochila() {
@@ -111,7 +111,7 @@ function LinhaDoItem({ linha: { item, tipo, descricao, arma, pedePericia }, cont
     <li className={estilo.item}>
       <div className={estilo.oQue}>
         <h3>{item.nome}</h3>
-        {arma ? <p>{armaEscrita(arma)}</p> : <TextoDaRegra texto={descricao} doLivro={ehDoLivro(item.codigo)} recolher />}
+        {arma ? <p>{armaEscrita(arma)}</p> : <TextoDaRegra texto={descricao} doSistema={ehDoSistema(item.codigo)} recolher />}
         <p className={estilo.peso}>
           {espacos(item.espacos)}
           {item.categoria > 0 && `, categoria ${categoria(item.categoria)}`}

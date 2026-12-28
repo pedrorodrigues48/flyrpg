@@ -7,7 +7,7 @@ Cada regra que o motor do OP usa, com o número e de onde ele veio. A caixa é p
 - **Confirmado**: pelo menos duas fontes públicas dizem o mesmo número.
 - **A conferir**: só uma fonte diz, ou elas discordam. São os que mais precisam do livro.
 
-As descrições de classes, origens, poderes, trilhas, condições e itens comuns são textos do livro básico, sob a [Open Game License 1.0a](licencas/OGL-1.0a.txt), copiados por [`scripts/op/textos.mjs`](../scripts/op/textos.mjs). Rituais, poderes e itens paranormais ficam sem descrição: a tela mostra "Descrição no livro".
+A maior parte das descrições de classes, origens, poderes, trilhas, condições e itens comuns são textos do livro básico, sob a [Open Game License 1.0a](licencas/OGL-1.0a.txt), copiados por [`scripts/op/textos.mjs`](../scripts/op/textos.mjs). Os demais são resumos do FlyRPG, fora da OGL: rituais, poderes e itens paranormais e o que mais a página "Licenças e créditos" lista. O script mantém esses resumos e mostra a lista deles.
 
 ## Onde mudar um número
 

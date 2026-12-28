@@ -8,17 +8,23 @@ public final class Interludio {
     public static final int MAXIMO_DE_ACOES = 2;
 
     public enum Acao {
-        DORMIR("Dormir"),
-        RELAXAR("Relaxar");
+        DORMIR("Dormir", "Recupera PV e PE."),
+        RELAXAR("Relaxar", "Recupera Sanidade, mais ainda se outros relaxam junto.");
 
         private final String nome;
+        private final String descricao;
 
-        Acao(String nome) {
+        Acao(String nome, String descricao) {
             this.nome = nome;
+            this.descricao = descricao;
         }
 
         public String nome() {
             return nome;
+        }
+
+        public String descricao() {
+            return descricao;
         }
     }
 

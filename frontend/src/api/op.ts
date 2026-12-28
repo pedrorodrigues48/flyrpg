@@ -40,7 +40,7 @@ export type ItemDoAgente = {
 
 export type CatalogoDoOp = {
   classes: {
-    codigo: ClasseDoOp; nome: string; descricao: string; pv: number; pvPorNex: number; pe: number; sanidade: number
+    codigo: ClasseDoOp; nome: string; resumo: string | null; descricao: string; pv: number; pvPorNex: number; pe: number; sanidade: number
     sanidadePorNex: number; sabeUsar: string[]; habilidade: string; oQueAHabilidadeFaz: string
   }[]
   pericias: { codigo: string; nome: string; atributo: string; siglaDoAtributo: string; soTreinada: boolean; sofreComCarga: boolean }[]
@@ -113,8 +113,8 @@ export type ItemNaFicha = { item: ItemNaMochila; tipo: TipoDeItemDoOp | 'ARMA' |
 export type Agente = {
   id: number; nome: string; nomeDaClasse: string; origem: string | null; trilha: string | null
   escolhas: EscolhasDoAgente; ficha: FichaDoAgente
-  /** Sem descrição e do livro: a tela diz onde ler. */
-  habilidades: { de: string; nome: string; custo: string | null; descricao: string; doLivro: boolean }[]
+  /** Do sistema e sem descrição: a tela diz onde ler. */
+  habilidades: { de: string; nome: string; custo: string | null; descricao: string; doSistema: boolean }[]
   usosDaClasse: UsoDaClasse[]; rituais: RitualNaFicha[]; itens: ItemNaFicha[]
   condicoes: { codigo: string; nome: string; descricao: string }[]
   proximoNex: ProximoNex | null; podeDesfazer: boolean; dtParaEstabilizar: number; dtParaAcalmar: number
@@ -124,7 +124,7 @@ export type Agente = {
 export type AgenteNaLista = {
   id: number; nome: string; conceito: string | null; classe: ClasseDoOp; nomeDaClasse: string; origem: string | null; nex: number
 }
-export type AgentePronto = { codigo: string; nome: string; classe: ClasseDoOp; nomeDaClasse: string; origem: string }
+export type AgentePronto = { codigo: string; nome: string; classe: ClasseDoOp; nomeDaClasse: string; origem: string; resumo: string }
 
 /** Na prévia, o que ainda não foi escolhido fica de fora. */
 export type PedidoDeAgente = {

@@ -5,12 +5,13 @@ import type { Sistema } from '../api/tipos'
 import { Carregando } from '../componentes/Carregando'
 import { Erro } from '../componentes/Erro'
 import { useAcao, useCarregar } from '../util/usarDados'
+import { useCelular } from '../util/usarJanela'
 import { MinhasTabelas } from './MinhasTabelas'
 import estilo from './Ferramentas.module.css'
 
 const DE_CADA_SISTEMA: Record<Sistema, { api: typeof ferramentas; exemplo: string }> = {
   DND_5E: { api: ferramentas, exemplo: 'nomes, tavernas ou ganchos de aventura' },
-  OP: { api: ferramentasDoOp, exemplo: 'nomes de pessoas' },
+  OP: { api: ferramentasDoOp, exemplo: 'testemunhas, pistas ou casos para investigar' },
 }
 
 /** Ferramentas rápidas do mestre: geradores para improvisar e tabelas para consultar na mesa. */
@@ -19,6 +20,7 @@ export function Ferramentas({ sistema = 'DND_5E' }: { sistema?: Sistema }) {
   const geradores = useCarregar(api.geradores, `geradores-${sistema}`)
   const tabelas = useCarregar(api.tabelas, `tabelas-${sistema}`)
   const acao = useAcao()
+  const celular = useCelular()
   const [resultados, setResultados] = useState<{ nome: string; linhas: string[] } | null>(null)
 
   const erro = geradores.erro ?? tabelas.erro
@@ -71,29 +73,47 @@ export function Ferramentas({ sistema = 'DND_5E' }: { sistema?: Sistema }) {
           <div key={t.codigo} className={estilo.tabela}>
             <h3>{t.titulo}</h3>
             {t.nota && <p className="ds-rotulo">{t.nota}</p>}
-            <div className={estilo.rolagem}>
-              <table>
-                <thead>
-                  <tr>
-                    {t.colunas.map((c) => (
-                      <th key={c} scope="col">
-                        {c}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {t.linhas.map((linha) => (
-                    <tr key={linha[0]}>
-                      {linha.map((celula, i) => (i === 0 ? <th key={i} scope="row">{celula}</th> : <td key={i}>{celula}</td>))}
+            {celular && t.codigo === 'condicoes' ? (
+              <Recolhidas linhas={t.linhas} />
+            ) : (
+              <div className={estilo.rolagem}>
+                <table>
+                  <thead>
+                    <tr>
+                      {t.colunas.map((c) => (
+                        <th key={c} scope="col">
+                          {c}
+                        </th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {t.linhas.map((linha) => (
+                      <tr key={linha[0]}>
+                        {linha.map((celula, i) => (i === 0 ? <th key={i} scope="row">{celula}</th> : <td key={i}>{celula}</td>))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         ))}
       </section>
+    </div>
+  )
+}
+
+/** No celular, um texto comprido por linha não cabe na tabela: fica só o nome, que abre com um toque. */
+function Recolhidas({ linhas }: { linhas: string[][] }) {
+  return (
+    <div className={estilo.recolhidas}>
+      {linhas.map(([nome, ...textos]) => (
+        <details key={nome}>
+          <summary>{nome}</summary>
+          <p>{textos.join(' ')}</p>
+        </details>
+      ))}
     </div>
   )
 }

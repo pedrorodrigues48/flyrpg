@@ -2,9 +2,24 @@ import ogl from '../../../../docs/licencas/OGL-1.0a.txt?raw'
 import { CreditosDosDesenhos, Fora } from '../../sistemas/CreditosDosDesenhos'
 import { FrasesDaLicenca } from '../../sistemas/op/SeloDaLicenca'
 import estilo from './Licencas.module.css'
-import { NO_LIVRO } from './nomes'
 
 const FONTE = 'https://github.com/SouOWendel/ordemparanormal_fvtt/tree/9a3bb87d65656f8fffe7a033281af850f3a6e595/packs/_source'
+
+/** O que scripts/op/textos.mjs não copia do livro: as descrições escritas aqui. */
+const RESUMOS = [
+  ['Rituais', 'todos'],
+  ['Poderes e itens paranormais', 'todos'],
+  ['Classe', 'Ocultista e a habilidade dela, e a frase curta de Combatente e Especialista'],
+  ['Trilhas', 'Conduíte, Graduado e Intuitivo; Flagelador, menos Abraçar a Dor; Lâmina Paranormal, menos Gladiador Paranormal'],
+  ['Origens', 'Acadêmico, Agente de Saúde, Amnésico, Artista, Atleta, Criminoso, Cultista Arrependido, Engenheiro, Executivo, Investigador, Lutador, Militar, '
+    + 'Religioso, Servidor Público, Teórico da Conspiração, T.I., Trambiqueiro e Universitário'],
+  ['Poderes de origem', 'Acalentar, Cicatrizes Psicológicas, Eu Já Sabia e Traços do Outro Lado'],
+  ['Poderes de classe', 'Camuflar Ocultismo, Criar Selo, Especialista em Elemento, Ferramentas Paranormais, Fluxo de Poder, Improvisar Componentes, '
+    + 'Mestre em Elemento, Ritual Potente, Ritual Predileto, Tatuagem Ritualística, Transcender e Treinamento em Perícia'],
+  ['Itens comuns', 'Combustível e Utensílio'],
+  ['Condição', 'Surpreendido'],
+  ['Agentes prontos, geradores e tabelas do mestre', 'todos os textos, menos as condições'],
+] as const
 
 /** O que é de quem no OP, com a OGL inteira: ela pede uma cópia junto do conteúdo. */
 export function Licencas() {
@@ -19,11 +34,16 @@ export function Licencas() {
         <h2 id="titulo-textos">Textos de regras</h2>
         <p>
           São Conteúdo Open Game, sob a Open Game License 1.0a, as descrições de classes, origens, poderes de origem, poderes de classe, trilhas,
-          habilidades de classe e de trilha, condições e itens comuns que já vêm no sistema. Elas saíram do livro básico.
+          habilidades de classe e de trilha, condições e itens comuns que já vêm no sistema, menos as da lista abaixo. Elas saíram do livro básico.
         </p>
-        <p>
-          Os rituais, os poderes e itens paranormais e as regras de Sanidade não são Conteúdo Open Game. Neles aparece “{NO_LIVRO}”.
-        </p>
+        <p>As descrições da lista são resumos do FlyRPG. Não são textos do livro e ficam fora da Open Game License:</p>
+        <ul>
+          {RESUMOS.map(([grupo, quais]) => (
+            <li key={grupo}>
+              <strong>{grupo}:</strong> {quais}.
+            </li>
+          ))}
+        </ul>
         <p>
           Fonte dos textos: projeto <Fora nome="ordemparanormal_fvtt" endereco={FONTE} />, de SouOWendel e colaboradores. Só o texto das regras foi copiado.
         </p>

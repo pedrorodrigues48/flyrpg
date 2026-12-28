@@ -6,7 +6,7 @@ import estilo from './SeloDaLicenca.module.css'
 
 /**
  * O que a licença da comunidade pede na capa ou equivalente (o cartão da escolha e a ficha em PDF): o selo oficial
- * inteiro, sem mudança e com pelo menos 10% da largura, a frase de conteúdo não oficial e o aviso de conteúdo sensível.
+ * inteiro, sem mudança e com pelo menos 10% da largura, a frase de conteúdo não oficial, o aviso de IA e o de conteúdo sensível.
  *
  * @param fundo a cor de trás: o selo branco vai no escuro, o preto no claro
  */
@@ -29,7 +29,7 @@ export function FrasesDaLicenca() {
   return (
     <>
       <p>Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal.</p>
-      <p>Contém violência e terror.</p>
+      <p>Contém material gerado por inteligência artificial. Contém violência e terror.</p>
     </>
   )
 }
