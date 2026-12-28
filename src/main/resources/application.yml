@@ -20,6 +20,8 @@ spring:
       hibernate.default_batch_fetch_size: 50
 
 server:
+  # A hospedagem escolhe a porta
+  port: ${PORT:8080}
   # Atrás de um proxy (o Vite no PC, um dia o da hospedagem), o endereço de quem chama vem num cabeçalho.
   # Só vale se quem mandou foi um proxy de confiança: o resto poderia inventar o endereço.
   forward-headers-strategy: native

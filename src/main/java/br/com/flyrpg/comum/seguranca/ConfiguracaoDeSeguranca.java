@@ -49,6 +49,10 @@ public class ConfiguracaoDeSeguranca {
                         .requestMatchers("/error").permitAll()
                         // A mesa ao vivo confere o token sozinha, na entrada (o navegador não manda cabeçalho no WebSocket)
                         .requestMatchers("/ws/**").permitAll()
+                        .requestMatchers("/api/**").authenticated()
+                        // Fora de /api só existem os arquivos das telas: quem abre o site ainda não entrou
+                        .requestMatchers(HttpMethod.GET, "/**").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/**").permitAll()
                         .anyRequest().authenticated())
                 // Confere o "Authorization: Bearer ..." de cada requisição
                 .oauth2ResourceServer(servidor -> servidor.jwt(Customizer.withDefaults()));
