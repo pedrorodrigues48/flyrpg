@@ -118,14 +118,14 @@ flowchart TB
 
 ### Testes
 
-São 1.806, todos passando em 28/12/2026:
+São 1.829, todos passando em 28/12/2026:
 
 | Quantos | O que conferem |
 |---:|---|
 | 805 | As regras dos dois sistemas, sem servidor nem banco |
-| 571 | A API com um PostgreSQL de verdade: respostas, permissões e gravação |
-| 130 | Outras partes do servidor: dados, imagens, limites e conexões |
-| 273 | As telas, e o contraste das cores de dia e de noite |
+| 587 | A API com um PostgreSQL de verdade: respostas, permissões e gravação |
+| 136 | Outras partes do servidor: dados, imagens, limites e conexões |
+| 274 | As telas, e o contraste das cores de dia e de noite |
 | 27 | O site inteiro num navegador, com mestre e jogador ao mesmo tempo |
 
 Os quatro primeiros grupos rodam no GitHub a cada push. Os 27 do navegador rodam no computador, com `./ponta-a-ponta.cmd`.
@@ -147,6 +147,7 @@ O navegador abre em http://localhost:5173. Linux, macOS, testes e o passo a pass
 ## Mais detalhes
 
 - [Tudo o que o site faz](docs/funcionalidades.md), etapa por etapa, com mais imagens
+- [Como publicar](docs/publicar.md) no Render, com o banco no Neon
 - [Arquitetura](docs/arquitetura.md): camadas, banco, papéis e [organização das pastas](docs/arquitetura.md#bloco-9--as-pastas-do-código)
 - [Regras do OP 1.3](docs/op-regras.md): cada uma com a fonte e o que falta conferir no livro
 
