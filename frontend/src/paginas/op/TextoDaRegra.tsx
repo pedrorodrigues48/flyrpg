@@ -8,15 +8,15 @@ const LONGO = 180
 type Props = {
   texto: string | null | undefined
   /** Não foi criado por ninguém: sem texto, a descrição está no livro. */
-  doLivro: boolean
+  doSistema: boolean
   /** Numa lista, o texto comprido abre com um toque. */
   recolher?: boolean
 }
 
 /** A descrição de um poder, item, ritual... com os parágrafos do livro. */
-export function TextoDaRegra({ texto, doLivro, recolher }: Props) {
+export function TextoDaRegra({ texto, doSistema, recolher }: Props) {
   const [inteiro, setInteiro] = useState(false)
-  if (!texto) return doLivro ? <p className={estilo.noLivro}>{NO_LIVRO}</p> : null
+  if (!texto) return doSistema ? <p className={estilo.noLivro}>{NO_LIVRO}</p> : null
   const longo = recolher && texto.length > LONGO
   return (
     <div className={estilo.caixa}>

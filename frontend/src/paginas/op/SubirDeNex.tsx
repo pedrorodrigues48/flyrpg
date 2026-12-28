@@ -8,7 +8,7 @@ import { DetalheDaTrilha, DetalheDoPoder, DetalheDoRitual } from './Detalhes'
 import { entradaDePoder, entradaDeRitual, entradaDeTrilha } from './entradas'
 import { Escolher } from './Escolher'
 import { MarcarPericias } from './MarcarPericias'
-import { ATRIBUTOS_DO_OP, ehDoLivro, ELEMENTOS } from './nomes'
+import { ATRIBUTOS_DO_OP, ehDoSistema, ELEMENTOS } from './nomes'
 import { TextoDaRegra } from './TextoDaRegra'
 import { useAoMudarCatalogo } from './usarCatalogo'
 import estilo from './SubirDeNex.module.css'
@@ -211,7 +211,7 @@ function GanhoDaTrilha({ agente, catalogo, nex }: Pick<DoAgente, 'agente' | 'cat
       <p>
         {agente.trilha} dá <strong>{habilidade.nome}</strong>.
       </p>
-      <TextoDaRegra texto={habilidade.descricao} doLivro={ehDoLivro(agente.escolhas.trilha)} />
+      <TextoDaRegra texto={habilidade.descricao} doSistema={ehDoSistema(agente.escolhas.trilha)} />
     </div>
   )
 }

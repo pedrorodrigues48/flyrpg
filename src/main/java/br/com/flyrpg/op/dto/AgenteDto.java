@@ -27,9 +27,9 @@ public record AgenteDto(long id, String nome, String nomeDaClasse, String origem
 
     /**
      * @param de      "Origem", "Combatente", "Trilha", "Poder" ou "Poder paranormal"
-     * @param doLivro não foi criada por ninguém: sem descrição, a tela manda ler no livro
+     * @param doSistema não foi criada por ninguém: sem descrição, a tela manda ler no livro
      */
-    public record HabilidadeDto(String de, String nome, String custo, String descricao, boolean doLivro) {
+    public record HabilidadeDto(String de, String nome, String custo, String descricao, boolean doSistema) {
     }
 
     /** @param custos o PE de cada forma que o ritual tem, já com o que o agente paga a mais ou a menos */

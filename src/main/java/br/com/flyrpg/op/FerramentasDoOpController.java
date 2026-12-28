@@ -27,23 +27,19 @@ public class FerramentasDoOpController {
     }
 
     private static final List<Tabela> TABELAS = List.of(
-            new Tabela("condicoes", "Condições", "", List.of("Condição", "O que faz"),
-                    Arrays.stream(Condicao.values()).map(c -> List.of(c.nome(), descricao(c))).toList()),
-            new Tabela("nex", "O que vem em cada NEX", "", List.of("NEX", "Limite de PE", "Ganha"),
+            new Tabela("condicoes", "Condições", "Efeitos iguais não somam: vale o mais forte.", List.of("Condição", "O que faz"),
+                    Arrays.stream(Condicao.values()).map(c -> List.of(c.nome(), CatalogoPronto.UNICO.descricao(c))).toList()),
+            new Tabela("nex", "O que vem em cada NEX", "O limite é quanto dá para gastar de PE num turno.",
+                    List.of("NEX", "Limite de PE", "Ganha"),
                     IntStream.rangeClosed(1, Nex.ULTIMO_PASSO).mapToObj(p -> List.of(Nex.porcento(p) + "%", "" + Nex.limiteDePe(p),
-                            p == 1 ? "Criação" : Nex.ganhosDo(p).stream().map(Nex.Ganho::nome).collect(Collectors.joining(", ")))).toList()),
-            new Tabela("patentes", "Patentes", "",
+                            p == 1 ? "A criação" : Nex.ganhosDo(p).stream().map(Nex.Ganho::nome).collect(Collectors.joining(", ")))).toList()),
+            new Tabela("patentes", "Patentes", "Quantos itens de cada categoria a pessoa pode levar. Categoria 0 não tem limite.",
                     List.of("Patente", "Prestígio", "Crédito", "I", "II", "III", "IV"),
                     Arrays.stream(Patente.values()).map(p -> {
                         List<String> linha = new java.util.ArrayList<>(List.of(p.nome(), "" + p.prestigio(), p.credito()));
                         p.porCategoria().forEach(n -> linha.add(n == 0 ? "—" : "" + n));
                         return List.copyOf(linha);
                     }).toList()));
-
-    private static String descricao(Condicao condicao) {
-        String doLivro = CatalogoPronto.UNICO.descricao(condicao);
-        return doLivro.isEmpty() ? "Descrição no livro" : doLivro;
-    }
 
     private final FonteAleatoria fonte;
 

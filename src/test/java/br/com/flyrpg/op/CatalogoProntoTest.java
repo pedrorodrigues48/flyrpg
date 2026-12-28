@@ -17,7 +17,9 @@ import br.com.flyrpg.regras.op.Requisito;
 import br.com.flyrpg.regras.op.Trilha;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -100,28 +102,45 @@ class CatalogoProntoTest {
         });
     }
 
-    /** Não são Conteúdo Open Game: a descrição se lê no livro. */
-    @Test
-    void rituaisEPoderesParanormaisVemSemDescricao() {
-        assertThat(catalogo.rituais()).isNotEmpty().allSatisfy(r -> assertThat(r.descricao()).as(r.nome()).isEmpty());
-        assertThat(catalogo.poderes()).filteredOn(p -> p.tipo() == Poder.Tipo.PARANORMAL).isNotEmpty()
-                .allSatisfy(p -> assertThat(p.descricao()).as(p.nome()).isEmpty());
-        assertThat(catalogo.itens()).filteredOn(i -> i.tipo() == ItemDoAgente.Tipo.PARANORMAL).isNotEmpty()
-                .allSatisfy(i -> assertThat(i.descricao()).as(i.nome()).isEmpty());
+    /** Toda descrição do catálogo, com o nome de quem é. As armas não têm: a tela mostra os números delas. */
+    private Map<String, String> descricoes() {
+        Map<String, String> todas = new LinkedHashMap<>();
+        catalogo.rituais().forEach(r -> todas.put("ritual " + r.nome(), r.descricao()));
+        catalogo.poderes().forEach(p -> todas.put("poder " + p.nome(), p.descricao()));
+        catalogo.itens().forEach(i -> todas.put("item " + i.nome(), i.descricao()));
+        catalogo.origens().forEach(o -> {
+            todas.put("origem " + o.nome(), o.descricao());
+            todas.put("poder da origem " + o.nome(), o.poder().descricao());
+        });
+        catalogo.trilhas().forEach(t -> {
+            todas.put("trilha " + t.nome(), t.descricao());
+            t.habilidades().forEach(h -> todas.put("habilidade " + t.nome() + " " + h.nex(), h.descricao()));
+        });
+        for (Condicao c : Condicao.values()) {
+            todas.put("condição " + c.nome(), catalogo.descricao(c));
+        }
+        for (Classe c : Classe.values()) {
+            todas.put("classe " + c.nome(), catalogo.descricao(c));
+            todas.put("habilidade da classe " + c.nome(), catalogo.descricaoDaHabilidade(c, 1));
+        }
+        return todas;
     }
 
-    /** O resto traz o texto do livro, sem nada do cenário nem de Sanidade. */
     @Test
-    void osTextosDoLivroEstaoLimpos() {
-        List<String> textos = Stream.of(catalogo.origens().stream().flatMap(o -> Stream.of(o.descricao(), o.poder().descricao())),
-                Arrays.stream(Condicao.values()).map(catalogo::descricao),
-                Arrays.stream(Classe.values()).flatMap(c -> Stream.of(catalogo.descricao(c), catalogo.descricaoDaHabilidade(c, 1))),
-                catalogo.poderes().stream().map(Poder::descricao), catalogo.itens().stream().map(ItemDoAgente::descricao),
-                catalogo.trilhas().stream().flatMap(t -> Stream.concat(Stream.of(t.descricao()),
-                        t.habilidades().stream().map(Trilha.HabilidadeDeTrilha::descricao))))
-                .flatMap(s -> s).filter(t -> !t.isEmpty()).toList();
-        assertThat(textos).hasSizeGreaterThan(180).allSatisfy(t -> assertThat(t)
-                .doesNotContainPattern("[\\x00-\\x08\\x0e-\\x1f]|<|&\\w+;|@\\w+\\[|\\bOrdem\\b|Ordo Realitas|Outro Lado|Membrana|Sanidade|dano mental"));
+    void nadaFicaSemDescricao() {
+        assertThat(descricoes()).hasSize(85 + 67 + 44 + 26 * 2 + 15 * 5 + 34 + 3 * 2)
+                .allSatisfy((quem, texto) -> assertThat(texto).as(quem).isNotBlank());
+    }
+
+    /** O livro não deixa copiar o cenário nem a Sanidade: quem cita isso é resumo nosso, de poucas frases. */
+    @Test
+    void osTextosEstaoLimpos() {
+        assertThat(descricoes()).allSatisfy((quem, texto) -> {
+            assertThat(texto).as(quem).doesNotContainPattern("[\\x00-\\x08\\x0e-\\x1f]|<|&\\w+;|@\\w+\\[|\\bOrdem\\b|Ordo Realitas");
+            if (texto.matches("(?s).*(Outro Lado|Membrana|Sanidade|dano mental).*")) {
+                assertThat(texto).as(quem).hasSizeLessThan(200);
+            }
+        });
     }
 
     /** O nome é como o script acha o texto na fonte: tem de ser o mesmo do motor. */
@@ -139,10 +158,17 @@ class CatalogoProntoTest {
     }
 
     @Test
-    void oOcultistaMostraSoOCirculoMaximo() {
-        assertThat(catalogo.descricao(Classe.OCULTISTA)).isEmpty();
-        assertThat(catalogo.descricaoDaHabilidade(Classe.OCULTISTA, 1)).isEqualTo("Círculo máximo: 1º");
-        assertThat(catalogo.descricaoDaHabilidade(Classe.OCULTISTA, 20)).isEqualTo("Círculo máximo: 4º");
+    void aHabilidadeDoOcultistaDizOCirculoDoPasso() {
+        assertThat(catalogo.descricaoDaHabilidade(Classe.OCULTISTA, 1)).isEqualTo("Você aprende e conjura rituais até o 1º círculo.");
+        assertThat(catalogo.descricaoDaHabilidade(Classe.OCULTISTA, 20)).isEqualTo("Você aprende e conjura rituais até o 4º círculo.");
+    }
+
+    /** Só quem tem o texto comprido do livro ganha a frase curta antes dele. */
+    @Test
+    void aFraseCurtaVemAntesDoTextoDoLivro() {
+        assertThat(catalogo.resumo(Classe.COMBATENTE)).isNotBlank();
+        assertThat(catalogo.resumo(Classe.ESPECIALISTA)).isNotBlank();
+        assertThat(catalogo.resumo(Classe.OCULTISTA)).isNull();
     }
 
     /** Trocar um texto não pode mudar uma conta: tudo o que não é descrição está guardado em src/test/resources/op. */
@@ -154,7 +180,10 @@ class CatalogoProntoTest {
             ArrayNode agora = (ArrayNode) json.readTree(getClass().getResourceAsStream("/op/" + arquivo + ".json"));
             agora.findParents("descricao").forEach(n -> ((ObjectNode) n).remove("descricao"));
             if (arquivo.equals("prontos")) {
-                agora.forEach(p -> ((ObjectNode) p.get("agente")).remove("nome"));
+                agora.forEach(p -> {
+                    ((ObjectNode) p).remove("resumo");
+                    ((ObjectNode) p.get("agente")).remove(List.of("nome", "conceito"));
+                });
             }
             JsonNode esperados = guardados.get(arquivo);
             assertThat(agora.size()).as(arquivo).isEqualTo(esperados.size());

@@ -31,6 +31,6 @@
   {"codigo": "PETRIFICADO", "nome": "Petrificado", "descricao": "O personagem fica Inconsciente e recebe resistência a dano 10."},
   {"codigo": "SANGRANDO", "nome": "Sangrando", "descricao": "Com um ferimento aberto. No início de seus turnos, o personagem deve fazer um teste de Vigor (DT 20). Se passar, estabiliza e remove essa condição. Se falhar, perde 1d6 pontos de vida e continua sangrando. Também é possível estabilizar alguém com uma ação completa e um teste de Medicina (DT 20)."},
   {"codigo": "SURDO", "nome": "Surdo", "descricao": "O personagem não pode fazer testes de Percepção para ouvir e sofre –2 dados em testes de Iniciativa. Além disso, é considerado em condição ruim para lançar rituais. Condição de sentidos."},
-  {"codigo": "SURPREENDIDO", "nome": "Surpreendido", "descricao": ""},
+  {"codigo": "SURPREENDIDO", "nome": "Surpreendido", "descricao": "Desprevenido e sem agir."},
   {"codigo": "VULNERAVEL", "nome": "Vulnerável", "descricao": "O personagem sofre –2 na Defesa."}
 ]

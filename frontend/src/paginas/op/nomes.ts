@@ -52,4 +52,4 @@ export function armaEscrita(a: { dano: string; tipoDeDano: string; margem: numbe
 /** No lugar da descrição que o FlyRPG não traz. */
 export const NO_LIVRO = 'Descrição no livro'
 /** O que alguém criou tem o código começando assim (CodigoProprio.java). */
-export const ehDoLivro = (codigo: string | null | undefined) => !!codigo && !codigo.startsWith('proprio-')
+export const ehDoSistema = (codigo: string | null | undefined) => !!codigo && !codigo.startsWith('proprio-')
