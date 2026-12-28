@@ -23,6 +23,10 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ContentSecurityPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 
 /**
  * Quem pode chamar o quê. Toda requisição passa por aqui antes do controller:
@@ -49,7 +53,10 @@ public class ConfiguracaoDeSeguranca {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 // Em https, o Spring também manda o HSTS: o navegador não volta para o http
-                .headers(cabecalhos -> cabecalhos.contentSecurityPolicy(csp -> csp.policyDirectives(POLITICA_DE_CONTEUDO)))
+                .headers(cabecalhos -> cabecalhos.addHeaderWriter(new DelegatingRequestMatcherHeaderWriter(
+                        // O Swagger desenha os ícones de um jeito que a política barra, e fica desligado na publicação
+                        new NegatedRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/swagger-ui/**")),
+                        new ContentSecurityPolicyHeaderWriter(POLITICA_DE_CONTEUDO))))
                 .authorizeHttpRequests(pedidos -> pedidos
                         .requestMatchers(HttpMethod.POST, "/api/contas", "/api/contas/login").permitAll()
                         // O conteúdo do SRD é público
