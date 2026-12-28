@@ -11,6 +11,13 @@ spring:
       connection-timeout: 30000
       initialization-fail-timeout: 30000
 
+# FLYRPG_SWAGGER=true liga a documentação da API
+springdoc:
+  api-docs:
+    enabled: ${FLYRPG_SWAGGER:false}
+  swagger-ui:
+    enabled: ${FLYRPG_SWAGGER:false}
+
 server:
   compression:
     # Aqui a API também entrega as telas

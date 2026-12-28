@@ -37,6 +37,7 @@ Troque também no `render.yaml`: se ele mudar um dia, o Render aplica de novo o 
 | `FLYRPG_TOKEN_SEGREDO` | Assina os logins. O Render sorteia. Sem ela, todo mundo precisa entrar de novo a cada reinício |
 | `FLYRPG_CADASTRO` | `aberto` ou `fechado` |
 | `FLYRPG_PROXIES` | Em quem confiar para saber o endereço de quem chama. Já vem pronta |
+| `FLYRPG_SWAGGER` | Opcional. `true` abre a documentação da API em `/swagger-ui.html`. Sem ela, fica desligada |
 | `JAVA_TOOL_OPTIONS` | Opcional. Troca todas as opções de memória do Java que estão no `Dockerfile` |
 
 O Render define a `PORT` sozinho.

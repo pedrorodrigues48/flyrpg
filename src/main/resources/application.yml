@@ -19,6 +19,13 @@ spring:
       # Busca as listas (perícias, condições...) de vários personagens numa consulta só, e não numa por personagem
       hibernate.default_batch_fetch_size: 50
 
+# A documentação da API (Swagger). Na publicação vem desligada: application-publicado.yml
+springdoc:
+  api-docs:
+    enabled: ${FLYRPG_SWAGGER:true}
+  swagger-ui:
+    enabled: ${FLYRPG_SWAGGER:true}
+
 server:
   # A hospedagem escolhe a porta
   port: ${PORT:8080}
