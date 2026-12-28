@@ -9,6 +9,8 @@ import br.com.flyrpg.conta.dto.TokenDeAcesso;
 import br.com.flyrpg.conta.dto.TrocaDeSenha;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,6 +27,8 @@ public class ContaService {
     private final LimiteDeTentativas tentativas;
     private final ApplicationEventPublisher eventos;
     private final Cadastro cadastro;
+    /** Uma senha que ninguém tem, para o login com e-mail que não existe demorar o mesmo que os outros. */
+    private final String hashDeNinguem;
 
     public ContaService(UsuarioRepository usuarios, PasswordEncoder senhas, EmissorDeToken emissor,
                         LimiteDeTentativas tentativas, ApplicationEventPublisher eventos,
@@ -35,6 +39,7 @@ public class ContaService {
         this.tentativas = tentativas;
         this.eventos = eventos;
         this.cadastro = cadastro;
+        this.hashDeNinguem = senhas.encode(UUID.randomUUID().toString());
     }
 
     @Transactional
@@ -56,9 +61,10 @@ public class ContaService {
     public TokenDeAcesso entrar(PedidoDeLogin pedido, String endereco) {
         String email = normalizar(pedido.email());
         tentativas.contar(email, endereco);
-        Usuario usuario = usuarios.findByEmail(email)
-                .filter(encontrado -> senhas.matches(pedido.senha(), encontrado.getSenhaHash()))
-                .orElseThrow(CredenciaisInvalidasException::new);
+        Optional<Usuario> encontrado = usuarios.findByEmail(email);
+        // Confere sempre, exista a conta ou não: senão o tempo da resposta diria quem tem conta
+        boolean senhaCerta = senhas.matches(pedido.senha(), encontrado.map(Usuario::getSenhaHash).orElse(hashDeNinguem));
+        Usuario usuario = encontrado.filter(dono -> senhaCerta).orElseThrow(CredenciaisInvalidasException::new);
         tentativas.zerar(email, endereco);
         return emissor.emitirPara(usuario);
     }

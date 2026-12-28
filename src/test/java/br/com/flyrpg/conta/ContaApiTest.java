@@ -88,7 +88,17 @@ class ContaApiTest extends ApiTest {
             api.perform(post("/api/contas").contentType(MediaType.APPLICATION_JSON).content("{ isso não é json"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.title").value("JSON inválido"))
-                    .andExpect(jsonPath("$.motivo").exists());
+                    .andExpect(jsonPath("$.motivo").doesNotExist());
+        }
+
+        @Test
+        void campoDeTipoErradoDevolve400SemNomeDeClasse() throws Exception {
+            String resposta = api.perform(post("/api/contas").contentType(MediaType.APPLICATION_JSON)
+                            .content("{ \"email\": { \"a\": 1 }, \"senha\": [], \"nome\": \"Pedro\" }"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.detail").value("O JSON veio quebrado ou com um campo de tipo errado"))
+                    .andReturn().getResponse().getContentAsString();
+            assertThat(resposta).doesNotContain("java", "flyrpg");
         }
     }
 

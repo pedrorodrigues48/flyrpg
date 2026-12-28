@@ -47,8 +47,10 @@ test('ao vivo: chat, rolagem e handout chegam na hora, e quem sai para de ouvir'
   const campanha = `/campanhas/${mesa.campanhaId}`
   const mestre = await abrirPara(browser, mesa.mestre, campanha)
   const jogador = await abrirPara(browser, mesa.jogador, campanha)
+  // Sai da mesa e volta: a conexão escutada precisa ser a da página que fica, e não a de uma que já foi embora
+  await jogador.goto('/conta')
   const conexao = jogador.waitForEvent('websocket')
-  await jogador.reload()
+  await jogador.goto(campanha)
   const fechou = (await conexao).waitForEvent('close', { timeout: 30_000 })
 
   await jogador.getByLabel('Mensagem').fill('Abro a porta devagar.')

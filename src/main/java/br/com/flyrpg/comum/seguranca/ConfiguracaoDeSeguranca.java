@@ -23,6 +23,10 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ContentSecurityPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 
 /**
  * Quem pode chamar o quê. Toda requisição passa por aqui antes do controller:
@@ -35,12 +39,24 @@ public class ConfiguracaoDeSeguranca {
     /** Quem assina o token (o login) e quem confere (o filtro) precisam concordar nisso. */
     public static final String EMISSOR = "flyrpg";
 
+    /**
+     * O navegador só carrega o que é do próprio site: um texto malicioso numa ficha não consegue rodar código
+     * nem mandar dados para fora. "blob:" são o retrato e o mapa, que as telas buscam com o token.
+     */
+    static final String POLITICA_DE_CONTEUDO = "default-src 'self'; img-src 'self' blob:; object-src 'none'; "
+            + "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
     @Bean
     SecurityFilterChain filtroDeSeguranca(HttpSecurity http) throws Exception {
         http
                 // Sem cookie de sessão: o token vai no cabeçalho, então não há CSRF a evitar
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // Em https, o Spring também manda o HSTS: o navegador não volta para o http
+                .headers(cabecalhos -> cabecalhos.addHeaderWriter(new DelegatingRequestMatcherHeaderWriter(
+                        // O Swagger desenha os ícones de um jeito que a política barra, e fica desligado na publicação
+                        new NegatedRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/swagger-ui/**")),
+                        new ContentSecurityPolicyHeaderWriter(POLITICA_DE_CONTEUDO))))
                 .authorizeHttpRequests(pedidos -> pedidos
                         .requestMatchers(HttpMethod.POST, "/api/contas", "/api/contas/login").permitAll()
                         // O conteúdo do SRD é público
